@@ -401,6 +401,8 @@ export async function seed({
 		await pb.upsert('users', ids.patientUser(p.user), {
 			...account,
 			email: `${p.first_name.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')}.patient@exemple.test`,
+			// Identifiant de connexion sans e-mail (phase 4), ex. « leo ».
+			username: p.first_name.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''),
 			name: `${p.first_name} ${p.last_name}`,
 			role: 'patient'
 		});
@@ -428,7 +430,7 @@ export async function seed({
 	});
 	const expires = new Date(now);
 	expires.setUTCDate(expires.getUTCDate() + 7);
-	await pb.upsert('invitations', sid('seedinvi', 1), {
+	const jadeInvitation = await pb.upsert('invitations', sid('seedinvi', 1), {
 		patient: ids.patient(4),
 		expires_at: expires.toISOString().replace('T', ' '),
 		used: false
@@ -516,7 +518,7 @@ export async function seed({
 		}
 	}
 
-	return counts;
+	return { counts, jadeInvitationCode: String(jadeInvitation.code ?? '') };
 }
 
 // ---------------------------------------------------------------------------
@@ -537,14 +539,15 @@ async function main() {
 	const demoPassword = process.env.SEED_PASSWORD || 'demo-kinesuivi';
 
 	try {
-		const counts = await seed({ url, email, password, demoPassword });
+		const { counts, jadeInvitationCode } = await seed({ url, email, password, demoPassword });
 		console.log(`Seed terminé sur ${url} :`, counts);
 		console.log(`\nComptes de démo (mot de passe : ${demoPassword}) :`);
 		for (const k of KINES) console.log(`  kiné    ${k.email}`);
+		console.log('  patient identifiants leo, rose, hugo (ou leur e-mail …patient@exemple.test)');
 		console.log(
-			'  patient leo.patient@exemple.test, rose.patient@exemple.test, hugo.patient@exemple.test'
+			`  Jade Inventée n’a pas encore de compte : code d’invitation ${jadeInvitationCode}` +
+				' (patiente de Dominique)'
 		);
-		console.log('  (Jade Inventée n’a pas encore de compte : invitation en attente)');
 	} catch (err) {
 		if (err instanceof TypeError && String(err.cause ?? '').includes('ECONNREFUSED')) {
 			console.error(`PocketBase injoignable sur ${url}. Est-il lancé ?`);

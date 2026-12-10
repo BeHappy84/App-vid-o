@@ -582,3 +582,153 @@ describe('autre kiné (Dominique)', () => {
 		expect(await visibleIds(dominique, 'invitations')).toEqual([ID.invitationJade]);
 	});
 });
+
+// ---------------------------------------------------------------------------------------------
+// Activation des comptes patients (phase 4) — routes de pb_hooks/patient_accounts.pb.js
+// ---------------------------------------------------------------------------------------------
+
+describe('activation de compte patient (code d’invitation)', () => {
+	const NEW_PASSWORD = 'nouveau-mdp-123';
+
+	/** Appelle une route d'activation ; renvoie le statut et le corps de la réponse. */
+	async function call(
+		route: 'check' | 'activate',
+		body: Record<string, unknown>
+	): Promise<{ status: number; data: Record<string, unknown> }> {
+		try {
+			const data = await client().send(`/api/kinesuivi/invitation/${route}`, {
+				method: 'POST',
+				body
+			});
+			return { status: 200, data };
+		} catch (err) {
+			const e = err as ClientResponseError;
+			return { status: e.status, data: e.response };
+		}
+	}
+
+	async function jadeCode(): Promise<string> {
+		const su = await superuser();
+		return (await su.collection('invitations').getOne(ID.invitationJade)).code as string;
+	}
+
+	it('refuse un code inconnu ou mal formé', async () => {
+		expect((await call('check', { code: 'ABCDEFGH' })).status).toBe(400);
+		expect((await call('check', { code: '' })).status).toBe(400);
+	});
+
+	it('reconnaît un code valable, même tapé en minuscules avec un espace', async () => {
+		const code = await jadeCode();
+		const res = await call('check', { code: `${code.slice(0, 4).toLowerCase()} ${code.slice(4)}` });
+		expect(res.status).toBe(200);
+		expect(res.data).toEqual({ firstName: 'Jade', hasAccount: false, username: '' });
+	});
+
+	it('vérifie identifiant et mot de passe sans consommer le code', async () => {
+		const code = await jadeCode();
+		const res = await call('activate', {
+			code,
+			username: 'J',
+			password: 'court',
+			passwordConfirm: 'court'
+		});
+		expect(res.status).toBe(400);
+		const fields = (res.data as { data: Record<string, unknown> }).data;
+		expect(Object.keys(fields).sort()).toEqual(['password', 'username']);
+		const res2 = await call('activate', {
+			code,
+			username: 'jade',
+			password: NEW_PASSWORD,
+			passwordConfirm: 'autre-chose-123'
+		});
+		expect(Object.keys((res2.data as { data: object }).data)).toEqual(['passwordConfirm']);
+		const su = await superuser();
+		expect((await su.collection('invitations').getOne(ID.invitationJade)).used).toBe(false);
+	});
+
+	it('refuse un identifiant déjà pris (majuscules comprises)', async () => {
+		const res = await call('activate', {
+			code: await jadeCode(),
+			username: 'LEO',
+			password: NEW_PASSWORD,
+			passwordConfirm: NEW_PASSWORD
+		});
+		expect(res.status).toBe(400);
+		expect(Object.keys((res.data as { data: object }).data)).toEqual(['username']);
+	});
+
+	it('crée un compte PATIENT (rôle imposé), le lie à la fiche et connecte le patient', async () => {
+		const code = await jadeCode();
+		const res = await call('activate', {
+			code,
+			username: 'Jade.Test',
+			password: NEW_PASSWORD,
+			passwordConfirm: NEW_PASSWORD,
+			role: 'kine' // tentative d'élévation : ignorée
+		});
+		expect(res.status).toBe(200);
+		const record = res.data.record as Record<string, unknown>;
+		expect(record.role).toBe('patient');
+		expect(record.username).toBe('jade.test');
+		expect(typeof res.data.token).toBe('string');
+
+		const su = await superuser();
+		expect((await su.collection('patients').getOne(ID.patientJade)).user).toBe(record.id);
+		expect((await su.collection('invitations').getOne(ID.invitationJade)).used).toBe(true);
+
+		// Connexion avec l'identifiant (pas d'e-mail), puis accès à sa propre fiche seulement.
+		const jade = client();
+		await jade.collection('users').authWithPassword('jade.test', NEW_PASSWORD);
+		expect(await visibleIds(jade, 'patients')).toEqual([ID.patientJade]);
+		// Il ne peut pas changer son identifiant lui-même.
+		await expectDenied(jade.collection('users').update(String(record.id), { username: 'autre' }));
+
+		// Le code ne sert qu'une fois.
+		expect((await call('check', { code })).status).toBe(400);
+	});
+
+	it('le kiné voit l’identifiant de ses patients', async () => {
+		const camille = await login(EMAIL.kine1);
+		expect((await camille.collection('users').getOne(ID.userLeo)).username).toBe('leo');
+	});
+
+	it('refuse un code expiré', async () => {
+		const dominique = await login(EMAIL.kine2);
+		const inv = await dominique.collection('invitations').create({
+			patient: ID.patientHugo,
+			expires_at: '2020-01-01 00:00:00.000Z'
+		});
+		expect((await call('check', { code: inv.code })).status).toBe(400);
+	});
+
+	it('mot de passe oublié : un nouveau code change le mot de passe du compte existant', async () => {
+		const dominique = await login(EMAIL.kine2);
+		const inv = await dominique.collection('invitations').create({
+			patient: ID.patientJade,
+			expires_at: new Date(Date.now() + 86400000).toISOString().replace('T', ' ')
+		});
+		const check = await call('check', { code: inv.code });
+		expect(check.data).toEqual({ firstName: 'Jade', hasAccount: true, username: 'jade.test' });
+
+		const res = await call('activate', {
+			code: inv.code,
+			username: '',
+			password: 'encore-un-autre-456',
+			passwordConfirm: 'encore-un-autre-456'
+		});
+		expect(res.status).toBe(200);
+		expect((res.data.record as { username: string }).username).toBe('jade.test');
+
+		await expectDenied(client().collection('users').authWithPassword('jade.test', NEW_PASSWORD));
+		await client().collection('users').authWithPassword('jade.test', 'encore-un-autre-456');
+	});
+
+	// Dernier test du fichier : il bloque l'adresse IP des tests pour les routes d'activation.
+	it('bloque une adresse IP après trop d’essais ratés', async () => {
+		let status = 0;
+		for (let i = 0; i < 25 && status !== 429; i++) {
+			status = (await call('check', { code: 'ZZZZZZZZ' })).status;
+		}
+		expect(status).toBe(429);
+	});
+});
