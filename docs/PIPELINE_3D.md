@@ -77,6 +77,10 @@ C'est le plus simple et souvent le plus propre pour des mouvements de rééducat
    l'image 73, `Ctrl+V`.
 6. Rythme : **2 à 4 secondes** par répétition, à vitesse réelle (charte, section 9 du cahier des
    charges).
+7. **Exercice d'un seul côté : anime toujours le côté GAUCHE** (os `_l`). Quand le kiné prescrit
+   l'exercice côté droit, l'espace patient affiche automatiquement l'animation en miroir. Un
+   seul clip suffit donc pour les deux côtés. Pour un exercice « des deux côtés » ou sans côté,
+   anime le mouvement tel quel.
 
 ### 3.3 Nommer l'action = nommer le fichier
 

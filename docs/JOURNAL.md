@@ -235,3 +235,78 @@ Format : date — décision — raison.
 
 - **2026-12-10 — Phase 3 terminée, en attente de validation par Nathan** (test sur son
   téléphone).
+- **2026-12-10 — Phase 3 validée par Nathan** (« ça marche sur mon téléphone »).
+
+## Phase 4 — Espace patient
+
+### Décisions
+
+- **2026-12-10 — Le patient choisit son identifiant** (choix de Nathan) : à l'activation, il
+  saisit le code du kiné puis un identifiant (3 à 30 caractères : lettres minuscules, chiffres,
+  `.`, `_`, `-`) et un mot de passe. Pas d'e-mail. Connexion par identifiant ou par e-mail
+  (`identityFields`). L'identifiant est en minuscules et unique, et seule la route d'activation
+  peut le changer.
+- **2026-12-10 — Mot de passe oublié = nouveau code du kiné** : le même code d'invitation sert à
+  choisir un nouveau mot de passe si le compte existe déjà. L'identifiant reste le même. Aucun
+  e-mail nécessaire.
+- **2026-12-10 — Activation par une route serveur** (`pb_hooks/patient_accounts.pb.js`) : le
+  compte, le lien avec le dossier patient et le code « utilisé » sont écrits dans une seule
+  transaction. Le rôle est toujours « patient ». Limite de 20 essais ratés par quart d'heure et
+  par adresse IP (le code fait 8 caractères, mais on évite qu'un robot les essaie en masse).
+- **2026-12-10 — Dépendances ajoutées** (accord de Nathan) : `@vite-pwa/sveltekit` (MIT) et
+  `magicast` (MIT), qu'il exige.
+- **2026-12-10 — PWA** : service worker généré par Workbox, **jamais en natif** (`platform.ts`).
+  Il met en cache l'app elle-même et les animations `.glb` déjà vues. Il ne met **jamais** en
+  cache les données de santé (réponses de l'API).
+- **2026-12-10 — Message de douleur sans « Il a été prévenu »** (choix de Nathan) : en phase 4,
+  à partir du seuil du kiné (douleur ≥ seuil), le patient lit « Arrête cet exercice et contacte
+  ton kiné. » La phrase « Il a été prévenu. » sera ajoutée en phase 5, en même temps que la
+  vraie alerte. Pas de message sur la douleur _avant_ la séance : le cahier des charges n'en
+  prévoit pas, et ce serait un conseil médical.
+- **2026-12-10 — Convention 3D : exercice d'un seul côté animé à GAUCHE**. Côté droit prescrit
+  → miroir automatique dans l'espace patient (sans bouton « Miroir » pour lui). Documenté dans
+  docs/PIPELINE_3D.md.
+- **2026-12-10 — Séance gardée sur le téléphone** : le brouillon est enregistré à chaque geste
+  et repris le jour même, si le programme n'a pas changé. Sans réseau, la séance terminée
+  reste en attente sur le téléphone. Elle est renvoyée à l'ouverture de l'accueil ou au retour
+  du réseau. L'identifiant de la séance est créé sur le téléphone, ce qui évite les doublons.
+  La séance et ses exercices partent en une seule transaction (tout ou rien).
+- **2026-12-10 — Limite connue : date d'une séance envoyée en retard**. `performed_at` est
+  fixé par le serveur (pour qu'on ne puisse pas antidater), donc une séance faite hors ligne
+  porte la date de son arrivée au serveur. Acceptable pour le prototype (le mode hors ligne
+  complet est « plus tard » dans le cahier des charges).
+- **2026-12-10 — « Fait » sans compter les séries = toutes les séries faites**. Si le patient a
+  compté ses séries, on garde le nombre compté. Après une douleur au seuil, l'exercice est
+  enregistré « pas fait », avec les séries déjà faites et la douleur.
+- **2026-12-10 — Écran allumé et vibration** pendant la séance, via `platform.ts`
+  (`keepScreenOn`, `vibrate`). Ils n'ont aucun effet si le téléphone ne les permet pas. Le
+  maintien de l'écran demande le HTTPS.
+- **2026-12-10 — Côté kiné** : la fiche patient montre l'identifiant du patient, le bouton
+  « Nouveau code (mot de passe oublié) », et le détail de chaque séance (exercice fait ou pas,
+  séries, douleur).
+- **2026-12-10 — Seed** : les patients de démo ont un identifiant (`leo`, `rose`, `hugo`), et le
+  seed affiche le code de Jade. Le relancer rend le code à Jade et la délie de son compte. Le
+  compte créé avant reste, avec son identifiant toujours pris. Les séances envoyées depuis
+  l'app sont gardées.
+
+### Vérifications
+
+- 116 tests unitaires (déroulé de séance, semaine, calendrier, minuteur, identifiant,
+  plateforme), 56 tests de règles (dont 9 sur l'activation), `check` et `lint`.
+- Navigateur automatisé, format Pixel 7 :
+  - code invalide refusé ;
+  - activation de Jade, choix de l'identifiant ;
+  - séance complète : série comptée, repos, reprise après rechargement, « Fait », « J'ai
+    mal » 9/10 → message d'arrêt, fin de séance ;
+  - envoi hors ligne → séance gardée, puis envoyée au retour du réseau ;
+  - historique ;
+  - reconnexion par identifiant ;
+  - côté kiné : identifiant affiché, séance et détail visibles, nouveau code créé, puis
+    changement du mot de passe avec ce code.
+- Build de production servi par PocketBase : service worker actif, manifeste présent, aucune
+  erreur.
+
+### Statut
+
+- **2026-12-10 — Phase 4 terminée, en attente de validation par Nathan** (activation et séance
+  complète depuis son téléphone, puis vérification côté kiné).

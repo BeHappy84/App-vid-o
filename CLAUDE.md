@@ -71,6 +71,9 @@ PocketBase : toute règle d'accès passe par `requireAuth()` (migration initiale
 `web/tests/rules/`. Dates de séance : `performed_at` (fixé par le serveur), pas `created`.
 3D : moteur dans `web/src/lib/viewer/` (Three.js chargé à la demande), composant `Viewer3D.svelte`.
 Noms d'os = `viewer/skeleton.ts` (style « Game engine ») ; guide Blender : docs/PIPELINE_3D.md.
+Exercice d'un seul côté : animé à GAUCHE, miroir automatique si le kiné prescrit le côté droit.
+Patients : connexion par identifiant (choisi à l'activation, route `pb_hooks/patient_accounts.pb.js`) ;
+déroulé de séance = logique pure dans `session-flow.ts`, envoi/file hors ligne dans `session-send.ts`.
 
 ## Phases (détail : section 13 du cahier des charges)
 

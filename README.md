@@ -66,6 +66,10 @@ Comptes créés (mot de passe : `demo-kinesuivi`, ou `SEED_PASSWORD` dans `.env`
 | dominique.kine@exemple.test                                                    | kiné     | Hugo Bidon, Jade Inventée (pas encore de compte, invitation en attente) |
 | leo.patient@exemple.test, rose.patient@exemple.test, hugo.patient@exemple.test | patients | —                                                                       |
 
+Les patients se connectent avec un **identifiant** (pas besoin d'e-mail) : `leo`, `rose`,
+`hugo` (leur e-mail de démo marche aussi). Jade n'a pas encore de compte : le seed affiche son
+**code d'invitation** à la fin (ex. `code d'invitation F24Y9MW2`).
+
 Le seed ajoute aussi 5 exercices de démo (statut « à valider »), un programme actif par patient
 et quelques séances passées. Rose a une douleur en hausse et Hugo ne fait plus ses séances
 depuis 9 jours : de quoi tester les alertes de la phase 5.
@@ -97,6 +101,31 @@ c'est ainsi qu'elle tournera en production, avec un seul processus.
 
 L'app trouve toute seule PocketBase sur le PC : `127.0.0.1` est remplacé par l'adresse du PC
 (voir `web/src/lib/pb-url.ts`). Ne fais ça que chez toi, sur un Wi-Fi privé.
+
+## Espace patient
+
+- **Première connexion** : page de connexion → « J'ai un code ». Le patient saisit le code donné
+  par son kiné, choisit son identifiant et son mot de passe. Le kiné voit ensuite l'identifiant
+  sur la fiche du patient.
+- **Mot de passe oublié** : sur la fiche du patient, le kiné clique « Nouveau code (mot de passe
+  oublié) ». Le patient saisit ce code au même endroit et choisit un nouveau mot de passe. Il
+  garde son identifiant.
+- **Séance** : douleur avant → un exercice par écran (animation, séries, repos, « J'ai mal »)
+  → douleur après, ressenti, commentaire → envoi. Si l'app se ferme, la séance reprend où elle
+  en était (le jour même). Sans réseau, la séance est gardée sur le téléphone et envoyée plus
+  tard.
+- **Installer l'app** (PWA) : ça ne marche qu'avec le build de production (`npm run build` dans
+  `web/`, puis l'app est servie par PocketBase sur le port 8090), et seulement sur une adresse
+  sécurisée. Sur le PC, `http://localhost:8090` compte comme sécurisée : Chrome/Edge proposent
+  « Installer ». Sur le téléphone en Wi-Fi (`http://192.168…`), le navigateur refuse
+  l'installation, le mode hors ligne et l'écran toujours allumé : il faut le HTTPS, qui arrive
+  avec le VPS (phase 6). Tout le reste de la séance marche normalement.
+
+Relancer `npm run seed` remet les données de démo à neuf, mais garde ce que tu as créé dans
+l'app (séances envoyées, codes « mot de passe oublié »). Le compte que tu as créé pour Jade
+reste aussi : son identifiant est donc déjà pris, choisis-en un autre. Pour repartir
+de zéro : arrête PocketBase, supprime `pb/pb_data/`, recrée ton compte admin puis relance le
+seed.
 
 ## Lecteur 3D et animations
 
