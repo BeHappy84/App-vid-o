@@ -1,0 +1,98 @@
+<!--
+	Suivi d'un programme : courbe de douleur (avant/après, seuil du kiné) et séances par semaine
+	(objectif du programme). Utilisé sur la fiche patient et dans le rapport imprimable.
+-->
+<script lang="ts">
+	import ChartCanvas from './ChartCanvas.svelte';
+	import { painChartConfig, painSeries, weeklyChartConfig, weeklyCounts } from '#lib/charts.ts';
+	import { parsePbDate } from '#lib/dates.ts';
+	import type { Program, Session } from '#lib/types.ts';
+
+	interface Props {
+		program: Program;
+		/** Séances de CE programme. */
+		sessions: Session[];
+		now?: Date;
+	}
+
+	let { program, sessions, now = new Date() }: Props = $props();
+
+	const points = $derived(painSeries(sessions));
+	const weeks = $derived(
+		weeklyCounts(
+			sessions.map((s) => parsePbDate(s.performed_at)).filter((d): d is Date => d !== null),
+			parsePbDate(program.start_date),
+			now
+		)
+	);
+
+	const painSummary = $derived.by(() => {
+		if (points.length === 0) return 'Aucune séance.';
+		const last = points[points.length - 1];
+		const max = Math.max(...points.map((p) => p.after));
+		return (
+			`${points.length} séance(s). Dernière douleur après séance : ${last.after}/10 ` +
+			`(le ${last.label}). Maximum : ${max}/10. Seuil fixé : ${program.pain_threshold}/10.`
+		);
+	});
+	const weeklySummary = $derived(
+		weeks.map((w) => `${w.label} : ${w.count}`).join(', ') +
+			`. Objectif : ${program.sessions_per_week} par semaine.`
+	);
+</script>
+
+<div class="charts">
+	{#if points.length > 0}
+		<ChartCanvas
+			title="Douleur (0 à 10)"
+			summary={painSummary}
+			config={painChartConfig(points, program.pain_threshold)}
+		>
+			<table>
+				<thead>
+					<tr><th scope="col">Séance</th><th scope="col">Avant</th><th scope="col">Après</th></tr>
+				</thead>
+				<tbody>
+					{#each points as p, i (i)}
+						<tr>
+							<td>{p.label}</td>
+							<td>{p.before}/10</td>
+							<td>
+								{p.after}/10{#if p.after >= program.pain_threshold}
+									<strong> (≥ seuil)</strong>{/if}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</ChartCanvas>
+	{:else}
+		<p class="muted">Pas encore de séance : la courbe de douleur apparaîtra ici.</p>
+	{/if}
+
+	{#if weeks.length > 0}
+		<ChartCanvas
+			title="Séances par semaine"
+			summary={weeklySummary}
+			config={weeklyChartConfig(weeks, program.sessions_per_week)}
+			height={220}
+		>
+			<table>
+				<thead><tr><th scope="col">Semaine</th><th scope="col">Séances</th></tr></thead>
+				<tbody>
+					{#each weeks as w (w.start.getTime())}
+						<tr><td>{w.label}</td><td>{w.count} / {program.sessions_per_week}</td></tr>
+					{/each}
+				</tbody>
+			</table>
+		</ChartCanvas>
+	{/if}
+</div>
+
+<style>
+	.charts {
+		display: grid;
+		gap: 1.5rem;
+		margin-top: 1rem;
+	}
+</style>

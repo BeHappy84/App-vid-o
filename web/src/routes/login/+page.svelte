@@ -1,0 +1,124 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { onMount } from 'svelte';
+	import { auth, homeFor, safeRedirect } from '#lib/auth.svelte.ts';
+	import FormNotice from '#lib/components/FormNotice.svelte';
+	import { toFormError } from '#lib/errors.ts';
+	import { checkServer, type ServerStatus } from '#lib/pocketbase.ts';
+	import { ClientResponseError } from 'pocketbase';
+
+	let email = $state('');
+	let password = $state('');
+	let busy = $state(false);
+	let error = $state<string | null>(null);
+	let server = $state<ServerStatus | null>(null);
+
+	onMount(async () => {
+		// Déjà connecté : on file directement dans son espace.
+		if (auth.user) return goto(homeFor(auth.user.role), { replace: true });
+		server = await checkServer();
+	});
+
+	async function submit(event: SubmitEvent) {
+		event.preventDefault();
+		busy = true;
+		error = null;
+		try {
+			// Les identifiants sont en minuscules : « Leo » doit marcher comme « leo ».
+			const identity = email.includes('@') ? email.trim() : email.trim().toLowerCase();
+			const user = await auth.login(identity, password);
+			const target = safeRedirect(page.url.searchParams.get('redirect'));
+			await goto(target ?? homeFor(user.role), { replace: true });
+		} catch (err) {
+			error =
+				err instanceof ClientResponseError && err.status === 400
+					? 'Identifiant ou mot de passe incorrect.'
+					: toFormError(err).message;
+		} finally {
+			busy = false;
+		}
+	}
+</script>
+
+<svelte:head><title>Connexion — KinéSuivi</title></svelte:head>
+
+<div class="wrap">
+	<h1>KinéSuivi</h1>
+	<p class="muted">Suivi de rééducation entre kiné et patient.</p>
+
+	<form class="card stack" onsubmit={submit} novalidate>
+		<h2>Connexion</h2>
+		<FormNotice message={error} />
+		<div>
+			<label for="email">Identifiant ou adresse e-mail</label>
+			<input
+				id="email"
+				type="text"
+				autocomplete="username"
+				autocapitalize="none"
+				spellcheck="false"
+				required
+				bind:value={email}
+			/>
+		</div>
+		<div>
+			<label for="password">Mot de passe</label>
+			<input
+				id="password"
+				type="password"
+				autocomplete="current-password"
+				required
+				bind:value={password}
+			/>
+		</div>
+		<button class="btn" type="submit" disabled={busy || !email || !password}>
+			{busy ? 'Connexion…' : 'Se connecter'}
+		</button>
+	</form>
+
+	{#if server?.state === 'unreachable'}
+		<p class="notice notice-warn">
+			<span aria-hidden="true">⚠️</span> Le serveur ne répond pas ({server.url}). Vérifie que
+			PocketBase est lancé.
+		</p>
+	{/if}
+
+	<section class="card stack first-time">
+		<h2>Première connexion ?</h2>
+		<p>Ton kiné t'a donné un code de 8 caractères : il te permet de créer ton compte.</p>
+		<a class="btn btn-secondary" href="/activer">J'ai un code</a>
+		<p class="muted small">
+			Mot de passe oublié ? Demande un nouveau code à ton kiné, puis clique sur « J'ai un code ».
+		</p>
+	</section>
+</div>
+
+<style>
+	.wrap {
+		max-width: 26rem;
+		margin: 2rem auto;
+		padding: 0 calc(1rem + var(--safe-right)) calc(2rem + var(--safe-bottom))
+			calc(1rem + var(--safe-left));
+	}
+
+	h1 {
+		margin-bottom: 0.25rem;
+	}
+
+	h2 {
+		margin: 0;
+	}
+
+	.btn {
+		width: 100%;
+	}
+
+	.first-time {
+		margin-top: 1.5rem;
+	}
+
+	.first-time p {
+		margin: 0;
+	}
+</style>

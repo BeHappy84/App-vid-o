@@ -1,0 +1,35 @@
+# Dépendances et builds
+node_modules/
+web/.svelte-kit/
+web/build/
+web/build-native/
+
+# PocketBase : binaire téléchargé, données locales, build de l'interface
+pb/pocketbase
+pb/pocketbase.exe
+pb/pb_data/
+pb/pb_public/
+pb/CHANGELOG.md
+pb/LICENSE.md
+*.zip
+
+# Secrets (ne jamais commiter) — seuls les .env.example le sont
+.env
+.env.*
+!.env.example
+!.env.native.example
+
+# Blender (copies de sauvegarde automatiques)
+*.blend1
+*.blend2
+
+# Système / éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+
+# Déploiement : configuration du VPS, rapports d'audit, sauvegardes rapatriées
+deploy/vps.env
+deploy/audit-*.txt
+backups-vps/

@@ -1,0 +1,121 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { auth } from '#lib/auth.svelte.ts';
+	import type { LayoutProps } from './$types';
+
+	let { data, children }: LayoutProps = $props();
+
+	const links = [
+		{
+			href: '/kine',
+			label: 'Tableau de bord',
+			match: (p: string) =>
+				p === '/kine' || p.startsWith('/kine/patients') || p.startsWith('/kine/programs')
+		},
+		{
+			href: '/kine/library',
+			label: 'Bibliothèque',
+			match: (p: string) => p.startsWith('/kine/library')
+		}
+	];
+
+	function logout() {
+		auth.logout();
+		goto('/login');
+	}
+</script>
+
+<header class="topbar">
+	<nav aria-label="Navigation principale">
+		<a class="brand" href="/kine">KinéSuivi</a>
+		<ul>
+			{#each links as link (link.href)}
+				<li>
+					<a href={link.href} aria-current={link.match(page.url.pathname) ? 'page' : undefined}>
+						{link.label}
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</nav>
+	<div class="who">
+		<span class="muted small">{data.user.name}</span>
+		<button class="btn btn-secondary btn-small" type="button" onclick={logout}>
+			Se déconnecter
+		</button>
+	</div>
+</header>
+
+<main class="container">
+	{@render children()}
+</main>
+
+<style>
+	.topbar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1.5rem;
+		padding: 0.5rem calc(1rem + var(--safe-right)) 0.5rem calc(1rem + var(--safe-left));
+		background: var(--color-surface);
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	nav {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1.5rem;
+		flex: 1;
+	}
+
+	.brand {
+		font-weight: 800;
+		font-size: 1.2rem;
+		color: var(--color-primary-dark);
+		text-decoration: none;
+	}
+
+	ul {
+		display: flex;
+		gap: 0.25rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	ul a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 0.85rem;
+		border-radius: 8px;
+		color: var(--color-text);
+		text-decoration: none;
+		font-weight: 600;
+	}
+
+	ul a:hover {
+		background: #eef0f2;
+	}
+
+	/* Page courante : soulignée (pas seulement colorée). */
+	ul a[aria-current='page'] {
+		color: var(--color-primary-dark);
+		box-shadow: inset 0 -3px 0 var(--color-primary);
+	}
+
+	.who {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.container {
+		max-width: 75rem;
+		margin: 0 auto;
+		padding: 1.5rem calc(1rem + var(--safe-right)) calc(3rem + var(--safe-bottom))
+			calc(1rem + var(--safe-left));
+	}
+</style>

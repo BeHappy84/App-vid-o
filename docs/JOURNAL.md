@@ -1,0 +1,614 @@
+# Journal des décisions
+
+Format : date — décision — raison.
+
+## Phase 0 — Installation
+
+- **2026-12-10 — Contexte de Nathan.** Ordinateurs Windows (PC fixe pour tester, portable en
+  déplacement), téléphone Android, pas de Mac mais un iPad. Blender pas encore installé.
+  → README orienté Windows/PowerShell et travail synchronisé par Git. Pour l'app iOS (phase 7),
+  il faut un Mac avec Xcode : l'iPad peut tester la **PWA** sous Safari, mais pas compiler l'app
+  native. À revoir en phase 7 (par exemple en empruntant un Mac).
+
+- **2026-12-10 — PocketBase épinglé en 0.40.6** (`pb/VERSION`). C'est la dernière version publiée
+  sur GitHub (23/10/2026). Le dépôt GitHub de PocketBase a été **archivé le 26/10/2026** : le projet
+  a annoncé déménager vers `ganigeorgiev.com`, qui ne proposait pas encore de releases au moment de
+  la v0.40.6. Les fichiers de la 0.40.6 restent téléchargeables sur GitHub, et le script vérifie
+  leur somme SHA-256.
+  → Les scripts acceptent la variable `PB_DOWNLOAD_BASE` pour changer d'hébergement sans réécrire
+  le code. Avant la phase 6, vérifier s'il existe une version plus récente et où la télécharger.
+
+- **2026-12-10 — SvelteKit 3 / Svelte 5 / Vite 8 / TypeScript 6.** Versions actuelles du
+  générateur officiel (`sv create`). Particularités de SvelteKit 3 :
+  - l'alias `$lib` est remplacé par `#lib` (_subpath imports_ de Node, défini dans
+    `web/package.json`), et les imports TypeScript se font **avec l'extension**
+    (`#lib/platform.ts`) ;
+  - les variables d'environnement sont déclarées dans `web/src/env.ts` (`defineEnvVars`), puis
+    lues via `$app/env/public`. `PUBLIC_PB_URL` est `static` : sa valeur est inscrite au build,
+    seul moyen de la fournir à une app 100 % statique ou native.
+
+- **2026-12-10 — Build directement dans `pb/pb_public/`**, avec `fallback: 'index.html'` et
+  `ssr = false`. PocketBase sert ce dossier et renvoie `index.html` pour toute URL inconnue
+  (navigation SPA, testée sur `/kine/dashboard`). Capacitor attend aussi `index.html`.
+
+- **2026-12-10 — Dépendances validées par Nathan** (toutes MIT, sauf TypeScript en Apache-2.0) :
+  svelte, @sveltejs/kit, @sveltejs/adapter-static, @sveltejs/vite-plugin-svelte, vite,
+  typescript, svelte-check, pocketbase (SDK JS 0.29), vitest, prettier, prettier-plugin-svelte.
+  ESLint, bien que proposé en option, n'est pas ajouté pour l'instant : `svelte-check` (types) et
+  Prettier (forme) suffisent à ce stade.
+
+- **2026-12-10 — PWA (`@vite-pwa/sveltekit`) reportée en phase 4**, comme prévu par le cahier
+  des charges. L'activer dès la phase 0 obligerait à gérer le cache du service worker pendant
+  tout le développement. `platform.canUseServiceWorker` est déjà prêt : faux en natif.
+
+- **2026-12-10 — `platform.ts` construit par une fabrique `createPlatform(env)`**, pour être testé
+  sans navigateur. Capacitor n'est pas installé : il est détecté par l'objet global `Capacitor`
+  qu'il injecte dans l'app native. Le stockage passe par localStorage, avec un repli en mémoire
+  si celui-ci est bloqué.
+
+- **2026-12-10 — `robots.txt` (Disallow: /) et `<meta name="robots" content="noindex">`** dès
+  maintenant (section 12.8).
+
+### Points du cahier des charges à traiter en phase 1
+
+- PocketBase ≥ 0.23 n'ajoute plus automatiquement les champs `created` et `updated` aux
+  nouvelles collections : il faudra les déclarer (`autodate`) dans les migrations.
+- La collection `users` devra **interdire l'inscription publique**. Sinon n'importe qui pourrait
+  créer un compte `role = kine`. Les patients passeront par la route d'invitation, les kinés
+  seront créés par l'admin ou le seed.
+
+### Statut
+
+- **2026-12-10 — Phase 0 validée par Nathan** (PocketBase + interface lancés sur son PC).
+
+## Phase 1 — Base de données et règles d'accès
+
+- **2026-12-10 — Schéma dans une seule migration** `pb/pb_migrations/1796920000_create_schema.js`
+  (toutes les collections de la section 6, index, règles), avec un retour arrière testé
+  (`migrate down` / `up`). Les évolutions futures se feront par de **nouvelles** migrations,
+  jamais en modifiant celle-ci une fois déployée.
+
+- **2026-12-10 — Faille trouvée par les tests, corrigée : `@request.auth.id != ""` devant
+  TOUTES les règles** (fonction `requireAuth()`). Sans connexion, `@request.auth.id` vaut "" :
+  la règle `user = @request.auth.id` devenait vraie pour une fiche patient sans compte (champ
+  `user` vide). Un visiteur anonyme pouvait donc lire la fiche et le programme de Jade (patiente
+  pas encore inscrite). Un test de non-régression a été ajouté.
+
+- **2026-12-10 — Écart au cahier des charges : `sessions.performed_at`** (date de la séance) en plus
+  de `created`. PocketBase force `created` à l'instant de l'écriture, même pour l'admin : le seed
+  ne pouvait donc pas créer de séances passées. `performed_at` est imposé à « maintenant » par le
+  serveur (`pb_hooks/data_integrity.pb.js`) pour tout le monde sauf l'admin : un patient ne peut
+  pas antidater une séance. Les calculs d'assiduité et d'alertes (phase 5) utiliseront
+  `performed_at`.
+
+- **2026-12-10 — Écart au cahier des charges : un patient lit aussi les exercices de SON
+  programme**, même s'ils ne sont pas encore « validés ». Sans cela, le patient ne pourrait pas
+  voir les exercices que son kiné lui a prescrits (c'est le kiné qui décide). Les autres exercices
+  non validés restent invisibles pour les patients.
+
+- **2026-12-10 — Règles précisées** (l'intention de la section 6, rendue stricte) :
+  - `users` : **aucune inscription publique** ; on ne peut pas changer son `role` ; un patient
+    voit le compte de son kiné, un kiné ceux de ses patients. Le champ `name` devient obligatoire.
+    Le champ `avatar` d'origine de PocketBase est conservé (inutilisé pour l'instant).
+  - `patients` : le kiné ne peut ni transférer un patient à un autre kiné, ni remplir `user` à la
+    main. Le lien vers un compte se fera par la route d'invitation, côté serveur (phase 4).
+  - `invitations` : le code (8 caractères, sans 0/O ni 1/I/L) est **généré par le serveur** ; le
+    kiné ne peut ni le choisir, ni marquer l'invitation comme utilisée, ni la modifier (il la
+    supprime et en recrée une). `expires_at` est fourni par le kiné : à fixer côté serveur en
+    phase 2 si on le juge utile.
+  - `exercises` : tous les kinés modifient la bibliothèque commune, sans pouvoir changer l'auteur ;
+    **suppression réservée à l'admin** (un exercice peut être utilisé dans des programmes).
+  - `programs` : **un seul programme actif par patient, garanti par un index unique partiel**
+    (la base refuse le second). Valeurs par défaut (seuil 6, pause auto activée, 4 jours
+    d'inactivité) appliquées par un hook si le kiné ne les envoie pas.
+  - `sessions` / `session_items` : créées seulement par le patient concerné, sur son programme
+    **actif** ; jamais modifiées ni supprimées. Les `session_items` doivent être ajoutés dans les
+    24 h suivant la séance et appartenir au même programme.
+  - `alerts` : création réservée au serveur ; le kiné ne peut modifier que `read`.
+  - Suppression d'un patient → suppression en cascade de ses notes, invitations, programmes,
+    séances et alertes.
+
+- **2026-12-10 — Champs numériques : jamais `required` quand 0 est une vraie valeur** (douleur 0/10,
+  repos 0 s), car PocketBase considère 0 comme « vide ». À valider côté interface.
+
+- **2026-12-10 — `scripts/seed.js` sans dépendance** (`fetch` de Node). Il utilise des identifiants
+  fixes préfixés `seed`, pour pouvoir se relancer sans doublon ni toucher aux autres données. Les
+  e-mails sont en `@exemple.test` (domaine réservé, qui n'existe pas), avec un mot de passe de démo
+  commun. Données conçues pour les phases suivantes : douleur en hausse chez Rose, inactivité chez
+  Hugo, invitation en attente pour Jade.
+
+- **2026-12-10 — Tests de règles** (`npm run test:rules`, 47 tests) : ils démarrent un PocketBase
+  jetable sur un dossier temporaire, appliquent les migrations, lancent le seed, puis vérifient ce
+  que chaque profil (anonyme, patient, kiné, autre kiné) peut et ne peut pas faire.
+
+- **2026-12-10 — `@types/node` ajouté** (MIT, développement uniquement, accord de Nathan) : `tests/`
+  et le seed sont maintenant vérifiés par `npm run check`.
+
+### Statut
+
+- **2026-12-10 — Phase 1 validée par Nathan** (seed testé chez lui).
+
+## Phase 2 — Espace kiné
+
+### Décisions
+
+- **2026-12-10 — API batch de PocketBase activée** (migration `1796930000_enable_batch.js`).
+  L'enregistrement d'un programme (programme + ajouts/suppressions/modifications d'exercices) part
+  en **une seule transaction** : tout passe ou rien ne change. Pas de programme à moitié enregistré.
+- **2026-12-10 — Identifiants générés côté interface** (15 caractères `a-z0-9`, format PocketBase),
+  pour pouvoir relier dans une même transaction un programme neuf et ses exercices.
+- **2026-12-10 — Activer un programme désactive l'autre programme actif du patient** dans la même
+  transaction, et l'éditeur prévient le kiné avant. C'est une action du kiné, pas de l'app.
+- **2026-12-10 — Statut « en pause » : motif obligatoire.** Le bouton « Remettre en route » de la
+  fiche patient montre le motif, demande confirmation, réactive l'exercice et efface le motif.
+- **2026-12-10 — Variantes plus facile / plus difficile** : l'éditeur propose de remplacer
+  l'exercice par sa variante ; c'est le kiné qui clique, rien d'automatique (règle 3).
+- **2026-12-10 — Calculs d'assiduité écrits dès maintenant** (formules de la section 7.4, testés)
+  pour la colonne « Assiduité 7 j » du tableau de bord. Les courbes et alertes complètes restent en
+  phase 5.
+- **2026-12-10 — Invitation valable 7 jours**, code affiché en `ABCD EFGH`. L'activation du compte
+  par le patient arrive en phase 4.
+- **2026-12-10 — Texte enrichi minimal et sûr** : on stocke seulement des `<p>`/`<br>` avec le texte
+  échappé, et on l'affiche comme du texte. Aucun `{@html}` dans l'app, donc pas d'injection de code.
+- **2026-12-10 — Actions destructrices (supprimer patient/programme) confirmées par `confirm()`**,
+  qui marche aussi en natif. Supprimer un exercice reste réservé à l'admin.
+- **2026-12-10 — Reporté** : aperçu 3D dans la bibliothèque (phase 3), courbe de douleur, page
+  d'impression et alertes automatiques (phase 5).
+
+### Vérifications
+
+- 61 tests unitaires, 47 tests de règles, `check` et `lint` sans erreur.
+- Parcours complet testé dans un navigateur automatisé (19 étapes : connexion, création patient,
+  code d'invitation, note privée, programme de 4 exercices réordonnés, validations, pause et remise
+  en route, second programme actif, filtres, création d'exercice avec fichiers, slug en double
+  refusé, déconnexion, patient refusé dans l'espace kiné).
+
+### Statut
+
+- **2026-12-10 — Phase 2 validée par Nathan** (patient, programme de 4 exercices et invitation
+  créés chez lui).
+- **2026-12-10 — `npm ci` au lieu de `npm install`** dans le README : `npm install` modifiait
+  `package-lock.json` sur Windows et bloquait le `git pull` suivant.
+
+## Phase 3 — Lecteur 3D et outillage
+
+### Décisions
+
+- **2026-12-10 — `three` 0.187 et `@types/three` 0.187 ajoutés** (MIT, accord de Nathan).
+  Three.js est chargé **à la demande** (import dynamique) : seules les pages avec un lecteur 3D
+  le téléchargent.
+- **2026-12-10 — Noms d'os style « Game engine »** (choix de Nathan) : `root`, `pelvis`,
+  `spine_01…03`, `neck_01`, `head`, `clavicle/upperarm/lowerarm/hand_l|r`,
+  `thigh/calf/foot/ball_l|r`. Ce sont ceux de l'export MakeHuman ; ils sont listés dans
+  `web/src/lib/viewer/skeleton.ts` et docs/PIPELINE_3D.md. Repère glTF : Y en haut, le
+  personnage regarde vers +Z, sa gauche est en +X.
+- **2026-12-10 — Couleur d'accent 3D : orange `#E8761E`** (choix de Nathan). Mannequin gris
+  clair chaud `#D6CFC4`, fond `#F2F0EC`.
+- **2026-12-10 — Pistes d'animation filtrées** : rotations de tous les os, position seulement
+  pour `root`/`pelvis`, et appliquée **en relatif** à la pose de repos. Un clip reste donc
+  juste sur un avatar d'une autre taille, et les positions/échelles que Blender exporte pour
+  chaque os ne déforment rien.
+- **2026-12-10 — Mannequin provisoire fait par le code** (capsules accrochées aux os), utilisé
+  tant que `web/static/3d/avatar.glb` n'existe pas. Le même mannequin, exporté en
+  `assets-3d/avatar/mannequin-reference.glb`, sert de squelette de départ dans Blender.
+- **2026-12-10 — Clip de test généré par un script** (`npm run make:test-assets`) : flexion du
+  genou gauche debout, 3 s. Un seul côté bouge, pour bien tester le miroir. Nathan n'a pas
+  encore Blender.
+- **2026-12-10 — Script `export_clips.py` testé avec Blender 5.3** (module Python `bpy`, dans
+  l'environnement de Claude Code). Aller-retour vérifié : import du mannequin de référence,
+  animation, export, puis lecture dans l'app. Les os, les poses de repos et les rotations sont
+  identiques. Le script vérifie les noms d'os, la boucle, la durée (2 à 4 s) et la taille
+  (3 Mo).
+- **2026-12-10 — Fichier absent mal signalé par les serveurs** : PocketBase et Vite
+  renvoient `index.html` (code 200) au lieu d'une erreur 404. Le lecteur vérifie donc la
+  signature « glTF » du fichier.
+- **2026-12-10 — Aperçu 3D dans le formulaire d'exercice**, avant l'envoi : le kiné voit tout de
+  suite si le clip est lisible et utilise le bon squelette.
+- **2026-12-10 — Économie de batterie** : rendu seulement quand quelque chose bouge, arrêt quand
+  le lecteur sort de l'écran, résolution limitée à ×2, anticrénelage coupé sur les écrans très
+  denses, contexte WebGL libéré en quittant la page. Ombre : `PCFSoftShadowMap` n'existe plus
+  dans Three.js 0.187, remplacé par `PCFShadowMap` adoucie (`shadow.radius`).
+- **2026-12-10 — Test sur téléphone en Wi-Fi** (`npm run dev:lan`) : si `PUBLIC_PB_URL` vise
+  `127.0.0.1` et que la page est ouverte via l'adresse du PC, l'app vise PocketBase sur le PC
+  (`web/src/lib/pb-url.ts`, testé). Jamais en natif.
+- **2026-12-10 — Reporté** :
+  - cache hors ligne des `.glb` : il arrive avec la PWA, en phase 4 ;
+  - miroir automatique selon le côté prescrit (`side` de l'exercice) : en phase 4, dans
+    l'espace patient ;
+  - objets de matériel en orange et muscles ciblés : hors prototype, ou quand les vrais clips
+    existeront.
+
+### Vérifications
+
+- 89 tests unitaires (squelette, fichiers .glb, vues, préparation des clips, boucle du clip de
+  test, fichier de test à jour, adresse PocketBase), 47 tests de règles, `check` et `lint`.
+- Navigateur automatisé, format Pixel 7 :
+  - lecture et pause, vitesse, les 3 vues ;
+  - miroir : c'est bien le genou droit qui plie ;
+  - environ 57 images/s en rendu logiciel ;
+  - le contexte WebGL est libéré en quittant la page.
+- Parcours complet :
+  - un clip exporté de Blender est envoyé dans une fiche exercice, prévisualisé puis joué ;
+  - un avatar envoyé par erreur comme clip est refusé avec un message clair.
+
+### Statut
+
+- **2026-12-10 — Phase 3 terminée, en attente de validation par Nathan** (test sur son
+  téléphone).
+- **2026-12-10 — Phase 3 validée par Nathan** (« ça marche sur mon téléphone »).
+
+## Phase 4 — Espace patient
+
+### Décisions
+
+- **2026-12-10 — Le patient choisit son identifiant** (choix de Nathan) : à l'activation, il
+  saisit le code du kiné puis un identifiant (3 à 30 caractères : lettres minuscules, chiffres,
+  `.`, `_`, `-`) et un mot de passe. Pas d'e-mail. Connexion par identifiant ou par e-mail
+  (`identityFields`). L'identifiant est en minuscules et unique, et seule la route d'activation
+  peut le changer.
+- **2026-12-10 — Mot de passe oublié = nouveau code du kiné** : le même code d'invitation sert à
+  choisir un nouveau mot de passe si le compte existe déjà. L'identifiant reste le même. Aucun
+  e-mail nécessaire.
+- **2026-12-10 — Activation par une route serveur** (`pb_hooks/patient_accounts.pb.js`) : le
+  compte, le lien avec le dossier patient et le code « utilisé » sont écrits dans une seule
+  transaction. Le rôle est toujours « patient ». Limite de 20 essais ratés par quart d'heure et
+  par adresse IP (le code fait 8 caractères, mais on évite qu'un robot les essaie en masse).
+- **2026-12-10 — Dépendances ajoutées** (accord de Nathan) : `@vite-pwa/sveltekit` (MIT) et
+  `magicast` (MIT), qu'il exige.
+- **2026-12-10 — PWA** : service worker généré par Workbox, **jamais en natif** (`platform.ts`).
+  Il met en cache l'app elle-même et les animations `.glb` déjà vues. Il ne met **jamais** en
+  cache les données de santé (réponses de l'API).
+- **2026-12-10 — Message de douleur sans « Il a été prévenu »** (choix de Nathan) : en phase 4,
+  à partir du seuil du kiné (douleur ≥ seuil), le patient lit « Arrête cet exercice et contacte
+  ton kiné. » La phrase « Il a été prévenu. » sera ajoutée en phase 5, en même temps que la
+  vraie alerte. Pas de message sur la douleur _avant_ la séance : le cahier des charges n'en
+  prévoit pas, et ce serait un conseil médical.
+- **2026-12-10 — Convention 3D : exercice d'un seul côté animé à GAUCHE**. Côté droit prescrit
+  → miroir automatique dans l'espace patient (sans bouton « Miroir » pour lui). Documenté dans
+  docs/PIPELINE_3D.md.
+- **2026-12-10 — Séance gardée sur le téléphone** : le brouillon est enregistré à chaque geste
+  et repris le jour même, si le programme n'a pas changé. Sans réseau, la séance terminée
+  reste en attente sur le téléphone. Elle est renvoyée à l'ouverture de l'accueil ou au retour
+  du réseau. L'identifiant de la séance est créé sur le téléphone, ce qui évite les doublons.
+  La séance et ses exercices partent en une seule transaction (tout ou rien).
+- **2026-12-10 — Limite connue : date d'une séance envoyée en retard**. `performed_at` est
+  fixé par le serveur (pour qu'on ne puisse pas antidater), donc une séance faite hors ligne
+  porte la date de son arrivée au serveur. Acceptable pour le prototype (le mode hors ligne
+  complet est « plus tard » dans le cahier des charges).
+- **2026-12-10 — « Fait » sans compter les séries = toutes les séries faites**. Si le patient a
+  compté ses séries, on garde le nombre compté. Après une douleur au seuil, l'exercice est
+  enregistré « pas fait », avec les séries déjà faites et la douleur.
+- **2026-12-10 — Écran allumé et vibration** pendant la séance, via `platform.ts`
+  (`keepScreenOn`, `vibrate`). Ils n'ont aucun effet si le téléphone ne les permet pas. Le
+  maintien de l'écran demande le HTTPS.
+- **2026-12-10 — Côté kiné** : la fiche patient montre l'identifiant du patient, le bouton
+  « Nouveau code (mot de passe oublié) », et le détail de chaque séance (exercice fait ou pas,
+  séries, douleur).
+- **2026-12-10 — Seed** : les patients de démo ont un identifiant (`leo`, `rose`, `hugo`), et le
+  seed affiche le code de Jade. Le relancer rend le code à Jade et la délie de son compte. Le
+  compte créé avant reste, avec son identifiant toujours pris. Les séances envoyées depuis
+  l'app sont gardées.
+
+### Vérifications
+
+- 116 tests unitaires (déroulé de séance, semaine, calendrier, minuteur, identifiant,
+  plateforme), 56 tests de règles (dont 9 sur l'activation), `check` et `lint`.
+- Navigateur automatisé, format Pixel 7 :
+  - code invalide refusé ;
+  - activation de Jade, choix de l'identifiant ;
+  - séance complète : série comptée, repos, reprise après rechargement, « Fait », « J'ai
+    mal » 9/10 → message d'arrêt, fin de séance ;
+  - envoi hors ligne → séance gardée, puis envoyée au retour du réseau ;
+  - historique ;
+  - reconnexion par identifiant ;
+  - côté kiné : identifiant affiché, séance et détail visibles, nouveau code créé, puis
+    changement du mot de passe avec ce code.
+- Build de production servi par PocketBase : service worker actif, manifeste présent, aucune
+  erreur.
+
+### Statut
+
+- **2026-12-10 — Phase 4 terminée, en attente de validation par Nathan** (activation et séance
+  complète depuis son téléphone, puis vérification côté kiné).
+- **2026-12-10 — Phase 4 validée par Nathan** (« c'est bon ça marche »).
+
+## Phase 5 — Suivi et sécurité
+
+### Décisions
+
+- **2026-12-10 — Alertes créées par le serveur** (`pb/pb_hooks/alerts.pb.js`), exactement selon
+  la section 7.3. Les décisions sont des fonctions pures (`pb_hooks/lib/alert-rules.js`),
+  testées avec Vitest. Le seul effet automatique est la mise en pause d'un exercice, et
+  seulement si le kiné a activé la pause automatique. Jamais de changement des séries,
+  répétitions ou charges (un test le vérifie).
+- **2026-12-10 — Moment du contrôle** : juste après l'enregistrement d'une séance (hook
+  « after create success »). La séance et ses exercices partent dans le même lot, ils sont donc
+  tous en base à ce moment-là (vérifié). Une erreur dans les alertes n'annule jamais la séance :
+  elle est seulement écrite dans le journal de PocketBase.
+- **2026-12-10 — Précisions de la règle « douleur élevée »** :
+  - une alerte par exercice douloureux (≥ seuil), avec le motif de pause « Douleur X/10 le
+    JJ/MM » ;
+  - un exercice déjà en pause n'est pas remis en pause ;
+  - si la douleur après la séance est aussi au seuil, elle est ajoutée au message ;
+  - douleur après la séance seule → une alerte sans exercice et sans pause.
+- **2026-12-10 — « Douleur en hausse »** : calculée sur les 3 dernières séances **du programme
+  actif**. Pas de nouvelle alerte de ce type tant que la précédente n'a pas été lue, pour ne pas
+  les empiler. C'est une information, sans pause.
+- **2026-12-10 — Inactivité** : contrôle chaque jour à 6 h (heure du serveur), **et à chaque
+  démarrage de PocketBase**, car un PC n'est pas forcément allumé à 6 h. Le seuil est compté
+  depuis la dernière séance, ou depuis le début du programme s'il n'y a encore aucune séance.
+  Une seule alerte tant qu'il n'y a pas de nouvelle séance. Une route réservée à l'admin
+  (`POST /api/kinesuivi/inactivity/check`) lance le contrôle à la demande ; le seed l'appelle à
+  la fin.
+- **2026-12-10 — Message au patient** (choix de Nathan : « prévenu à l'envoi ») :
+  - pendant l'exercice : « Arrête cet exercice et contacte ton kiné. … Ton kiné sera prévenu à
+    l'envoi de ta séance. » ;
+  - si le kiné a activé la pause automatique, le patient lit aussi que l'exercice sera mis en
+    pause et que c'est son kiné qui décidera quand le reprendre ;
+  - écran final : « Ton kiné a été prévenu de ta douleur. » Hors ligne : « Ton kiné sera
+    prévenu dès que ta séance partira. »
+  - le message suit la même règle que le serveur (`kineWillBeAlerted`, testé), il est donc
+    toujours vrai. On n'écrit pas « Il a été prévenu » au moment du « J'ai mal », car ce serait
+    faux tant que la séance n'est pas envoyée.
+- **2026-12-10 — Graphiques avec Chart.js** (choix de Nathan, licence MIT, version 4.6) :
+  courbe de douleur avant/après avec le seuil du kiné, et séances par semaine avec l'objectif.
+  Chart.js est chargé à la demande (morceau séparé d'environ 73 Ko compressés). Les séries se
+  distinguent par le trait et la forme des points, pas seulement par la couleur. Chaque
+  graphique a un résumé lu par les lecteurs d'écran et un tableau « Voir les données ».
+- **2026-12-10 — Deux pages imprimables** (choix de Nathan) :
+  - **fiche programme pour le patient** : exercices, dosage, consignes, seuil de douleur, et un
+    tableau pour cocher ses séances sur 4 semaines ;
+  - **rapport de suivi pour le kiné** : assiduité, courbes, alertes (lues ou non) et séances.
+
+  Les deux s'impriment ou s'enregistrent en PDF depuis le navigateur. Le bandeau « Prototype »
+  reste sur le papier. Dans l'app native, l'impression est masquée (`platform.canPrint`, la
+  webview Android n'a pas de boîte d'impression).
+
+- **2026-12-10 — Alertes lues depuis la fiche patient**, en plus du tableau de bord.
+- **2026-12-10 — À régler en phase 6** : les dates des messages (« JJ/MM ») et l'heure du
+  contrôle (6 h) suivent le fuseau horaire du serveur. Sur le VPS, il faudra lancer PocketBase
+  avec `TZ=Europe/Paris`.
+
+### Vérifications
+
+- 139 tests unitaires :
+  - règles d'alerte : seuil « ≥ », pause, hausse, inactivité, une seule alerte ;
+  - données des graphiques ;
+  - message « prévenu » ;
+  - impression via `platform.ts`.
+- 64 tests sur un vrai PocketBase :
+  - douleur au seuil → alerte et pause ;
+  - pause désactivée → alerte seule ;
+  - douleur après seule → pas de pause ;
+  - rien sous le seuil ;
+  - aucune modification du dosage ;
+  - le patient ne voit jamais les alertes ;
+  - inactivité signalée une seule fois ;
+  - la route d'inactivité est réservée à l'admin.
+- Navigateur automatisé :
+  - Léo signale 7/10 et voit les bons messages ; l'exercice apparaît « en pause » sur son
+    accueil ;
+  - Camille voit l'alerte au tableau de bord et sur la fiche, avec le motif de pause et les
+    deux graphiques dessinés, puis la marque comme lue ;
+  - fiche programme et rapport exportés en PDF (2 pages A4 chacun).
+- Le build de production passe.
+
+### Statut
+
+- **2026-12-10 — Phase 5 terminée, en attente de validation par Nathan.**
+- **2026-12-10 — Phase 5 validée par Nathan** (« c'est bon ça marche »). Consigne pour la
+  phase 6 : enchaîner les étapes sans pause et déboguer à la fin si nécessaire.
+
+## Phase 6 — Mise en ligne sur le VPS
+
+### Décisions
+
+- **2026-12-10 — Claude n'a pas accès au VPS.** Tout passe par des scripts que Nathan lance
+  lui-même depuis son PC (`scripts/vps.sh`, dans Git Bash). La règle « rien sans mon accord,
+  commande par commande » est appliquée dans les scripts : chaque action qui modifie le
+  serveur affiche sa commande exacte et attend « o » (fonction `step`). L'audit est en
+  lecture seule, et il est envoyé par SSH sans écrire de fichier sur le VPS.
+- **2026-12-10 — Installation à part, rien d'existant touché.** Utilisateur système `kineapp`,
+  dossier `/opt/kine-app`, nouveaux services `kine-app` et `kine-app-backup`. Les fichiers
+  nginx, Caddy, SSH et pare-feu ne sont jamais modifiés. En mode proxy, les blocs à ajouter
+  sont préparés dans `/opt/kine-app/proxy/` et Nathan les applique lui-même. Seule exception :
+  l'ouverture de 80/443 dans `ufw` s'il est déjà actif (mode direct), après accord.
+- **2026-12-10 — Deux modes, choisis d'après l'audit** : `direct` (PocketBase gère seul le
+  HTTPS sur 80/443, avec Let's Encrypt gratuit) ou `proxy` (un nginx/Caddy existant garde
+  80/443 et PocketBase écoute sur `127.0.0.1:PB_PORT`).
+- **2026-12-10 — Service durci** : sans droits root (seulement le droit d'ouvrir 80/443), système
+  de fichiers en lecture seule sauf `data` et `backups`, `TZ=Europe/Paris` (dates des alertes et
+  contrôle de 6 h à l'heure de Paris, point laissé ouvert en phase 5).
+- **2026-12-10 — Réglages de production dans un hook** (`production.pb.js`, actif seulement avec
+  `KINESUIVI_ENV=production`, donc jamais en local ni dans les tests). Il règle :
+  - les sauvegardes PocketBase à 3 h (7 gardées) ;
+  - la limitation des requêtes ;
+  - la confiance dans `X-Forwarded-For` en mode proxy (vraie IP pour les limites) ;
+  - les journaux gardés 7 jours ;
+  - l'URL de l'app ;
+  - l'en-tête `X-Robots-Tag: noindex` (le prototype n'est pas référencé).
+
+  Ces réglages sont dans le dépôt, donc reproductibles, et non faits à la main dans l'admin.
+
+- **2026-12-10 — Sauvegardes** : copie quotidienne vérifiée (SHA-256) à 4 h dans
+  `backups/daily` (7 gardées), copie des données avant chaque déploiement (3 gardées).
+  `vps.sh backup-test` restaure réellement la dernière copie dans un dossier temporaire et
+  recompte les enregistrements. `vps.sh pull-backup` la rapatrie sur le PC.
+- **2026-12-10 — Déploiement avec retour arrière** : chaque version a son dossier
+  (`releases/`, 5 gardées) et le lien `current` est basculé. Si l'app ne répond pas en 40 s,
+  l'ancienne version et les données d'avant sont remises en place automatiquement.
+- **2026-12-10 — CORS** : seulement le domaine et les origines des futures apps Capacitor
+  (`capacitor://localhost`, `https://localhost`, `http://localhost`).
+- **2026-12-10 — Mot de passe de démo** : `vps.sh seed` refuse `demo-kinesuivi` (écrit dans le
+  dépôt public) et tout mot de passe de moins de 12 caractères. Le mot de passe admin
+  (28 caractères aléatoires) est généré sur le VPS et affiché une seule fois.
+- **2026-12-10 — `.gitattributes`** : les `.sh` restent en fins de ligne Unix même sous
+  Windows (sinon bash échoue sur le VPS). Les scripts retirent aussi les `\r` par sécurité.
+
+### Vérifications
+
+- `shellcheck` sans avertissement sur tous les scripts.
+- Cycle complet simulé dans un conteneur Linux (systemd remplacé par un faux `systemctl`),
+  en mode proxy :
+  - installation ;
+  - premier déploiement : santé OK, `noindex` présent, heure de Paris, réglages de production
+    appliqués ;
+  - création de l'admin ;
+  - seed sur le « VPS » ;
+  - sauvegarde PocketBase, copie quotidienne en tant que `kineapp`, restauration testée
+    (79 enregistrements relus) ;
+  - déploiement d'une version avec une migration cassée → retour arrière automatique,
+    ancienne version en ligne, 13 séances intactes ;
+  - nouveau déploiement normal.
+- Bugs trouvés et corrigés pendant ce test :
+  - le mot de passe aléatoire faisait échouer `create-admin.sh` (`tr | head` + `pipefail` →
+    SIGPIPE) ;
+  - le mot de passe admin apparaissait dans la commande affichée ;
+  - `pull-backup` aurait échoué si sudo demande un mot de passe.
+- Non testable ici : le vrai HTTPS (mode direct) et la vraie configuration nginx/Caddy : ce
+  sera fait sur le VPS de Nathan.
+
+### Statut
+
+- **2026-12-10 — Phase 6 prête à être lancée par Nathan sur son VPS** (guide :
+  docs/DEPLOIEMENT.md). Validation : HTTPS valide, app installée sur le téléphone, sauvegarde
+  restaurée.
+
+### Après l'audit du vrai VPS
+
+- **2026-12-10 — Écoute limitée à l'IP publique (`PUBLIC_IP`)** : sur le VPS, Tailscale écoute
+  déjà sur le port 443 de son interface (`100.x`), pas sur l'IP publique. L'audit concluait à tort
+  « 443 occupé → mode proxy » alors qu'il n'y a ni nginx ni Caddy. Et le mode direct aurait échoué :
+  sous Linux, écouter sur `0.0.0.0:443` est refusé quand une autre adresse précise écoute déjà sur
+  443 (vérifié). Nouveau réglage facultatif `PUBLIC_IP` : en mode direct, PocketBase écoute alors
+  seulement sur `PUBLIC_IP:80/443` et garde le HTTPS automatique. L'audit le propose quand 80/443 ne
+  sont pris que sur d'autres interfaces. Le contrôle de santé et le test HTTPS interrogent cette IP.
+  Testé : bilan de l'audit avec les ports du VPS simulés, démarrage de PocketBase sur une IP
+  précise à côté d'un autre programme sur le même port, `shellcheck` propre.
+- **2026-12-10 — Archive d'installation hors du dossier archivé** : `vps.sh install` écrivait
+  `setup.tgz` dans le dossier qu'il archivait ; le `tar` de Git Bash s'arrêtait (« file changed as
+  we read it »), ce que le test sous Linux n'avait pas montré. L'archive est maintenant écrite à
+  côté, comme pour `vps.sh deploy`.
+
+### Validation
+
+- **2026-12-10 — Phase 6 terminée et validée par Nathan** sur son VPS Ikoula (Ubuntu 24.04) :
+  mode direct limité à l'IP publique, domaine fourni par l'hébergeur, à côté de programmes déjà
+  en place (non touchés). Vérifié : HTTPS valide (Let's Encrypt), connexion kiné et patient,
+  sauvegarde restaurée (« Restauration réussie », 79 enregistrements relus), app installée sur
+  Android et ouverte en plein écran.
+
+## Phase 7 — Apps Android et iOS
+
+### Décisions
+
+- **2026-12-10 — Dépendances** (accord de Nathan, toutes sous licence MIT) :
+  - `@capacitor/core`, `cli`, `android`, `ios` (version 9) ;
+  - `@capacitor/local-notifications` (rappels) et `@capacitor/splash-screen` ;
+  - `@capacitor/assets`, outil de développement qui fabrique icônes et écrans de démarrage.
+    Il installe sharp (Apache-2.0).
+- **2026-12-10 — Node 24 obligatoire** : le CLI de Capacitor 9 l'exige, et `engine-strict` est
+  actif. `engines` passe à `>=24` (Node 24 est la version LTS actuelle).
+- **2026-12-10 — Sécurité des outils** : le CLI de Capacitor utilisait une version de `tar` avec
+  des failles connues. Une `override` impose `tar` 8.1.7 (corrigée, testée avec `cap add`). Reste
+  un avertissement « modéré » sur `css-what`, utilisé seulement par `@capacitor/assets` pour lire
+  nos propres fichiers. Il n'y a pas de correctif, et rien de tout ça n'est dans l'app livrée
+  (`npm audit --omit=dev` : 0 faille).
+- **2026-12-10 — Deux builds du même code** :
+  - `npm run build` : la PWA, dans `pb/pb_public` ;
+  - `npm run build:native` : l'app, dans `web/build-native`, puis `cap sync`.
+
+  Le build natif utilise SvelteKit sans le plugin PWA : même désactivé, ce plugin générait
+  encore un service worker. Il exige une `PUBLIC_PB_URL` en HTTPS (`web/.env.native`) et
+  s'arrête sinon, plutôt que de livrer une app qui ne se connecte à rien.
+
+- **2026-12-10 — Identifiant de l'app** : `fr.kinesuivi.prototype`, nom « KinéSuivi ».
+- **2026-12-10 — Rappels de séance** (choix de Nathan : le patient choisit l'heure et les
+  jours) :
+  - menu « Rappels », visible seulement dans l'app ;
+  - réglages gardés sur le téléphone, jamais envoyés au serveur ;
+  - aucun effet sur le programme : c'est le kiné qui décide ;
+  - texte neutre sans information de santé, car il s'affiche sur l'écran verrouillé ;
+  - à chaque enregistrement, tous les rappels connus (identifiants fixes) sont annulés avant
+    d'être reprogrammés ;
+  - au démarrage, ils sont reprogrammés sans jamais redemander l'autorisation ;
+  - à la déconnexion, ils sont supprimés (le téléphone peut changer de main) ;
+  - un bouton « Tester un rappel » envoie une notification 10 s plus tard ;
+  - sur Android, un canal « Rappels de séance » et une petite icône blanche dédiée ;
+  - toucher la notification ouvre l'accueil patient.
+- **2026-12-10 — Bug évité grâce au test « Android simulé »** : un plugin Capacitor est un
+  `Proxy` qui répond à toute propriété, y compris `then`. Une promesse résolue avec lui attend
+  pour toujours : le bouton « Enregistrer » serait resté bloqué sur le téléphone. Le plugin
+  passe donc par un objet simple (`plainBackend`), et un test reproduit le piège.
+- **2026-12-10 — Bouton retour Android** : sans plugin supplémentaire (`@capacitor/app` non
+  demandé), quelques lignes dans `MainActivity.java`. Le retour revient à la page précédente et
+  ne quitte l'app que depuis la première page. Avant, il fermait l'app, même en pleine séance.
+- **2026-12-10 — Liens externes** : rien à ajouter. Capacitor ouvre déjà toute adresse d'un
+  autre site dans le navigateur du téléphone (vérifié dans son code).
+- **2026-12-10 — Animations dans l'app** : sans service worker, `viewer/file-cache.ts` garde les
+  fichiers `/api/files/…` dans le cache de la webview (cache d'abord, 80 fichiers au plus).
+  Jamais les données. L'avatar fait partie de l'app (section 12 bis).
+- **2026-12-10 — Pas de sauvegarde cloud Android** (`allowBackup=false` et règles d'extraction) :
+  la session et les séances en attente ne partent ni chez Google ni vers un autre téléphone.
+- **2026-12-10 — Bord à bord** : `SystemBars` en mode `native` (`viewport-fit=cover`).
+  L'encoche et la barre du bas sont gérées par `env(safe-area-inset-*)`, déjà en place depuis
+  la phase 0. Icônes de la barre d'état en sombre, sur le bandeau « Prototype » clair.
+- **2026-12-10 — iOS** : le projet `web/ios` est généré, mais Nathan n'a pas de Mac (il a un
+  iPad, qui ne peut pas construire d'app). Sur iPad, il utilise la PWA, qui convient à l'espace
+  kiné. Test iOS reporté.
+
+### Vérifications
+
+- 177 tests unitaires. Nouveaux tests :
+  - jours ISO → Capacitor (dimanche = 1) ;
+  - réglages abîmés → rappels désactivés ;
+  - texte sans donnée de santé ;
+  - permission refusée → rien de programmé ;
+  - remplacement complet des rappels ;
+  - déconnexion → plus aucun rappel ;
+  - piège du `Proxy` ;
+  - cache des animations : réseau une seule fois, ni erreurs ni données gardées, limite de taille.
+- 64 tests de règles d'accès ; lint, types, builds web et natif.
+- Build natif testé dans Chromium (Pixel 7) : page servie comme dans l'app, API « VPS » en
+  HTTPS redirigée vers un PocketBase local.
+  - En web : connexion, aucun service worker, pas de menu Rappels.
+  - En Android simulé (faux pont natif) :
+    - rappels lun–ven à 7 h 30 programmés (canal « rappels ») ;
+    - test programmé, réglages gardés, tout effacé à la déconnexion ;
+    - exercice 3D affiché ;
+    - animation téléchargée une fois puis gardée dans le cache de l'app.
+- **Pas fait ici** : compiler l'APK. Il faut accepter les licences du SDK Android, ce que je ne
+  fais pas à la place de Nathan. Il les accepte dans Android Studio. Le projet `android/` est
+  celui généré par Capacitor 9, avec 3 ajouts : `MainActivity`, icônes, règles de sauvegarde.
+
+### Statut
+
+- **2026-12-10 — Phase 7 terminée, en attente de validation par Nathan** (guide :
+  docs/APPS_NATIVES.md). Validation : l'app Android tourne sur son téléphone, connectée au VPS,
+  3D fluide, rappel de séance affiché.
+
+### Retours de Nathan
+
+- **2026-12-10 — `npm run android` synchronise seulement Android** : sous Windows, `cap sync`
+  (toutes plateformes) échouait sur la partie iOS. Elle crée des liens symboliques, refusés sans
+  droits administrateur (`EPERM`). Or iOS ne se construit que sur un Mac. Désormais :
+  - `build:native` ne fait que le build ;
+  - `npm run android` fait `cap sync android` puis ouvre Android Studio ;
+  - `npm run ios` fait `cap sync ios` puis ouvre Xcode.
+- **2026-12-10 — Java 21 obligatoire pour construire l'app** : les modules Android de Capacitor 9
+  demandent exactement Java 21 (`jvmToolchain(21)`). Le Java fourni avec Android Studio était
+  plus récent, et Gradle ne l'accepte pas à la place. Solution choisie : installer Temurin 21 et
+  le choisir comme « Gradle JDK ». On n'ajoute pas au projet le plugin Gradle qui télécharge Java
+  tout seul : ce serait une dépendance de plus, qui télécharge depuis Internet à chaque nouvelle
+  machine. Le guide est complété.
+
+### Validation
+
+- **2026-12-10 — L'app Android tourne sur le téléphone de Nathan** (« c'est bon l'app marche sur
+  mon téléphone »). Elle a été construite avec Android Studio sur son PC, une fois le SDK Android
+  installé, Java 21 choisi comme Gradle JDK et le téléphone connecté en débogage USB. Reste à
+  confirmer le dernier critère : un rappel de séance (bouton « Tester un rappel ») s'affiche.
+- **2026-12-10 — Phase 7 validée par Nathan** (« le rappel s'affiche et la 3D est fluide »). Tous
+  les critères sont remplis : l'app Android tourne sur son téléphone, connectée au VPS, avec une
+  3D fluide et un rappel de séance qui s'affiche. iOS n'est pas testé, faute de Mac. **Toutes les
+  phases du cahier des charges (0 à 7) sont terminées.**

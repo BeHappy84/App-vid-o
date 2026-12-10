@@ -1,0 +1,36 @@
+import { buildPatientRows } from '#lib/dashboard.ts';
+import { pb } from '#lib/pocketbase.ts';
+import type { Alert, Invitation, Patient, Program, Session } from '#lib/types.ts';
+import type { PageLoad } from './$types';
+
+export const load: PageLoad = async ({ depends }) => {
+	depends('app:dashboard');
+	const now = new Date();
+
+	// Les règles d'accès limitent déjà chaque liste aux patients de ce kiné.
+	const [patients, activePrograms, sessions, alerts, invitations] = await Promise.all([
+		pb.collection('patients').getFullList<Patient>({ sort: 'last_name,first_name' }),
+		pb.collection('programs').getFullList<Program>({ filter: 'active = true' }),
+		// Dernière séance de chaque patient + séances récentes : seuls 2 champs sont utiles.
+		pb.collection('sessions').getFullList<Session>({
+			fields: 'id,patient,performed_at',
+			sort: '-performed_at'
+		}),
+		pb.collection('alerts').getFullList<Alert>({
+			filter: 'read = false',
+			sort: '-created',
+			expand: 'patient'
+		}),
+		pb.collection('invitations').getFullList<Invitation>({
+			filter: pb.filter('used = false && expires_at > {:now}', { now })
+		})
+	]);
+
+	return {
+		alerts,
+		rows: buildPatientRows(
+			{ patients, activePrograms, sessions, unreadAlerts: alerts, invitations },
+			now
+		)
+	};
+};
