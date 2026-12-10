@@ -338,3 +338,34 @@ th {
 tbody tr:hover {
 	background: #f1f4f6;
 }
+
+/* ---------- Impression (fiche programme, rapport de suivi) ---------- */
+
+@media print {
+	@page {
+		margin: 14mm 12mm;
+	}
+
+	body {
+		background: #fff;
+		font-size: 11pt;
+	}
+
+	/* Menus, boutons et éléments d'écran : pas sur le papier. */
+	.no-print,
+	.topbar,
+	button,
+	.btn {
+		display: none !important;
+	}
+
+	.card {
+		border-color: #bbb;
+		break-inside: avoid;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+}

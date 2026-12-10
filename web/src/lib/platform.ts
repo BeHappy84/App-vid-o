@@ -38,6 +38,8 @@ export interface PlatformEnv {
 	vibrate?: (pattern: number | number[]) => boolean;
 	/** `navigator.wakeLock.request('screen')` quand le navigateur le permet. */
 	requestWakeLock?: () => Promise<{ release(): Promise<void> }>;
+	/** `window.print` (boîte d'impression / PDF du navigateur). */
+	print?: () => void;
 }
 
 export interface Platform {
@@ -57,6 +59,12 @@ export interface Platform {
 	 * l'exercice). Renvoie la fonction qui rend la main ; sans effet si non disponible.
 	 */
 	keepScreenOn(): Promise<() => void>;
+	/**
+	 * Impression (ou « Enregistrer en PDF ») possible ? Non dans l'app native : la webview
+	 * Android n'a pas de boîte d'impression (phase 7 : plugin d'impression si besoin).
+	 */
+	readonly canPrint: boolean;
+	print(): void;
 }
 
 /** Préfixe de toutes nos clés de stockage, pour ne pas se mélanger avec d'autres données. */
@@ -141,6 +149,10 @@ export function createPlatform(env: PlatformEnv = {}): Platform {
 				// ignoré : simple confort
 			}
 		},
+		canPrint: !isNative && env.print !== undefined,
+		print() {
+			if (!isNative) env.print?.();
+		},
 		async keepScreenOn() {
 			// Phase 7 : en natif, plugin de maintien de l'écran allumé si besoin.
 			try {
@@ -170,7 +182,8 @@ function readBrowserEnv(): PlatformEnv {
 		origin: window.location.origin,
 		vibrate: 'vibrate' in navigator ? (p) => navigator.vibrate(p) : undefined,
 		requestWakeLock:
-			'wakeLock' in navigator ? () => navigator.wakeLock.request('screen') : undefined
+			'wakeLock' in navigator ? () => navigator.wakeLock.request('screen') : undefined,
+		print: () => window.print()
 	};
 }
 

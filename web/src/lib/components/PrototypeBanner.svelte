@@ -9,6 +9,7 @@
 <style>
 	.banner {
 		position: sticky;
+		print-color-adjust: exact;
 		top: 0;
 		z-index: 100;
 		padding: calc(0.4rem + var(--safe-top)) calc(1rem + var(--safe-right)) 0.4rem
@@ -18,5 +19,13 @@
 		border-bottom: 1px solid #e8d49a;
 		text-align: center;
 		font-size: 0.95rem;
+	}
+
+	/* Imprimé aussi : chaque page papier rappelle que les données sont fictives. */
+	@media print {
+		.banner {
+			position: static;
+			border: 1px solid #c98a00;
+		}
 	}
 </style>

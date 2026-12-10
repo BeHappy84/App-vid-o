@@ -134,4 +134,20 @@ describe('vibration et écran allumé', () => {
 		const release = await p.keepScreenOn();
 		expect(() => release()).not.toThrow();
 	});
+
+	it('impression : dans le navigateur oui, dans l’app native non', () => {
+		let printed = 0;
+		const print = () => void printed++;
+		const web = createPlatform({ print });
+		expect(web.canPrint).toBe(true);
+		web.print();
+		expect(printed).toBe(1);
+		const native = createPlatform({
+			print,
+			capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' }
+		});
+		expect(native.canPrint).toBe(false);
+		native.print();
+		expect(printed).toBe(1);
+	});
 });
