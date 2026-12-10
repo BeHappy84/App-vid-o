@@ -109,7 +109,7 @@
 									rel="noopener noreferrer"
 									onclick={(e) => openSource(e, source.url ?? '')}
 								>
-									Ouvrir la source<span class="sr-only"> (nouvelle fenêtre)</span>
+									Ouvrir la source<span class="sr-only"> {i + 1} (nouvelle fenêtre)</span>
 								</a>
 							{/if}
 						</li>
