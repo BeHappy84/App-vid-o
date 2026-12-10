@@ -8,9 +8,18 @@
  */
 import PocketBase from 'pocketbase';
 import { PUBLIC_PB_URL } from '$app/env/public';
+import { platform } from './platform.ts';
+import { resolvePbUrl } from './pb-url.ts';
 
-/** Vide = même origine que la page (PocketBase sert l'interface depuis pb_public). */
-export const pbUrl: string = PUBLIC_PB_URL || '/';
+/**
+ * Vide = même origine que la page (PocketBase sert l'interface depuis pb_public).
+ * Test sur téléphone en Wi-Fi : voir `resolvePbUrl`.
+ */
+export const pbUrl: string = resolvePbUrl(
+	PUBLIC_PB_URL,
+	window.location.hostname,
+	platform.isNative
+);
 
 export const pb = new PocketBase(pbUrl);
 

@@ -16,7 +16,7 @@
 
 	onMount(async () => {
 		// Déjà connecté : on file directement dans son espace.
-		if (auth.user) return goto(homeFor(auth.user.role), { replaceState: true });
+		if (auth.user) return goto(homeFor(auth.user.role), { replace: true });
 		server = await checkServer();
 	});
 
@@ -27,7 +27,7 @@
 		try {
 			const user = await auth.login(email.trim(), password);
 			const target = safeRedirect(page.url.searchParams.get('redirect'));
-			await goto(target ?? homeFor(user.role), { replaceState: true });
+			await goto(target ?? homeFor(user.role), { replace: true });
 		} catch (err) {
 			error =
 				err instanceof ClientResponseError && err.status === 400
