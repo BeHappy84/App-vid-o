@@ -1,0 +1,379 @@
+<script lang="ts">
+	import { goto, invalidate } from '$app/navigation';
+	import {
+		exerciseAdherence,
+		overallAdherence,
+		weeklyAdherence,
+		formatPercent
+	} from '#lib/adherence.ts';
+	import AdherenceBadge from '#lib/components/AdherenceBadge.svelte';
+	import Badge from '#lib/components/Badge.svelte';
+	import FormNotice from '#lib/components/FormNotice.svelte';
+	import InvitationPanel from '#lib/components/InvitationPanel.svelte';
+	import NotesPanel from '#lib/components/NotesPanel.svelte';
+	import { formatDateTime, formatDay, parsePbDate } from '#lib/dates.ts';
+	import { toFormError } from '#lib/errors.ts';
+	import {
+		ALERT_TYPE_LABELS,
+		FEELING_LABELS,
+		ITEM_STATUS_LABELS,
+		SIDE_LABELS
+	} from '#lib/labels.ts';
+	import { pb } from '#lib/pocketbase.ts';
+	import { formatDosage, formatRest } from '#lib/program-items.ts';
+	import type { ProgramItem } from '#lib/types.ts';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+	let error = $state<string | null>(null);
+
+	const patient = $derived(data.patient);
+	const program = $derived(data.activeProgram);
+	const fullName = $derived(`${patient.first_name} ${patient.last_name}`);
+
+	// ---------- Assiduité (sur les séances du programme actif) ----------
+	const now = new Date();
+	const programSessions = $derived(
+		program ? data.sessions.filter((s) => s.program === program.id) : []
+	);
+	const programDates = $derived(
+		programSessions.map((s) => parsePbDate(s.performed_at)).filter((d): d is Date => d !== null)
+	);
+	const weekly = $derived(
+		program ? weeklyAdherence(programDates, program.sessions_per_week, now) : null
+	);
+	const overall = $derived.by(() => {
+		const start = program ? parsePbDate(program.start_date) : null;
+		return program && start
+			? overallAdherence(programDates, program.sessions_per_week, start, now)
+			: null;
+	});
+	function itemAdherence(item: ProgramItem): number | null {
+		const ids = new Set(programSessions.map((s) => s.id));
+		const done = data.sessionItems.filter(
+			(si) => si.program_item === item.id && si.done && ids.has(si.session)
+		).length;
+		return exerciseAdherence(done, programSessions.length);
+	}
+
+	// ---------- Historique des séances ----------
+	function sessionSummary(sessionId: string): string {
+		const items = data.sessionItems.filter((si) => si.session === sessionId);
+		if (items.length === 0) return '—';
+		return `${items.filter((i) => i.done).length} / ${items.length}`;
+	}
+
+	// ---------- Actions ----------
+	async function run(action: () => Promise<unknown>) {
+		error = null;
+		try {
+			await action();
+			await invalidate('app:patient');
+		} catch (err) {
+			error = toFormError(err).message;
+		}
+	}
+
+	function resume(item: ProgramItem) {
+		const title = item.expand?.exercise?.title ?? 'cet exercice';
+		const reason = item.pause_reason ? `\nMotif de la pause : ${item.pause_reason}` : '';
+		if (!confirm(`Remettre en route « ${title} » ?${reason}`)) return;
+		run(() =>
+			pb.collection('program_items').update(item.id, { status: 'actif', pause_reason: '' })
+		);
+	}
+
+	async function deletePatient() {
+		if (
+			!confirm(
+				`Supprimer définitivement ${fullName} ?\nSon programme, ses séances, ses notes et ses invitations seront aussi supprimés.`
+			)
+		)
+			return;
+		error = null;
+		try {
+			await pb.collection('patients').delete(patient.id);
+			await goto('/kine');
+		} catch (err) {
+			error = toFormError(err).message;
+		}
+	}
+</script>
+
+<svelte:head><title>{fullName} — KinéSuivi</title></svelte:head>
+
+<p class="small"><a href="/kine">← Tableau de bord</a></p>
+
+<div class="page-header">
+	<h1>{fullName}</h1>
+	<a class="btn btn-secondary btn-small" href="/kine/patients/{patient.id}/edit">Modifier</a>
+	<button class="btn btn-danger btn-small" type="button" onclick={deletePatient}>Supprimer</button>
+</div>
+
+<p class="muted">
+	{patient.reason || 'Motif non renseigné'}
+	{#if patient.birth_year}· né(e) en {patient.birth_year}{/if}
+</p>
+
+<FormNotice message={error} />
+
+{#if data.alerts.length > 0}
+	<section class="notice notice-error stack" aria-label="Alertes non lues">
+		{#each data.alerts as alert (alert.id)}
+			<p>
+				<strong><span aria-hidden="true">⚠️</span> {ALERT_TYPE_LABELS[alert.type]}</strong> —
+				{alert.message} <span class="small">({formatDateTime(alert.created)})</span>
+			</p>
+		{/each}
+		<p class="small">Tu peux les marquer comme lues depuis le tableau de bord.</p>
+	</section>
+{/if}
+
+<div class="layout">
+	<div class="main stack">
+		<!-- Programme actif -->
+		<section class="card" aria-labelledby="program-title">
+			<header class="row">
+				<h2 id="program-title">Programme actif</h2>
+				<span class="spacer"></span>
+				{#if program}
+					<a class="btn btn-small" href="/kine/programs/{program.id}">Modifier le programme</a>
+				{:else}
+					<a class="btn btn-small" href="/kine/programs/new?patient={patient.id}">
+						Créer un programme
+					</a>
+				{/if}
+			</header>
+
+			{#if !program}
+				<p class="empty">Aucun programme actif.</p>
+			{:else}
+				<p>
+					<strong>{program.title}</strong>{#if program.goal}
+						— {program.goal}{/if}
+				</p>
+				<p class="muted small">
+					Depuis le {formatDay(program.start_date)}
+					{#if program.end_date}jusqu'au {formatDay(program.end_date)}{/if}
+					· {program.sessions_per_week} séance(s) / semaine · seuil de douleur {program.pain_threshold}/10
+					· pause automatique {program.auto_pause_on_pain ? 'activée' : 'désactivée'}
+					· alerte après {program.inactivity_days_alert} jours sans séance
+				</p>
+
+				{#if data.items.length === 0}
+					<p class="empty">Aucun exercice dans ce programme.</p>
+				{:else}
+					<ol class="items">
+						{#each data.items as item (item.id)}
+							<li class:paused={item.status !== 'actif'}>
+								<div class="item-main">
+									<strong>{item.expand?.exercise?.title ?? 'Exercice supprimé'}</strong>
+									<div class="small">
+										{formatDosage(item)} · {formatRest(item.rest_seconds)} · {SIDE_LABELS[
+											item.side
+										]}
+										{#if item.load}· charge : {item.load}{/if}
+									</div>
+									{#if item.custom_instructions}
+										<div class="muted small">Consigne : {item.custom_instructions}</div>
+									{/if}
+									{#if item.status === 'en_pause' && item.pause_reason}
+										<div class="small">
+											<strong>Motif de la pause :</strong>
+											{item.pause_reason}
+										</div>
+									{/if}
+								</div>
+								<div class="item-side">
+									<Badge
+										tone={item.status === 'actif'
+											? 'ok'
+											: item.status === 'en_pause'
+												? 'warn'
+												: 'neutral'}
+									>
+										{ITEM_STATUS_LABELS[item.status]}
+									</Badge>
+									{#if item.status === 'en_pause'}
+										<button
+											class="btn btn-secondary btn-small"
+											type="button"
+											onclick={() => resume(item)}
+										>
+											Remettre en route
+										</button>
+									{/if}
+								</div>
+							</li>
+						{/each}
+					</ol>
+				{/if}
+			{/if}
+
+			{#if data.programs.length > (program ? 1 : 0)}
+				<details>
+					<summary>Programmes précédents ({data.programs.length - (program ? 1 : 0)})</summary>
+					<ul>
+						{#each data.programs.filter((p) => !p.active) as p (p.id)}
+							<li>
+								<a href="/kine/programs/{p.id}">{p.title}</a>
+								<span class="muted small">(depuis le {formatDay(p.start_date)})</span>
+							</li>
+						{/each}
+					</ul>
+				</details>
+			{/if}
+		</section>
+
+		<!-- Assiduité -->
+		{#if program}
+			<section class="card" aria-labelledby="adherence-title">
+				<h2 id="adherence-title">Assiduité</h2>
+				<div class="row">
+					<span>7 derniers jours :</span>
+					<AdherenceBadge ratio={weekly} label="Assiduité sur 7 jours" />
+					<span class="spacer"></span>
+					<span>Depuis le début :</span>
+					<AdherenceBadge ratio={overall} label="Assiduité depuis le début" />
+				</div>
+				{#if data.items.length > 0 && programSessions.length > 0}
+					<div class="table-wrap">
+						<table>
+							<caption class="sr-only">Assiduité par exercice</caption>
+							<thead><tr><th scope="col">Exercice</th><th scope="col">Fait</th></tr></thead>
+							<tbody>
+								{#each data.items as item (item.id)}
+									<tr>
+										<td>{item.expand?.exercise?.title ?? '—'}</td>
+										<td>{formatPercent(itemAdherence(item))}</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				{/if}
+				<p class="muted small">La courbe de douleur arrive avec le suivi détaillé (phase 5).</p>
+			</section>
+		{/if}
+
+		<!-- Historique -->
+		<section class="card" aria-labelledby="history-title">
+			<h2 id="history-title">Historique des séances ({data.sessions.length})</h2>
+			{#if data.sessions.length === 0}
+				<p class="empty">Aucune séance enregistrée.</p>
+			{:else}
+				<div class="table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th scope="col">Date</th>
+								<th scope="col">Douleur avant → après</th>
+								<th scope="col">Ressenti</th>
+								<th scope="col">Exercices faits</th>
+								<th scope="col">Commentaire</th>
+							</tr>
+						</thead>
+						<tbody>
+							{#each data.sessions as s (s.id)}
+								<tr>
+									<td>{formatDateTime(s.performed_at)}</td>
+									<td>
+										{s.pain_before}/10 → <strong>{s.pain_after}/10</strong>
+										{#if program && s.pain_after >= program.pain_threshold}
+											<Badge tone="danger">≥ seuil</Badge>
+										{/if}
+									</td>
+									<td>{s.feeling ? FEELING_LABELS[s.feeling] : '—'}</td>
+									<td>{sessionSummary(s.id)}</td>
+									<td class="small">{s.comment || '—'}</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+			{/if}
+		</section>
+	</div>
+
+	<aside class="side stack">
+		<InvitationPanel
+			{patient}
+			invitations={data.invitations}
+			onchange={() => invalidate('app:patient')}
+		/>
+		<NotesPanel {patient} notes={data.notes} onchange={() => invalidate('app:patient')} />
+	</aside>
+</div>
+
+<style>
+	.layout {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+		gap: 1.5rem;
+		align-items: start;
+		margin-top: 1rem;
+	}
+
+	@media (max-width: 900px) {
+		.layout {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	h2 {
+		margin: 0 0 0.75rem;
+	}
+
+	header h2 {
+		margin: 0;
+	}
+
+	.items {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		counter-reset: item;
+	}
+
+	.items li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1rem;
+		padding: 0.75rem 0;
+		border-top: 1px solid var(--color-border);
+		counter-increment: item;
+	}
+
+	.items li::before {
+		content: counter(item) '.';
+		font-weight: 700;
+		color: var(--color-text-muted);
+	}
+
+	.items li.paused {
+		background: #fffaf0;
+	}
+
+	.item-main {
+		flex: 1;
+		min-width: 14rem;
+	}
+
+	.item-side {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 0.5rem;
+	}
+
+	details {
+		margin-top: 1rem;
+	}
+
+	summary {
+		cursor: pointer;
+		min-height: 40px;
+		display: flex;
+		align-items: center;
+	}
+</style>

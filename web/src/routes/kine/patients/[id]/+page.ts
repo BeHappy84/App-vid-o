@@ -1,0 +1,60 @@
+import { pb } from '#lib/pocketbase.ts';
+import type {
+	Alert,
+	Invitation,
+	Patient,
+	PatientNote,
+	Program,
+	ProgramItem,
+	Session,
+	SessionItem
+} from '#lib/types.ts';
+import type { PageLoad } from './$types';
+
+export const load: PageLoad = async ({ params, depends }) => {
+	depends('app:patient');
+	const id = params.id;
+	const byPatient = pb.filter('patient = {:id}', { id });
+
+	const [patient, programs, sessions, sessionItems, notes, invitations, alerts] = await Promise.all(
+		[
+			pb.collection('patients').getOne<Patient>(id),
+			pb
+				.collection('programs')
+				.getFullList<Program>({ filter: byPatient, sort: '-active,-start_date' }),
+			pb.collection('sessions').getFullList<Session>({ filter: byPatient, sort: '-performed_at' }),
+			pb.collection('session_items').getFullList<SessionItem>({
+				filter: pb.filter('session.patient = {:id}', { id })
+			}),
+			pb
+				.collection('patient_notes')
+				.getFullList<PatientNote>({ filter: byPatient, sort: '-created' }),
+			pb.collection('invitations').getFullList<Invitation>({ filter: byPatient, sort: '-created' }),
+			pb.collection('alerts').getFullList<Alert>({
+				filter: pb.filter('patient = {:id} && read = false', { id }),
+				sort: '-created'
+			})
+		]
+	);
+
+	const activeProgram = programs.find((p) => p.active) ?? null;
+	const items = activeProgram
+		? await pb.collection('program_items').getFullList<ProgramItem>({
+				filter: pb.filter('program = {:p}', { p: activeProgram.id }),
+				sort: 'order',
+				expand: 'exercise'
+			})
+		: [];
+
+	return {
+		patient,
+		programs,
+		activeProgram,
+		items,
+		sessions,
+		sessionItems,
+		notes,
+		invitations,
+		alerts
+	};
+};
