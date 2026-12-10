@@ -1,0 +1,65 @@
+# CLAUDE.md — KinéSuivi
+
+PWA de suivi de rééducation (espace kiné + espace patient) avec exercices animés en 3D,
+prête à devenir une app Android/iOS via Capacitor. Prototype étudiant (Nathan, étudiant en kiné).
+
+**Référence complète : [docs/CAHIER_DES_CHARGES.md](docs/CAHIER_DES_CHARGES.md)** — en cas de doute, il fait foi.
+Décisions prises en cours de route : [docs/JOURNAL.md](docs/JOURNAL.md) (date, décision, raison).
+
+## Stack (tout gratuit / open source)
+- `web/` : SvelteKit + TypeScript, `adapter-static` (SPA, `fallback: 'index.html'`, aucun SSR), Vite
+- PWA : `@vite-pwa/sveltekit` — natif plus tard : Capacitor (phase 7)
+- 3D : Three.js (GLTFLoader, AnimationMixer, OrbitControls) — un avatar unique + clips `.glb` sans maillage
+- Backend : PocketBase (version épinglée dans `pb/VERSION`), SDK JS `pocketbase`
+  - schéma = migrations JS dans `pb/pb_migrations/` (jamais seulement à la main dans l'admin)
+  - logique serveur (alertes, invitations) dans `pb/pb_hooks/`
+  - en prod, PocketBase sert le build depuis `pb/pb_public/` (un seul processus)
+- Tests : Vitest — Graphiques : Chart.js ou SVG fait main — 3D : Blender
+
+## Règles non négociables
+1. **Budget 0 €** : aucune API payante, aucun service demandant une carte bancaire.
+   **Demander à Nathan avant toute nouvelle dépendance** (en donnant sa licence).
+2. **Données fictives uniquement** (VPS non certifié HDS). Bandeau « Prototype — données fictives uniquement » sur toutes les pages.
+3. **Le kiné décide** : l'app ne diagnostique pas, ne recommande pas, ne modifie jamais un programme
+   d'elle-même. Elle affiche, enregistre, alerte selon des seuils fixés par le kiné. Doute → ne pas coder, noter dans JOURNAL.md.
+4. **Prêt pour Capacitor dès le départ** : build 100 % statique, `PUBLIC_PB_URL` configurable,
+   tout ce qui dépend de la plateforme passe par `web/src/lib/platform.ts`, `env(safe-area-inset-*)`,
+   pas de service worker en natif, liens externes ouverts dans le navigateur du téléphone.
+5. **Sécurité** : un patient ne voit que ses données, un kiné que ses patients (règles testées).
+   Secrets dans `.env` (jamais commité), fournir `.env.example`.
+6. **VPS** : ne rien toucher avant la phase 6 ; ensuite audit en lecture seule, puis rien sans accord
+   explicite, commande par commande. Ne jamais toucher aux services existants.
+
+## Façon de travailler
+- Parler **en français** à Nathan ; expliquer en détail quand il demande.
+- **Une phase à la fois** (section 13). Fin de phase : récap, comment tester, mise à jour de
+  `docs/JOURNAL.md`, commit, puis **stop** et attendre le feu vert.
+- Max 5 questions bloquantes avant d'écrire le code d'une phase.
+- Code en anglais (variables, fonctions, champs) ; textes d'interface et commentaires en français.
+- TypeScript strict, code bien découpé, parties complexes commentées. La solution la plus robuste, pas la plus simple.
+- Tester la logique métier (assiduité, alertes, règles d'accès) avec Vitest.
+- Vérifier que chaque fonctionnalité marche aussi en app native, pas seulement dans le navigateur.
+- Petits commits clairs. Mettre à jour ce fichier quand une règle change.
+- UI : patient = mobile d'abord, boutons ≥ 48 px, contraste élevé, tutoiement ;
+  kiné = tablette/ordinateur ; jamais d'info portée uniquement par la couleur.
+
+## Commandes utiles
+<!-- Complétées en phase 0, à garder à jour -->
+```bash
+# Télécharger PocketBase (version de pb/VERSION)
+./scripts/get-pocketbase.sh          # Windows : scripts\get-pocketbase.ps1
+# Lancer le backend (admin : http://127.0.0.1:8090/_/)
+cd pb && ./pocketbase serve
+# Lancer l'interface (http://localhost:5173)
+cd web && npm install && npm run dev
+# Vérifs
+cd web && npm run check && npm run test
+# Build statique copié dans pb/pb_public
+cd web && npm run build
+```
+
+## Phases (détail : section 13 du cahier des charges)
+0 Installation · 1 Base & règles d'accès · 2 Espace kiné · 3 Lecteur 3D & outillage ·
+4 Espace patient · 5 Suivi & alertes · 6 Mise en ligne VPS · 7 Apps Android/iOS
+
+Phase en cours : **0 — Installation** (voir JOURNAL.md pour l'état réel).
