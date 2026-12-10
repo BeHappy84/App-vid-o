@@ -25,6 +25,18 @@ describe('accessoires des clips', () => {
 		expect(readPropData(node)).toEqual({ kind: 'towel', height: undefined, attach: undefined });
 	});
 
+	it('un simple nœud nommé prop_<type> suffit (Empty Blender)', () => {
+		const node = new THREE.Object3D();
+		node.name = 'prop_chair.001';
+		expect(readPropData(node)).toEqual({ kind: 'chair' });
+		node.name = 'prop_mat';
+		expect(readPropData(node)).toEqual({ kind: 'mat' });
+		node.name = 'prop_fusee';
+		expect(readPropData(node)).toBeNull();
+		node.name = 'chair';
+		expect(readPropData(node)).toBeNull();
+	});
+
 	it('chaise : l’assise est à la hauteur demandée (bornée)', () => {
 		const chair = createPropMesh({ kind: 'chair', height: 0.42 }, mats);
 		const top = new THREE.Box3().setFromObject(chair);

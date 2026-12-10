@@ -31,10 +31,17 @@ export function propNode(spec: PropSpec): THREE.Object3D {
 	return node;
 }
 
-/** Lit les réglages d'un nœud chargé (null si ce n'est pas un accessoire connu). */
+/**
+ * Lit les réglages d'un nœud chargé (null si ce n'est pas un accessoire connu).
+ * Un simple « Empty » Blender nommé `prop_chair` (ou `prop_chair.001`) suffit : sans réglages,
+ * les valeurs par défaut s'appliquent (chaise de 45 cm…).
+ */
 export function readPropData(node: THREE.Object3D): PropData | null {
 	const raw = (node.userData as { kinesuivi_prop?: unknown }).kinesuivi_prop;
-	if (!raw || typeof raw !== 'object') return null;
+	if (!raw || typeof raw !== 'object') {
+		const fromName = /^prop_([a-z]+)(?:[._]\d+)?$/.exec(node.name)?.[1];
+		return PROP_KINDS.includes(fromName as PropKind) ? { kind: fromName as PropKind } : null;
+	}
 	const data = raw as Record<string, unknown>;
 	if (!PROP_KINDS.includes(data.kind as PropKind)) return null;
 	const height =

@@ -41,16 +41,30 @@ function createClient(baseUrl) {
 	const base = baseUrl.replace(/\/+$/, '');
 	let token = '';
 
+	/**
+	 * fetch avec nouvelle tentative si le serveur limite le débit (429) : en production
+	 * (`production.pb.js`), les limites de PocketBase sont actives et le seed enchaîne
+	 * beaucoup de requêtes (fiches, animations, vignettes).
+	 * @param {string} url @param {() => RequestInit} init
+	 */
+	async function fetchWithRetry(url, init) {
+		for (let attempt = 0; ; attempt++) {
+			const res = await fetch(url, init());
+			if (res.status !== 429 || attempt >= 5) return res;
+			await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** attempt));
+		}
+	}
+
 	/** @param {string} method @param {string} path @param {unknown} [body] */
 	async function request(method, path, body) {
-		const res = await fetch(base + path, {
+		const res = await fetchWithRetry(base + path, () => ({
 			method,
 			headers: {
 				'content-type': 'application/json',
 				...(token ? { authorization: token } : {})
 			},
 			body: body === undefined ? undefined : JSON.stringify(body)
-		});
+		}));
 		const data = await res.json().catch(() => null);
 		if (!res.ok) {
 			throw new PbError(
@@ -69,13 +83,17 @@ function createClient(baseUrl) {
 		 * @param {string} filename @param {Uint8Array<ArrayBuffer>} bytes @param {string} type
 		 */
 		async uploadFile(collection, id, field, filename, bytes, type) {
-			const form = new FormData();
-			form.append(field, new Blob([bytes], { type }), filename);
-			const res = await fetch(`${base}/api/collections/${collection}/records/${id}`, {
-				method: 'PATCH',
-				headers: token ? { authorization: token } : {},
-				body: form
-			});
+			const res = await fetchWithRetry(
+				`${base}/api/collections/${collection}/records/${id}`,
+				() => {
+					// Corps reconstruit à chaque tentative (un FormData déjà envoyé n'est pas réutilisé).
+					const form = new FormData();
+					form.append(field, new Blob([bytes], { type }), filename);
+					/** @type {Record<string, string>} */
+					const headers = token ? { authorization: token } : {};
+					return { method: 'PATCH', headers, body: form };
+				}
+			);
 			if (!res.ok) {
 				const data = await res.json().catch(() => null);
 				throw new PbError(
