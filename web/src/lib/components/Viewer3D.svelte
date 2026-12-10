@@ -225,10 +225,11 @@
 		</div>
 		<p class="muted small hint">
 			Fais glisser sur l'image pour tourner autour du mannequin.
-			{#if showMirror && mirrored}<strong>Miroir activé : gauche et droite sont inversées.</strong
-				>{/if}
-			{#if showAvatarNote && result.avatar === 'mannequin'}Mannequin provisoire, en attendant l'avatar
-				définitif.{/if}
+			{#if showMirror && mirrored}<strong>
+					Miroir activé : gauche et droite sont inversées.
+				</strong>{/if}
+			{#if showAvatarNote && result.avatar === 'mannequin'}Mannequin provisoire, en attendant
+				l'avatar définitif.{/if}
 		</p>
 	{/if}
 </div>

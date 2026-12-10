@@ -22,10 +22,7 @@ export interface DraftItem {
 	stoppedForPain: boolean;
 }
 
-export type Step =
-	| { kind: 'pain_before' }
-	| { kind: 'exercise'; index: number }
-	| { kind: 'end' };
+export type Step = { kind: 'pain_before' } | { kind: 'exercise'; index: number } | { kind: 'end' };
 
 export interface SessionDraft {
 	/** Format de version du brouillon : un ancien brouillon incompatible est ignoré. */

@@ -27,13 +27,14 @@ export async function activate(input: {
 	password: string;
 	passwordConfirm: string;
 }): Promise<User> {
-	const res = await pb.send<{ token: string; record: User }>(
-		'/api/kinesuivi/invitation/activate',
-		{
-			method: 'POST',
-			body: { ...input, code: normalizeCode(input.code), username: input.username.trim().toLowerCase() }
+	const res = await pb.send<{ token: string; record: User }>('/api/kinesuivi/invitation/activate', {
+		method: 'POST',
+		body: {
+			...input,
+			code: normalizeCode(input.code),
+			username: input.username.trim().toLowerCase()
 		}
-	);
+	});
 	pb.authStore.save(res.token, res.record);
 	return res.record;
 }

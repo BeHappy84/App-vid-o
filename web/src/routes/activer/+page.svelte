@@ -94,7 +94,9 @@
 	{:else if !info}
 		<h1>Activer mon compte</h1>
 		<form class="card stack" onsubmit={submitCode} novalidate>
-			<p>Entre le code que ton kiné t'a donné (8 caractères, par exemple <code>ABCD EFGH</code>).</p>
+			<p>
+				Entre le code que ton kiné t'a donné (8 caractères, par exemple <code>ABCD EFGH</code>).
+			</p>
 			<FormNotice message={error} />
 			<div>
 				<label for="code">Code d'invitation</label>
@@ -124,8 +126,8 @@
 			<FormNotice message={error} />
 			{#if info.hasAccount}
 				<p>
-					Tu as déjà un compte. Ton identifiant : <strong>{info.username}</strong>. Choisis un nouveau
-					mot de passe.
+					Tu as déjà un compte. Ton identifiant : <strong>{info.username}</strong>. Choisis un
+					nouveau mot de passe.
 				</p>
 			{:else}
 				<p>Choisis ton identifiant et ton mot de passe. Tu en auras besoin pour te reconnecter.</p>
@@ -143,8 +145,9 @@
 						aria-describedby="username-help username-error"
 					/>
 					<p id="username-help" class="muted small">
-						Lettres sans accent, chiffres, point ou tiret. Exemple : {suggestUsername(info.firstName) ||
-							'prenom'}.
+						Lettres sans accent, chiffres, point ou tiret. Exemple : {suggestUsername(
+							info.firstName
+						) || 'prenom'}.
 					</p>
 					<FieldError id="username-error" message={fields.username ?? usernameHint} />
 				</div>
