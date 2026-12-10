@@ -20,7 +20,10 @@
 
 <div class="page-header">
 	<h1>Bibliothèque d'exercices</h1>
-	<a class="btn" href="/kine/library/new">+ Nouvel exercice</a>
+	<div class="row">
+		<a class="btn btn-secondary" href="/kine/library/test-3d">Tester le lecteur 3D</a>
+		<a class="btn" href="/kine/library/new">+ Nouvel exercice</a>
+	</div>
 </div>
 
 <section class="card">

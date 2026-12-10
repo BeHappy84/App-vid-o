@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Badge from '#lib/components/Badge.svelte';
 	import ExerciseThumb from '#lib/components/ExerciseThumb.svelte';
+	import Viewer3D from '#lib/components/Viewer3D.svelte';
 	import {
 		BODY_AREA_LABELS,
 		EQUIPMENT_LABELS,
@@ -47,6 +48,18 @@
 
 <div class="layout">
 	<div class="stack">
+		<section class="card stack">
+			<h2>Animation 3D</h2>
+			<Viewer3D clipUrl={animationUrl} label={ex.title} showDiagnostics />
+			{#if animationUrl}
+				<p class="small"><a href={animationUrl} download>Télécharger le fichier .glb</a></p>
+			{:else}
+				<p class="muted small">
+					Aucun fichier envoyé. Fichier attendu : <code>{ex.slug}.glb</code> (voir le guide docs/PIPELINE_3D.md).
+				</p>
+			{/if}
+		</section>
+
 		<section class="card">
 			<h2>Déroulé</h2>
 			{#if ex.start_position}
@@ -99,16 +112,6 @@
 						</a>{:else}—{/if}
 				</dd>
 			</dl>
-		</section>
-
-		<section class="card">
-			<h2>Animation 3D</h2>
-			{#if animationUrl}
-				<p><a href={animationUrl} download>Télécharger le fichier .glb</a></p>
-			{:else}
-				<p class="muted">Aucun fichier envoyé.</p>
-			{/if}
-			<p class="muted small">L'aperçu 3D arrive avec le lecteur (phase 3).</p>
 		</section>
 	</aside>
 </div>

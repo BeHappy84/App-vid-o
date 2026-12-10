@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+	import Viewer3D from '#lib/components/Viewer3D.svelte';
 	import FieldError from './FieldError.svelte';
 	import FormNotice from './FormNotice.svelte';
 	import ExerciseThumb from './ExerciseThumb.svelte';
@@ -63,6 +64,19 @@
 	let removeAnimation = $state(false);
 	let thumbnailFile = $state<File | null>(null);
 	let removeThumbnail = $state(false);
+
+	// Aperçu 3D du fichier choisi, AVANT l'envoi : le kiné voit tout de suite si le clip
+	// est lisible et utilise le bon squelette.
+	let previewUrl = $state<string | null>(null);
+	$effect(() => {
+		if (!animationFile) {
+			previewUrl = null;
+			return;
+		}
+		const url = URL.createObjectURL(animationFile);
+		previewUrl = url;
+		return () => URL.revokeObjectURL(url);
+	});
 
 	let busy = $state(false);
 	let error = $state<FormError | null>(null);
@@ -313,6 +327,12 @@
 				{/if}
 			</div>
 		</div>
+		{#if previewUrl}
+			<div class="stack preview">
+				<h3>Aperçu de l'animation choisie</h3>
+				<Viewer3D clipUrl={previewUrl} label={title || 'Nouvel exercice'} showDiagnostics />
+			</div>
+		{/if}
 	</section>
 
 	<section class="card stack">
@@ -349,6 +369,10 @@
 </form>
 
 <style>
+	.preview {
+		max-width: 30rem;
+	}
+
 	h2 {
 		margin: 0;
 	}
