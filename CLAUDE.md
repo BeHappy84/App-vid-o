@@ -57,6 +57,8 @@ Nathan est sous **Windows** (PowerShell) ; les équivalents Linux/Mac sont dans 
 cd pb && ./pocketbase serve
 # Interface (http://localhost:5173)
 cd web && npm ci && npm run dev      # téléphone en Wi-Fi : npm run dev:lan
+# App Android (web/.env.native rempli) : build + ouverture d'Android Studio
+cd web && npm run android
 # Vérifs (test:rules lance un PocketBase jetable : binaire requis)
 cd web && npm run check && npm test && npm run test:rules && npm run lint
 # Données de démo fictives (PocketBase lancé, .env racine rempli)
@@ -83,6 +85,13 @@ toute action passe par `step` = accord de Nathan, rien d'existant modifié). Ins
 `/opt/kine-app` (utilisateur `kineapp`, service `kine-app`, `TZ=Europe/Paris`). Réglages de prod
 (sauvegardes, limites, proxy de confiance, noindex) : `pb_hooks/production.pb.js`, actif seulement
 avec `KINESUIVI_ENV=production`.
+Apps natives (guide : docs/APPS_NATIVES.md) : Capacitor 9 (Node ≥ 24), `web/capacitor.config.ts`,
+appId `fr.kinesuivi.prototype`. Build natif = `vite build --mode native` → `web/build-native`
+(SvelteKit seul, sans plugin PWA ; `PUBLIC_PB_URL` HTTPS obligatoire dans `web/.env.native`).
+Rappels de séance : logique pure `reminders.ts`, orchestration `reminder-sync.ts`, plugin via
+`platform.ts`. Piège : ne JAMAIS résoudre une promesse avec un plugin Capacitor (Proxy qui répond
+à `then`) → passer par `plainBackend()`. Bouton retour Android : `MainActivity.java`.
+Animations en natif : cache-first dans `viewer/file-cache.ts` (le service worker le fait en PWA).
 
 ## Phases (détail : section 13 du cahier des charges)
 

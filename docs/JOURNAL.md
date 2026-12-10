@@ -497,3 +497,92 @@ Format : date — décision — raison.
   en place (non touchés). Vérifié : HTTPS valide (Let's Encrypt), connexion kiné et patient,
   sauvegarde restaurée (« Restauration réussie », 79 enregistrements relus), app installée sur
   Android et ouverte en plein écran.
+
+## Phase 7 — Apps Android et iOS
+
+### Décisions
+
+- **2026-12-10 — Dépendances** (accord de Nathan, toutes sous licence MIT) :
+  - `@capacitor/core`, `cli`, `android`, `ios` (version 9) ;
+  - `@capacitor/local-notifications` (rappels) et `@capacitor/splash-screen` ;
+  - `@capacitor/assets`, outil de développement qui fabrique icônes et écrans de démarrage.
+    Il installe sharp (Apache-2.0).
+- **2026-12-10 — Node 24 obligatoire** : le CLI de Capacitor 9 l'exige, et `engine-strict` est
+  actif. `engines` passe à `>=24` (Node 24 est la version LTS actuelle).
+- **2026-12-10 — Sécurité des outils** : le CLI de Capacitor utilisait une version de `tar` avec
+  des failles connues. Une `override` impose `tar` 8.1.7 (corrigée, testée avec `cap add`). Reste
+  un avertissement « modéré » sur `css-what`, utilisé seulement par `@capacitor/assets` pour lire
+  nos propres fichiers. Il n'y a pas de correctif, et rien de tout ça n'est dans l'app livrée
+  (`npm audit --omit=dev` : 0 faille).
+- **2026-12-10 — Deux builds du même code** :
+  - `npm run build` : la PWA, dans `pb/pb_public` ;
+  - `npm run build:native` : l'app, dans `web/build-native`, puis `cap sync`.
+
+  Le build natif utilise SvelteKit sans le plugin PWA : même désactivé, ce plugin générait
+  encore un service worker. Il exige une `PUBLIC_PB_URL` en HTTPS (`web/.env.native`) et
+  s'arrête sinon, plutôt que de livrer une app qui ne se connecte à rien.
+
+- **2026-12-10 — Identifiant de l'app** : `fr.kinesuivi.prototype`, nom « KinéSuivi ».
+- **2026-12-10 — Rappels de séance** (choix de Nathan : le patient choisit l'heure et les
+  jours) :
+  - menu « Rappels », visible seulement dans l'app ;
+  - réglages gardés sur le téléphone, jamais envoyés au serveur ;
+  - aucun effet sur le programme : c'est le kiné qui décide ;
+  - texte neutre sans information de santé, car il s'affiche sur l'écran verrouillé ;
+  - à chaque enregistrement, tous les rappels connus (identifiants fixes) sont annulés avant
+    d'être reprogrammés ;
+  - au démarrage, ils sont reprogrammés sans jamais redemander l'autorisation ;
+  - à la déconnexion, ils sont supprimés (le téléphone peut changer de main) ;
+  - un bouton « Tester un rappel » envoie une notification 10 s plus tard ;
+  - sur Android, un canal « Rappels de séance » et une petite icône blanche dédiée ;
+  - toucher la notification ouvre l'accueil patient.
+- **2026-12-10 — Bug évité grâce au test « Android simulé »** : un plugin Capacitor est un
+  `Proxy` qui répond à toute propriété, y compris `then`. Une promesse résolue avec lui attend
+  pour toujours : le bouton « Enregistrer » serait resté bloqué sur le téléphone. Le plugin
+  passe donc par un objet simple (`plainBackend`), et un test reproduit le piège.
+- **2026-12-10 — Bouton retour Android** : sans plugin supplémentaire (`@capacitor/app` non
+  demandé), quelques lignes dans `MainActivity.java`. Le retour revient à la page précédente et
+  ne quitte l'app que depuis la première page. Avant, il fermait l'app, même en pleine séance.
+- **2026-12-10 — Liens externes** : rien à ajouter. Capacitor ouvre déjà toute adresse d'un
+  autre site dans le navigateur du téléphone (vérifié dans son code).
+- **2026-12-10 — Animations dans l'app** : sans service worker, `viewer/file-cache.ts` garde les
+  fichiers `/api/files/…` dans le cache de la webview (cache d'abord, 80 fichiers au plus).
+  Jamais les données. L'avatar fait partie de l'app (section 12 bis).
+- **2026-12-10 — Pas de sauvegarde cloud Android** (`allowBackup=false` et règles d'extraction) :
+  la session et les séances en attente ne partent ni chez Google ni vers un autre téléphone.
+- **2026-12-10 — Bord à bord** : `SystemBars` en mode `native` (`viewport-fit=cover`).
+  L'encoche et la barre du bas sont gérées par `env(safe-area-inset-*)`, déjà en place depuis
+  la phase 0. Icônes de la barre d'état en sombre, sur le bandeau « Prototype » clair.
+- **2026-12-10 — iOS** : le projet `web/ios` est généré, mais Nathan n'a pas de Mac (il a un
+  iPad, qui ne peut pas construire d'app). Sur iPad, il utilise la PWA, qui convient à l'espace
+  kiné. Test iOS reporté.
+
+### Vérifications
+
+- 177 tests unitaires. Nouveaux tests :
+  - jours ISO → Capacitor (dimanche = 1) ;
+  - réglages abîmés → rappels désactivés ;
+  - texte sans donnée de santé ;
+  - permission refusée → rien de programmé ;
+  - remplacement complet des rappels ;
+  - déconnexion → plus aucun rappel ;
+  - piège du `Proxy` ;
+  - cache des animations : réseau une seule fois, ni erreurs ni données gardées, limite de taille.
+- 64 tests de règles d'accès ; lint, types, builds web et natif.
+- Build natif testé dans Chromium (Pixel 7) : page servie comme dans l'app, API « VPS » en
+  HTTPS redirigée vers un PocketBase local.
+  - En web : connexion, aucun service worker, pas de menu Rappels.
+  - En Android simulé (faux pont natif) :
+    - rappels lun–ven à 7 h 30 programmés (canal « rappels ») ;
+    - test programmé, réglages gardés, tout effacé à la déconnexion ;
+    - exercice 3D affiché ;
+    - animation téléchargée une fois puis gardée dans le cache de l'app.
+- **Pas fait ici** : compiler l'APK. Il faut accepter les licences du SDK Android, ce que je ne
+  fais pas à la place de Nathan. Il les accepte dans Android Studio. Le projet `android/` est
+  celui généré par Capacitor 9, avec 3 ajouts : `MainActivity`, icônes, règles de sauvegarde.
+
+### Statut
+
+- **2026-12-10 — Phase 7 terminée, en attente de validation par Nathan** (guide :
+  docs/APPS_NATIVES.md). Validation : l'app Android tourne sur son téléphone, connectée au VPS,
+  3D fluide, rappel de séance affiché.

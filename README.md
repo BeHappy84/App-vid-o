@@ -11,13 +11,14 @@ Décisions : [docs/JOURNAL.md](docs/JOURNAL.md)
 
 ## Prérequis
 
-- **Node.js 22 LTS** (≥ 22.12) et **Git**.
+- **Node.js 24 LTS** (≥ 24, exigé par Capacitor 9 depuis la phase 7) et **Git**.
   Sous Windows, dans PowerShell :
   ```powershell
   winget install OpenJS.NodeJS.LTS
   winget install Git.Git
   ```
   Ferme puis rouvre le terminal, et vérifie : `node -v`, `npm -v`, `git --version`.
+  Déjà installé en version 22 ? `winget upgrade OpenJS.NodeJS.LTS`.
 
 ## Installation (une seule fois par ordinateur)
 
@@ -149,6 +150,19 @@ alerte d'inactivité.
 Guide complet pour débutant : [docs/PIPELINE_3D.md](docs/PIPELINE_3D.md) (Blender, noms d'os,
 script d'export, envoi dans l'app). Page de test : **Bibliothèque › Tester le lecteur 3D**.
 
+## Apps Android et iOS
+
+Guide pas à pas : **[docs/APPS_NATIVES.md](docs/APPS_NATIVES.md)** (Android Studio, téléphone en
+USB). Une fois `web/.env.native` rempli (copie de `web/.env.native.example`, adresse HTTPS du VPS) :
+
+```bash
+npm run android              # build de l'app + ouverture d'Android Studio (puis ▶ Run)
+npm run make:native-assets   # refait icônes et écrans de démarrage depuis web/assets/
+```
+
+Dans l'app, le patient trouve en plus le menu **Rappels** (notifications de séance). iOS demande
+un Mac avec Xcode (`npm run ios`).
+
 ## Mise en ligne sur le VPS
 
 Guide pas à pas : **[docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md)**. Toutes les commandes se lancent
@@ -187,4 +201,5 @@ pb/          PocketBase : VERSION, migrations, hooks, pb_public (build généré
 assets-3d/   sources Blender (non servies)
 scripts/     téléchargement de PocketBase, seed, pilotage du VPS (vps.sh)
 deploy/      scripts d'installation et de déploiement exécutés sur le VPS
+web/android, web/ios   projets natifs Capacitor (générés, puis adaptés : bouton retour, icônes…)
 ```
