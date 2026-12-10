@@ -20,9 +20,22 @@
 		label: string;
 		/** Affiche les détails techniques utiles au kiné (os non reconnus). */
 		showDiagnostics?: boolean;
+		/** Miroir au démarrage (ex. exercice prescrit côté droit, animation faite à gauche). */
+		initialMirrored?: boolean;
+		/** Bouton « Miroir » visible (le patient n'en a pas besoin : le côté est déjà choisi). */
+		showMirror?: boolean;
+		/** Mention « mannequin provisoire » (utile au kiné, inutile au patient). */
+		showAvatarNote?: boolean;
 	}
 
-	let { clipUrl, label, showDiagnostics = false }: Props = $props();
+	let {
+		clipUrl,
+		label,
+		showDiagnostics = false,
+		initialMirrored = false,
+		showMirror = true,
+		showAvatarNote = true
+	}: Props = $props();
 
 	// L'avatar définitif n'existe pas encore : `asset()` ne connaît que les fichiers présents,
 	// d'où la conversion de type. Absent → mannequin provisoire (géré par le moteur).
@@ -49,7 +62,7 @@
 	let playing = $state(false);
 	let speed = $state<Speed>(1);
 	let view = $state<CameraView>('three_quarter');
-	let mirrored = $state(false);
+	let mirrored = $state(untrack(() => initialMirrored));
 	let reloadCount = $state(0);
 
 	const clipReady = $derived(result?.clip.kind === 'ready');
@@ -198,20 +211,24 @@
 				{/each}
 			</div>
 
-			<button
-				class="control toggle"
-				type="button"
-				aria-pressed={mirrored}
-				onclick={toggleMirror}
-				title="Inverser la gauche et la droite"
-			>
-				<span aria-hidden="true">⇆</span> Miroir
-			</button>
+			{#if showMirror}
+				<button
+					class="control toggle"
+					type="button"
+					aria-pressed={mirrored}
+					onclick={toggleMirror}
+					title="Inverser la gauche et la droite"
+				>
+					<span aria-hidden="true">⇆</span> Miroir
+				</button>
+			{/if}
 		</div>
 		<p class="muted small hint">
 			Fais glisser sur l'image pour tourner autour du mannequin.
-			{#if mirrored}<strong>Miroir activé : gauche et droite sont inversées.</strong>{/if}
-			{#if result.avatar === 'mannequin'}Mannequin provisoire, en attendant l'avatar définitif.{/if}
+			{#if showMirror && mirrored}<strong>Miroir activé : gauche et droite sont inversées.</strong
+				>{/if}
+			{#if showAvatarNote && result.avatar === 'mannequin'}Mannequin provisoire, en attendant l'avatar
+				définitif.{/if}
 		</p>
 	{/if}
 </div>
