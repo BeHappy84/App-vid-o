@@ -3,7 +3,8 @@ import type { CapacitorConfig } from '@capacitor/cli';
 /**
  * Configuration des apps natives Android et iOS (phase 7, cahier des charges section 12 bis).
  * Les projets générés sont dans web/android et web/ios ; l'interface vient de build-native/
- * (`npm run build:native`, qui lance aussi `cap sync`).
+ * (`npm run build:native`) ; `npm run android` (ou `ios`) synchronise UNE plateforme puis ouvre
+ * son éditeur. Sous Windows, synchroniser iOS échoue (liens symboliques) et ne sert à rien.
  */
 const config: CapacitorConfig = {
 	// Identifiant unique de l'app (impossible à changer une fois publiée ; ici, prototype).

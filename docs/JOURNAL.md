@@ -586,3 +586,12 @@ Format : date — décision — raison.
 - **2026-12-10 — Phase 7 terminée, en attente de validation par Nathan** (guide :
   docs/APPS_NATIVES.md). Validation : l'app Android tourne sur son téléphone, connectée au VPS,
   3D fluide, rappel de séance affiché.
+
+### Retours de Nathan
+
+- **2026-12-10 — `npm run android` synchronise seulement Android** : sous Windows, `cap sync`
+  (toutes plateformes) échouait sur la partie iOS. Elle crée des liens symboliques, refusés sans
+  droits administrateur (`EPERM`). Or iOS ne se construit que sur un Mac. Désormais :
+  - `build:native` ne fait que le build ;
+  - `npm run android` fait `cap sync android` puis ouvre Android Studio ;
+  - `npm run ios` fait `cap sync ios` puis ouvre Xcode.
