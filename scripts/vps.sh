@@ -43,9 +43,12 @@ need_domain() { [[ -n "${DOMAIN:-}" ]] || die "DOMAIN manquant dans deploy/vps.e
 upload_setup() {
 	local tmp
 	tmp="$(mktemp -d)"
-	cp "$ROOT"/deploy/server/*.sh "$tmp/"
-	cp "$ROOT/pb/VERSION" "$tmp/VERSION"
-	tar -czf "$tmp/setup.tgz" -C "$tmp" --exclude setup.tgz .
+	mkdir -p "$tmp/setup"
+	cp "$ROOT"/deploy/server/*.sh "$tmp/setup/"
+	cp "$ROOT/pb/VERSION" "$tmp/setup/VERSION"
+	# L'archive est écrite À CÔTÉ du dossier archivé : le tar de Git Bash refuse d'archiver un
+	# dossier qui change pendant la lecture (« file changed as we read it »).
+	tar -czf "$tmp/setup.tgz" -C "$tmp/setup" .
 	"${SCP[@]}" "$tmp/setup.tgz" "$TARGET:kine-app-setup.tgz"
 	rm -rf "$tmp"
 	"${SSH[@]}" "$TARGET" 'rm -rf ~/kine-app-setup && mkdir -p ~/kine-app-setup && tar -xzf ~/kine-app-setup.tgz -C ~/kine-app-setup && rm ~/kine-app-setup.tgz && sed -i "s/\r$//" ~/kine-app-setup/*.sh'

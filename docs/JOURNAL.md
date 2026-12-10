@@ -485,3 +485,7 @@ Format : date — décision — raison.
   sont pris que sur d'autres interfaces. Le contrôle de santé et le test HTTPS interrogent cette IP.
   Testé : bilan de l'audit avec les ports du VPS simulés, démarrage de PocketBase sur une IP
   précise à côté d'un autre programme sur le même port, `shellcheck` propre.
+- **2026-12-10 — Archive d'installation hors du dossier archivé** : `vps.sh install` écrivait
+  `setup.tgz` dans le dossier qu'il archivait ; le `tar` de Git Bash s'arrêtait (« file changed as
+  we read it »), ce que le test sous Linux n'avait pas montré. L'archive est maintenant écrite à
+  côté, comme pour `vps.sh deploy`.
