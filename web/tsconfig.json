@@ -3,5 +3,5 @@
 	"compilerOptions": {
 		"strict": true
 	},
-	"include": ["src", "tests", "vite.config.ts", "vitest.rules.config.ts"]
+	"include": ["src", "tests", "vite.config.ts", "vitest.rules.config.ts", "capacitor.config.ts"]
 }

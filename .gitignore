@@ -2,6 +2,7 @@
 node_modules/
 web/.svelte-kit/
 web/build/
+web/build-native/
 
 # PocketBase : binaire téléchargé, données locales, build de l'interface
 pb/pocketbase
@@ -16,6 +17,7 @@ pb/LICENSE.md
 .env
 .env.*
 !.env.example
+!.env.native.example
 
 # Blender (copies de sauvegarde automatiques)
 *.blend1
