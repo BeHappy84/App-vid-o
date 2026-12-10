@@ -243,9 +243,17 @@ const PATIENTS = [
 ];
 
 /**
+ * @typedef {{ sets: number, reps?: number, hold_seconds?: number, rest_seconds: number,
+ *   side: string, load?: string, custom_instructions?: string }} ItemSettings
+ * @typedef {{ patient: number, title: string, goal: string, sessions_per_week: number,
+ *   items: Array<[number, ItemSettings]>, sessions: Array<[number, number, number]> }} ProgramSeed
+ */
+
+/**
  * Programmes : un par patient. `items` = [index de l'exercice (0-4), réglages].
  * `sessions` = jours écoulés depuis chaque séance, avec douleur avant/après.
  */
+/** @type {ProgramSeed[]} */
 const PROGRAMS = [
 	{
 		patient: 1,
