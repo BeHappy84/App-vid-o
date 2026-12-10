@@ -171,6 +171,18 @@ export function nextStep(draft: SessionDraft, from: Step): Step {
 	return { kind: 'end' };
 }
 
+/**
+ * La séance va-t-elle prévenir le kiné ? Même règle que le serveur (pb_hooks/lib/alert-rules.js) :
+ * une douleur au seuil pendant un exercice ou après la séance. Sert seulement à choisir le
+ * message affiché au patient ; c'est le serveur qui crée l'alerte.
+ */
+export function kineWillBeAlerted(draft: SessionDraft, threshold: number): boolean {
+	return (
+		isPainAtThreshold(draft.painAfter, threshold) ||
+		draft.items.some((i) => isPainAtThreshold(i.pain, threshold))
+	);
+}
+
 /** La séance peut-elle être envoyée ? (douleur avant/après et ressenti renseignés) */
 export function canSubmit(draft: SessionDraft): boolean {
 	return draft.painBefore !== null && draft.painAfter !== null && draft.feeling !== null;

@@ -31,6 +31,8 @@
 		index: number;
 		count: number;
 		painThreshold: number;
+		/** Le kiné a activé la pause automatique en cas de douleur sur ce programme. */
+		autoPause: boolean;
 		onchange: (state: DraftItem) => void;
 		/** Passer à l'exercice suivant (ou à la fin s'il n'y en a plus). */
 		onnext: () => void;
@@ -45,6 +47,7 @@
 		index,
 		count,
 		painThreshold,
+		autoPause,
 		onchange,
 		onnext,
 		onfinish,
@@ -172,7 +175,10 @@
 					<span aria-hidden="true">✋</span> Arrête cet exercice et contacte ton kiné.
 				</strong>
 			</p>
-			<p>Douleur notée : {progress.pain}/10.</p>
+			<p>Douleur notée : {progress.pain}/10. Ton kiné sera prévenu à l’envoi de ta séance.</p>
+			{#if autoPause}
+				<p>Cet exercice sera mis en pause : c’est ton kiné qui décidera quand le reprendre.</p>
+			{/if}
 		</div>
 		<div class="actions">
 			{#if index + 1 < count}

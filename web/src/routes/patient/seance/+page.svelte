@@ -19,6 +19,7 @@
 		canSubmit,
 		encouragement,
 		isPainAtThreshold,
+		kineWillBeAlerted,
 		newDraft,
 		nextStep,
 		restoreDraft,
@@ -120,6 +121,7 @@
 
 	const FEELING_ICONS: Record<Feeling, string> = { facile: '🙂', adapte: '👍', difficile: '😓' };
 	const painAfterHigh = $derived(isPainAtThreshold(draft.painAfter, threshold));
+	const alerting = $derived(kineWillBeAlerted(draft, threshold));
 	const doneCount = $derived(draft.items.filter((i) => i.outcome === 'done').length);
 </script>
 
@@ -146,8 +148,19 @@
 				{result.message}
 			</p>
 		{/if}
-		{#if painAfterHigh}
-			<p class="notice notice-warn"><strong>Ta douleur est élevée : contacte ton kiné.</strong></p>
+		{#if alerting && result.kind === 'sent'}
+			<p class="notice notice-warn" role="status">
+				<strong>Ton kiné a été prévenu de ta douleur.</strong> Contacte-le si tu as besoin.
+			</p>
+		{:else if alerting && result.kind === 'queued'}
+			<p class="notice notice-warn" role="status">
+				<strong>Ton kiné sera prévenu de ta douleur dès que ta séance partira.</strong> En attendant,
+				contacte-le directement.
+			</p>
+		{:else if alerting}
+			<p class="notice notice-warn" role="status">
+				<strong>Ton kiné n’a pas pu être prévenu : contacte-le directement.</strong>
+			</p>
 		{/if}
 		<a class="btn btn-big" href="/patient">Retour à l’accueil</a>
 	</section>
@@ -181,6 +194,7 @@
 			{index}
 			count={items.length}
 			painThreshold={threshold}
+			autoPause={program.auto_pause_on_pain}
 			onchange={(value) => updateItem(index, value)}
 			onnext={() => goTo(nextStep(draft, { kind: 'exercise', index }))}
 			onfinish={() => goTo({ kind: 'end' })}
@@ -199,7 +213,7 @@
 		<PainScale bind:value={draft.painAfter} legend="Ta douleur maintenant" />
 		{#if painAfterHigh}
 			<p class="notice notice-warn" role="status">
-				<strong>Ta douleur est élevée : contacte ton kiné.</strong>
+				<strong>Ta douleur est élevée : contacte ton kiné.</strong> Il sera prévenu à l’envoi de ta séance.
 			</p>
 		{/if}
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	kineWillBeAlerted,
 	buildPayload,
 	canSubmit,
 	countSet,
@@ -17,6 +18,7 @@ import {
 	sessionsThisWeek,
 	startOfWeek
 } from './session-flow.ts';
+import type { SessionDraft } from './session-flow.ts';
 import type { ProgramItem } from './types.ts';
 
 const item = (id: string, order: number, status: ProgramItem['status'] = 'actif') =>
@@ -187,5 +189,34 @@ describe('semaine et calendrier', () => {
 		expect(encouragement(3, 3)).toContain('Objectif de la semaine atteint');
 		expect(encouragement(1, 3)).toContain('Première séance');
 		expect(encouragement(2, 3)).toBe('Bravo ! Ça fait 2 séances sur 3 cette semaine.');
+	});
+});
+
+describe('kineWillBeAlerted (message « ton kiné a été prévenu »)', () => {
+	const draft = (painAfter: number | null, pains: (number | null)[]): SessionDraft => ({
+		version: 1,
+		sessionId: 's',
+		userId: 'u',
+		patientId: 'p',
+		programId: 'g',
+		day: '2026-12-10',
+		step: { kind: 'end' },
+		painBefore: 1,
+		items: pains.map((pain, k) => ({
+			itemId: `i${k}`,
+			outcome: 'done',
+			setsDone: 1,
+			pain,
+			stoppedForPain: false
+		})),
+		painAfter,
+		feeling: 'adapte',
+		comment: ''
+	});
+
+	it('suit la règle du serveur (≥ seuil, pendant un exercice ou après)', () => {
+		expect(kineWillBeAlerted(draft(5, [null, 5]), 6)).toBe(false);
+		expect(kineWillBeAlerted(draft(6, [null, null]), 6)).toBe(true);
+		expect(kineWillBeAlerted(draft(2, [null, 7]), 6)).toBe(true);
 	});
 });
