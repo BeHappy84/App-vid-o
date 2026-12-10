@@ -34,6 +34,10 @@ export interface PlatformEnv {
 	hasServiceWorker?: boolean;
 	/** Origine de la page, pour distinguer liens internes et externes. */
 	origin?: string;
+	/** `navigator.vibrate` (absent sur iPhone : simplement ignoré). */
+	vibrate?: (pattern: number | number[]) => boolean;
+	/** `navigator.wakeLock.request('screen')` quand le navigateur le permet. */
+	requestWakeLock?: () => Promise<{ release(): Promise<void> }>;
 }
 
 export interface Platform {
@@ -46,6 +50,13 @@ export interface Platform {
 	isExternalUrl(url: string): boolean;
 	/** Ouvre un lien externe dans le navigateur du téléphone (ou un nouvel onglet en PWA). */
 	openExternal(url: string): void;
+	/** Petite vibration (fin du temps de repos). Sans effet si l'appareil ne sait pas faire. */
+	vibrate(pattern: number | number[]): void;
+	/**
+	 * Garde l'écran allumé pendant la séance (le patient pose son téléphone pour faire
+	 * l'exercice). Renvoie la fonction qui rend la main ; sans effet si non disponible.
+	 */
+	keepScreenOn(): Promise<() => void>;
 }
 
 /** Préfixe de toutes nos clés de stockage, pour ne pas se mélanger avec d'autres données. */
@@ -121,6 +132,23 @@ export function createPlatform(env: PlatformEnv = {}): Platform {
 			// phase 7 : remplacer par le plugin @capacitor/browser si besoin.
 			// `noopener` empêche la page ouverte de contrôler notre app.
 			env.open?.(url, '_blank', 'noopener,noreferrer');
+		},
+		vibrate(pattern) {
+			// Phase 7 : en natif, plugin @capacitor/haptics.
+			try {
+				env.vibrate?.(pattern);
+			} catch {
+				// ignoré : simple confort
+			}
+		},
+		async keepScreenOn() {
+			// Phase 7 : en natif, plugin de maintien de l'écran allumé si besoin.
+			try {
+				const lock = await env.requestWakeLock?.();
+				return () => void lock?.release().catch(() => undefined);
+			} catch {
+				return () => undefined; // refusé (batterie faible…) : pas grave
+			}
 		}
 	};
 }
@@ -139,7 +167,10 @@ function readBrowserEnv(): PlatformEnv {
 		storage,
 		open: (url, target, features) => window.open(url, target, features),
 		hasServiceWorker: 'serviceWorker' in navigator,
-		origin: window.location.origin
+		origin: window.location.origin,
+		vibrate: 'vibrate' in navigator ? (p) => navigator.vibrate(p) : undefined,
+		requestWakeLock:
+			'wakeLock' in navigator ? () => navigator.wakeLock.request('screen') : undefined
 	};
 }
 

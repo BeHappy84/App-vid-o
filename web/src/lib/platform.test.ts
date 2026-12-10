@@ -101,3 +101,37 @@ describe('liens', () => {
 		expect(open).toHaveBeenCalledWith('https://exemple.org', '_blank', 'noopener,noreferrer');
 	});
 });
+
+describe('vibration et écran allumé', () => {
+	it('sans support, ne plante pas', async () => {
+		const p = createPlatform({});
+		p.vibrate(200);
+		const release = await p.keepScreenOn();
+		expect(() => release()).not.toThrow();
+	});
+
+	it('utilise les fonctions de l’appareil quand elles existent', async () => {
+		const calls: unknown[] = [];
+		let released = false;
+		const p = createPlatform({
+			vibrate: (x) => (calls.push(x), true),
+			requestWakeLock: async () => ({
+				release: async () => {
+					released = true;
+				}
+			})
+		});
+		p.vibrate([100, 50, 100]);
+		expect(calls).toEqual([[100, 50, 100]]);
+		const release = await p.keepScreenOn();
+		release();
+		await Promise.resolve();
+		expect(released).toBe(true);
+	});
+
+	it('un refus de garder l’écran allumé est sans conséquence', async () => {
+		const p = createPlatform({ requestWakeLock: () => Promise.reject(new Error('refusé')) });
+		const release = await p.keepScreenOn();
+		expect(() => release()).not.toThrow();
+	});
+});
