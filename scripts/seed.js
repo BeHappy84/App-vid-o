@@ -61,6 +61,11 @@ function createClient(baseUrl) {
 	}
 
 	return {
+		/** Appel d'une route serveur (ex. contrôle d'inactivité). @param {string} path */
+		post(path) {
+			return request('POST', path, {});
+		},
+
 		/** @param {string} email @param {string} password */
 		async loginSuperuser(email, password) {
 			const data = await request('POST', '/api/collections/_superusers/auth-with-password', {
@@ -518,7 +523,15 @@ export async function seed({
 		}
 	}
 
-	return { counts, jadeInvitationCode: String(jadeInvitation.code ?? '') };
+	// Alertes d'inactivité tout de suite (sinon : chaque jour à 6 h ou au démarrage du serveur).
+	// Celles de douleur sont créées par le serveur à l'enregistrement des séances.
+	const inactivity = await pb.post('/api/kinesuivi/inactivity/check');
+
+	return {
+		counts,
+		jadeInvitationCode: String(jadeInvitation.code ?? ''),
+		inactivityAlerts: Number(inactivity?.created ?? 0)
+	};
 }
 
 // ---------------------------------------------------------------------------
@@ -539,8 +552,14 @@ async function main() {
 	const demoPassword = process.env.SEED_PASSWORD || 'demo-kinesuivi';
 
 	try {
-		const { counts, jadeInvitationCode } = await seed({ url, email, password, demoPassword });
+		const { counts, jadeInvitationCode, inactivityAlerts } = await seed({
+			url,
+			email,
+			password,
+			demoPassword
+		});
 		console.log(`Seed terminé sur ${url} :`, counts);
+		if (inactivityAlerts > 0) console.log(`Nouvelles alertes d’inactivité : ${inactivityAlerts}`);
 		console.log(`\nComptes de démo (mot de passe : ${demoPassword}) :`);
 		for (const k of KINES) console.log(`  kiné    ${k.email}`);
 		console.log('  patient identifiants leo, rose, hugo (ou leur e-mail …patient@exemple.test)');

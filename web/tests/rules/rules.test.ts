@@ -539,8 +539,14 @@ describe('kiné (Camille)', () => {
 		});
 
 		it('ne voit que ses alertes', async () => {
-			expect(await visibleIds(camille, 'alerts')).toEqual([alertCamille]);
-			expect(await visibleIds(dominique, 'alerts')).toEqual([alertDominique]);
+			// Le seed en crée aussi (séances de Rose, inactivité) : on vérifie le propriétaire.
+			const mine = await camille.collection('alerts').getFullList({ fields: 'id,kine' });
+			expect(mine.map((a) => a.id)).toContain(alertCamille);
+			expect(mine.map((a) => a.id)).not.toContain(alertDominique);
+			expect(mine.every((a) => a.kine === ID.kine1)).toBe(true);
+			const theirs = await dominique.collection('alerts').getFullList({ fields: 'id,kine' });
+			expect(theirs.map((a) => a.id)).toContain(alertDominique);
+			expect(theirs.every((a) => a.kine === ID.kine2)).toBe(true);
 		});
 
 		it('peut seulement marquer une alerte comme lue', async () => {
@@ -730,5 +736,126 @@ describe('activation de compte patient (code d’invitation)', () => {
 			status = (await call('check', { code: 'ZZZZZZZZ' })).status;
 		}
 		expect(status).toBe(429);
+	});
+});
+
+// ===========================================================================
+
+describe('alertes automatiques (hooks serveur, section 7.3)', () => {
+	/** Séance envoyée par Hugo comme le fait l'app : séance + exercices en un seul lot. */
+	async function hugoSession(painAfter: number, itemPain: number): Promise<string> {
+		const id = `test${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`
+			.slice(0, 15)
+			.padEnd(15, '0');
+		const batch = hugo.createBatch();
+		batch.collection('sessions').create({
+			id,
+			patient: ID.patientHugo,
+			program: ID.programHugo,
+			pain_before: 2,
+			pain_after: painAfter,
+			feeling: 'difficile'
+		});
+		batch.collection('session_items').create({
+			session: id,
+			program_item: ID.itemHugo1,
+			done: false,
+			sets_done: 1,
+			pain: itemPain
+		});
+		await batch.send();
+		return id;
+	}
+
+	const hugoAlerts = () =>
+		dominique.collection('alerts').getFullList({
+			filter: `patient = "${ID.patientHugo}"`,
+			sort: '-created'
+		});
+
+	const resetItem = () =>
+		admin.collection('program_items').update(ID.itemHugo1, { status: 'actif', pause_reason: '' });
+
+	it('le seed a signalé l’inactivité de Hugo, une seule fois', async () => {
+		// (Filtre sur le message : un test plus haut crée aussi une alerte « Test : inactivité ».)
+		const automatic = async () =>
+			(await hugoAlerts()).filter(
+				(a) => a.type === 'inactivite' && a.message.startsWith('Aucune séance')
+			);
+		const before = await automatic();
+		expect(before).toHaveLength(1);
+		expect(before[0].message).toContain('Aucune séance depuis 9 jours');
+		const run = await admin.send('/api/kinesuivi/inactivity/check', { method: 'POST' });
+		expect(run).toHaveProperty('created');
+		expect(await automatic()).toHaveLength(1);
+	});
+
+	it('le seed a signalé la douleur en hausse de Rose', async () => {
+		const rose = await camille.collection('alerts').getFullList({
+			filter: `patient = "${ID.patientRose}" && type = "douleur_en_hausse"`
+		});
+		expect(rose.length).toBeGreaterThanOrEqual(1);
+	});
+
+	it('seul l’admin peut lancer le contrôle d’inactivité', async () => {
+		await expectDenied(dominique.send('/api/kinesuivi/inactivity/check', { method: 'POST' }));
+		const err = await client()
+			.send('/api/kinesuivi/inactivity/check', { method: 'POST' })
+			.catch((e: unknown) => e);
+		expect([401, 403]).toContain((err as ClientResponseError).status);
+	});
+
+	it('douleur au seuil pendant un exercice : alerte au kiné + pause automatique', async () => {
+		await hugoSession(3, 6);
+		const [alert] = await hugoAlerts();
+		expect(alert.type).toBe('douleur_elevee');
+		expect(alert.program_item).toBe(ID.itemHugo1);
+		expect(alert.message).toContain('6/10');
+		expect(alert.read).toBe(false);
+		const item = await dominique.collection('program_items').getOne(ID.itemHugo1);
+		expect(item.status).toBe('en_pause');
+		expect(item.pause_reason).toMatch(/^Douleur 6\/10 le \d{2}\/\d{2}$/);
+		// Le patient voit la pause, mais jamais les alertes.
+		expect((await hugo.collection('program_items').getOne(ID.itemHugo1)).status).toBe('en_pause');
+		expect(await visibleIds(hugo, 'alerts')).toEqual([]);
+		await resetItem();
+	});
+
+	it('séries, répétitions et charge ne sont jamais modifiées', async () => {
+		const before = await admin.collection('program_items').getOne(ID.itemHugo1);
+		await hugoSession(3, 9);
+		const after = await admin.collection('program_items').getOne(ID.itemHugo1);
+		for (const field of ['sets', 'reps', 'hold_seconds', 'rest_seconds', 'load', 'side']) {
+			expect(after[field]).toEqual(before[field]);
+		}
+		await resetItem();
+	});
+
+	it('douleur après la séance élevée, sans exercice précis : alerte sans pause', async () => {
+		await hugoSession(7, 1);
+		const [alert] = await hugoAlerts();
+		expect(alert.type).toBe('douleur_elevee');
+		expect(alert.program_item).toBe('');
+		expect(alert.message).toContain('7/10 après la séance');
+		expect((await admin.collection('program_items').getOne(ID.itemHugo1)).status).toBe('actif');
+	});
+
+	it('pause automatique désactivée par le kiné : alerte seulement', async () => {
+		await dominique.collection('programs').update(ID.programHugo, { auto_pause_on_pain: false });
+		try {
+			await hugoSession(2, 8);
+			const [alert] = await hugoAlerts();
+			expect(alert.type).toBe('douleur_elevee');
+			expect(alert.message).not.toContain('pause');
+			expect((await admin.collection('program_items').getOne(ID.itemHugo1)).status).toBe('actif');
+		} finally {
+			await dominique.collection('programs').update(ID.programHugo, { auto_pause_on_pain: true });
+		}
+	});
+
+	it('pas d’alerte sous le seuil', async () => {
+		const count = (await hugoAlerts()).length;
+		await hugoSession(1, 1);
+		expect(await hugoAlerts()).toHaveLength(count);
 	});
 });
