@@ -119,9 +119,44 @@ Format : date — décision — raison.
   jetable sur un dossier temporaire, appliquent les migrations, lancent le seed, puis vérifient ce
   que chaque profil (anonyme, patient, kiné, autre kiné) peut et ne peut pas faire.
 
-- **2026-12-10 — En attente d'accord : `@types/node`** (MIT, développement uniquement). Il servirait
-  à vérifier les types du code des tests, qui tourne sous Node. En attendant, `tests/` est exclu de
-  `npm run check` ; les tests eux-mêmes tournent normalement.
+- **2026-12-10 — `@types/node` ajouté** (MIT, développement uniquement, accord de Nathan) : `tests/`
+  et le seed sont maintenant vérifiés par `npm run check`.
 
 ### Statut
-- **2026-12-10 — Phase 1 terminée, en attente de validation par Nathan.**
+- **2026-12-10 — Phase 1 validée par Nathan** (seed testé chez lui).
+
+## Phase 2 — Espace kiné
+
+### Décisions
+- **2026-12-10 — API batch de PocketBase activée** (migration `1796930000_enable_batch.js`).
+  L'enregistrement d'un programme (programme + ajouts/suppressions/modifications d'exercices) part
+  en **une seule transaction** : tout passe ou rien ne change. Pas de programme à moitié enregistré.
+- **2026-12-10 — Identifiants générés côté interface** (15 caractères `a-z0-9`, format PocketBase),
+  pour pouvoir relier dans une même transaction un programme neuf et ses exercices.
+- **2026-12-10 — Activer un programme désactive l'autre programme actif du patient** dans la même
+  transaction, et l'éditeur prévient le kiné avant. C'est une action du kiné, pas de l'app.
+- **2026-12-10 — Statut « en pause » : motif obligatoire.** Le bouton « Remettre en route » de la
+  fiche patient montre le motif, demande confirmation, réactive l'exercice et efface le motif.
+- **2026-12-10 — Variantes plus facile / plus difficile** : l'éditeur propose de remplacer
+  l'exercice par sa variante ; c'est le kiné qui clique, rien d'automatique (règle 3).
+- **2026-12-10 — Calculs d'assiduité écrits dès maintenant** (formules de la section 7.4, testés)
+  pour la colonne « Assiduité 7 j » du tableau de bord. Les courbes et alertes complètes restent en
+  phase 5.
+- **2026-12-10 — Invitation valable 7 jours**, code affiché en `ABCD EFGH`. L'activation du compte
+  par le patient arrive en phase 4.
+- **2026-12-10 — Texte enrichi minimal et sûr** : on stocke seulement des `<p>`/`<br>` avec le texte
+  échappé, et on l'affiche comme du texte. Aucun `{@html}` dans l'app, donc pas d'injection de code.
+- **2026-12-10 — Actions destructrices (supprimer patient/programme) confirmées par `confirm()`**,
+  qui marche aussi en natif. Supprimer un exercice reste réservé à l'admin.
+- **2026-12-10 — Reporté** : aperçu 3D dans la bibliothèque (phase 3), courbe de douleur, page
+  d'impression et alertes automatiques (phase 5).
+
+### Vérifications
+- 61 tests unitaires, 47 tests de règles, `check` et `lint` sans erreur.
+- Parcours complet testé dans un navigateur automatisé (19 étapes : connexion, création patient,
+  code d'invitation, note privée, programme de 4 exercices réordonnés, validations, pause et remise
+  en route, second programme actif, filtres, création d'exercice avec fichiers, slug en double
+  refusé, déconnexion, patient refusé dans l'espace kiné).
+
+### Statut
+- **2026-12-10 — Phase 2 terminée, en attente de validation par Nathan.**
