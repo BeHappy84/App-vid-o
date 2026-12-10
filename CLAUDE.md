@@ -7,6 +7,7 @@ prête à devenir une app Android/iOS via Capacitor. Prototype étudiant (Nathan
 Décisions prises en cours de route : [docs/JOURNAL.md](docs/JOURNAL.md) (date, décision, raison).
 
 ## Stack (tout gratuit / open source)
+
 - `web/` : SvelteKit + TypeScript, `adapter-static` (SPA, `fallback: 'index.html'`, aucun SSR), Vite
 - PWA : `@vite-pwa/sveltekit` — natif plus tard : Capacitor (phase 7)
 - 3D : Three.js (GLTFLoader, AnimationMixer, OrbitControls) — un avatar unique + clips `.glb` sans maillage
@@ -17,6 +18,7 @@ Décisions prises en cours de route : [docs/JOURNAL.md](docs/JOURNAL.md) (date, 
 - Tests : Vitest — Graphiques : Chart.js ou SVG fait main — 3D : Blender
 
 ## Règles non négociables
+
 1. **Budget 0 €** : aucune API payante, aucun service demandant une carte bancaire.
    **Demander à Nathan avant toute nouvelle dépendance** (en donnant sa licence).
 2. **Données fictives uniquement** (VPS non certifié HDS). Bandeau « Prototype — données fictives uniquement » sur toutes les pages.
@@ -31,6 +33,7 @@ Décisions prises en cours de route : [docs/JOURNAL.md](docs/JOURNAL.md) (date, 
    explicite, commande par commande. Ne jamais toucher aux services existants.
 
 ## Façon de travailler
+
 - Parler **en français** à Nathan ; expliquer en détail quand il demande.
 - **Une phase à la fois** (section 13). Fin de phase : récap, comment tester, mise à jour de
   `docs/JOURNAL.md`, commit, puis **stop** et attendre le feu vert.
@@ -44,14 +47,16 @@ Décisions prises en cours de route : [docs/JOURNAL.md](docs/JOURNAL.md) (date, 
   kiné = tablette/ordinateur ; jamais d'info portée uniquement par la couleur.
 
 ## Commandes utiles
+
 Nathan est sous **Windows** (PowerShell) ; les équivalents Linux/Mac sont dans le README.
+
 ```bash
 # Télécharger PocketBase (version de pb/VERSION, SHA-256 vérifié)
 ./scripts/get-pocketbase.sh          # Windows : scripts\get-pocketbase.ps1
 # Backend (admin : http://127.0.0.1:8090/_/)
 cd pb && ./pocketbase serve
 # Interface (http://localhost:5173)
-cd web && npm install && npm run dev
+cd web && npm ci && npm run dev      # téléphone en Wi-Fi : npm run dev:lan
 # Vérifs (test:rules lance un PocketBase jetable : binaire requis)
 cd web && npm run check && npm test && npm run test:rules && npm run lint
 # Données de démo fictives (PocketBase lancé, .env racine rempli)
@@ -59,12 +64,16 @@ cd web && npm run seed
 # Build statique → pb/pb_public (servi par PocketBase)
 cd web && npm run build
 ```
+
 SvelteKit 3 : alias `#lib/...` (pas `$lib`) avec l'extension `.ts` ; variables d'env dans `web/src/env.ts`.
 PocketBase : toute règle d'accès passe par `requireAuth()` (migration initiale) — sans connexion,
 `@request.auth.id` vaut "" et égale les relations vides. Toute nouvelle règle = un test dans
 `web/tests/rules/`. Dates de séance : `performed_at` (fixé par le serveur), pas `created`.
+3D : moteur dans `web/src/lib/viewer/` (Three.js chargé à la demande), composant `Viewer3D.svelte`.
+Noms d'os = `viewer/skeleton.ts` (style « Game engine ») ; guide Blender : docs/PIPELINE_3D.md.
 
 ## Phases (détail : section 13 du cahier des charges)
+
 0 Installation · 1 Base & règles d'accès · 2 Espace kiné · 3 Lecteur 3D & outillage ·
 4 Espace patient · 5 Suivi & alertes · 6 Mise en ligne VPS · 7 Apps Android/iOS
 

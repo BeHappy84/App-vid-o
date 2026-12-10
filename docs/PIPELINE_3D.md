@@ -1,0 +1,205 @@
+# Guide 3D — de Blender au lecteur de KinéSuivi
+
+Ce guide est écrit pour un débutant en 3D. Il explique comment fabriquer l'animation d'un
+exercice et l'envoyer dans l'app. Tout est gratuit.
+
+> **En une phrase** : un **avatar** unique (le personnage) + un petit fichier **clip** par
+> exercice (seulement le squelette qui bouge). Le lecteur pose le clip sur l'avatar en
+> associant les os **par leur nom**. Les noms d'os sont donc la règle n° 1.
+
+---
+
+## 1. Ce dont tu as besoin
+
+| Outil                                                                   | Prix    | Licence                       | Pour quoi              |
+| ----------------------------------------------------------------------- | ------- | ----------------------------- | ---------------------- |
+| [Blender](https://www.blender.org/download/) (5.x)                      | gratuit | GPL                           | animer et exporter     |
+| `assets-3d/avatar/mannequin-reference.glb` (dans le dépôt)              | —       | —                             | le squelette de départ |
+| `assets-3d/scripts/export_clips.py` (dans le dépôt)                     | —       | —                             | l'export automatique   |
+| [MakeHuman](http://www.makehumancommunity.org/) (facultatif, plus tard) | gratuit | CC0 pour les modèles exportés | l'avatar définitif     |
+
+Installe Blender sur Windows avec l'installeur `.msi` (ou depuis le Microsoft Store).
+
+---
+
+## 2. Les noms d'os (à respecter à la lettre)
+
+Style « Game engine » (celui que MakeHuman exporte). `_l` = côté **gauche du patient**,
+`_r` = côté droit. Le personnage regarde vers l'avant ; dans Blender, c'est la vue
+« Front » (touche `1` du pavé numérique) qui le montre de face.
+
+| Zone         | Os                                                                        |
+| ------------ | ------------------------------------------------------------------------- |
+| Centre       | `root` (au sol), `pelvis` (bassin)                                        |
+| Colonne      | `spine_01`, `spine_02`, `spine_03`, `neck_01`, `head`                     |
+| Bras gauche  | `clavicle_l`, `upperarm_l`, `lowerarm_l`, `hand_l`                        |
+| Bras droit   | `clavicle_r`, `upperarm_r`, `lowerarm_r`, `hand_r`                        |
+| Jambe gauche | `thigh_l` (cuisse), `calf_l` (jambe), `foot_l` (pied), `ball_l` (orteils) |
+| Jambe droite | `thigh_r`, `calf_r`, `foot_r`, `ball_r`                                   |
+
+Des os en plus (doigts…) ne gênent pas. Il en manque un, ou il est mal écrit ? Le script
+d'export refuse d'exporter et te dit lequel.
+
+**Ce qui est pris en compte dans un clip :**
+
+- les **rotations** de tous les os ;
+- la **position** de `root` et `pelvis` seulement (s'asseoir, se lever, transférer son poids).
+  Elle est appliquée **en relatif** (« le bassin descend de 30 cm »), donc ça marche même
+  si l'avatar n'a pas la même taille ;
+- tout le reste (positions des membres, échelles) est ignoré.
+
+---
+
+## 3. Premier clip pas à pas (animation à la main)
+
+C'est le plus simple et souvent le plus propre pour des mouvements de rééducation.
+
+### 3.1 Préparer le fichier
+
+1. Ouvre Blender → _File › New › General_. Supprime le cube, la caméra et la lumière :
+   `A` (tout sélectionner) puis `X` › _Delete_.
+2. _File › Import › glTF 2.0 (.glb/.gltf)_ → choisis
+   `assets-3d/avatar/mannequin-reference.glb`. Le mannequin gris apparaît avec son squelette.
+3. _File › Save As_ → par exemple `assets-3d/exercices/genou.blend`. Un fichier `.blend`
+   peut contenir **plusieurs exercices** (une action par exercice).
+
+### 3.2 Animer
+
+1. Clique sur le squelette (les os), puis `Ctrl+Tab` → **Pose Mode**.
+2. En bas, ouvre la **Timeline**. Règle _Start_ = 1. La vitesse de la scène est de 24 images/s
+   par défaut : une répétition de 3 s = image 1 à image 73.
+3. Image 1 : sélectionne les os qui vont bouger, `I` → _Rotation_ (ou _Location & Rotation_
+   pour `pelvis`) : c'est la **pose de départ**.
+4. Avance (ex. image 30), tourne l'os (`R`, puis `X`, `Y` ou `Z` pour bloquer l'axe, puis
+   l'angle au clavier, ex. `R X 90`), puis `I` à nouveau.
+5. **Boucle propre** : à la dernière image (ex. 73), remets **exactement** la pose de départ.
+   Le plus sûr : dans le _Dope Sheet_, sélectionne les clés de l'image 1, `Ctrl+C`, va à
+   l'image 73, `Ctrl+V`.
+6. Rythme : **2 à 4 secondes** par répétition, à vitesse réelle (charte, section 9 du cahier des
+   charges).
+
+### 3.3 Nommer l'action = nommer le fichier
+
+1. Ouvre le **Dope Sheet** et passe-le en mode **Action Editor**.
+2. Renomme l'action avec le **titre ou l'identifiant de l'exercice** : « Pont fessier » donne
+   `pont-fessier.glb`, exactement comme l'**Identifiant** affiché sur la fiche de l'exercice
+   dans l'app.
+3. Clique sur l'**icône bouclier** (_Fake User_) à côté du nom : sans ça, Blender peut
+   supprimer une action non utilisée à l'enregistrement.
+4. Pour un autre exercice dans le même fichier : bouton _New_ (ou la copie) dans l'Action
+   Editor, renomme, anime, bouclier.
+
+Une action dont le nom commence par `_` (ex. `_brouillon`) n'est pas exportée.
+
+### 3.4 Exporter avec le script
+
+1. Enregistre le `.blend` (`Ctrl+S`).
+2. Onglet **Scripting** (en haut) → _Open_ → `assets-3d/scripts/export_clips.py` → bouton
+   **▶ (Run Script)**.
+3. Les fichiers `.glb` sont créés dans un dossier `export_glb` à côté du `.blend`. Le compte
+   rendu s'affiche dans la console (_Window › Toggle System Console_ sous Windows) :
+
+   ```text
+   KinéSuivi — squelette « mannequin », export vers …\export_glb
+     ✔ flexion-genou-test.glb (3.0 s, 20 Ko)
+   Terminé.
+   ```
+
+   Il prévient aussi si la boucle « saute », si la durée sort de 2 à 4 s ou si le fichier
+   dépasse 3 Mo.
+
+Tu n'as aucun réglage d'export à faire à la main : le script fixe ceux qu'il faut (GLB, Y vers
+le haut, squelette seul, animation active, échantillonnage de chaque image).
+
+Variante en ligne de commande (PowerShell), utile pour tout réexporter d'un coup :
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" assets-3d\exercices\genou.blend `
+  --background --python assets-3d\scripts\export_clips.py -- --out assets-3d\exercices\export_glb
+```
+
+### 3.5 Envoyer dans l'app
+
+1. Espace kiné → **Bibliothèque** → l'exercice → **Modifier**.
+2. Section _Fichiers_ → _Animation 3D_ → choisis le `.glb`. **Un aperçu 3D apparaît tout de
+   suite**, avant l'enregistrement : vérifie le mouvement, le côté (bouton _Miroir_) et les
+   3 vues.
+3. **Enregistrer**. La fiche de l'exercice joue maintenant l'animation.
+
+---
+
+## 4. Le clip de test et la page de test
+
+- `web/static/3d/clip-test.glb` : flexion du genou gauche debout, 3 s. Il est fabriqué par le
+  code (`cd web && npm run make:test-assets`, avec Node 22.18 ou plus récent), sans Blender.
+- Page **Bibliothèque › Tester le lecteur 3D** : ce clip avec tous les contrôles, et la liste
+  de ce qu'il faut vérifier.
+
+---
+
+## 5. L'avatar définitif (plus tard)
+
+Tant que `web/static/3d/avatar.glb` n'existe pas, le lecteur affiche le **mannequin
+provisoire** (formes simples, mêmes os) avec la mention « Mannequin provisoire ».
+
+Pour le remplacer :
+
+1. Fabrique le personnage :
+   - avec **MakeHuman** : export _FBX_ ou _glTF_ avec le squelette **« Game engine »** ;
+   - ou en modelant dans Blender autour du squelette de référence.
+
+   Dans les deux cas, respecte la charte (section 9) : mannequin neutre, gris clair chaud,
+   mat, tenue unie, visage très simplifié.
+
+2. **Garde exactement les noms d'os** de la section 2, et la **même pose de repos** que le
+   squelette de référence (debout, bras le long du corps).
+3. Exporte avec le script, option `--avatar` :
+
+   ```powershell
+   & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" avatar.blend `
+     --background --python assets-3d\scripts\export_clips.py -- --out export_glb --avatar
+   ```
+
+4. Copie `export_glb/avatar.glb` dans `web/static/3d/`, puis commite.
+
+> ⚠ **Important** : un clip anime des rotations **par rapport à la pose de repos** de son
+> squelette. Des clips faits sur le mannequin de référence restent justes sur un avatar qui a
+> la même pose de repos et les mêmes orientations d'os. Si tu changes de squelette (autre
+> pose de repos, os réorientés), il faudra refaire ou recibler les clips. **Fixe l'avatar
+> avant de produire beaucoup d'animations.**
+
+---
+
+## 6. Autres façons de créer le mouvement
+
+- **Rokoko Vision** (offre gratuite limitée en secondes par mois) : capture à partir d'une
+  vidéo filmée au téléphone. On récupère un fichier à **recibler** dans Blender sur notre
+  squelette (onglet _Retarget_ de l'extension Rokoko pour Blender, gratuite).
+- **FreeMoCap** (open source, deux webcams) : même principe, export puis reciblage.
+
+**Conseils de tournage** : trépied, bonne lumière, fond uni, corps entier dans le cadre, une
+vidéo par exercice. Ensuite, **nettoyage** dans Blender : pieds qui ne glissent pas, boucle
+propre, bon côté.
+
+---
+
+## 7. Couleurs (charte)
+
+| Usage                                       | Couleur                         |
+| ------------------------------------------- | ------------------------------- |
+| Mannequin                                   | gris clair chaud `#D6CFC4`, mat |
+| Accent (matériel, plus tard muscles ciblés) | **orange `#E8761E`**            |
+| Fond                                        | `#F2F0EC` · sol `#E4DFD6`       |
+
+Les lumières et les caméras sont réglées une fois pour toutes dans le lecteur
+(`web/src/lib/viewer/style.ts` et `views.ts`) : tu n'en mets pas dans les fichiers.
+
+## 8. En cas de problème
+
+| Message dans l'app                           | Cause probable                                                         |
+| -------------------------------------------- | ---------------------------------------------------------------------- |
+| « n'utilise pas le squelette de KinéSuivi »  | noms d'os différents (ex. `mixamorig:LeftLeg`)                         |
+| « ne contient aucune animation »             | tu as envoyé l'avatar ou un fichier sans action                        |
+| « Os du clip absents de l'avatar (ignorés) » | des os en plus (doigts…) : sans gravité                                |
+| La jambe tourne dans le mauvais sens         | rotation faite sur le mauvais axe, ou clip fait sur un autre squelette |
+| La boucle « saute »                          | la dernière image n'est pas identique à la première                    |

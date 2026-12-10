@@ -32,23 +32,23 @@ powershell -ExecutionPolicy Bypass -File scripts\get-pocketbase.ps1
 
 # 2. Installer l'interface et créer le fichier de configuration
 cd web
-npm install
+npm ci
 copy .env.example .env        # Linux/Mac : cp .env.example .env
 cd ..
 ```
 
 ## Lancer le projet (2 commandes, dans 2 terminaux)
 
-| Terminal 1 : backend | Terminal 2 : interface |
-|---|---|
+| Terminal 1 : backend                  | Terminal 2 : interface      |
+| ------------------------------------- | --------------------------- |
 | `cd pb` puis `.\pocketbase.exe serve` | `cd web` puis `npm run dev` |
-| (Linux/Mac : `./pocketbase serve`) | |
+| (Linux/Mac : `./pocketbase serve`)    |                             |
 
 - **Interface** : http://localhost:5173
 - **Admin PocketBase** : http://127.0.0.1:8090/_/
 
 **Premier lancement** : PocketBase affiche dans le terminal 1 un lien `…/_/#/pbinstall/…`.
-Ouvre-le pour créer ton compte administrateur (*superuser*). Sinon, crée-le en ligne de commande :
+Ouvre-le pour créer ton compte administrateur (_superuser_). Sinon, crée-le en ligne de commande :
 `.\pocketbase.exe superuser upsert ton@email.fr MotDePasseSolide`.
 
 ## Données de démo (fictives)
@@ -60,11 +60,11 @@ Ouvre-le pour créer ton compte administrateur (*superuser*). Sinon, crée-le en
 
 Comptes créés (mot de passe : `demo-kinesuivi`, ou `SEED_PASSWORD` dans `.env`) :
 
-| Compte | Rôle | Patients |
-|---|---|---|
-| camille.kine@exemple.test | kiné | Léo Fictif, Rose Imaginaire |
-| dominique.kine@exemple.test | kiné | Hugo Bidon, Jade Inventée (pas encore de compte, invitation en attente) |
-| leo.patient@exemple.test, rose.patient@exemple.test, hugo.patient@exemple.test | patients | — |
+| Compte                                                                         | Rôle     | Patients                                                                |
+| ------------------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------- |
+| camille.kine@exemple.test                                                      | kiné     | Léo Fictif, Rose Imaginaire                                             |
+| dominique.kine@exemple.test                                                    | kiné     | Hugo Bidon, Jade Inventée (pas encore de compte, invitation en attente) |
+| leo.patient@exemple.test, rose.patient@exemple.test, hugo.patient@exemple.test | patients | —                                                                       |
 
 Le seed ajoute aussi 5 exercices de démo (statut « à valider »), un programme actif par patient
 et quelques séances passées. Rose a une douleur en hausse et Hugo ne fait plus ses séances
@@ -72,25 +72,47 @@ depuis 9 jours : de quoi tester les alertes de la phase 5.
 
 ## Commandes utiles (dans `web/`)
 
-| Commande | Rôle |
-|---|---|
-| `npm run dev` | serveur de développement (rechargement automatique) |
-| `npm run check` | vérification TypeScript / Svelte |
-| `npm test` | tests unitaires Vitest |
-| `npm run test:rules` | tests des règles d'accès : démarrent un PocketBase **jetable** (ta base n'est pas touchée) |
-| `npm run seed` | données de démo fictives (voir ci-dessus) |
-| `npm run format` | met en forme le code (Prettier) |
-| `npm run build` | build statique dans `pb/pb_public/` |
+| Commande                   | Rôle                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| `npm run dev`              | serveur de développement (rechargement automatique)                                        |
+| `npm run dev:lan`          | idem, accessible depuis ton téléphone en Wi-Fi (voir plus bas)                             |
+| `npm run make:test-assets` | refait le clip 3D de test et le mannequin de référence (Node ≥ 22.18)                      |
+| `npm run check`            | vérification TypeScript / Svelte                                                           |
+| `npm test`                 | tests unitaires Vitest                                                                     |
+| `npm run test:rules`       | tests des règles d'accès : démarrent un PocketBase **jetable** (ta base n'est pas touchée) |
+| `npm run seed`             | données de démo fictives (voir ci-dessus)                                                  |
+| `npm run format`           | met en forme le code (Prettier)                                                            |
+| `npm run build`            | build statique dans `pb/pb_public/`                                                        |
 
 Après `npm run build`, PocketBase sert directement l'app sur http://127.0.0.1:8090 :
 c'est ainsi qu'elle tournera en production, avec un seul processus.
+
+## Tester sur ton téléphone (même Wi-Fi que le PC)
+
+1. Terminal 1, dans `pb/` : `.\pocketbase.exe serve --http=0.0.0.0:8090`
+2. Terminal 2, dans `web/` : `npm run dev:lan`. Vite affiche une adresse « Network », par exemple
+   `http://192.168.1.20:5173`.
+3. Ouvre cette adresse sur le téléphone. La première fois, Windows demande d'autoriser Node.js et
+   PocketBase sur le réseau : coche **réseaux privés** uniquement.
+
+L'app trouve toute seule PocketBase sur le PC : `127.0.0.1` est remplacé par l'adresse du PC
+(voir `web/src/lib/pb-url.ts`). Ne fais ça que chez toi, sur un Wi-Fi privé.
+
+## Lecteur 3D et animations
+
+Guide complet pour débutant : [docs/PIPELINE_3D.md](docs/PIPELINE_3D.md) (Blender, noms d'os,
+script d'export, envoi dans l'app). Page de test : **Bibliothèque › Tester le lecteur 3D**.
 
 ## Travailler sur plusieurs ordinateurs (PC fixe + portable)
 
 Tout passe par Git : `git pull` en arrivant, `git push` en partant.
 Ne sont **pas** dans Git, donc à refaire sur chaque machine :
+
 - `pb/pocketbase.exe` : relancer `scripts\get-pocketbase.ps1` ;
-- `web/node_modules` : `npm install` ;
+- `web/node_modules` : `npm ci` (après chaque `git pull` qui change `package-lock.json`).
+  `npm ci` installe exactement les versions du dépôt sans modifier `package-lock.json`, donc pas
+  de conflit au prochain `git pull`. Arrête d'abord `npm run dev` : Windows bloque les fichiers
+  en cours d'utilisation (erreur `EPERM`) ;
 - `web/.env` et `.env` (racine) : copier les `.env.example` ;
 - `pb/pb_data/` : la base locale. C'est normal, chaque machine a la sienne : crée ton compte
   admin puis `npm run seed` pour retrouver les mêmes données de démo. Le schéma, lui, est

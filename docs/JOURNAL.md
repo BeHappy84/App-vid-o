@@ -20,7 +20,7 @@ Format : date — décision — raison.
 
 - **2026-12-10 — SvelteKit 3 / Svelte 5 / Vite 8 / TypeScript 6.** Versions actuelles du
   générateur officiel (`sv create`). Particularités de SvelteKit 3 :
-  - l'alias `$lib` est remplacé par `#lib` (*subpath imports* de Node, défini dans
+  - l'alias `$lib` est remplacé par `#lib` (_subpath imports_ de Node, défini dans
     `web/package.json`), et les imports TypeScript se font **avec l'extension**
     (`#lib/platform.ts`) ;
   - les variables d'environnement sont déclarées dans `web/src/env.ts` (`defineEnvVars`), puis
@@ -50,6 +50,7 @@ Format : date — décision — raison.
   maintenant (section 12.8).
 
 ### Points du cahier des charges à traiter en phase 1
+
 - PocketBase ≥ 0.23 n'ajoute plus automatiquement les champs `created` et `updated` aux
   nouvelles collections : il faudra les déclarer (`autodate`) dans les migrations.
 - La collection `users` devra **interdire l'inscription publique**. Sinon n'importe qui pourrait
@@ -57,6 +58,7 @@ Format : date — décision — raison.
   seront créés par l'admin ou le seed.
 
 ### Statut
+
 - **2026-12-10 — Phase 0 validée par Nathan** (PocketBase + interface lancés sur son PC).
 
 ## Phase 1 — Base de données et règles d'accès
@@ -123,11 +125,13 @@ Format : date — décision — raison.
   et le seed sont maintenant vérifiés par `npm run check`.
 
 ### Statut
+
 - **2026-12-10 — Phase 1 validée par Nathan** (seed testé chez lui).
 
 ## Phase 2 — Espace kiné
 
 ### Décisions
+
 - **2026-12-10 — API batch de PocketBase activée** (migration `1796930000_enable_batch.js`).
   L'enregistrement d'un programme (programme + ajouts/suppressions/modifications d'exercices) part
   en **une seule transaction** : tout passe ou rien ne change. Pas de programme à moitié enregistré.
@@ -152,6 +156,7 @@ Format : date — décision — raison.
   d'impression et alertes automatiques (phase 5).
 
 ### Vérifications
+
 - 61 tests unitaires, 47 tests de règles, `check` et `lint` sans erreur.
 - Parcours complet testé dans un navigateur automatisé (19 étapes : connexion, création patient,
   code d'invitation, note privée, programme de 4 exercices réordonnés, validations, pause et remise
@@ -159,4 +164,74 @@ Format : date — décision — raison.
   refusé, déconnexion, patient refusé dans l'espace kiné).
 
 ### Statut
-- **2026-12-10 — Phase 2 terminée, en attente de validation par Nathan.**
+
+- **2026-12-10 — Phase 2 validée par Nathan** (patient, programme de 4 exercices et invitation
+  créés chez lui).
+- **2026-12-10 — `npm ci` au lieu de `npm install`** dans le README : `npm install` modifiait
+  `package-lock.json` sur Windows et bloquait le `git pull` suivant.
+
+## Phase 3 — Lecteur 3D et outillage
+
+### Décisions
+
+- **2026-12-10 — `three` 0.187 et `@types/three` 0.187 ajoutés** (MIT, accord de Nathan).
+  Three.js est chargé **à la demande** (import dynamique) : seules les pages avec un lecteur 3D
+  le téléchargent.
+- **2026-12-10 — Noms d'os style « Game engine »** (choix de Nathan) : `root`, `pelvis`,
+  `spine_01…03`, `neck_01`, `head`, `clavicle/upperarm/lowerarm/hand_l|r`,
+  `thigh/calf/foot/ball_l|r`. Ce sont ceux de l'export MakeHuman ; ils sont listés dans
+  `web/src/lib/viewer/skeleton.ts` et docs/PIPELINE_3D.md. Repère glTF : Y en haut, le
+  personnage regarde vers +Z, sa gauche est en +X.
+- **2026-12-10 — Couleur d'accent 3D : orange `#E8761E`** (choix de Nathan). Mannequin gris
+  clair chaud `#D6CFC4`, fond `#F2F0EC`.
+- **2026-12-10 — Pistes d'animation filtrées** : rotations de tous les os, position seulement
+  pour `root`/`pelvis`, et appliquée **en relatif** à la pose de repos. Un clip reste donc
+  juste sur un avatar d'une autre taille, et les positions/échelles que Blender exporte pour
+  chaque os ne déforment rien.
+- **2026-12-10 — Mannequin provisoire fait par le code** (capsules accrochées aux os), utilisé
+  tant que `web/static/3d/avatar.glb` n'existe pas. Le même mannequin, exporté en
+  `assets-3d/avatar/mannequin-reference.glb`, sert de squelette de départ dans Blender.
+- **2026-12-10 — Clip de test généré par un script** (`npm run make:test-assets`) : flexion du
+  genou gauche debout, 3 s. Un seul côté bouge, pour bien tester le miroir. Nathan n'a pas
+  encore Blender.
+- **2026-12-10 — Script `export_clips.py` testé avec Blender 5.3** (module Python `bpy`, dans
+  l'environnement de Claude Code). Aller-retour vérifié : import du mannequin de référence,
+  animation, export, puis lecture dans l'app. Les os, les poses de repos et les rotations sont
+  identiques. Le script vérifie les noms d'os, la boucle, la durée (2 à 4 s) et la taille
+  (3 Mo).
+- **2026-12-10 — Fichier absent mal signalé par les serveurs** : PocketBase et Vite
+  renvoient `index.html` (code 200) au lieu d'une erreur 404. Le lecteur vérifie donc la
+  signature « glTF » du fichier.
+- **2026-12-10 — Aperçu 3D dans le formulaire d'exercice**, avant l'envoi : le kiné voit tout de
+  suite si le clip est lisible et utilise le bon squelette.
+- **2026-12-10 — Économie de batterie** : rendu seulement quand quelque chose bouge, arrêt quand
+  le lecteur sort de l'écran, résolution limitée à ×2, anticrénelage coupé sur les écrans très
+  denses, contexte WebGL libéré en quittant la page. Ombre : `PCFSoftShadowMap` n'existe plus
+  dans Three.js 0.187, remplacé par `PCFShadowMap` adoucie (`shadow.radius`).
+- **2026-12-10 — Test sur téléphone en Wi-Fi** (`npm run dev:lan`) : si `PUBLIC_PB_URL` vise
+  `127.0.0.1` et que la page est ouverte via l'adresse du PC, l'app vise PocketBase sur le PC
+  (`web/src/lib/pb-url.ts`, testé). Jamais en natif.
+- **2026-12-10 — Reporté** :
+  - cache hors ligne des `.glb` : il arrive avec la PWA, en phase 4 ;
+  - miroir automatique selon le côté prescrit (`side` de l'exercice) : en phase 4, dans
+    l'espace patient ;
+  - objets de matériel en orange et muscles ciblés : hors prototype, ou quand les vrais clips
+    existeront.
+
+### Vérifications
+
+- 89 tests unitaires (squelette, fichiers .glb, vues, préparation des clips, boucle du clip de
+  test, fichier de test à jour, adresse PocketBase), 47 tests de règles, `check` et `lint`.
+- Navigateur automatisé, format Pixel 7 :
+  - lecture et pause, vitesse, les 3 vues ;
+  - miroir : c'est bien le genou droit qui plie ;
+  - environ 57 images/s en rendu logiciel ;
+  - le contexte WebGL est libéré en quittant la page.
+- Parcours complet :
+  - un clip exporté de Blender est envoyé dans une fiche exercice, prévisualisé puis joué ;
+  - un avatar envoyé par erreur comme clip est refusé avec un message clair.
+
+### Statut
+
+- **2026-12-10 — Phase 3 terminée, en attente de validation par Nathan** (test sur son
+  téléphone).
