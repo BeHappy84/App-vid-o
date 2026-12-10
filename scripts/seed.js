@@ -330,6 +330,7 @@ export async function seed({
 		patients: 0,
 		exercises: 0,
 		animations: 0,
+		thumbnails: 0,
 		programs: 0,
 		items: 0,
 		sessions: 0
@@ -413,19 +414,27 @@ export async function seed({
 		});
 	}
 
-	// Animations 3D générées (assets-3d/exercices/<slug>.glb, voir web/scripts/make-exercise-clips.ts)
+	// Animations 3D générées et leurs vignettes (assets-3d/exercices/<slug>.glb et .jpg, voir
+	// web/scripts/make-exercise-clips.ts et make-thumbnails.mjs)
+	const assets = [
+		{ field: 'animation', ext: 'glb', type: 'model/gltf-binary' },
+		{ field: 'thumbnail', ext: 'jpg', type: 'image/jpeg' }
+	];
 	for (const [i, ex] of EXERCISES.entries()) {
-		const file = new URL(`../assets-3d/exercices/${ex.slug}.glb`, import.meta.url);
-		if (!existsSync(file)) continue;
-		await pb.uploadFile(
-			'exercises',
-			ids.exercise(i + 1),
-			'animation',
-			`${ex.slug}.glb`,
-			new Uint8Array(readFileSync(file)),
-			'model/gltf-binary'
-		);
-		counts.animations++;
+		for (const asset of assets) {
+			const file = new URL(`../assets-3d/exercices/${ex.slug}.${asset.ext}`, import.meta.url);
+			if (!existsSync(file)) continue;
+			await pb.uploadFile(
+				'exercises',
+				ids.exercise(i + 1),
+				asset.field,
+				`${ex.slug}.${asset.ext}`,
+				new Uint8Array(readFileSync(file)),
+				asset.type
+			);
+			if (asset.field === 'animation') counts.animations++;
+			else counts.thumbnails++;
+		}
 	}
 
 	// Programmes, exercices du programme, séances passées

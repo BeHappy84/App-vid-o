@@ -688,3 +688,7 @@ animations 3D, rendu 3D amélioré, finitions. Dépendances libres (licence ouve
 - **Cadrage selon l'exercice** : la caméra cadre tout ce que montre le clip (corps en mouvement
   et accessoires), avec une vue plus plongeante quand l'exercice se fait près du sol (allongé,
   à quatre pattes). Avant, un exercice allongé était cadré comme un corps debout.
+- **Vignettes** : capturées dans le vrai lecteur 3D au moment le plus parlant de chaque
+  répétition (`web/scripts/make-thumbnails.mjs`, outil ponctuel qui demande Playwright, non
+  ajouté au projet), commitées en `assets-3d/exercices/<slug>.jpg` (≈ 12 Ko) et envoyées par le
+  seed. La bibliothèque et l'éditeur de programme montrent enfin une image par exercice.
