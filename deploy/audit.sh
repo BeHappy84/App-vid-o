@@ -112,6 +112,24 @@ section "Bilan"
 listening() {
 	if have ss; then ss -tln 2>/dev/null | awk '{print $4}' | grep -Eq "[:.]$1\$"; else return 1; fi
 }
+# Port pris sur toutes les interfaces (0.0.0.0, [::], *) ou sur l'IP $1 elle-même.
+# Une écoute sur une autre adresse précise (Tailscale 100.x, 127.x…) ne gêne pas une
+# écoute limitée à l'IP publique.
+listening_on_ip() {
+	have ss && ss -tln 2>/dev/null | awk '{print $4}' |
+		grep -Eq "^(0\.0\.0\.0|\*|\[::\]|${1//./\\.}):$2\$"
+}
+# Première IPv4 publique du serveur (ni privée, ni Tailscale/CGNAT 100.64/10, ni locale).
+public_ip=""
+if have hostname; then
+	for ip in $(hostname -I 2>/dev/null); do
+		[[ $ip =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || continue
+		[[ $ip =~ ^(10|127)\. || $ip =~ ^192\.168\. || $ip =~ ^172\.(1[6-9]|2[0-9]|3[01])\. ||
+			$ip =~ ^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\. || $ip =~ ^169\.254\. ]] && continue
+		public_ip=$ip
+		break
+	done
+fi
 if ! have ss; then
 	echo "Ports : impossible de vérifier (commande ss absente). Regarde la section « Ports »."
 fi
@@ -125,6 +143,11 @@ if [[ $p80 == inconnu ]]; then
 	echo "→ Choix du mode à faire à la main (voir docs/DEPLOIEMENT.md)."
 elif [[ $p80 == libre && $p443 == libre ]]; then
 	echo "→ Proposition : MODE=direct (PocketBase gère seul le HTTPS, rien d'existant n'est touché)."
+elif [[ -n $public_ip ]] && ! listening_on_ip "$public_ip" 80 && ! listening_on_ip "$public_ip" 443; then
+	echo "  Ports 80/443 libres sur l'IP publique $public_ip : ils ne sont pris que sur d'autres"
+	echo "  interfaces (ex. Tailscale, local), auxquelles KinéSuivi ne touchera pas."
+	echo "→ Proposition : MODE=direct et PUBLIC_IP=$public_ip dans deploy/vps.env"
+	echo "  (PocketBase n'écoutera que sur cette IP, rien d'existant n'est touché)."
 else
 	proxy=""
 	have nginx && proxy=nginx

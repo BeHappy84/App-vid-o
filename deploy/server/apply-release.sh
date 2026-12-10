@@ -77,7 +77,7 @@ if wait_healthy 40; then
 	keep_newest "$APP_DIR/releases" 5
 	keep_newest "$APP_DIR/backups/pre-deploy" 3
 	if [[ "$MODE" == direct ]]; then
-		code="$(curl -s -o /dev/null -m 10 -w '%{http_code}' --resolve "$DOMAIN:443:127.0.0.1" \
+		code="$(curl -s -o /dev/null -m 10 -w '%{http_code}' --resolve "$DOMAIN:443:${PUBLIC_IP:-127.0.0.1}" \
 			"https://$DOMAIN/api/health" || true)"
 		if [[ "$code" == 200 ]]; then
 			ok "HTTPS OK (https://$DOMAIN)"

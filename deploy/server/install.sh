@@ -13,7 +13,9 @@
 # seulement les blocs à ajouter et t'affiche les commandes, à lancer toi-même si tu es d'accord.
 #
 # Variables : DOMAIN (obligatoire), MODE = direct | proxy, PB_PORT (mode proxy, 8090 par défaut),
-# SSH_PORT (pour le pare-feu, 22 par défaut).
+# SSH_PORT (pour le pare-feu, 22 par défaut), PUBLIC_IP (mode direct, facultatif : PocketBase
+# n'écoute alors que sur cette adresse IPv4, utile quand un autre programme, par ex. Tailscale,
+# occupe déjà le port 443 sur une AUTRE interface).
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=deploy/server/lib.sh
@@ -23,6 +25,7 @@ DOMAIN="${DOMAIN:-}"
 MODE="${MODE:-direct}"
 PB_PORT="${PB_PORT:-8090}"
 SSH_PORT="${SSH_PORT:-22}"
+PUBLIC_IP="${PUBLIC_IP:-}"
 UNIT_DIR="${KINE_UNIT_DIR:-/etc/systemd/system}"
 
 require_root
@@ -30,10 +33,11 @@ require_root
 [[ "$MODE" == direct || "$MODE" == proxy ]] || die "MODE doit valoir direct ou proxy."
 [[ "$DOMAIN" =~ ^[a-zA-Z0-9.-]+$ ]] || die "DOMAIN invalide : $DOMAIN"
 [[ "$PB_PORT" =~ ^[0-9]+$ ]] || die "PB_PORT invalide : $PB_PORT"
+[[ -z "$PUBLIC_IP" || "$PUBLIC_IP" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || die "PUBLIC_IP invalide (IPv4 attendue) : $PUBLIC_IP"
 VERSION="$(tr -d '[:space:]' <"$HERE/VERSION")"
 
 title "Installation de KinéSuivi"
-info "Domaine : $DOMAIN — mode : $MODE$([[ $MODE == proxy ]] && echo " (port local $PB_PORT)")"
+info "Domaine : $DOMAIN — mode : $MODE$([[ $MODE == proxy ]] && echo " (port local $PB_PORT)")$([[ $MODE == direct && -n $PUBLIC_IP ]] && echo " (écoute seulement sur $PUBLIC_IP)")"
 info "Dossier : $APP_DIR — utilisateur : $APP_USER — PocketBase $VERSION"
 
 # --- 0. Vérifications (lecture seule) ------------------------------------------------------
@@ -44,9 +48,22 @@ for tool in curl tar sha256sum useradd install; do
 done
 command -v unzip >/dev/null || command -v python3 >/dev/null || die "Installe unzip (apt install unzip)."
 port_used() { command -v ss >/dev/null && ss -tln | awk '{print $4}' | grep -Eq "[:.]$1\$"; }
-if [[ $MODE == direct ]]; then
+# Port pris d'une façon qui gênerait une écoute sur PUBLIC_IP : sur toutes les interfaces
+# (0.0.0.0, [::], *) ou sur PUBLIC_IP elle-même. Une écoute sur une autre adresse précise
+# (Tailscale 100.x, 127.x…) ne gêne pas.
+port_used_on_ip() {
+	command -v ss >/dev/null && ss -tln | awk '{print $4}' |
+		grep -Eq "^(0\.0\.0\.0|\*|\[::\]|${1//./\\.}):$2\$"
+}
+if [[ $MODE == direct && -n $PUBLIC_IP ]]; then
+	if port_used_on_ip "$PUBLIC_IP" 80 || port_used_on_ip "$PUBLIC_IP" 443; then
+		die "Ports 80/443 déjà utilisés sur $PUBLIC_IP : choisis MODE=proxy (voir l'audit)."
+	fi
+	hostname -I 2>/dev/null | tr ' ' '\n' | grep -qx "$PUBLIC_IP" ||
+		die "PUBLIC_IP ($PUBLIC_IP) n'est pas une adresse de ce serveur (voir « hostname -I »)."
+elif [[ $MODE == direct ]]; then
 	if port_used 80 || port_used 443; then
-		die "Ports 80/443 déjà utilisés : choisis MODE=proxy (voir l'audit)."
+		die "Ports 80/443 déjà utilisés : choisis MODE=proxy, ou renseigne PUBLIC_IP si l'audit le propose."
 	fi
 elif port_used "$PB_PORT" && ! "$SYSTEMCTL" is-active --quiet "$SERVICE"; then
 	die "Le port $PB_PORT est déjà pris par un autre programme : choisis un autre PB_PORT."
@@ -92,7 +109,11 @@ link_pb
 
 # --- 4. Configuration ----------------------------------------------------------------------
 title "4. Configuration ($APP_DIR/app.env)"
-if [[ $MODE == direct ]]; then
+if [[ $MODE == direct && -n $PUBLIC_IP ]]; then
+	# Écoute limitée à l'IP publique : le domaine garde le HTTPS automatique (Let's Encrypt).
+	listen="--http=$PUBLIC_IP:80 --https=$PUBLIC_IP:443 $DOMAIN"
+	behind=0
+elif [[ $MODE == direct ]]; then
 	listen="$DOMAIN"
 	behind=0
 else
@@ -103,8 +124,10 @@ APP_ENV_CONTENT="# KinéSuivi — généré par install.sh le $(date '+%Y-%m-%d 
 MODE=$MODE
 DOMAIN=$DOMAIN
 PB_PORT=$PB_PORT
+PUBLIC_IP=$PUBLIC_IP
 # Arguments d'écoute de PocketBase (mode direct : le domaine → HTTPS automatique sur 80/443).
-PB_LISTEN=$listen
+# Entre guillemets : systemd et bash les lisent tous les deux.
+PB_LISTEN=\"$listen\"
 # Origines autorisées (CORS) : le site + les apps Capacitor (phase 7).
 PB_ORIGINS=https://$DOMAIN,capacitor://localhost,https://localhost,http://localhost
 KINESUIVI_ENV=production

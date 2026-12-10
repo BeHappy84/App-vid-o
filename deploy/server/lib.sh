@@ -131,7 +131,8 @@ health_check() {
 	if [[ "${MODE:-}" == "direct" ]]; then
 		# En mode direct, le port 80 redirige vers HTTPS : toute réponse HTTP prouve que
 		# PocketBase tourne (le certificat peut prendre quelques secondes à arriver).
-		code="$(curl -s -o /dev/null -m 5 -w '%{http_code}' "http://127.0.0.1:80/api/health" || true)"
+		# Si PocketBase n'écoute que sur PUBLIC_IP, 127.0.0.1 ne répond pas : on interroge cette IP.
+		code="$(curl -s -o /dev/null -m 5 -w '%{http_code}' "http://${PUBLIC_IP:-127.0.0.1}:80/api/health" || true)"
 		[[ "$code" != "000" && -n "$code" ]]
 	else
 		code="$(curl -s -o /dev/null -m 5 -w '%{http_code}' "http://127.0.0.1:${PB_PORT}/api/health" || true)"

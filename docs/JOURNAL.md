@@ -473,3 +473,15 @@ Format : date — décision — raison.
 - **2026-12-10 — Phase 6 prête à être lancée par Nathan sur son VPS** (guide :
   docs/DEPLOIEMENT.md). Validation : HTTPS valide, app installée sur le téléphone, sauvegarde
   restaurée.
+
+### Après l'audit du vrai VPS
+
+- **2026-12-10 — Écoute limitée à l'IP publique (`PUBLIC_IP`)** : sur le VPS, Tailscale écoute
+  déjà sur le port 443 de son interface (`100.x`), pas sur l'IP publique. L'audit concluait à tort
+  « 443 occupé → mode proxy » alors qu'il n'y a ni nginx ni Caddy. Et le mode direct aurait échoué :
+  sous Linux, écouter sur `0.0.0.0:443` est refusé quand une autre adresse précise écoute déjà sur
+  443 (vérifié). Nouveau réglage facultatif `PUBLIC_IP` : en mode direct, PocketBase écoute alors
+  seulement sur `PUBLIC_IP:80/443` et garde le HTTPS automatique. L'audit le propose quand 80/443 ne
+  sont pris que sur d'autres interfaces. Le contrôle de santé et le test HTTPS interrogent cette IP.
+  Testé : bilan de l'audit avec les ports du VPS simulés, démarrage de PocketBase sur une IP
+  précise à côté d'un autre programme sur le même port, `shellcheck` propre.

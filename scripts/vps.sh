@@ -31,6 +31,7 @@ source <(sed 's/\r$//' "$CONFIG")
 VPS_SSH_PORT="${VPS_SSH_PORT:-22}"
 MODE="${MODE:-direct}"
 PB_PORT="${PB_PORT:-8090}"
+PUBLIC_IP="${PUBLIC_IP:-}"
 
 TARGET="$VPS_USER@$VPS_HOST"
 SSH=(ssh -p "$VPS_SSH_PORT" -o ServerAliveInterval=30)
@@ -63,7 +64,7 @@ audit)
 install)
 	need_domain
 	upload_setup
-	"${SSH[@]}" -t "$TARGET" "sudo DOMAIN='$DOMAIN' MODE='$MODE' PB_PORT='$PB_PORT' SSH_PORT='$VPS_SSH_PORT' bash ~/kine-app-setup/install.sh"
+	"${SSH[@]}" -t "$TARGET" "sudo DOMAIN='$DOMAIN' MODE='$MODE' PB_PORT='$PB_PORT' PUBLIC_IP='$PUBLIC_IP' SSH_PORT='$VPS_SSH_PORT' bash ~/kine-app-setup/install.sh"
 	;;
 deploy)
 	need_domain

@@ -105,11 +105,15 @@ Il ne **modifie rien**. Le résultat est aussi enregistré dans `deploy/audit-AA
 
 - **`MODE=direct`** : les ports 80 et 443 sont libres. PocketBase gère seul le HTTPS (certificat
   Let's Encrypt automatique et gratuit). C'est le cas le plus simple.
+- **`MODE=direct` + `PUBLIC_IP=…`** : les ports 80/443 sont pris, mais seulement sur une **autre
+  interface** que l'IP publique (par ex. Tailscale, qui écoute sur 443 de son adresse `100.x`).
+  PocketBase n'écoute alors que sur l'IP publique : les deux cohabitent sans se gêner.
 - **`MODE=proxy`** : un nginx ou un Caddy existant occupe déjà les ports 80/443. On ne le remplace pas :
   PocketBase écoute seulement en local (`127.0.0.1:PB_PORT`), et ton nginx/Caddy lui transmet les
   requêtes du sous-domaine. Choisis un `PB_PORT` libre (l'audit liste les ports pris).
 
-Recopie le mode proposé (et `PB_PORT` en mode proxy) dans `deploy/vps.env`.
+Recopie le mode proposé (et `PUBLIC_IP` si l'audit le propose, `PB_PORT` en mode proxy) dans
+`deploy/vps.env`.
 
 **Envoie-moi le résultat de l'audit si quelque chose te semble bizarre** : on décide ensemble avant
 d'installer quoi que ce soit.
