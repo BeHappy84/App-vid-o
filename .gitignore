@@ -26,3 +26,8 @@ pb/LICENSE.md
 Thumbs.db
 desktop.ini
 .idea/
+
+# Déploiement : configuration du VPS, rapports d'audit, sauvegardes rapatriées
+deploy/vps.env
+deploy/audit-*.txt
+backups-vps/
