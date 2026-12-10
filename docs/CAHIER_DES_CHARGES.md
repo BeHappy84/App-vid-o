@@ -46,21 +46,21 @@ Raison : une app d'observance reste en dehors du statut de dispositif médical, 
 
 ## 3. Stack technique (tout gratuit)
 
-| Besoin                                      | Outil                                                                                                                                         | Pourquoi                                                                                                                 |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Interface (kiné + patient)                  | **SvelteKit** en **TypeScript**, mode application statique (`adapter-static`, SPA avec `fallback: 'index.html'`, pas de rendu serveur) + Vite | Proche du HTML/CSS, rapide, typage pour un code fiable, et le build statique est exactement ce qu'il faut pour Capacitor |
-| Application installable                     | **@vite-pwa/sveltekit**                                                                                                                       | PWA installable sur téléphone, cache des fichiers                                                                        |
-| Applications Android / iOS                  | **Capacitor** (open source, équipe Ionic)                                                                                                     | Emballe la même app web en vraie app native, avec accès aux fonctions du téléphone (notifications locales, etc.)         |
-| 3D                                          | **Three.js** (GLTFLoader, AnimationMixer, OrbitControls)                                                                                      | Standard du web, gratuit, lit les fichiers `.glb`                                                                        |
-| Backend, base de données, comptes, fichiers | **PocketBase** (un seul exécutable, SQLite) + SDK JS `pocketbase`                                                                             | Très léger (tourne avec ~256 Mo de RAM), auth intégrée, règles d'accès, interface d'admin, migrations et hooks en JS     |
-| Graphiques                                  | **Chart.js** (ou SVG fait main si plus simple)                                                                                                | Gratuit                                                                                                                  |
-| Tests                                       | **Vitest**                                                                                                                                    | Tests de la logique (assiduité, alertes)                                                                                 |
-| Code source                                 | **Git + GitHub** (dépôt privé gratuit)                                                                                                        | Historique, sauvegarde                                                                                                   |
-| Hébergement du prototype                    | **VPS de Nathan**                                                                                                                             | Déjà payé                                                                                                                |
-| HTTPS                                       | **Let's Encrypt** (automatique via PocketBase ou via le reverse proxy déjà présent sur le VPS)                                                | Gratuit                                                                                                                  |
-| Modélisation / animation                    | **Blender**                                                                                                                                   | Gratuit                                                                                                                  |
-| Personnage de base                          | **MakeHuman** (les exports sont sous licence CC0, usage commercial libre) ou mannequin stylisé fait dans Blender                              | Gratuit                                                                                                                  |
-| Capture de mouvement                        | **Rokoko Vision** (offre gratuite limitée), **FreeMoCap** (open source), ou **animation à la main** dans Blender                              | Gratuit                                                                                                                  |
+| Besoin | Outil | Pourquoi |
+|---|---|---|
+| Interface (kiné + patient) | **SvelteKit** en **TypeScript**, mode application statique (`adapter-static`, SPA avec `fallback: 'index.html'`, pas de rendu serveur) + Vite | Proche du HTML/CSS, rapide, typage pour un code fiable, et le build statique est exactement ce qu'il faut pour Capacitor |
+| Application installable | **@vite-pwa/sveltekit** | PWA installable sur téléphone, cache des fichiers |
+| Applications Android / iOS | **Capacitor** (open source, équipe Ionic) | Emballe la même app web en vraie app native, avec accès aux fonctions du téléphone (notifications locales, etc.) |
+| 3D | **Three.js** (GLTFLoader, AnimationMixer, OrbitControls) | Standard du web, gratuit, lit les fichiers `.glb` |
+| Backend, base de données, comptes, fichiers | **PocketBase** (un seul exécutable, SQLite) + SDK JS `pocketbase` | Très léger (tourne avec ~256 Mo de RAM), auth intégrée, règles d'accès, interface d'admin, migrations et hooks en JS |
+| Graphiques | **Chart.js** (ou SVG fait main si plus simple) | Gratuit |
+| Tests | **Vitest** | Tests de la logique (assiduité, alertes) |
+| Code source | **Git + GitHub** (dépôt privé gratuit) | Historique, sauvegarde |
+| Hébergement du prototype | **VPS de Nathan** | Déjà payé |
+| HTTPS | **Let's Encrypt** (automatique via PocketBase ou via le reverse proxy déjà présent sur le VPS) | Gratuit |
+| Modélisation / animation | **Blender** | Gratuit |
+| Personnage de base | **MakeHuman** (les exports sont sous licence CC0, usage commercial libre) ou mannequin stylisé fait dans Blender | Gratuit |
+| Capture de mouvement | **Rokoko Vision** (offre gratuite limitée), **FreeMoCap** (open source), ou **animation à la main** dans Blender | Gratuit |
 
 ### Notes sur PocketBase
 
@@ -132,91 +132,81 @@ kine-app/
 Les règles d'accès ci-dessous expriment l'intention ; Claude Code les traduit dans la syntaxe de filtres PocketBase et **les teste** (phase 1).
 
 ### `users` (collection d'authentification intégrée)
+| Champ | Type | Notes |
+|---|---|---|
+| name | texte | |
+| role | select : `kine`, `patient` | obligatoire |
 
-| Champ | Type                       | Notes       |
-| ----- | -------------------------- | ----------- |
-| name  | texte                      |             |
-| role  | select : `kine`, `patient` | obligatoire |
-
-L'administrateur (Nathan) est le _superuser_ PocketBase, distinct des comptes de l'app.
+L'administrateur (Nathan) est le *superuser* PocketBase, distinct des comptes de l'app.
 
 ### `patients`
-
-| Champ                 | Type             | Notes                                                              |
-| --------------------- | ---------------- | ------------------------------------------------------------------ |
-| kine                  | relation → users | le kiné responsable                                                |
-| user                  | relation → users | compte patient lié (vide tant que l'invitation n'est pas utilisée) |
-| first_name, last_name | texte            | **fictifs**                                                        |
-| birth_year            | nombre           | optionnel                                                          |
-| reason                | texte            | motif de prise en charge, ex. « Rééducation genou après PTG »      |
+| Champ | Type | Notes |
+|---|---|---|
+| kine | relation → users | le kiné responsable |
+| user | relation → users | compte patient lié (vide tant que l'invitation n'est pas utilisée) |
+| first_name, last_name | texte | **fictifs** |
+| birth_year | nombre | optionnel |
+| reason | texte | motif de prise en charge, ex. « Rééducation genou après PTG » |
 
 Accès : le kiné voit et modifie ses patients ; le patient voit sa propre fiche (lecture seule).
 
 ### `patient_notes`
-
 Notes privées du kiné (PocketBase gère les droits par enregistrement, pas par champ : d'où une collection séparée).
 `patient`, `kine`, `text`. Accès : kiné responsable uniquement.
 
 ### `invitations`
-
 `patient`, `code` (unique, 8 caractères faciles à lire), `expires_at`, `used` (booléen).
 Accès : kiné uniquement. Le patient l'utilise via une **route personnalisée** (`pb_hooks`) : il saisit le code, choisit un mot de passe, son compte est créé et lié à sa fiche. **Pas d'e-mail nécessaire.**
 
 ### `exercises` (bibliothèque commune)
-
-| Champ           | Type                 | Notes                                                                                          |
-| --------------- | -------------------- | ---------------------------------------------------------------------------------------------- |
-| slug            | texte unique         | kebab-case, ex. `pont-fessier`                                                                 |
-| title           | texte                |                                                                                                |
-| body_areas      | select multiple      | cheville, genou, hanche, rachis_lombaire, rachis_cervical, epaule, coude, poignet_main, global |
-| type            | select               | mobilite, renforcement, etirement, proprioception, cardio, respiratoire                        |
-| level           | nombre 1–3           |                                                                                                |
-| start_position  | texte                | position de départ                                                                             |
-| instructions    | éditeur              | déroulé du mouvement                                                                           |
-| breathing       | texte                |                                                                                                |
-| common_errors   | texte                | erreurs fréquentes                                                                             |
-| precautions     | texte                | contre-indications, précautions                                                                |
-| equipment       | select multiple      | aucun, chaise, elastique, ballon, step, tapis, poids                                           |
-| animation       | fichier `.glb`       | max 3 Mo, clip d'animation seul (voir section 8)                                               |
-| thumbnail       | fichier image        | vignette                                                                                       |
-| easier / harder | relation → exercises | variante plus facile / plus difficile, choisie par le kiné (aucune bascule automatique)        |
-| status          | select               | brouillon, a_valider, valide                                                                   |
-| validated_by    | texte                | nom du kiné diplômé qui a validé le contenu                                                    |
-| author          | relation → users     |                                                                                                |
+| Champ | Type | Notes |
+|---|---|---|
+| slug | texte unique | kebab-case, ex. `pont-fessier` |
+| title | texte | |
+| body_areas | select multiple | cheville, genou, hanche, rachis_lombaire, rachis_cervical, epaule, coude, poignet_main, global |
+| type | select | mobilite, renforcement, etirement, proprioception, cardio, respiratoire |
+| level | nombre 1–3 | |
+| start_position | texte | position de départ |
+| instructions | éditeur | déroulé du mouvement |
+| breathing | texte | |
+| common_errors | texte | erreurs fréquentes |
+| precautions | texte | contre-indications, précautions |
+| equipment | select multiple | aucun, chaise, elastique, ballon, step, tapis, poids |
+| animation | fichier `.glb` | max 3 Mo, clip d'animation seul (voir section 8) |
+| thumbnail | fichier image | vignette |
+| easier / harder | relation → exercises | variante plus facile / plus difficile, choisie par le kiné (aucune bascule automatique) |
+| status | select | brouillon, a_valider, valide |
+| validated_by | texte | nom du kiné diplômé qui a validé le contenu |
+| author | relation → users | |
 
 Accès : tout utilisateur connecté lit les exercices `valide` ; les kinés lisent tout et créent/modifient.
 
 ### `programs`
-
-| Champ                 | Type        | Notes                               |
-| --------------------- | ----------- | ----------------------------------- |
-| patient               | relation    |                                     |
-| kine                  | relation    |                                     |
-| title, goal           | texte       |                                     |
-| start_date, end_date  | date        | fin optionnelle                     |
-| active                | booléen     | un seul programme actif par patient |
-| sessions_per_week     | nombre 1–14 | fréquence prévue                    |
-| pain_threshold        | nombre 0–10 | défaut 6, fixé par le kiné          |
-| auto_pause_on_pain    | booléen     | défaut vrai, fixé par le kiné       |
-| inactivity_days_alert | nombre      | défaut 4, fixé par le kiné          |
+| Champ | Type | Notes |
+|---|---|---|
+| patient | relation | |
+| kine | relation | |
+| title, goal | texte | |
+| start_date, end_date | date | fin optionnelle |
+| active | booléen | un seul programme actif par patient |
+| sessions_per_week | nombre 1–14 | fréquence prévue |
+| pain_threshold | nombre 0–10 | défaut 6, fixé par le kiné |
+| auto_pause_on_pain | booléen | défaut vrai, fixé par le kiné |
+| inactivity_days_alert | nombre | défaut 4, fixé par le kiné |
 
 ### `program_items`
-
 `program`, `exercise`, `order`, `sets`, `reps` (optionnel), `hold_seconds` (optionnel, pour les maintiens), `rest_seconds`, `side` (gauche, droite, les_deux, sans_objet), `load` (texte, ex. « élastique rouge »), `custom_instructions`, `status` (actif, en_pause, arrete), `pause_reason`.
 
 Accès : kiné responsable en lecture/écriture ; patient en lecture seule.
 
 ### `sessions` (une séance réalisée)
-
 `patient`, `program`, `pain_before` (0–10), `pain_after` (0–10), `feeling` (facile, adapte, difficile), `comment`, `created` (auto).
 Accès : le patient crée les siennes ; le kiné responsable les lit. Personne ne les modifie après coup.
 
 ### `session_items`
-
 `session`, `program_item`, `done` (booléen), `sets_done`, `pain` (0–10, optionnel).
 
 ### `alerts`
-
 `patient`, `kine`, `program_item` (optionnel), `type` (douleur_elevee, douleur_en_hausse, inactivite), `message`, `read` (booléen).
 Créées **uniquement par les hooks serveur**. Le kiné les lit et les marque comme lues.
 
@@ -225,7 +215,6 @@ Créées **uniquement par les hooks serveur**. Le kiné les lit et les marque co
 ## 7. Fonctionnalités
 
 ### 7.1 Espace kiné (ordinateur et tablette d'abord)
-
 - **Connexion.**
 - **Tableau de bord** : alertes non lues en haut, puis liste des patients avec : assiduité sur 7 jours (pastille), date de la dernière séance, nombre d'alertes.
 - **Fiche patient** : informations, programme actif, assiduité (7 jours et depuis le début), courbe de douleur (avant/après par séance), historique des séances, notes privées, bouton « Créer une invitation » (affiche le code en grand pour le donner au patient).
@@ -235,7 +224,6 @@ Créées **uniquement par les hooks serveur**. Le kiné les lit et les marque co
 - **Imprimer le programme** : page d'impression propre (CSS `@media print`) avec vignettes et consignes, pour les patients sans smartphone. Pas de librairie PDF : l'impression du navigateur suffit.
 
 ### 7.2 Espace patient (téléphone d'abord)
-
 - **Première connexion** avec le code d'invitation, choix du mot de passe.
 - **Accueil** : « Ma séance du jour », bouton « Commencer », nombre de séances faites cette semaine sur l'objectif (ex. 2/3).
 - **Déroulé de la séance** :
@@ -248,9 +236,7 @@ Créées **uniquement par les hooks serveur**. Le kiné les lit et les marque co
 - **Installable** sur l'écran d'accueil (PWA).
 
 ### 7.3 Sécurité et alertes (règles exactes, dans `pb_hooks`)
-
 Déclenchées à la création d'une `session` (et par une tâche planifiée quotidienne pour l'inactivité) :
-
 1. **Douleur élevée** : si `pain_after` ≥ `pain_threshold` du programme, ou si un `session_items.pain` ≥ seuil → alerte `douleur_elevee`. Si `auto_pause_on_pain` est activé, le ou les `program_items` concernés passent `en_pause` avec le motif « Douleur X/10 le JJ/MM ». (Si la douleur après est élevée sans exercice précis, on alerte sans mettre de pause.)
 2. **Douleur en hausse** : `pain_after` strictement croissant sur les 3 dernières séances → alerte `douleur_en_hausse` (information seulement, aucune pause).
 3. **Inactivité** : aucune séance depuis `inactivity_days_alert` jours → alerte `inactivite` (une seule alerte tant qu'il n'y a pas de nouvelle séance).
@@ -258,7 +244,6 @@ Déclenchées à la création d'une `session` (et par une tâche planifiée quot
 Aucune autre règle. **Jamais** de modification des séries, répétitions ou charges par le système.
 
 ### 7.4 Calcul de l'assiduité (fonction pure, testée avec Vitest)
-
 - **7 derniers jours** : `min(100 %, séances réalisées sur 7 jours / sessions_per_week)`.
 - **Depuis le début** : `séances réalisées / (semaines écoulées depuis start_date × sessions_per_week)`, plafonné à 100 %.
 - **Par exercice** : `fois où l'exercice est « fait » / nombre de séances réalisées`.
@@ -297,13 +282,12 @@ Aucune autre règle. **Jamais** de modification des séries, répétitions ou ch
 ## 10. Production des animations (travail de Nathan, outillé par Claude Code)
 
 Chaîne gratuite :
-
 1. **Personnage** : export depuis MakeHuman (CC0) ou mannequin fait dans Blender → squelette compatible avec les clips de capture (Claude Code aide à choisir et documente les noms d'os retenus).
 2. **Mouvement**, au choix selon l'exercice :
    - animation **à la main** dans Blender (souvent le plus propre pour des mouvements simples comme une flexion de genou) ;
    - **Rokoko Vision** à partir d'une vidéo filmée au téléphone (offre gratuite limitée en secondes par mois) ;
    - **FreeMoCap** (open source, deux webcams).
-     Conseils de tournage : trépied, bonne lumière, fond uni, corps entier dans le cadre, une vidéo par exercice.
+   Conseils de tournage : trépied, bonne lumière, fond uni, corps entier dans le cadre, une vidéo par exercice.
 3. **Nettoyage** dans Blender : pieds qui ne glissent pas, boucle propre, côté correct.
 4. **Export** : `assets-3d/scripts/export_clips.py` (script Python pour Blender, écrit par Claude Code) exporte chaque action en `.glb` séparé, sans maillage, au bon nom.
 5. **Envoi** dans la fiche de l'exercice depuis l'espace kiné.
@@ -347,7 +331,6 @@ Claude Code rédige `docs/PIPELINE_3D.md` : un guide pas à pas pour débutant, 
 Une seule base de code : la même app SvelteKit sert de PWA **et** d'app native. Capacitor génère les dossiers `web/android/` et `web/ios/`, qui sont de vrais projets natifs.
 
 ### Règles à respecter dès la phase 0 (pour ne rien réécrire plus tard)
-
 - Build **100 % statique**, aucune dépendance au rendu serveur.
 - **URL de l'API configurable** (`PUBLIC_PB_URL` dans `.env`) : dans l'app native, l'interface est servie depuis le téléphone, donc les appels vont vers l'URL complète du serveur. Configurer les origines autorisées (CORS) de PocketBase pour le domaine web et les origines Capacitor.
 - **Couche `src/lib/platform.ts`** : tout ce qui dépend de la plateforme passe par elle (détection native/web, notifications, stockage, ouverture de liens). Le reste du code ne sait pas s'il tourne en PWA ou en app.
@@ -357,19 +340,17 @@ Une seule base de code : la même app SvelteKit sert de PWA **et** d'app native.
 - Navigation interne uniquement ; les liens externes s'ouvrent dans le navigateur du téléphone.
 
 ### Ce que les apps natives apportent
-
 - **Rappels de séance** en notifications locales (plugin `@capacitor/local-notifications`, gratuit, sans serveur de notifications).
 - Présence dans les stores, ce qui rassure les patients.
 - Plus tard si besoin : retour haptique, maintien de l'écran allumé pendant la séance.
 
 ### Outils et coûts
-
-| Étape                              | Gratuit ? | Notes                                                                                                                           |
-| ---------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Construire et tester l'app Android | Oui       | Android Studio (Windows, Mac ou Linux) ; installation directe d'un fichier APK sur son propre téléphone                         |
-| Construire et tester l'app iOS     | Oui       | Nécessite **un Mac avec Xcode** ; test gratuit sur son propre iPhone                                                            |
-| Publier sur Google Play            | Non       | Frais d'inscription uniques ; les nouveaux comptes personnels doivent passer par une période de test fermé avant la publication |
-| Publier sur l'App Store            | Non       | Abonnement annuel ; pour une app de santé, Apple exige un compte **organisation** (société), pas un compte individuel           |
+| Étape | Gratuit ? | Notes |
+|---|---|---|
+| Construire et tester l'app Android | Oui | Android Studio (Windows, Mac ou Linux) ; installation directe d'un fichier APK sur son propre téléphone |
+| Construire et tester l'app iOS | Oui | Nécessite **un Mac avec Xcode** ; test gratuit sur son propre iPhone |
+| Publier sur Google Play | Non | Frais d'inscription uniques ; les nouveaux comptes personnels doivent passer par une période de test fermé avant la publication |
+| Publier sur l'App Store | Non | Abonnement annuel ; pour une app de santé, Apple exige un compte **organisation** (société), pas un compte individuel |
 
 Tant que l'app est un prototype aux données fictives, on reste sur la PWA et les tests directs sur téléphone : **0 €**.
 
@@ -380,53 +361,44 @@ Tant que l'app est un prototype aux données fictives, on reste sur la PWA et le
 Chaque phase se termine par : un récapitulatif pour Nathan, **comment tester** (étapes concrètes), un commit Git, la mise à jour de `docs/JOURNAL.md`. Puis Claude Code **s'arrête** et attend le feu vert.
 
 ### Phase 0 — Installation (en local)
-
 - Structure du dépôt, `.gitignore`, `README.md`, `CLAUDE.md`, `docs/JOURNAL.md`.
 - Script de téléchargement de PocketBase (version épinglée), projet SvelteKit en mode statique.
 - Une page d'accueil qui se connecte à PocketBase via `PUBLIC_PB_URL`, et un premier `platform.ts` (section 12 bis).
 - ✅ Validé quand : Nathan lance PocketBase et l'interface avec 2 commandes décrites dans le README, ouvre l'admin, voit la page d'accueil.
 
 ### Phase 1 — Base de données et règles d'accès
-
 - Migrations de toutes les collections de la section 6, avec leurs règles d'accès.
 - `scripts/seed.js` : 2 kinés fictifs, 4 patients fictifs (noms manifestement inventés), 5 exercices de démo (section 16), 1 programme actif par patient, quelques séances passées.
 - Test automatique des règles : un patient ne peut lire ni les données d'un autre patient, ni les notes du kiné ; un kiné ne voit pas les patients d'un autre kiné.
 - ✅ Validé quand : les tests de règles passent et le seed se relance sans erreur.
 
 ### Phase 2 — Espace kiné
-
 - Connexion, tableau de bord, patients (créer, modifier, voir), notes privées, invitations, bibliothèque (liste, fiche, édition, envoi de fichiers), éditeur de programme.
 - ✅ Validé quand : Nathan crée un patient, lui compose un programme de 4 exercices et génère un code d'invitation.
 
 ### Phase 3 — Lecteur 3D et outillage
-
 - Composant `Viewer3D` (section 8) avec mannequin provisoire.
 - Script Blender `export_clips.py` et guide `docs/PIPELINE_3D.md`.
 - ✅ Validé quand : un clip de test s'affiche sur un téléphone, avec vitesse, vues et miroir.
 
 ### Phase 4 — Espace patient
-
 - Code d'invitation, accueil, déroulé complet de la séance, historique, PWA installable.
 - ✅ Validé quand : Nathan, depuis son téléphone, active un compte patient, fait une séance complète et la retrouve côté kiné.
 
 ### Phase 5 — Suivi et sécurité
-
 - Hooks d'alertes (section 7.3), tâche quotidienne d'inactivité, calculs d'assiduité testés (section 7.4), graphiques, page d'impression.
 - ✅ Validé quand : une douleur au-dessus du seuil crée une alerte et met l'exercice en pause, et les tests Vitest passent.
 
 ### Phase 6 — Mise en ligne sur le VPS
-
 - Section 12, étape par étape, avec l'accord de Nathan.
 - ✅ Validé quand : l'app est accessible en HTTPS, installable sur téléphone, et une sauvegarde a été restaurée avec succès pour test.
 
 ### Phase 7 — Applications Android et iOS (tests, sans publication)
-
 - Ajout de Capacitor, génération des projets `android/` et `ios/`, icônes et écran de démarrage, rappels de séance en notifications locales via `platform.ts`.
 - Guide `docs/APPS_NATIVES.md` : comment construire et installer l'app sur son propre téléphone.
 - ✅ Validé quand : l'app Android tourne sur le téléphone de Nathan (et l'app iOS si un Mac est disponible), connectée au serveur du VPS, avec la 3D fluide et un rappel de séance qui s'affiche.
 
 ### Plus tard (hors prototype)
-
 Mode hors ligne complet avec synchronisation, surbrillance des muscles, plusieurs avatars, publication sur les stores, tests avec de vrais kinés.
 
 ---
@@ -453,7 +425,6 @@ Mode hors ligne complet avec synchronisation, surbrillance des muscles, plusieur
 ## 15. Avant de passer à de vrais patients (hors périmètre du prototype)
 
 Ne pas coder, mais garder en tête :
-
 - **Hébergement certifié HDS** obligatoire (OVHcloud, Scaleway, Clever Cloud, Scalingo, etc. ; vérifier le coût de l'offre HDS). PocketBase peut y être déplacé tel quel.
 - **RGPD** : registre des traitements, information des patients, durée de conservation, droit d'accès et de suppression.
 - **Structure juridique** (micro-entreprise ou société), conditions d'utilisation précisant que le kiné reste seul décisionnaire. Pour l'App Store, une société est nécessaire : Apple refuse les apps de santé publiées par un compte individuel.
@@ -466,7 +437,6 @@ Ne pas coder, mais garder en tête :
 ## 16. Exercices de démo (contenu à faire valider par un kiné diplômé)
 
 Statut `a_valider` dans le seed :
-
 1. **Pont fessier** — renforcement, hanche/rachis lombaire, tapis.
 2. **Assis-debout depuis une chaise** — renforcement, genou/hanche, chaise.
 3. **Élévation jambe tendue allongé** — renforcement, genou, tapis.
