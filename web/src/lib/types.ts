@@ -54,6 +54,8 @@ export type PbDate = string;
 
 export interface User extends RecordModel {
 	email: string;
+	/** Identifiant de connexion des patients (sans e-mail) ; vide pour les kinés. */
+	username: string;
 	name: string;
 	role: Role;
 	verified: boolean;

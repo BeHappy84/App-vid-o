@@ -76,6 +76,7 @@ export function toFormError(err: unknown): FormError {
 	else if (err.status === 404) message = 'Élément introuvable (supprimé, ou non autorisé).';
 	// 400 sans détail de champ : en général une règle d'accès non satisfaite.
 	else if (err.status === 400) message = 'Action refusée par le serveur.';
+	else if (err.status === 429) message = 'Trop d’essais. Réessaie dans un quart d’heure.';
 	else message = `Erreur du serveur (${err.status}).`;
 
 	return { message, fields };

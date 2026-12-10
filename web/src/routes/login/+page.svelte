@@ -25,13 +25,15 @@
 		busy = true;
 		error = null;
 		try {
-			const user = await auth.login(email.trim(), password);
+			// Les identifiants sont en minuscules : « Leo » doit marcher comme « leo ».
+			const identity = email.includes('@') ? email.trim() : email.trim().toLowerCase();
+			const user = await auth.login(identity, password);
 			const target = safeRedirect(page.url.searchParams.get('redirect'));
 			await goto(target ?? homeFor(user.role), { replace: true });
 		} catch (err) {
 			error =
 				err instanceof ClientResponseError && err.status === 400
-					? 'E-mail ou mot de passe incorrect.'
+					? 'Identifiant ou mot de passe incorrect.'
 					: toFormError(err).message;
 		} finally {
 			busy = false;
@@ -49,8 +51,16 @@
 		<h2>Connexion</h2>
 		<FormNotice message={error} />
 		<div>
-			<label for="email">Adresse e-mail</label>
-			<input id="email" type="email" autocomplete="username" required bind:value={email} />
+			<label for="email">Identifiant ou adresse e-mail</label>
+			<input
+				id="email"
+				type="text"
+				autocomplete="username"
+				autocapitalize="none"
+				spellcheck="false"
+				required
+				bind:value={email}
+			/>
 		</div>
 		<div>
 			<label for="password">Mot de passe</label>
@@ -74,9 +84,14 @@
 		</p>
 	{/if}
 
-	<p class="muted small">
-		Patient avec un code d'invitation : l'activation du compte arrive bientôt (phase 4).
-	</p>
+	<section class="card stack first-time">
+		<h2>Première connexion ?</h2>
+		<p>Ton kiné t'a donné un code de 8 caractères : il te permet de créer ton compte.</p>
+		<a class="btn btn-secondary" href="/activer">J'ai un code</a>
+		<p class="muted small">
+			Mot de passe oublié ? Demande un nouveau code à ton kiné, puis clique sur « J'ai un code ».
+		</p>
+	</section>
 </div>
 
 <style>
@@ -97,5 +112,13 @@
 
 	.btn {
 		width: 100%;
+	}
+
+	.first-time {
+		margin-top: 1.5rem;
+	}
+
+	.first-time p {
+		margin: 0;
 	}
 </style>
