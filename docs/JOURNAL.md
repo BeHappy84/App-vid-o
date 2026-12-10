@@ -692,3 +692,17 @@ animations 3D, rendu 3D amélioré, finitions. Dépendances libres (licence ouve
   répétition (`web/scripts/make-thumbnails.mjs`, outil ponctuel qui demande Playwright, non
   ajouté au projet), commitées en `assets-3d/exercices/<slug>.jpg` (≈ 12 Ko) et envoyées par le
   seed. La bibliothèque et l'éditeur de programme montrent enfin une image par exercice.
+
+### Finitions
+
+- **Seed** : nouvelle tentative avec attente croissante si le serveur limite le débit (429). En
+  production les limites de PocketBase sont actives, et le seed envoie maintenant 30 fichiers.
+- **Matériel depuis Blender** : un Empty `prop_chair` (etc.) rangé dans une collection nommée
+  comme le clip est exporté avec lui (`export_clips.py`) ; le lecteur le reconnaît à son seul
+  nom. Non testé dans Blender cette nuit (pas de Blender ici) : à essayer sur un clip.
+- Liens des sources numérotés pour les lecteurs d'écran ; README, CLAUDE.md et PIPELINE_3D à
+  jour.
+- **Pistes pour la suite** : [PISTES_AMELIORATION.md](PISTES_AMELIORATION.md) (exercices à
+  ajouter avec leur source de départ, ressources d'interface gratuites, axes priorisés).
+- **Aucune nouvelle dépendance** ajoutée au projet (Playwright, utilisé pour les vignettes, est
+  celui de l'environnement de travail, pas une dépendance du projet).
