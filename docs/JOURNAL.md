@@ -396,3 +396,80 @@ Format : date — décision — raison.
 ### Statut
 
 - **2026-12-10 — Phase 5 terminée, en attente de validation par Nathan.**
+- **2026-12-10 — Phase 5 validée par Nathan** (« c'est bon ça marche »). Consigne pour la
+  phase 6 : enchaîner les étapes sans pause et déboguer à la fin si nécessaire.
+
+## Phase 6 — Mise en ligne sur le VPS
+
+### Décisions
+
+- **2026-12-10 — Claude n'a pas accès au VPS.** Tout passe par des scripts que Nathan lance
+  lui-même depuis son PC (`scripts/vps.sh`, dans Git Bash). La règle « rien sans mon accord,
+  commande par commande » est appliquée dans les scripts : chaque action qui modifie le
+  serveur affiche sa commande exacte et attend « o » (fonction `step`). L'audit est en
+  lecture seule, et il est envoyé par SSH sans écrire de fichier sur le VPS.
+- **2026-12-10 — Installation à part, rien d'existant touché.** Utilisateur système `kineapp`,
+  dossier `/opt/kine-app`, nouveaux services `kine-app` et `kine-app-backup`. Les fichiers
+  nginx, Caddy, SSH et pare-feu ne sont jamais modifiés. En mode proxy, les blocs à ajouter
+  sont préparés dans `/opt/kine-app/proxy/` et Nathan les applique lui-même. Seule exception :
+  l'ouverture de 80/443 dans `ufw` s'il est déjà actif (mode direct), après accord.
+- **2026-12-10 — Deux modes, choisis d'après l'audit** : `direct` (PocketBase gère seul le
+  HTTPS sur 80/443, avec Let's Encrypt gratuit) ou `proxy` (un nginx/Caddy existant garde
+  80/443 et PocketBase écoute sur `127.0.0.1:PB_PORT`).
+- **2026-12-10 — Service durci** : sans droits root (seulement le droit d'ouvrir 80/443), système
+  de fichiers en lecture seule sauf `data` et `backups`, `TZ=Europe/Paris` (dates des alertes et
+  contrôle de 6 h à l'heure de Paris, point laissé ouvert en phase 5).
+- **2026-12-10 — Réglages de production dans un hook** (`production.pb.js`, actif seulement avec
+  `KINESUIVI_ENV=production`, donc jamais en local ni dans les tests). Il règle :
+  - les sauvegardes PocketBase à 3 h (7 gardées) ;
+  - la limitation des requêtes ;
+  - la confiance dans `X-Forwarded-For` en mode proxy (vraie IP pour les limites) ;
+  - les journaux gardés 7 jours ;
+  - l'URL de l'app ;
+  - l'en-tête `X-Robots-Tag: noindex` (le prototype n'est pas référencé).
+
+  Ces réglages sont dans le dépôt, donc reproductibles, et non faits à la main dans l'admin.
+
+- **2026-12-10 — Sauvegardes** : copie quotidienne vérifiée (SHA-256) à 4 h dans
+  `backups/daily` (7 gardées), copie des données avant chaque déploiement (3 gardées).
+  `vps.sh backup-test` restaure réellement la dernière copie dans un dossier temporaire et
+  recompte les enregistrements. `vps.sh pull-backup` la rapatrie sur le PC.
+- **2026-12-10 — Déploiement avec retour arrière** : chaque version a son dossier
+  (`releases/`, 5 gardées) et le lien `current` est basculé. Si l'app ne répond pas en 40 s,
+  l'ancienne version et les données d'avant sont remises en place automatiquement.
+- **2026-12-10 — CORS** : seulement le domaine et les origines des futures apps Capacitor
+  (`capacitor://localhost`, `https://localhost`, `http://localhost`).
+- **2026-12-10 — Mot de passe de démo** : `vps.sh seed` refuse `demo-kinesuivi` (écrit dans le
+  dépôt public) et tout mot de passe de moins de 12 caractères. Le mot de passe admin
+  (28 caractères aléatoires) est généré sur le VPS et affiché une seule fois.
+- **2026-12-10 — `.gitattributes`** : les `.sh` restent en fins de ligne Unix même sous
+  Windows (sinon bash échoue sur le VPS). Les scripts retirent aussi les `\r` par sécurité.
+
+### Vérifications
+
+- `shellcheck` sans avertissement sur tous les scripts.
+- Cycle complet simulé dans un conteneur Linux (systemd remplacé par un faux `systemctl`),
+  en mode proxy :
+  - installation ;
+  - premier déploiement : santé OK, `noindex` présent, heure de Paris, réglages de production
+    appliqués ;
+  - création de l'admin ;
+  - seed sur le « VPS » ;
+  - sauvegarde PocketBase, copie quotidienne en tant que `kineapp`, restauration testée
+    (79 enregistrements relus) ;
+  - déploiement d'une version avec une migration cassée → retour arrière automatique,
+    ancienne version en ligne, 13 séances intactes ;
+  - nouveau déploiement normal.
+- Bugs trouvés et corrigés pendant ce test :
+  - le mot de passe aléatoire faisait échouer `create-admin.sh` (`tr | head` + `pipefail` →
+    SIGPIPE) ;
+  - le mot de passe admin apparaissait dans la commande affichée ;
+  - `pull-backup` aurait échoué si sudo demande un mot de passe.
+- Non testable ici : le vrai HTTPS (mode direct) et la vraie configuration nginx/Caddy : ce
+  sera fait sur le VPS de Nathan.
+
+### Statut
+
+- **2026-12-10 — Phase 6 prête à être lancée par Nathan sur son VPS** (guide :
+  docs/DEPLOIEMENT.md). Validation : HTTPS valide, app installée sur le téléphone, sauvegarde
+  restaurée.

@@ -77,6 +77,12 @@ déroulé de séance = logique pure dans `session-flow.ts`, envoi/file hors lign
 Alertes (section 7.3) : décisions pures dans `pb/pb_hooks/lib/alert-rules.js` (testées par
 `web/src/lib/alert-rules.test.ts`), accès base dans `lib/alerts.js`, branchement dans `alerts.pb.js`.
 Graphiques : Chart.js chargé à la demande (`ChartCanvas.svelte`), toujours avec résumé + tableau.
+VPS (guide : docs/DEPLOIEMENT.md) : Claude n'a pas accès au VPS ; Nathan lance `scripts/vps.sh`
+depuis Git Bash. Scripts serveur dans `deploy/server/` (bash, `set -euo pipefail`, shellcheck propre,
+toute action passe par `step` = accord de Nathan, rien d'existant modifié). Installation dans
+`/opt/kine-app` (utilisateur `kineapp`, service `kine-app`, `TZ=Europe/Paris`). Réglages de prod
+(sauvegardes, limites, proxy de confiance, noindex) : `pb_hooks/production.pb.js`, actif seulement
+avec `KINESUIVI_ENV=production`.
 
 ## Phases (détail : section 13 du cahier des charges)
 

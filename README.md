@@ -149,6 +149,20 @@ alerte d'inactivité.
 Guide complet pour débutant : [docs/PIPELINE_3D.md](docs/PIPELINE_3D.md) (Blender, noms d'os,
 script d'export, envoi dans l'app). Page de test : **Bibliothèque › Tester le lecteur 3D**.
 
+## Mise en ligne sur le VPS
+
+Guide pas à pas : **[docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md)**. Toutes les commandes se lancent
+depuis ton PC, dans Git Bash, après avoir rempli `deploy/vps.env` (copie de `deploy/vps.env.example`) :
+
+```bash
+bash scripts/vps.sh audit     # lecture seule : rien n'est modifié
+bash scripts/vps.sh install   # chaque étape demande ton accord
+bash scripts/vps.sh deploy    # build + mise en ligne, retour arrière automatique si échec
+bash scripts/vps.sh admin     # compte admin PocketBase
+```
+
+Ensuite : `seed` (démo fictive), `backup-test`, `pull-backup`, `status`, `logs`.
+
 ## Travailler sur plusieurs ordinateurs (PC fixe + portable)
 
 Tout passe par Git : `git pull` en arrivant, `git push` en partant.
@@ -171,5 +185,6 @@ docs/        cahier des charges, journal des décisions, guides
 web/         interface SvelteKit (TypeScript), build 100 % statique
 pb/          PocketBase : VERSION, migrations, hooks, pb_public (build généré)
 assets-3d/   sources Blender (non servies)
-scripts/     téléchargement de PocketBase, plus tard seed et déploiement
+scripts/     téléchargement de PocketBase, seed, pilotage du VPS (vps.sh)
+deploy/      scripts d'installation et de déploiement exécutés sur le VPS
 ```
