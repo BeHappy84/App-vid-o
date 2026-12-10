@@ -489,3 +489,11 @@ Format : date — décision — raison.
   `setup.tgz` dans le dossier qu'il archivait ; le `tar` de Git Bash s'arrêtait (« file changed as
   we read it »), ce que le test sous Linux n'avait pas montré. L'archive est maintenant écrite à
   côté, comme pour `vps.sh deploy`.
+
+### Validation
+
+- **2026-12-10 — Phase 6 terminée et validée par Nathan** sur son VPS Ikoula (Ubuntu 24.04) :
+  mode direct limité à l'IP publique, domaine fourni par l'hébergeur, à côté de programmes déjà
+  en place (non touchés). Vérifié : HTTPS valide (Let's Encrypt), connexion kiné et patient,
+  sauvegarde restaurée (« Restauration réussie », 79 enregistrements relus), app installée sur
+  Android et ouverte en plein écran.
