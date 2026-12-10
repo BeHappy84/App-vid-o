@@ -151,3 +151,24 @@ describe('vibration et écran allumé', () => {
 		expect(printed).toBe(1);
 	});
 });
+
+describe('cache des fichiers d’exercices', () => {
+	const caches = { open: vi.fn() };
+
+	it('tenu par l’app seulement en natif (la PWA a son service worker)', () => {
+		expect(createPlatform({ caches }).fileCache).toBeUndefined();
+		const native = createPlatform({
+			caches,
+			capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' }
+		});
+		expect(native.fileCache).toBe(caches);
+	});
+});
+
+describe('rappels de séance', () => {
+	it('indisponibles dans le navigateur, même si le plugin est fourni', async () => {
+		const p = createPlatform({ loadReminderBackend: vi.fn() });
+		expect(p.canScheduleReminders).toBe(false);
+		expect(await p.reminderPermission(true)).toBe('unavailable');
+	});
+});

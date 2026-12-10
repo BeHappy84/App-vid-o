@@ -10,6 +10,7 @@ import { redirect } from '@sveltejs/kit';
 import { ClientResponseError } from 'pocketbase';
 import { pb } from './pocketbase.ts';
 import type { Role, User } from './types.ts';
+import { reminderSync } from './reminder-sync.ts';
 
 function currentUser(): User | null {
 	const record = pb.authStore.record;
@@ -32,6 +33,8 @@ class AuthState {
 
 	logout(): void {
 		pb.authStore.clear();
+		// Plus aucun rappel de séance sur ce téléphone (il peut changer de main).
+		void reminderSync.clear();
 	}
 }
 

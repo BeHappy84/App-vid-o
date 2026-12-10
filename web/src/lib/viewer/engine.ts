@@ -15,6 +15,8 @@ import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { clone as cloneWithSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { platform } from '../platform.ts';
+import { createCachedFetch } from './file-cache.ts';
 import { fetchGlb, GlbLoadError, type GlbErrorCode } from './glb.ts';
 import { createRigidMannequin } from './mannequin.ts';
 import { ClipBonesError, prepareClip } from './clip.ts';
@@ -50,6 +52,11 @@ const avatarCache = new Map<string, Promise<GLTF | null>>();
 /** Clips déjà téléchargés (adresses http seulement : un fichier local `blob:` change à chaque fois). */
 const clipCache = new Map<string, Promise<GLTF>>();
 const CLIP_CACHE_SIZE = 20;
+/**
+ * Téléchargement des clips : dans l'app native, gardés sur le téléphone (file-cache.ts) ;
+ * dans la PWA, `platform.fileCache` est vide et c'est le service worker qui s'en occupe.
+ */
+const clipFetch = createCachedFetch(platform.fileCache, (url, init) => fetch(url, init));
 
 async function parseGlb(buffer: ArrayBuffer, url: string): Promise<GLTF> {
 	try {
@@ -78,7 +85,7 @@ function loadClip(url: string): Promise<GLTF> {
 	const cacheable = /^https?:/i.test(url) || url.startsWith('/');
 	const cached = cacheable ? clipCache.get(url) : undefined;
 	if (cached) return cached;
-	const promise = fetchGlb(url).then((buffer) => parseGlb(buffer, url));
+	const promise = fetchGlb(url, clipFetch).then((buffer) => parseGlb(buffer, url));
 	if (cacheable) {
 		clipCache.set(url, promise);
 		promise.catch(() => clipCache.delete(url));

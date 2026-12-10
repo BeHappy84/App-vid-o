@@ -1,7 +1,9 @@
 <script lang="ts">
 	import '../app.css';
+	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import PrototypeBanner from '#lib/components/PrototypeBanner.svelte';
+	import { platform } from '#lib/platform.ts';
 	import { registerServiceWorker } from '#lib/pwa.ts';
 	import type { LayoutProps } from './$types';
 
@@ -9,6 +11,9 @@
 
 	onMount(() => {
 		void registerServiceWorker();
+		// App native : toucher un rappel de séance ouvre l'accueil patient (la connexion est
+		// demandée si besoin, comme pour toute page de l'espace patient).
+		platform.onReminderOpened(() => void goto('/patient'));
 	});
 </script>
 

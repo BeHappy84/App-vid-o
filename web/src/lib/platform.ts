@@ -7,9 +7,13 @@
  * directement ? Pour pouvoir tester ce code avec Vitest (sans navigateur) en lui passant
  * un faux environnement. L'instance utilisée par l'app est `platform`, en bas du fichier.
  *
- * Capacitor n'est pas encore installé : on le détecte via l'objet global `Capacitor` qu'il
- * injecte dans la page native. Ainsi, aucun code à réécrire le jour où on l'ajoute.
+ * L'app native est détectée via l'objet global `Capacitor`, injecté par l'app dans la page.
+ * Les plugins natifs (notifications…) sont chargés À LA DEMANDE et seulement en natif : la PWA
+ * ne télécharge pas leur code.
  */
+
+import type { WeeklyReminder } from './reminders.ts';
+import type { CacheBackend } from './viewer/file-cache.ts';
 
 export type PlatformName = 'web' | 'android' | 'ios';
 
@@ -26,6 +30,51 @@ export interface KeyValueStorage {
 	remove(key: string): void;
 }
 
+/** État de l'autorisation des notifications ; `unavailable` = pas de rappels sur cet appareil. */
+export type ReminderPermission = 'granted' | 'denied' | 'prompt' | 'unavailable';
+
+/** Texte d'une notification. */
+export interface ReminderText {
+	title: string;
+	body: string;
+}
+
+/** Une notification locale, au format de @capacitor/local-notifications (sous-ensemble). */
+export interface LocalNotificationSpec {
+	id: number;
+	title: string;
+	body: string;
+	channelId?: string;
+	schedule:
+		| { on: { weekday: number; hour: number; minute: number }; allowWhileIdle: boolean }
+		| { at: Date; allowWhileIdle: boolean };
+}
+
+/**
+ * Sous-ensemble du plugin @capacitor/local-notifications dont on se sert. Décrit ici pour
+ * pouvoir le remplacer par un faux dans les tests.
+ */
+export interface ReminderBackend {
+	checkPermissions(): Promise<{ display: string }>;
+	requestPermissions(): Promise<{ display: string }>;
+	schedule(options: { notifications: LocalNotificationSpec[] }): Promise<unknown>;
+	cancel(options: { notifications: { id: number }[] }): Promise<void>;
+	createChannel(channel: {
+		id: string;
+		name: string;
+		description: string;
+		importance: 1 | 2 | 3 | 4 | 5;
+		visibility: -1 | 0 | 1;
+	}): Promise<void>;
+	addListener(
+		event: 'localNotificationActionPerformed',
+		listener: (action: { notification: { id: number } }) => void
+	): Promise<unknown>;
+}
+
+/** Canal Android des rappels (l'utilisateur le voit dans les réglages de l'app). */
+export const REMINDER_CHANNEL_ID = 'rappels';
+
 /** Ce dont la couche plateforme a besoin de son environnement (injectable pour les tests). */
 export interface PlatformEnv {
 	capacitor?: CapacitorGlobal;
@@ -40,6 +89,10 @@ export interface PlatformEnv {
 	requestWakeLock?: () => Promise<{ release(): Promise<void> }>;
 	/** `window.print` (boîte d'impression / PDF du navigateur). */
 	print?: () => void;
+	/** Cache Storage de la webview (`window.caches`), quand il existe. */
+	caches?: CacheBackend;
+	/** Chargement du plugin de notifications locales (natif seulement). */
+	loadReminderBackend?: () => Promise<ReminderBackend>;
 }
 
 export interface Platform {
@@ -65,6 +118,22 @@ export interface Platform {
 	 */
 	readonly canPrint: boolean;
 	print(): void;
+	/**
+	 * Cache des fichiers d'exercices tenu par l'app elle-même : seulement en natif (dans la PWA,
+	 * c'est le service worker qui garde les animations).
+	 */
+	readonly fileCache: CacheBackend | undefined;
+	/** Rappels de séance (notifications locales) : seulement dans l'app native. */
+	readonly canScheduleReminders: boolean;
+	/** État de l'autorisation ; avec `ask`, la demande au patient si elle n'a jamais été faite. */
+	reminderPermission(ask: boolean): Promise<ReminderPermission>;
+	/** Programme des rappels hebdomadaires (sans annuler les précédents : voir `cancelReminders`). */
+	scheduleWeeklyReminders(reminders: WeeklyReminder[], text: ReminderText): Promise<void>;
+	/** Une notification unique dans `delayMs` millisecondes (bouton « Tester »). */
+	scheduleTestReminder(id: number, delayMs: number, text: ReminderText): Promise<void>;
+	cancelReminders(ids: readonly number[]): Promise<void>;
+	/** Appelé quand le patient touche une notification de rappel. */
+	onReminderOpened(listener: () => void): void;
 }
 
 /** Préfixe de toutes nos clés de stockage, pour ne pas se mélanger avec d'autres données. */
@@ -115,10 +184,43 @@ function createStorage(backend: PlatformEnv['storage']): KeyValueStorage {
 	};
 }
 
+/** 'prompt-with-rationale' (Android) = la question peut encore être posée. */
+function toPermission(display: string): ReminderPermission {
+	if (display === 'granted') return 'granted';
+	if (display === 'denied') return 'denied';
+	return 'prompt';
+}
+
 export function createPlatform(env: PlatformEnv = {}): Platform {
 	const name = detectName(env.capacitor);
 	const isNative = name !== 'web';
 	const origin = env.origin ?? 'http://localhost';
+	const canScheduleReminders = isNative && env.loadReminderBackend !== undefined;
+
+	// Plugin chargé une seule fois, au premier besoin. Le canal Android est créé à ce moment-là
+	// (sans effet s'il existe déjà).
+	let backend: Promise<ReminderBackend> | null = null;
+	const reminders = (): Promise<ReminderBackend> => {
+		if (!canScheduleReminders || !env.loadReminderBackend) {
+			return Promise.reject(new Error('Rappels indisponibles sur cet appareil'));
+		}
+		backend ??= env.loadReminderBackend().then(async (plugin) => {
+			if (name === 'android') {
+				await plugin.createChannel({
+					id: REMINDER_CHANNEL_ID,
+					name: 'Rappels de séance',
+					description: 'Les rappels que tu as choisis pour faire tes exercices',
+					importance: 4,
+					visibility: 0
+				});
+			}
+			return plugin;
+		});
+		// En cas d'échec, on réessaiera au prochain appel.
+		backend.catch(() => (backend = null));
+		return backend;
+	};
+	const channel = name === 'android' ? { channelId: REMINDER_CHANNEL_ID } : {};
 
 	const isExternalUrl = (url: string): boolean => {
 		try {
@@ -149,6 +251,60 @@ export function createPlatform(env: PlatformEnv = {}): Platform {
 				// ignoré : simple confort
 			}
 		},
+		fileCache: isNative ? env.caches : undefined,
+		canScheduleReminders,
+		async reminderPermission(ask) {
+			if (!canScheduleReminders) return 'unavailable';
+			try {
+				const plugin = await reminders();
+				const current = toPermission((await plugin.checkPermissions()).display);
+				if (current !== 'prompt' || !ask) return current;
+				return toPermission((await plugin.requestPermissions()).display);
+			} catch {
+				return 'unavailable';
+			}
+		},
+		async scheduleWeeklyReminders(list, text) {
+			if (list.length === 0) return;
+			const plugin = await reminders();
+			await plugin.schedule({
+				notifications: list.map((r) => ({
+					id: r.id,
+					...text,
+					...channel,
+					// `on` : se répète à chaque fois que jour + heure + minute correspondent,
+					// donc chaque semaine. allowWhileIdle : sonne aussi en mode économie d'énergie.
+					schedule: {
+						on: { weekday: r.weekday, hour: r.hour, minute: r.minute },
+						allowWhileIdle: true
+					}
+				}))
+			});
+		},
+		async scheduleTestReminder(id, delayMs, text) {
+			const plugin = await reminders();
+			await plugin.schedule({
+				notifications: [
+					{
+						id,
+						...text,
+						...channel,
+						schedule: { at: new Date(Date.now() + delayMs), allowWhileIdle: true }
+					}
+				]
+			});
+		},
+		async cancelReminders(ids) {
+			if (!canScheduleReminders || ids.length === 0) return;
+			const plugin = await reminders();
+			await plugin.cancel({ notifications: ids.map((id) => ({ id })) });
+		},
+		onReminderOpened(listener) {
+			if (!canScheduleReminders) return;
+			reminders()
+				.then((plugin) => plugin.addListener('localNotificationActionPerformed', () => listener()))
+				.catch(() => undefined);
+		},
 		canPrint: !isNative && env.print !== undefined,
 		print() {
 			if (!isNative) env.print?.();
@@ -165,6 +321,24 @@ export function createPlatform(env: PlatformEnv = {}): Platform {
 	};
 }
 
+/**
+ * PIÈGE Capacitor : un plugin est un `Proxy` qui répond à N'IMPORTE QUELLE propriété, y compris
+ * `then`. Si une promesse se résout avec le plugin lui-même, JavaScript le prend pour une
+ * promesse, appelle `plugin.then(...)` (qui n'existe pas côté natif) et attend pour toujours.
+ * On ne manipule donc jamais le plugin directement : seulement cet objet simple qui l'appelle.
+ * (Le type du paramètre fait vérifier par TypeScript que le vrai plugin a bien ces méthodes.)
+ */
+export function plainBackend(plugin: ReminderBackend): ReminderBackend {
+	return {
+		checkPermissions: () => plugin.checkPermissions(),
+		requestPermissions: () => plugin.requestPermissions(),
+		schedule: (options) => plugin.schedule(options),
+		cancel: (options) => plugin.cancel(options),
+		createChannel: (channel) => plugin.createChannel(channel),
+		addListener: (event, listener) => plugin.addListener(event, listener)
+	};
+}
+
 /** Lit l'environnement réel (navigateur ou webview native). Sans `window` (tests, build) : env vide. */
 function readBrowserEnv(): PlatformEnv {
 	if (typeof window === 'undefined') return {};
@@ -174,8 +348,9 @@ function readBrowserEnv(): PlatformEnv {
 	} catch {
 		storage = undefined;
 	}
+	const capacitor = (window as unknown as { Capacitor?: CapacitorGlobal }).Capacitor;
 	return {
-		capacitor: (window as unknown as { Capacitor?: CapacitorGlobal }).Capacitor,
+		capacitor,
 		storage,
 		open: (url, target, features) => window.open(url, target, features),
 		hasServiceWorker: 'serviceWorker' in navigator,
@@ -183,7 +358,13 @@ function readBrowserEnv(): PlatformEnv {
 		vibrate: 'vibrate' in navigator ? (p) => navigator.vibrate(p) : undefined,
 		requestWakeLock:
 			'wakeLock' in navigator ? () => navigator.wakeLock.request('screen') : undefined,
-		print: () => window.print()
+		print: () => window.print(),
+		caches: 'caches' in window ? window.caches : undefined,
+		// Import dynamique : le code du plugin n'est chargé que dans l'app native.
+		loadReminderBackend: capacitor?.isNativePlatform?.()
+			? () =>
+					import('@capacitor/local-notifications').then((m) => plainBackend(m.LocalNotifications))
+			: undefined
 	};
 }
 

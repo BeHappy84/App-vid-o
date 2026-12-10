@@ -32,7 +32,7 @@ export function isGlb(buffer: ArrayBuffer): boolean {
 
 export async function fetchGlb(
 	url: string,
-	fetchFn: typeof fetch = fetch,
+	fetchFn: (url: string, init?: RequestInit) => Promise<Response> = (u, i) => fetch(u, i),
 	signal?: AbortSignal
 ): Promise<ArrayBuffer> {
 	let response: Response;

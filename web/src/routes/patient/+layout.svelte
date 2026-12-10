@@ -4,10 +4,17 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { onMount } from 'svelte';
 	import { auth } from '#lib/auth.svelte.ts';
+	import { reminderSync } from '#lib/reminder-sync.ts';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
+
+	// App native : reprogramme les rappels enregistrés (après une mise à jour de l'app…).
+	onMount(() => {
+		void reminderSync.resync();
+	});
 
 	const inSession = $derived(page.url.pathname.startsWith('/patient/seance'));
 
@@ -31,6 +38,14 @@
 			>
 				Historique
 			</a>
+			{#if reminderSync.available}
+				<a
+					href="/patient/rappels"
+					aria-current={page.url.pathname === '/patient/rappels' ? 'page' : undefined}
+				>
+					Rappels
+				</a>
+			{/if}
 		</nav>
 	</header>
 {/if}
