@@ -13,7 +13,9 @@
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"format": "prettier --write .",
-		"lint": "prettier --check ."
+		"lint": "prettier --check .",
+		"test:rules": "vitest run --config vitest.rules.config.ts",
+		"seed": "node --env-file-if-exists=../.env ../scripts/seed.js"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-static": "^4.0.1",
@@ -31,7 +33,7 @@
 		"pocketbase": "^0.29.0"
 	},
 	"engines": {
-		"node": ">=20.19"
+		"node": ">=22.12"
 	},
 	"imports": {
 		"#lib/*": "./src/lib/*"

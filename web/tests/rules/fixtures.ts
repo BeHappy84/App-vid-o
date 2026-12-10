@@ -1,0 +1,37 @@
+/** Identifiants fixes du seed (scripts/seed.js) et comptes utilisés par les tests de règles. */
+
+export const SUPERUSER = { email: 'admin@tests.test', password: 'tests-superuser-123' };
+export const DEMO_PASSWORD = 'demo-tests-123';
+
+const sid = (prefix: string, n: number) =>
+	(prefix + String(n).padStart(15 - prefix.length, '0')).slice(0, 15);
+
+export const ID = {
+	kine1: sid('seedkine', 1), // Camille Exemple : patients 1 et 2
+	kine2: sid('seedkine', 2), // Dominique Fictif : patients 3 et 4
+	userLeo: sid('seedpatu', 1),
+	userRose: sid('seedpatu', 2),
+	userHugo: sid('seedpatu', 3),
+	patientLeo: sid('seedpati', 1),
+	patientRose: sid('seedpati', 2),
+	patientHugo: sid('seedpati', 3),
+	patientJade: sid('seedpati', 4), // pas de compte, invitation en attente
+	programLeo: sid('seedprog', 1),
+	programRose: sid('seedprog', 2),
+	programHugo: sid('seedprog', 3),
+	programJade: sid('seedprog', 4),
+	itemLeo1: sid('seeditem', 1), // items 1-3 : Léo, 4-6 : Rose, 7 : Hugo, 8-9 : Jade
+	itemRose1: sid('seeditem', 4),
+	itemHugo1: sid('seeditem', 7),
+	noteLeo: sid('seednote', 1),
+	invitationJade: sid('seedinvi', 1),
+	exercise: (n: number) => sid('seedexer', n) // 1 pont fessier … 5 rotation épaule
+};
+
+export const EMAIL = {
+	kine1: 'camille.kine@exemple.test',
+	kine2: 'dominique.kine@exemple.test',
+	leo: 'leo.patient@exemple.test',
+	rose: 'rose.patient@exemple.test',
+	hugo: 'hugo.patient@exemple.test'
+};

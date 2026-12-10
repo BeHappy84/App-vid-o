@@ -1,0 +1,584 @@
+/**
+ * Tests des règles d'accès (cahier des charges, sections 2.5 et 6) sur un vrai PocketBase
+ * peuplé par le seed. Chaque test se connecte avec un compte précis et vérifie ce qu'il
+ * peut — et surtout ne peut PAS — lire ou écrire.
+ */
+import PocketBase, { ClientResponseError } from 'pocketbase';
+import { beforeAll, describe, expect, inject, it } from 'vitest';
+import { DEMO_PASSWORD, EMAIL, ID, SUPERUSER } from './fixtures.ts';
+
+const url = inject('pbUrl');
+
+const COLLECTIONS = [
+	'users',
+	'patients',
+	'patient_notes',
+	'invitations',
+	'exercises',
+	'programs',
+	'program_items',
+	'sessions',
+	'session_items',
+	'alerts'
+] as const;
+
+// ---------- Aides ----------
+
+function client(): PocketBase {
+	const pb = new PocketBase(url);
+	pb.autoCancellation(false);
+	return pb;
+}
+
+async function login(email: string): Promise<PocketBase> {
+	const pb = client();
+	await pb.collection('users').authWithPassword(email, DEMO_PASSWORD);
+	return pb;
+}
+
+async function superuser(): Promise<PocketBase> {
+	const pb = client();
+	await pb.collection('_superusers').authWithPassword(SUPERUSER.email, SUPERUSER.password);
+	return pb;
+}
+
+/** Identifiants de tous les enregistrements visibles dans une collection. */
+async function visibleIds(pb: PocketBase, collection: string): Promise<string[]> {
+	const records = await pb.collection(collection).getFullList({ fields: 'id' });
+	return records.map((r) => r.id).sort();
+}
+
+/** La requête doit être refusée par le serveur (règle non satisfaite). */
+async function expectDenied(promise: Promise<unknown>): Promise<void> {
+	const err = await promise.then(
+		() => null,
+		(e: unknown) => e
+	);
+	expect(err, 'la requête aurait dû être refusée').toBeInstanceOf(ClientResponseError);
+	expect([400, 403, 404]).toContain((err as ClientResponseError).status);
+}
+
+const sorted = (...ids: string[]) => [...ids].sort();
+
+// ---------- Comptes ----------
+
+let admin: PocketBase;
+let camille: PocketBase; // kiné 1
+let dominique: PocketBase; // kiné 2
+let leo: PocketBase; // patient de Camille
+let hugo: PocketBase; // patient de Dominique
+
+beforeAll(async () => {
+	[admin, camille, dominique, leo, hugo] = await Promise.all([
+		superuser(),
+		login(EMAIL.kine1),
+		login(EMAIL.kine2),
+		login(EMAIL.leo),
+		login(EMAIL.hugo)
+	]);
+});
+
+// ===========================================================================
+
+describe('visiteur non connecté', () => {
+	it.each(COLLECTIONS)('ne lit rien dans « %s »', async (collection) => {
+		const pb = client();
+		const result = await pb
+			.collection(collection)
+			.getList(1, 50)
+			.then(
+				(r) => r.items,
+				() => []
+			);
+		expect(result).toEqual([]);
+	});
+
+	it('ne lit pas la fiche d’une patiente sans compte (champ `user` vide)', async () => {
+		// Régression : sans connexion, @request.auth.id vaut "" et `user = @request.auth.id`
+		// était vrai pour les fiches dont `user` est vide.
+		await expectDenied(client().collection('patients').getOne(ID.patientJade));
+		await expectDenied(client().collection('programs').getOne(ID.programJade));
+	});
+
+	it('ne peut pas créer de compte (pas d’inscription publique)', async () => {
+		await expectDenied(
+			client().collection('users').create({
+				email: 'intrus@exemple.test',
+				password: 'motdepasse123',
+				passwordConfirm: 'motdepasse123',
+				name: 'Intrus',
+				role: 'kine'
+			})
+		);
+	});
+});
+
+// ===========================================================================
+
+describe('patient (Léo)', () => {
+	it('ne voit que sa propre fiche', async () => {
+		expect(await visibleIds(leo, 'patients')).toEqual([ID.patientLeo]);
+		await expectDenied(leo.collection('patients').getOne(ID.patientRose));
+		await expectDenied(leo.collection('patients').getOne(ID.patientHugo));
+	});
+
+	it('ne voit pas les notes privées du kiné, même celles qui le concernent', async () => {
+		expect(await visibleIds(leo, 'patient_notes')).toEqual([]);
+		await expectDenied(leo.collection('patient_notes').getOne(ID.noteLeo));
+	});
+
+	it('ne voit ni invitations ni alertes', async () => {
+		expect(await visibleIds(leo, 'invitations')).toEqual([]);
+		expect(await visibleIds(leo, 'alerts')).toEqual([]);
+	});
+
+	it('ne voit que son programme et ses exercices de programme', async () => {
+		expect(await visibleIds(leo, 'programs')).toEqual([ID.programLeo]);
+		const items = await leo.collection('program_items').getFullList();
+		expect(items).toHaveLength(3);
+		expect(items.every((i) => i.program === ID.programLeo)).toBe(true);
+		await expectDenied(leo.collection('program_items').getOne(ID.itemRose1));
+	});
+
+	it('ne voit que ses séances', async () => {
+		const sessions = await leo.collection('sessions').getFullList();
+		expect(sessions.length).toBeGreaterThan(0);
+		expect(sessions.every((s) => s.patient === ID.patientLeo)).toBe(true);
+		const items = await leo.collection('session_items').getFullList({ expand: 'session' });
+		expect(items.every((i) => i.expand?.session?.patient === ID.patientLeo)).toBe(true);
+	});
+
+	it('voit son compte et celui de son kiné, pas les autres', async () => {
+		expect(await visibleIds(leo, 'users')).toEqual(sorted(ID.userLeo, ID.kine1));
+	});
+
+	it('voit les exercices de son programme (même non validés) et les exercices validés', async () => {
+		// Programme de Léo : exercices 2, 3 et 4 (tous « a_valider » dans le seed).
+		expect(await visibleIds(leo, 'exercises')).toEqual(
+			sorted(ID.exercise(2), ID.exercise(3), ID.exercise(4))
+		);
+		await expectDenied(leo.collection('exercises').getOne(ID.exercise(5)));
+
+		// Une fois l'exercice 5 validé, tout utilisateur connecté le voit.
+		await admin.collection('exercises').update(ID.exercise(5), { status: 'valide' });
+		try {
+			expect(await visibleIds(leo, 'exercises')).toContain(ID.exercise(5));
+		} finally {
+			await admin.collection('exercises').update(ID.exercise(5), { status: 'a_valider' });
+		}
+	});
+
+	it('ne peut modifier ni sa fiche, ni son programme, ni son rôle', async () => {
+		await expectDenied(leo.collection('patients').update(ID.patientLeo, { reason: 'piraté' }));
+		await expectDenied(leo.collection('programs').update(ID.programLeo, { pain_threshold: 10 }));
+		await expectDenied(leo.collection('program_items').update(ID.itemLeo1, { sets: 1 }));
+		await expectDenied(leo.collection('users').update(ID.userLeo, { role: 'kine' }));
+		// …mais peut changer son propre nom.
+		const me = await leo.collection('users').update(ID.userLeo, { name: 'Léo Fictif' });
+		expect(me.role).toBe('patient');
+	});
+
+	it('ne peut rien créer côté kiné (patient, note, programme, exercice, alerte)', async () => {
+		await expectDenied(
+			leo.collection('patients').create({ kine: ID.userLeo, first_name: 'X', last_name: 'Y' })
+		);
+		await expectDenied(
+			leo.collection('patient_notes').create({ patient: ID.patientLeo, kine: ID.kine1, text: 'x' })
+		);
+		await expectDenied(
+			leo.collection('programs').create({
+				patient: ID.patientLeo,
+				kine: ID.kine1,
+				title: 'x',
+				start_date: '2026-01-01',
+				sessions_per_week: 3
+			})
+		);
+		await expectDenied(
+			leo.collection('exercises').create({
+				slug: 'pirate',
+				title: 'x',
+				body_areas: ['genou'],
+				type: 'mobilite',
+				level: 1,
+				status: 'valide',
+				author: ID.userLeo
+			})
+		);
+		await expectDenied(
+			leo.collection('alerts').create({
+				patient: ID.patientLeo,
+				kine: ID.kine1,
+				type: 'inactivite',
+				message: 'x'
+			})
+		);
+	});
+
+	describe('enregistrement d’une séance', () => {
+		let sessionId = '';
+
+		it('crée une séance sur son programme actif, datée par le serveur', async () => {
+			const session = await leo.collection('sessions').create({
+				patient: ID.patientLeo,
+				program: ID.programLeo,
+				pain_before: 3,
+				pain_after: 2,
+				feeling: 'adapte',
+				// Tentative d'antidater : ignorée, le serveur impose la date du jour.
+				performed_at: '2020-01-01 10:00:00.000Z'
+			});
+			sessionId = session.id;
+			const performed = new Date(session.performed_at.replace(' ', 'T')).getTime();
+			expect(Math.abs(Date.now() - performed)).toBeLessThan(60_000);
+		});
+
+		it('ajoute le détail d’un exercice de son programme', async () => {
+			const item = await leo.collection('session_items').create({
+				session: sessionId,
+				program_item: ID.itemLeo1,
+				done: true,
+				sets_done: 3,
+				pain: 2
+			});
+			expect(item.session).toBe(sessionId);
+		});
+
+		it('ne peut pas y ajouter un exercice d’un autre programme', async () => {
+			await expectDenied(
+				leo.collection('session_items').create({
+					session: sessionId,
+					program_item: ID.itemRose1,
+					done: true
+				})
+			);
+		});
+
+		it('ne peut ni modifier ni supprimer une séance après coup', async () => {
+			await expectDenied(leo.collection('sessions').update(sessionId, { pain_after: 0 }));
+			await expectDenied(leo.collection('sessions').delete(sessionId));
+			const [item] = await leo.collection('session_items').getFullList({
+				filter: `session = "${sessionId}"`
+			});
+			await expectDenied(leo.collection('session_items').update(item.id, { pain: 0 }));
+			await expectDenied(leo.collection('session_items').delete(item.id));
+		});
+
+		it('ne peut pas créer de séance pour un autre patient ou sur un autre programme', async () => {
+			await expectDenied(
+				leo.collection('sessions').create({ patient: ID.patientRose, program: ID.programRose })
+			);
+			await expectDenied(
+				leo.collection('sessions').create({ patient: ID.patientLeo, program: ID.programRose })
+			);
+		});
+
+		it('ne peut pas créer de séance sur un programme inactif', async () => {
+			await admin.collection('programs').update(ID.programLeo, { active: false });
+			try {
+				await expectDenied(
+					leo.collection('sessions').create({ patient: ID.patientLeo, program: ID.programLeo })
+				);
+			} finally {
+				await admin.collection('programs').update(ID.programLeo, { active: true });
+			}
+		});
+
+		it('un autre patient ne voit pas cette séance', async () => {
+			await expectDenied(hugo.collection('sessions').getOne(sessionId));
+		});
+	});
+});
+
+// ===========================================================================
+
+describe('kiné (Camille)', () => {
+	it('ne voit que ses patients', async () => {
+		expect(await visibleIds(camille, 'patients')).toEqual(sorted(ID.patientLeo, ID.patientRose));
+		await expectDenied(camille.collection('patients').getOne(ID.patientHugo));
+	});
+
+	it('voit son compte et ceux de ses patients, pas ceux des autres', async () => {
+		expect(await visibleIds(camille, 'users')).toEqual(sorted(ID.kine1, ID.userLeo, ID.userRose));
+	});
+
+	it('ne voit que les programmes, séances et invitations de ses patients', async () => {
+		expect(await visibleIds(camille, 'programs')).toEqual(sorted(ID.programLeo, ID.programRose));
+		const sessions = await camille.collection('sessions').getFullList();
+		expect(sessions.length).toBeGreaterThan(0);
+		expect(sessions.every((s) => [ID.patientLeo, ID.patientRose].includes(s.patient))).toBe(true);
+		expect(await visibleIds(camille, 'invitations')).toEqual([]);
+		await expectDenied(camille.collection('invitations').getOne(ID.invitationJade));
+	});
+
+	it('gère ses notes privées, invisibles pour les autres kinés', async () => {
+		expect(await visibleIds(camille, 'patient_notes')).toEqual([ID.noteLeo]);
+		expect(await visibleIds(dominique, 'patient_notes')).toEqual([]);
+		const note = await camille
+			.collection('patient_notes')
+			.create({ patient: ID.patientRose, kine: ID.kine1, text: 'Note de test' });
+		await camille.collection('patient_notes').update(note.id, { text: 'Modifiée' });
+		await camille.collection('patient_notes').delete(note.id);
+	});
+
+	it('ne peut pas écrire de note sur le patient d’un autre kiné', async () => {
+		await expectDenied(
+			camille
+				.collection('patient_notes')
+				.create({ patient: ID.patientHugo, kine: ID.kine1, text: 'x' })
+		);
+	});
+
+	it('crée un patient pour elle-même uniquement, sans pouvoir lier un compte', async () => {
+		const created = await camille
+			.collection('patients')
+			.create({ kine: ID.kine1, first_name: 'Nouveau', last_name: 'Testeur' });
+		expect(created.kine).toBe(ID.kine1);
+
+		await expectDenied(
+			camille.collection('patients').create({ kine: ID.kine2, first_name: 'X', last_name: 'Y' })
+		);
+		await expectDenied(
+			camille.collection('patients').create({
+				kine: ID.kine1,
+				user: ID.userHugo,
+				first_name: 'X',
+				last_name: 'Y'
+			})
+		);
+		await expectDenied(camille.collection('patients').update(created.id, { user: ID.userHugo }));
+		await expectDenied(camille.collection('patients').update(created.id, { kine: ID.kine2 }));
+		await camille.collection('patients').delete(created.id);
+	});
+
+	it('crée une invitation dont le code est généré par le serveur', async () => {
+		const patient = await camille
+			.collection('patients')
+			.create({ kine: ID.kine1, first_name: 'Invité', last_name: 'Test' });
+		const invitation = await camille
+			.collection('invitations')
+			.create({ patient: patient.id, expires_at: '2099-01-01 00:00:00.000Z' });
+		expect(invitation.code).toMatch(/^[A-HJKMNP-Z2-9]{8}$/);
+		expect(invitation.used).toBe(false);
+
+		// Ni code choisi, ni invitation déjà « utilisée », ni modification, ni patient d'un autre.
+		await expectDenied(
+			camille.collection('invitations').create({
+				patient: patient.id,
+				code: 'AAAAAAAA',
+				expires_at: '2099-01-01 00:00:00.000Z'
+			})
+		);
+		await expectDenied(
+			camille
+				.collection('invitations')
+				.create({ patient: patient.id, used: true, expires_at: '2099-01-01 00:00:00.000Z' })
+		);
+		await expectDenied(camille.collection('invitations').update(invitation.id, { used: true }));
+		await expectDenied(
+			camille
+				.collection('invitations')
+				.create({ patient: ID.patientJade, expires_at: '2099-01-01 00:00:00.000Z' })
+		);
+		await camille.collection('patients').delete(patient.id);
+	});
+
+	it('crée des programmes pour ses patients, avec les réglages de sécurité par défaut', async () => {
+		const program = await camille.collection('programs').create({
+			patient: ID.patientLeo,
+			kine: ID.kine1,
+			title: 'Programme suivant (inactif)',
+			start_date: '2026-12-01 00:00:00.000Z',
+			sessions_per_week: 2,
+			active: false
+		});
+		expect(program.pain_threshold).toBe(6);
+		expect(program.auto_pause_on_pain).toBe(true);
+		expect(program.inactivity_days_alert).toBe(4);
+
+		// Les valeurs envoyées par le kiné priment sur les défauts.
+		const custom = await camille.collection('programs').create({
+			patient: ID.patientLeo,
+			kine: ID.kine1,
+			title: 'Réglages perso',
+			start_date: '2026-12-01 00:00:00.000Z',
+			sessions_per_week: 2,
+			active: false,
+			pain_threshold: 0,
+			auto_pause_on_pain: false,
+			inactivity_days_alert: 10
+		});
+		expect(custom.pain_threshold).toBe(0);
+		expect(custom.auto_pause_on_pain).toBe(false);
+		expect(custom.inactivity_days_alert).toBe(10);
+
+		await camille.collection('programs').delete(program.id);
+		await camille.collection('programs').delete(custom.id);
+	});
+
+	it('ne peut pas avoir deux programmes actifs pour un même patient', async () => {
+		await expectDenied(
+			camille.collection('programs').create({
+				patient: ID.patientLeo,
+				kine: ID.kine1,
+				title: 'Doublon actif',
+				start_date: '2026-12-01 00:00:00.000Z',
+				sessions_per_week: 2,
+				active: true
+			})
+		);
+	});
+
+	it('ne peut pas créer de programme pour le patient d’un autre kiné', async () => {
+		for (const kine of [ID.kine1, ID.kine2]) {
+			await expectDenied(
+				camille.collection('programs').create({
+					patient: ID.patientHugo,
+					kine,
+					title: 'x',
+					start_date: '2026-12-01 00:00:00.000Z',
+					sessions_per_week: 2
+				})
+			);
+		}
+	});
+
+	it('gère les exercices de ses programmes, pas ceux des autres', async () => {
+		const item = await camille.collection('program_items').create({
+			program: ID.programLeo,
+			exercise: ID.exercise(1),
+			sets: 2,
+			reps: 10,
+			side: 'les_deux',
+			status: 'actif'
+		});
+		await camille
+			.collection('program_items')
+			.update(item.id, { status: 'en_pause', pause_reason: 'Test' });
+		await expectDenied(
+			camille.collection('program_items').update(item.id, { program: ID.programHugo })
+		);
+		await camille.collection('program_items').delete(item.id);
+
+		await expectDenied(
+			camille.collection('program_items').create({
+				program: ID.programHugo,
+				exercise: ID.exercise(1),
+				sets: 2,
+				side: 'les_deux',
+				status: 'actif'
+			})
+		);
+		await expectDenied(camille.collection('program_items').update(ID.itemHugo1, { sets: 1 }));
+	});
+
+	it('ne peut pas créer, modifier ou supprimer une séance', async () => {
+		await expectDenied(
+			camille.collection('sessions').create({ patient: ID.patientLeo, program: ID.programLeo })
+		);
+		const [session] = await camille.collection('sessions').getFullList();
+		await expectDenied(camille.collection('sessions').update(session.id, { pain_after: 0 }));
+		await expectDenied(camille.collection('sessions').delete(session.id));
+	});
+
+	describe('bibliothèque d’exercices', () => {
+		it('lit tous les exercices, quel que soit leur statut', async () => {
+			expect(await visibleIds(camille, 'exercises')).toHaveLength(5);
+		});
+
+		it('crée et modifie des exercices, sans usurper l’auteur ni supprimer', async () => {
+			const ex = await camille.collection('exercises').create({
+				slug: 'exercice-de-test',
+				title: 'Exercice de test',
+				body_areas: ['genou'],
+				type: 'mobilite',
+				level: 1,
+				status: 'brouillon',
+				author: ID.kine1
+			});
+			await dominique.collection('exercises').update(ex.id, { title: 'Modifié par un collègue' });
+			await expectDenied(dominique.collection('exercises').update(ex.id, { author: ID.kine2 }));
+			await expectDenied(camille.collection('exercises').delete(ex.id));
+			await expectDenied(
+				camille.collection('exercises').create({
+					slug: 'faux-auteur',
+					title: 'x',
+					body_areas: ['genou'],
+					type: 'mobilite',
+					level: 1,
+					status: 'brouillon',
+					author: ID.kine2
+				})
+			);
+			await admin.collection('exercises').delete(ex.id);
+		});
+	});
+
+	describe('alertes', () => {
+		let alertCamille = '';
+		let alertDominique = '';
+
+		beforeAll(async () => {
+			// Créées par l'admin, comme le feront les hooks serveur en phase 5.
+			alertCamille = (
+				await admin.collection('alerts').create({
+					patient: ID.patientRose,
+					kine: ID.kine1,
+					type: 'douleur_en_hausse',
+					message: 'Test : douleur en hausse'
+				})
+			).id;
+			alertDominique = (
+				await admin.collection('alerts').create({
+					patient: ID.patientHugo,
+					kine: ID.kine2,
+					type: 'inactivite',
+					message: 'Test : inactivité'
+				})
+			).id;
+		});
+
+		it('ne voit que ses alertes', async () => {
+			expect(await visibleIds(camille, 'alerts')).toEqual([alertCamille]);
+			expect(await visibleIds(dominique, 'alerts')).toEqual([alertDominique]);
+		});
+
+		it('peut seulement marquer une alerte comme lue', async () => {
+			const updated = await camille.collection('alerts').update(alertCamille, { read: true });
+			expect(updated.read).toBe(true);
+			await expectDenied(camille.collection('alerts').update(alertCamille, { message: 'effacé' }));
+			await expectDenied(camille.collection('alerts').update(alertCamille, { type: 'inactivite' }));
+			await expectDenied(camille.collection('alerts').delete(alertCamille));
+			await expectDenied(dominique.collection('alerts').update(alertCamille, { read: false }));
+		});
+
+		it('ne peut pas créer d’alerte elle-même', async () => {
+			await expectDenied(
+				camille.collection('alerts').create({
+					patient: ID.patientLeo,
+					kine: ID.kine1,
+					type: 'inactivite',
+					message: 'x'
+				})
+			);
+		});
+	});
+});
+
+// ===========================================================================
+
+describe('autre kiné (Dominique)', () => {
+	it('ne voit que ses propres patients, programmes et séances', async () => {
+		expect(await visibleIds(dominique, 'patients')).toEqual(sorted(ID.patientHugo, ID.patientJade));
+		expect(await visibleIds(dominique, 'programs')).toEqual(sorted(ID.programHugo, ID.programJade));
+		const sessions = await dominique.collection('sessions').getFullList();
+		expect(sessions.every((s) => s.patient === ID.patientHugo)).toBe(true);
+		await expectDenied(dominique.collection('patients').getOne(ID.patientLeo));
+		await expectDenied(dominique.collection('patients').update(ID.patientLeo, { reason: 'x' }));
+		await expectDenied(dominique.collection('patients').delete(ID.patientLeo));
+	});
+
+	it('voit l’invitation en attente de sa patiente', async () => {
+		expect(await visibleIds(dominique, 'invitations')).toEqual([ID.invitationJade]);
+	});
+});
