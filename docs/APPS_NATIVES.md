@@ -42,14 +42,26 @@ propre téléphone**, gratuitement, sans passer par les stores.
    Au premier lancement, choisis l'installation **Standard** et **accepte les licences** du SDK
    Android (c'est toi qui les acceptes, pas moi).
 
-3. Dans le dossier `web` du projet, réinstalle les dépendances (il y en a de nouvelles) :
+3. **Java 21** (gratuit et libre, licence GPLv2 avec « Classpath Exception »). Les modules de
+   Capacitor 9 sont compilés en Java 21 précisément, et le Java fourni avec Android Studio est
+   souvent plus récent :
+
+   ```bash
+   winget install EclipseAdoptium.Temurin.21.JDK
+   ```
+
+   Puis, dans Android Studio : **File › Settings › Build, Execution, Deployment › Build Tools ›
+   Gradle**, champ **Gradle JDK**. Choisis la ligne « 21 » (Temurin). Si elle n'y est pas :
+   **Add JDK from disk…**, puis le dossier `C:\Program Files\Eclipse Adoptium\jdk-21…`.
+
+4. Dans le dossier `web` du projet, réinstalle les dépendances (il y en a de nouvelles) :
 
    ```bash
    cd web
    npm ci
    ```
 
-4. **Adresse du serveur** pour l'app. Copie le fichier d'exemple :
+5. **Adresse du serveur** pour l'app. Copie le fichier d'exemple :
 
    ```bash
    cp .env.native.example .env.native
@@ -162,5 +174,12 @@ rappels de séance, eux, n'existent que dans les apps.
     « non exactes ») : c'est normal pour un pense-bête.
 - **`npm ci` refuse de s'installer (« Unsupported engine »)** : Node est trop ancien, passe à
   Node 24 (étape 0).
+- **« Cannot find a Java installation … languageVersion=21 »** : Java 21 manque ou n'est pas
+  choisi comme « Gradle JDK » (étape 0.3). Choisis-le, puis **File › Sync Project with Gradle
+  Files**.
+- **« Android SDK path not specified »** : le SDK n'est pas installé. Ferme le projet, puis
+  **More Actions › SDK Manager**. À côté de « Android SDK Location », clique sur **Edit** et
+  garde le dossier proposé (`C:\Users\<toi>\AppData\Local\Android\Sdk`). Accepte chaque
+  licence, puis **Finish**.
 - **Gradle échoue dans Android Studio** : **File › Sync Project with Gradle Files**. Si ça ne
   suffit pas, envoie-moi le message d'erreur (onglet « Build » en bas).

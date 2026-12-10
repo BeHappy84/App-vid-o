@@ -595,3 +595,9 @@ Format : date — décision — raison.
   - `build:native` ne fait que le build ;
   - `npm run android` fait `cap sync android` puis ouvre Android Studio ;
   - `npm run ios` fait `cap sync ios` puis ouvre Xcode.
+- **2026-12-10 — Java 21 obligatoire pour construire l'app** : les modules Android de Capacitor 9
+  demandent exactement Java 21 (`jvmToolchain(21)`). Le Java fourni avec Android Studio était
+  plus récent, et Gradle ne l'accepte pas à la place. Solution choisie : installer Temurin 21 et
+  le choisir comme « Gradle JDK ». On n'ajoute pas au projet le plugin Gradle qui télécharge Java
+  tout seul : ce serait une dépendance de plus, qui télécharge depuis Internet à chaque nouvelle
+  machine. Le guide est complété.
