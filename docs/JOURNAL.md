@@ -601,3 +601,10 @@ Format : date — décision — raison.
   le choisir comme « Gradle JDK ». On n'ajoute pas au projet le plugin Gradle qui télécharge Java
   tout seul : ce serait une dépendance de plus, qui télécharge depuis Internet à chaque nouvelle
   machine. Le guide est complété.
+
+### Validation
+
+- **2026-12-10 — L'app Android tourne sur le téléphone de Nathan** (« c'est bon l'app marche sur
+  mon téléphone »). Elle a été construite avec Android Studio sur son PC, une fois le SDK Android
+  installé, Java 21 choisi comme Gradle JDK et le téléphone connecté en débogage USB. Reste à
+  confirmer le dernier critère : un rappel de séance (bouton « Tester un rappel ») s'affiche.
