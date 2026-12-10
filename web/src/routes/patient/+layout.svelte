@@ -4,21 +4,12 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { onMount } from 'svelte';
 	import { auth } from '#lib/auth.svelte.ts';
-	import { flushPending } from '#lib/session-send.ts';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
 
 	const inSession = $derived(page.url.pathname.startsWith('/patient/seance'));
-
-	onMount(() => {
-		// Séances gardées sans réseau : renvoyées dès que le téléphone retrouve la connexion.
-		const retry = () => void flushPending(data.user.id);
-		window.addEventListener('online', retry);
-		return () => window.removeEventListener('online', retry);
-	});
 
 	function logout() {
 		if (!confirm('Te déconnecter de KinéSuivi sur ce téléphone ?')) return;
@@ -31,14 +22,15 @@
 	<header class="top">
 		<a class="brand" href="/patient">KinéSuivi</a>
 		<nav aria-label="Menu patient">
-			<a href="/patient" aria-current={page.url.pathname === '/patient' ? 'page' : undefined}
-				>Accueil</a
-			>
+			<a href="/patient" aria-current={page.url.pathname === '/patient' ? 'page' : undefined}>
+				Accueil
+			</a>
 			<a
 				href="/patient/historique"
 				aria-current={page.url.pathname === '/patient/historique' ? 'page' : undefined}
-				>Historique</a
 			>
+				Historique
+			</a>
 		</nav>
 	</header>
 {/if}

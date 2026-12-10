@@ -1,0 +1,369 @@
+<!--
+	Un exercice de la séance (un par écran) : animation, dosage, consignes, compteur de séries,
+	minuteurs, « Fait » / « Pas fait » et « J'ai mal ».
+
+	Ce composant ne décide rien : il affiche ce que le kiné a prescrit et remonte ce que le
+	patient fait (via `onchange`). Au seuil de douleur du kiné, il affiche le message d'arrêt.
+-->
+<script lang="ts">
+	import { onDestroy } from 'svelte';
+	import Viewer3D from '#lib/components/Viewer3D.svelte';
+	import PainScale from '#lib/components/PainScale.svelte';
+	import { Countdown } from '#lib/countdown.svelte.ts';
+	import { SIDE_LABELS } from '#lib/labels.ts';
+	import { platform } from '#lib/platform.ts';
+	import { pb } from '#lib/pocketbase.ts';
+	import { formatDosage, formatRest } from '#lib/program-items.ts';
+	import { htmlToParagraphs } from '#lib/rich-text.ts';
+	import {
+		countSet,
+		markDone,
+		markNotDone,
+		mirrorForSide,
+		reportPain,
+		type DraftItem
+	} from '#lib/session-flow.ts';
+	import type { ProgramItem } from '#lib/types.ts';
+
+	interface Props {
+		item: ProgramItem;
+		progress: DraftItem;
+		index: number;
+		count: number;
+		painThreshold: number;
+		onchange: (state: DraftItem) => void;
+		/** Passer à l'exercice suivant (ou à la fin s'il n'y en a plus). */
+		onnext: () => void;
+		/** Aller directement à la fin de la séance (après une douleur au seuil). */
+		onfinish: () => void;
+		onprevious?: () => void;
+	}
+
+	let {
+		item,
+		progress,
+		index,
+		count,
+		painThreshold,
+		onchange,
+		onnext,
+		onfinish,
+		onprevious
+	}: Props = $props();
+
+	const exercise = $derived(item.expand?.exercise);
+	const clipUrl = $derived(
+		exercise?.animation ? pb.files.getURL(exercise, exercise.animation) : null
+	);
+	const oneSide = $derived(item.side === 'gauche' || item.side === 'droite');
+	const allSetsDone = $derived(progress.setsDone >= item.sets);
+
+	const rest = new Countdown(() => platform.vibrate([200, 100, 200]));
+	const hold = new Countdown(() => platform.vibrate(400));
+	onDestroy(() => {
+		rest.stop();
+		hold.stop();
+	});
+
+	let painOpen = $state(false);
+	let painValue = $state<number | null>(null);
+	let painNoted = $state<number | null>(null);
+
+	function setDone() {
+		hold.stop();
+		const next = countSet(progress, item.sets);
+		onchange(next);
+		// Repos automatique entre deux séries (pas après la dernière).
+		if (next.setsDone < item.sets && item.rest_seconds > 0) rest.start(item.rest_seconds);
+	}
+
+	function finish(done: boolean) {
+		rest.stop();
+		hold.stop();
+		onchange(done ? markDone(progress, item.sets) : markNotDone(progress));
+		onnext();
+	}
+
+	function painChosen(level: number) {
+		const next = reportPain(progress, level, painThreshold);
+		onchange(next);
+		painOpen = false;
+		painValue = null;
+		painNoted = level;
+		if (next.stoppedForPain) {
+			rest.stop();
+			hold.stop();
+		}
+	}
+
+	const paragraphs = (html: string) => htmlToParagraphs(html);
+</script>
+
+<article class="stack exercise" aria-labelledby="exercise-title">
+	<p class="counter">Exercice {index + 1} sur {count}</p>
+	<h1 id="exercise-title">{exercise?.title ?? 'Exercice'}</h1>
+
+	<Viewer3D
+		{clipUrl}
+		label={exercise?.title ?? 'Exercice'}
+		initialMirrored={mirrorForSide(item.side)}
+		showMirror={false}
+		showAvatarNote={false}
+	/>
+
+	<section class="card dosage" aria-label="Ce que tu dois faire">
+		<p class="big">{formatDosage(item)}</p>
+		<ul class="facts">
+			{#if oneSide}<li><strong>{SIDE_LABELS[item.side]}</strong></li>{/if}
+			{#if item.side === 'les_deux'}<li><strong>Des deux côtés</strong></li>{/if}
+			{#if item.load}<li>Charge : <strong>{item.load}</strong></li>{/if}
+			<li>{formatRest(item.rest_seconds)} entre les séries</li>
+		</ul>
+		{#if item.custom_instructions}
+			<div class="kine-note">
+				<p class="small"><strong>Consigne de ton kiné :</strong></p>
+				<p>{item.custom_instructions}</p>
+			</div>
+		{/if}
+	</section>
+
+	{#if exercise}
+		<details class="card how">
+			<summary>Comment faire</summary>
+			<div class="stack">
+				{#if exercise.start_position}
+					<div>
+						<h2>Position de départ</h2>
+						<p>{exercise.start_position}</p>
+					</div>
+				{/if}
+				{#if exercise.instructions}
+					<div>
+						<h2>Déroulé</h2>
+						{#each paragraphs(exercise.instructions) as p, i (i)}<p>{p}</p>{/each}
+					</div>
+				{/if}
+				{#if exercise.breathing}
+					<div>
+						<h2>Respiration</h2>
+						<p>{exercise.breathing}</p>
+					</div>
+				{/if}
+				{#if exercise.common_errors}
+					<div>
+						<h2>Erreurs fréquentes</h2>
+						<p>{exercise.common_errors}</p>
+					</div>
+				{/if}
+				{#if exercise.precautions}
+					<div>
+						<h2>Précautions</h2>
+						<p>{exercise.precautions}</p>
+					</div>
+				{/if}
+			</div>
+		</details>
+	{/if}
+
+	{#if progress.stoppedForPain}
+		<div class="notice notice-error stop" role="alert">
+			<p>
+				<strong>
+					<span aria-hidden="true">✋</span> Arrête cet exercice et contacte ton kiné.
+				</strong>
+			</p>
+			<p>Douleur notée : {progress.pain}/10.</p>
+		</div>
+		<div class="actions">
+			{#if index + 1 < count}
+				<button class="btn btn-big" type="button" onclick={onnext}>Exercice suivant</button>
+			{/if}
+			<button
+				class="btn btn-big"
+				class:btn-secondary={index + 1 < count}
+				type="button"
+				onclick={onfinish}
+			>
+				Terminer la séance
+			</button>
+		</div>
+	{:else}
+		<section class="card stack sets" aria-label="Séries">
+			<p class="big" aria-live="polite">
+				Séries faites : <strong>{progress.setsDone}</strong> sur {item.sets}
+				{#if allSetsDone}<span aria-hidden="true"> ✓</span>{/if}
+			</p>
+
+			{#if rest.running}
+				<div class="timer" role="timer" aria-live="off">
+					<p>Repos : <strong class="seconds">{rest.remaining} s</strong></p>
+					<button class="btn btn-secondary" type="button" onclick={() => rest.stop()}>
+						Passer le repos
+					</button>
+				</div>
+			{:else if hold.running}
+				<div class="timer" role="timer" aria-live="off">
+					<p>Maintiens la position : <strong class="seconds">{hold.remaining} s</strong></p>
+					<button class="btn btn-secondary" type="button" onclick={() => hold.stop()}>
+						Arrêter le chrono
+					</button>
+				</div>
+			{:else if !allSetsDone}
+				{#if item.hold_seconds > 0}
+					<button
+						class="btn btn-secondary"
+						type="button"
+						onclick={() => hold.start(item.hold_seconds)}
+					>
+						<span aria-hidden="true">⏱</span>&nbsp;Chrono de maintien ({item.hold_seconds} s)
+					</button>
+				{/if}
+				<button class="btn btn-big" type="button" onclick={setDone}>
+					<span aria-hidden="true">✓</span>&nbsp;Série faite
+				</button>
+			{/if}
+		</section>
+
+		{#if painNoted !== null}
+			<p class="notice notice-info" role="status">Douleur notée : {painNoted}/10.</p>
+		{/if}
+
+		{#if painOpen}
+			<section class="card stack" aria-label="Signaler une douleur">
+				<PainScale
+					bind:value={painValue}
+					legend="Quelle douleur ressens-tu maintenant ?"
+					onchange={painChosen}
+				/>
+				<button class="btn btn-secondary" type="button" onclick={() => (painOpen = false)}>
+					Annuler
+				</button>
+			</section>
+		{:else}
+			<button class="btn btn-danger pain-btn" type="button" onclick={() => (painOpen = true)}>
+				<span aria-hidden="true">⚠️</span>&nbsp;J’ai mal
+			</button>
+		{/if}
+
+		<div class="actions">
+			<button class="btn btn-big" type="button" onclick={() => finish(true)}>
+				<span aria-hidden="true">✓</span>&nbsp;Fait
+			</button>
+			<button class="btn btn-big btn-secondary" type="button" onclick={() => finish(false)}>
+				<span aria-hidden="true">✗</span>&nbsp;Pas fait
+			</button>
+		</div>
+	{/if}
+
+	{#if onprevious}
+		<button class="btn btn-secondary btn-small back" type="button" onclick={onprevious}>
+			← Exercice précédent
+		</button>
+	{/if}
+</article>
+
+<style>
+	.counter {
+		margin: 0;
+		font-weight: 700;
+		color: var(--color-text-muted);
+	}
+
+	h1 {
+		font-size: 1.5rem;
+		margin: 0;
+	}
+
+	.big {
+		font-size: 1.25rem;
+		margin: 0;
+	}
+
+	.facts {
+		margin: 0.5rem 0 0;
+		padding-left: 1.2rem;
+	}
+
+	.kine-note {
+		margin-top: 0.75rem;
+		padding: 0.5rem 0.75rem;
+		border-left: 4px solid var(--color-primary);
+		background: #e8f2f5;
+		border-radius: 6px;
+	}
+
+	.kine-note p {
+		margin: 0.2rem 0;
+	}
+
+	.how summary {
+		min-height: var(--tap-min);
+		display: flex;
+		align-items: center;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.how h2 {
+		font-size: 1.05rem;
+		margin: 0 0 0.25rem;
+	}
+
+	.how p {
+		margin: 0 0 0.5rem;
+	}
+
+	.timer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		flex-wrap: wrap;
+		padding: 0.75rem;
+		border: 2px solid var(--color-primary);
+		border-radius: var(--radius);
+		background: #e8f2f5;
+	}
+
+	.timer p {
+		margin: 0;
+		font-size: 1.2rem;
+	}
+
+	.seconds {
+		font-size: 2rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.btn-big {
+		width: 100%;
+		min-height: 64px;
+		font-size: 1.25rem;
+	}
+
+	.pain-btn {
+		width: 100%;
+	}
+
+	.actions {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+	}
+
+	.stop + .actions {
+		grid-template-columns: 1fr;
+	}
+
+	.stop p {
+		margin: 0.25rem 0;
+	}
+
+	.stop strong {
+		font-size: 1.2rem;
+	}
+
+	.back {
+		align-self: flex-start;
+	}
+</style>

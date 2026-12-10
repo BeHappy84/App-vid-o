@@ -86,9 +86,21 @@ export async function sendSession(userId: string, payload: SessionPayload): Prom
  * Renvoie les séances en attente. Celles refusées par le serveur sont retirées (elles ne
  * passeront jamais) et signalées. Renvoie le nombre de séances encore en attente.
  */
-export async function flushPending(
-	userId: string
-): Promise<{ sent: number; remaining: number; refused: number }> {
+let flushing: Promise<FlushResult> | null = null;
+
+export interface FlushResult {
+	sent: number;
+	remaining: number;
+	refused: number;
+}
+
+export function flushPending(userId: string): Promise<FlushResult> {
+	// Un seul renvoi à la fois (ouverture de l'accueil + retour du réseau en même temps).
+	flushing ??= doFlush(userId).finally(() => (flushing = null));
+	return flushing;
+}
+
+async function doFlush(userId: string): Promise<FlushResult> {
 	const list = pendingSessions(userId);
 	const remaining: SessionPayload[] = [];
 	let sent = 0;

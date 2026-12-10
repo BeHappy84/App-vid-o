@@ -1,0 +1,203 @@
+<!--
+	Historique patient : calendrier du mois (✓ les jours de séance) et liste des séances.
+-->
+<script lang="ts">
+	import { formatDateTime, parsePbDate } from '#lib/dates.ts';
+	import { FEELING_LABELS } from '#lib/labels.ts';
+	import { localDay, monthGrid } from '#lib/session-flow.ts';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	const WEEKDAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+	const WEEKDAYS_FULL = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+	const monthName = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
+
+	const today = new Date();
+	let year = $state(today.getFullYear());
+	let month = $state(today.getMonth());
+
+	/** Nombre de séances par jour local « AAAA-MM-JJ ». */
+	const perDay = $derived.by(() => {
+		const map = new Map<string, number>();
+		for (const s of data.sessions) {
+			const d = parsePbDate(s.performed_at);
+			if (d) map.set(localDay(d), (map.get(localDay(d)) ?? 0) + 1);
+		}
+		return map;
+	});
+	const weeks = $derived(monthGrid(year, month));
+	const title = $derived(monthName.format(new Date(year, month, 1)));
+	const monthCount = $derived(
+		weeks.flat().reduce((n, c) => n + (c.key ? (perDay.get(c.key) ?? 0) : 0), 0)
+	);
+	const todayKey = localDay(today);
+	const isCurrentMonth = $derived(year === today.getFullYear() && month === today.getMonth());
+
+	function shift(delta: -1 | 1) {
+		const d = new Date(year, month + delta, 1);
+		year = d.getFullYear();
+		month = d.getMonth();
+	}
+</script>
+
+<svelte:head><title>Historique — KinéSuivi</title></svelte:head>
+
+<div class="stack">
+	<h1>Mes séances</h1>
+
+	<section class="card stack" aria-labelledby="cal-title">
+		<div class="cal-head">
+			<button
+				class="btn btn-secondary"
+				type="button"
+				onclick={() => shift(-1)}
+				aria-label="Mois précédent"
+			>
+				←
+			</button>
+			<h2 id="cal-title">{title}</h2>
+			<button
+				class="btn btn-secondary"
+				type="button"
+				onclick={() => shift(1)}
+				disabled={isCurrentMonth}
+				aria-label="Mois suivant"
+			>
+				→
+			</button>
+		</div>
+		<p class="muted">
+			{monthCount === 0
+				? 'Aucune séance ce mois-ci.'
+				: `${monthCount} séance${monthCount > 1 ? 's' : ''} ce mois-ci.`}
+		</p>
+
+		<table class="cal">
+			<thead>
+				<tr>
+					{#each WEEKDAYS as d, i (d)}<th scope="col">
+							<abbr title={WEEKDAYS_FULL[i]}>{d}</abbr>
+						</th>{/each}
+				</tr>
+			</thead>
+			<tbody>
+				{#each weeks as week, w (w)}
+					<tr>
+						{#each week as cell, c (c)}
+							{@const n = cell.key ? (perDay.get(cell.key) ?? 0) : 0}
+							<td
+								class:done={n > 0}
+								class:today={cell.key === todayKey}
+								aria-label={cell.day
+									? `${cell.day}${n > 0 ? ` : ${n} séance${n > 1 ? 's' : ''} faite${n > 1 ? 's' : ''}` : ''}`
+									: undefined}
+							>
+								{#if cell.day}
+									<span class="num" aria-hidden="true">{cell.day}</span>
+									{#if n > 0}<span class="mark" aria-hidden="true">✓{n > 1 ? n : ''}</span>{/if}
+								{/if}
+							</td>
+						{/each}
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+		<p class="muted small"><span aria-hidden="true">✓</span> = séance faite ce jour-là.</p>
+	</section>
+
+	<section class="stack" aria-labelledby="list-title">
+		<h2 id="list-title">Dernières séances</h2>
+		{#if data.sessions.length === 0}
+			<p class="empty">Pas encore de séance. Lance-toi depuis l’accueil !</p>
+		{:else}
+			<ul class="list">
+				{#each data.sessions.slice(0, 30) as s (s.id)}
+					<li class="card">
+						<strong>{formatDateTime(s.performed_at)}</strong>
+						<span>
+							Douleur {s.pain_before}/10 avant, {s.pain_after}/10 après{s.feeling
+								? ` · ${FEELING_LABELS[s.feeling]}`
+								: ''}
+						</span>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</section>
+</div>
+
+<style>
+	h1 {
+		font-size: 1.5rem;
+	}
+
+	.cal-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+
+	.cal-head h2 {
+		margin: 0;
+		text-transform: capitalize;
+	}
+
+	.cal {
+		table-layout: fixed;
+	}
+
+	.cal th,
+	.cal td {
+		text-align: center;
+		padding: 0.25rem 0;
+		border: 0;
+	}
+
+	.cal abbr {
+		text-decoration: none;
+	}
+
+	.cal td {
+		height: 3rem;
+		vertical-align: middle;
+		border-radius: 8px;
+	}
+
+	.cal td .num {
+		display: block;
+		font-weight: 600;
+	}
+
+	.cal td.done {
+		background: #e2f2e7;
+		box-shadow: inset 0 0 0 2px var(--color-ok);
+	}
+
+	.mark {
+		display: block;
+		font-weight: 800;
+		color: var(--color-ok);
+		font-size: 0.95rem;
+	}
+
+	.cal td.today .num {
+		text-decoration: underline;
+		text-decoration-thickness: 3px;
+	}
+
+	.list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.5rem;
+	}
+
+	.list li {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+</style>
