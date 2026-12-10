@@ -44,22 +44,23 @@ Décisions prises en cours de route : [docs/JOURNAL.md](docs/JOURNAL.md) (date, 
   kiné = tablette/ordinateur ; jamais d'info portée uniquement par la couleur.
 
 ## Commandes utiles
-<!-- Complétées en phase 0, à garder à jour -->
+Nathan est sous **Windows** (PowerShell) ; les équivalents Linux/Mac sont dans le README.
 ```bash
-# Télécharger PocketBase (version de pb/VERSION)
+# Télécharger PocketBase (version de pb/VERSION, SHA-256 vérifié)
 ./scripts/get-pocketbase.sh          # Windows : scripts\get-pocketbase.ps1
-# Lancer le backend (admin : http://127.0.0.1:8090/_/)
+# Backend (admin : http://127.0.0.1:8090/_/)
 cd pb && ./pocketbase serve
-# Lancer l'interface (http://localhost:5173)
+# Interface (http://localhost:5173)
 cd web && npm install && npm run dev
 # Vérifs
-cd web && npm run check && npm run test
-# Build statique copié dans pb/pb_public
+cd web && npm run check && npm test && npm run lint
+# Build statique → pb/pb_public (servi par PocketBase)
 cd web && npm run build
 ```
+SvelteKit 3 : alias `#lib/...` (pas `$lib`) avec l'extension `.ts` ; variables d'env dans `web/src/env.ts`.
 
 ## Phases (détail : section 13 du cahier des charges)
 0 Installation · 1 Base & règles d'accès · 2 Espace kiné · 3 Lecteur 3D & outillage ·
 4 Espace patient · 5 Suivi & alertes · 6 Mise en ligne VPS · 7 Apps Android/iOS
 
-Phase en cours : **0 — Installation** (voir JOURNAL.md pour l'état réel).
+Phase en cours : voir la fin de docs/JOURNAL.md (dernière phase terminée et validée).
