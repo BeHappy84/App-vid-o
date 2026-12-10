@@ -608,3 +608,7 @@ Format : date — décision — raison.
   mon téléphone »). Elle a été construite avec Android Studio sur son PC, une fois le SDK Android
   installé, Java 21 choisi comme Gradle JDK et le téléphone connecté en débogage USB. Reste à
   confirmer le dernier critère : un rappel de séance (bouton « Tester un rappel ») s'affiche.
+- **2026-12-10 — Phase 7 validée par Nathan** (« le rappel s'affiche et la 3D est fluide »). Tous
+  les critères sont remplis : l'app Android tourne sur son téléphone, connectée au VPS, avec une
+  3D fluide et un rappel de séance qui s'affiche. iOS n'est pas testé, faute de Mac. **Toutes les
+  phases du cahier des charges (0 à 7) sont terminées.**
