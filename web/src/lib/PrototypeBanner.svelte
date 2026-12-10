@@ -1,0 +1,22 @@
+<!--
+	Bandeau permanent, obligatoire sur toutes les pages (cahier des charges, section 2) :
+	le VPS n'est pas certifié HDS, aucune vraie donnée de santé ne doit y être saisie.
+-->
+<div class="banner" role="note">
+	<strong>Prototype</strong> — données fictives uniquement
+</div>
+
+<style>
+	.banner {
+		position: sticky;
+		top: 0;
+		z-index: 100;
+		padding: calc(0.4rem + var(--safe-top)) calc(1rem + var(--safe-right)) 0.4rem
+			calc(1rem + var(--safe-left));
+		background: var(--color-banner-bg);
+		color: var(--color-banner-text);
+		border-bottom: 1px solid #e8d49a;
+		text-align: center;
+		font-size: 0.95rem;
+	}
+</style>

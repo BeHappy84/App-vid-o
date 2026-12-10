@@ -1,0 +1,103 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createPlatform, STORAGE_PREFIX } from './platform.ts';
+
+function fakeStorage() {
+	const data = new Map<string, string>();
+	return {
+		data,
+		getItem: (k: string) => data.get(k) ?? null,
+		setItem: (k: string, v: string) => void data.set(k, v),
+		removeItem: (k: string) => void data.delete(k)
+	};
+}
+
+describe('détection de la plateforme', () => {
+	it("considère l'app comme web sans Capacitor", () => {
+		const p = createPlatform({});
+		expect(p.name).toBe('web');
+		expect(p.isNative).toBe(false);
+	});
+
+	it('détecte Android et iOS via Capacitor', () => {
+		for (const os of ['android', 'ios'] as const) {
+			const p = createPlatform({
+				capacitor: { isNativePlatform: () => true, getPlatform: () => os }
+			});
+			expect(p.name).toBe(os);
+			expect(p.isNative).toBe(true);
+		}
+	});
+
+	it('reste web si Capacitor est présent mais pas natif (ex. Capacitor web)', () => {
+		const p = createPlatform({
+			capacitor: { isNativePlatform: () => false, getPlatform: () => 'web' }
+		});
+		expect(p.isNative).toBe(false);
+	});
+});
+
+describe('service worker', () => {
+	it('est autorisé en PWA si le navigateur le supporte', () => {
+		expect(createPlatform({ hasServiceWorker: true }).canUseServiceWorker).toBe(true);
+	});
+
+	it("n'est jamais utilisé dans l'app native", () => {
+		const p = createPlatform({
+			hasServiceWorker: true,
+			capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' }
+		});
+		expect(p.canUseServiceWorker).toBe(false);
+	});
+});
+
+describe('stockage', () => {
+	it('préfixe les clés', () => {
+		const backend = fakeStorage();
+		const p = createPlatform({ storage: backend });
+		p.storage.set('theme', 'clair');
+		expect(backend.data.get(STORAGE_PREFIX + 'theme')).toBe('clair');
+		expect(p.storage.get('theme')).toBe('clair');
+		p.storage.remove('theme');
+		expect(p.storage.get('theme')).toBeNull();
+	});
+
+	it('se replie en mémoire si le stockage du navigateur échoue', () => {
+		const broken = {
+			getItem: () => {
+				throw new Error('bloqué');
+			},
+			setItem: () => {
+				throw new Error('quota');
+			},
+			removeItem: () => {
+				throw new Error('bloqué');
+			}
+		};
+		const p = createPlatform({ storage: broken });
+		p.storage.set('a', '1');
+		expect(p.storage.get('a')).toBe('1');
+	});
+
+	it('fonctionne sans aucun stockage (mémoire)', () => {
+		const p = createPlatform({});
+		p.storage.set('a', '1');
+		expect(p.storage.get('a')).toBe('1');
+	});
+});
+
+describe('liens', () => {
+	const p = createPlatform({ origin: 'https://kine.exemple.fr' });
+
+	it('distingue liens internes et externes', () => {
+		expect(p.isExternalUrl('/patient/seance')).toBe(false);
+		expect(p.isExternalUrl('https://kine.exemple.fr/kine')).toBe(false);
+		expect(p.isExternalUrl('https://www.has-sante.fr')).toBe(true);
+		expect(p.isExternalUrl('mailto:kine@exemple.fr')).toBe(true);
+	});
+
+	it('ouvre les liens externes hors de l’app, sans accès à notre page', () => {
+		const open = vi.fn();
+		createPlatform({ open }).openExternal('https://exemple.org');
+		expect(open).toHaveBeenCalledWith('https://exemple.org', '_blank', 'noopener,noreferrer');
+	});
+});

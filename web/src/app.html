@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+	<head>
+		<meta charset="utf-8" />
+		<!-- viewport-fit=cover : l'app occupe tout l'écran, les zones sûres (encoche, barre du bas)
+		     sont gérées en CSS avec env(safe-area-inset-*). Indispensable aussi pour Capacitor. -->
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="text-scale" content="scale" />
+		<!-- Prototype : pas d'indexation par les moteurs de recherche. -->
+		<meta name="robots" content="noindex, nofollow" />
+		<meta name="theme-color" content="#1f6f8b" />
+		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
+		<title>KinéSuivi</title>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>
