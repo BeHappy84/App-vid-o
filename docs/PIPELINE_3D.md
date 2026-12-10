@@ -139,6 +139,37 @@ Variante en ligne de commande (PowerShell), utile pour tout réexporter d'un cou
 - Page **Bibliothèque › Tester le lecteur 3D** : ce clip avec tous les contrôles, et la liste
   de ce qu'il faut vérifier.
 
+- `assets-3d/exercices/<slug>.glb` : les animations des **15 exercices de démo**, elles aussi
+  fabriquées par le code (`npm run make:clips`) à partir de poses clés décrites dans
+  `web/src/lib/viewer/exercise-clips.ts` (moteur : `clip-builder.ts` — pieds et mains « posés »
+  qui ne glissent pas, mannequin recalé au sol). Le seed les envoie dans la base avec leur
+  vignette (`<slug>.jpg`). C'est une base de travail : un clip fait dans Blender (ou en capture
+  de mouvement) peut remplacer n'importe laquelle, sur la fiche de l'exercice.
+
+### 4.1 Le matériel (chaise, tapis, élastique…)
+
+Le lecteur dessine lui-même le matériel, dans la couleur d'accent : il suffit d'ajouter un
+**Empty** (objet vide) placé et orienté là où doit être l'objet, et de le ranger dans une
+**collection qui porte le nom du fichier** du clip (ex. collection `assis-debout-chaise` pour
+l'action « Assis debout chaise ») : le script d'export l'emporte alors avec ce clip, et
+seulement celui-là. Nom de l'Empty :
+
+| Nom de l'Empty | Objet dessiné                                           |
+| -------------- | ------------------------------------------------------- |
+| `prop_chair`   | chaise (assise de 45 cm, dossier du côté +Y de l'Empty) |
+| `prop_mat`     | tapis de sol                                            |
+| `prop_towel`   | serviette roulée                                        |
+| `prop_wall`    | mur translucide                                         |
+| `prop_band`    | point d'attache d'un élastique (relié à la main)        |
+
+Blender ajoute `.001` en cas de doublon : c'est accepté. Réglages optionnels : sélectionne
+l'Empty puis, dans la console Python de Blender (onglet _Scripting_), tape par exemple
+`C.object["kinesuivi_prop"] = {"kind": "chair", "height": 0.5}` (hauteur d'assise) ou
+`C.object["kinesuivi_prop"] = {"kind": "band", "attach": "hand_l"}` (os relié à l'élastique ;
+sans lui, seule l'attache est dessinée). Le script d'export transmet ces réglages. Le miroir
+gauche/droite s'applique aussi au matériel. Repère : le mannequin regarde vers −Y dans Blender ; une chaise dont l'Empty n'est
+pas tourné a donc son dossier derrière lui.
+
 ---
 
 ## 5. L'avatar définitif (plus tard)
@@ -191,9 +222,9 @@ propre, bon côté.
 
 | Usage                                       | Couleur                         |
 | ------------------------------------------- | ------------------------------- |
-| Mannequin                                   | gris clair chaud `#D6CFC4`, mat |
+| Mannequin                                   | gris clair chaud `#CFC6B8`, mat |
 | Accent (matériel, plus tard muscles ciblés) | **orange `#E8761E`**            |
-| Fond                                        | `#F2F0EC` · sol `#E4DFD6`       |
+| Fond                                        | `#E8EBEE` · sol `#DDE1E5`       |
 
 Les lumières et les caméras sont réglées une fois pour toutes dans le lecteur
 (`web/src/lib/viewer/style.ts` et `views.ts`) : tu n'en mets pas dans les fichiers.

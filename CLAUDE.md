@@ -74,6 +74,12 @@ PocketBase : toute règle d'accès passe par `requireAuth()` (migration initiale
 3D : moteur dans `web/src/lib/viewer/` (Three.js chargé à la demande), composant `Viewer3D.svelte`.
 Noms d'os = `viewer/skeleton.ts` (style « Game engine ») ; guide Blender : docs/PIPELINE_3D.md.
 Exercice d'un seul côté : animé à GAUCHE, miroir automatique si le kiné prescrit le côté droit.
+Clips de démo générés par le code : poses clés dans `viewer/exercise-clips.ts`, moteur (IK, sol,
+appuis fixes) `viewer/clip-builder.ts`, `npm run make:clips` → `assets-3d/exercices/`. Matériel =
+nœuds vides `prop_<type>` dans le .glb, dessinés par `viewer/props.ts`.
+Contenu des exercices de démo : `scripts/exercise-library.js` — **toute info clinique (muscles,
+dosage, consignes) doit citer une source vérifiable** (champ `sources`) ; `dosage_reference` est
+une info pour le kiné, jamais appliquée automatiquement.
 Patients : connexion par identifiant (choisi à l'activation, route `pb_hooks/patient_accounts.pb.js`) ;
 déroulé de séance = logique pure dans `session-flow.ts`, envoi/file hors ligne dans `session-send.ts`.
 Alertes (section 7.3) : décisions pures dans `pb/pb_hooks/lib/alert-rules.js` (testées par

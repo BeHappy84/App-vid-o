@@ -129,6 +129,15 @@ def select_only(objects):
     bpy.context.view_layer.objects.active = objects[0]
 
 
+def props_for(slug):
+    """Matériel d'un clip : Empties « prop_* » rangés dans une collection nommée comme le clip."""
+    collection = bpy.data.collections.get(slug)
+    if collection is None:
+        return []
+    return [o for o in collection.all_objects
+            if o.type == "EMPTY" and o.name.startswith("prop_")]
+
+
 def export_glb(filepath, animations):
     bpy.ops.export_scene.gltf(
         filepath=filepath,
@@ -142,6 +151,8 @@ def export_glb(filepath, animations):
         export_force_sampling=True,
         export_optimize_animation_size=True,
         export_materials="EXPORT",
+        # Propriétés personnalisées (réglages du matériel : `kinesuivi_prop`).
+        export_extras=True,
     )
 
 
@@ -194,12 +205,14 @@ def main():
             scene.frame_start, scene.frame_end = start, end
             gap = loop_gap(armature, start, end)
 
-            select_only([armature])
+            props = props_for(slug)
+            select_only([armature] + props)
             path = os.path.join(out_dir, f"{slug}.glb")
             export_glb(path, animations=True)
             size = os.path.getsize(path)
             seconds = (end - start) / (scene.render.fps / scene.render.fps_base)
-            print(f"  ✔ {slug}.glb ({seconds:.1f} s, {size / 1024:.0f} Ko)")
+            extra = f", matériel : {len(props)}" if props else ""
+            print(f"  ✔ {slug}.glb ({seconds:.1f} s, {size / 1024:.0f} Ko{extra})")
             if gap > LOOP_TOLERANCE:
                 problems.append(f"{slug} : la dernière image ne reprend pas la première pose "
                                 "(la boucle va « sauter »).")
