@@ -57,8 +57,14 @@
 	}
 
 	// ---------- Historique des séances ----------
+	function itemsOf(sessionId: string) {
+		return data.sessionItems
+			.filter((si) => si.session === sessionId)
+			.sort((a, b) => (a.expand?.program_item?.order ?? 0) - (b.expand?.program_item?.order ?? 0));
+	}
+
 	function sessionSummary(sessionId: string): string {
-		const items = data.sessionItems.filter((si) => si.session === sessionId);
+		const items = itemsOf(sessionId);
 		if (items.length === 0) return '—';
 		return `${items.filter((i) => i.done).length} / ${items.length}`;
 	}
@@ -284,7 +290,26 @@
 										{/if}
 									</td>
 									<td>{s.feeling ? FEELING_LABELS[s.feeling] : '—'}</td>
-									<td>{sessionSummary(s.id)}</td>
+									<td>
+										{#if itemsOf(s.id).length === 0}
+											—
+										{:else}
+											<details class="detail">
+												<summary>{sessionSummary(s.id)}</summary>
+												<ul>
+													{#each itemsOf(s.id) as si (si.id)}
+														<li>
+															<span aria-hidden="true">{si.done ? '✓' : '✗'}</span>
+															{si.expand?.program_item?.expand?.exercise?.title ?? 'Exercice'} :
+															{si.done ? 'fait' : 'pas fait'} · {si.sets_done} série(s){si.pain > 0
+																? ` · douleur ${si.pain}/10`
+																: ''}
+														</li>
+													{/each}
+												</ul>
+											</details>
+										{/if}
+									</td>
 									<td class="small">{s.comment || '—'}</td>
 								</tr>
 							{/each}
@@ -306,6 +331,18 @@
 </div>
 
 <style>
+	.detail summary {
+		cursor: pointer;
+		font-weight: 600;
+	}
+
+	.detail ul {
+		margin: 0.4rem 0 0;
+		padding-left: 1rem;
+		font-size: 0.9rem;
+		min-width: 14rem;
+	}
+
 	.layout {
 		display: grid;
 		grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);

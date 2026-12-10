@@ -18,13 +18,16 @@ export const load: PageLoad = async ({ params, depends }) => {
 
 	const [patient, programs, sessions, sessionItems, notes, invitations, alerts] = await Promise.all(
 		[
-			pb.collection('patients').getOne<Patient>(id),
+			// `user` développé : le kiné voit l'identifiant de connexion choisi par son patient.
+			pb.collection('patients').getOne<Patient>(id, { expand: 'user' }),
 			pb
 				.collection('programs')
 				.getFullList<Program>({ filter: byPatient, sort: '-active,-start_date' }),
 			pb.collection('sessions').getFullList<Session>({ filter: byPatient, sort: '-performed_at' }),
 			pb.collection('session_items').getFullList<SessionItem>({
-				filter: pb.filter('session.patient = {:id}', { id })
+				filter: pb.filter('session.patient = {:id}', { id }),
+				// Titre de l'exercice pour le détail de chaque séance (y compris anciens programmes).
+				expand: 'program_item.exercise'
 			}),
 			pb
 				.collection('patient_notes')

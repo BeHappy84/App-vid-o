@@ -69,6 +69,7 @@ export interface Patient extends RecordModel {
 	birth_year: number; // 0 = non renseigné
 	reason: string;
 	created: PbDate;
+	expand?: { user?: User };
 }
 
 export interface PatientNote extends RecordModel {
@@ -154,6 +155,7 @@ export interface SessionItem extends RecordModel {
 	done: boolean;
 	sets_done: number;
 	pain: number;
+	expand?: { program_item?: ProgramItem };
 }
 
 export interface Alert extends RecordModel {
