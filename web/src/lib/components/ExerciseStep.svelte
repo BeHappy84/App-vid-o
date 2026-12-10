@@ -146,6 +146,12 @@
 						{#each paragraphs(exercise.instructions) as p, i (i)}<p>{p}</p>{/each}
 					</div>
 				{/if}
+				{#if exercise.muscles}
+					<div>
+						<h2>Muscles travaillés</h2>
+						<p>{exercise.muscles}</p>
+					</div>
+				{/if}
 				{#if exercise.breathing}
 					<div>
 						<h2>Respiration</h2>

@@ -612,3 +612,41 @@ Format : date — décision — raison.
   les critères sont remplis : l'app Android tourne sur son téléphone, connectée au VPS, avec une
   3D fluide et un rappel de séance qui s'affiche. iOS n'est pas testé, faute de Mac. **Toutes les
   phases du cahier des charges (0 à 7) sont terminées.**
+
+## Nuit autonome du 10 au 11/12/2026 (à évaluer par Nathan)
+
+Demande de Nathan : avancer seul pendant la nuit, dans cet ordre : exercices sourcés, vraies
+animations 3D, rendu 3D amélioré, finitions. Dépendances libres (licence ouverte) autorisées,
+« à valider demain ». Tout est sur la branche `claude/nice-hamilton-ep2o49`, avec une PR vers
+`main` : rien n'arrive sur `main` sans Nathan.
+
+### Exercices sourcés
+
+- **Nouveaux champs d'exercice** (migration `1796950000_exercise_sources.js`) :
+  - `muscles` : affiché au kiné et au patient (« Muscles travaillés ») ;
+  - `dosage_reference` : repères de dosage de la littérature, affichés **au kiné seulement**,
+    avec un avertissement. Ils ne sont **jamais** pré-remplis ni appliqués au programme : le kiné
+    décide (règle 3) ;
+  - `sources` : une référence par ligne, le lien s'ouvre hors de l'app.
+  Les règles d'accès ne changent pas ; tests ajoutés (un kiné modifie ces champs, un patient
+  non). Limite connue : un patient qui lit un exercice de son programme reçoit aussi
+  `dosage_reference` par l'API (PocketBase ne masque pas un champ selon le rôle). Ce sont des
+  données publiques de la littérature, sans risque ; l'interface patient ne les affiche pas.
+- **15 fiches** dans `scripts/exercise-library.js` (les 5 de la section 16, revues, et 10
+  nouvelles : contraction statique du quadriceps, glissement du talon, montée sur pointe,
+  équilibre unipodal, abduction de hanche couché sur le côté, quadrupédie bras/jambe opposés,
+  dos rond/dos creux, pendulaire, rentrée du menton, étirement du mollet). Toutes restent
+  « à valider » avec la mention de relecture.
+- **Sources utilisées** (vérifiées par recherche web ; PubMed n'était pas joignable directement
+  depuis l'environnement, donc certains liens sont des recherches PubMed par titre) : HAS
+  (lombalgie 2019 et 2024, PTG 2008), guide APTA PTG (Jette 2020), ACSM 2009, 2011 (Garber) et
+  la mise à jour 2026, études EMG (Reinold 2004, Ekstrom 2007, DiStefano 2009, Long 2010), test
+  de lever de chaise (Jones 1999), montée sur pointe (Hébert-Losier 2017), entorse de cheville
+  (Vuurberg 2018), cervicalgie (Blanpied 2017).
+- **Points à vérifier par un kiné** : les chiffres EMG n'ont été repris que lorsqu'ils figuraient
+  dans le résumé (Reinold : 62 % et 67 % de la contraction maximale). Les éléments tirés de
+  l'ouvrage de McGill (maintiens courts, quelques cycles lents) viennent de mes connaissances,
+  sans relecture de l'ouvrage cette nuit. Le « 10 × 10 s » de la rentrée du menton vient d'un
+  protocole d'étude : c'est indiqué dans la fiche.
+- **Programmes de démo** : Jade (cheville) fait maintenant montée sur pointe, équilibre et
+  étirement du mollet, au lieu d'exercices de genou ; Hugo (épaule) a un pendulaire en plus.

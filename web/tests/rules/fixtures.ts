@@ -20,12 +20,12 @@ export const ID = {
 	programRose: sid('seedprog', 2),
 	programHugo: sid('seedprog', 3),
 	programJade: sid('seedprog', 4),
-	itemLeo1: sid('seeditem', 1), // items 1-3 : Léo, 4-6 : Rose, 7 : Hugo, 8-9 : Jade
+	itemLeo1: sid('seeditem', 1), // items 1-3 : Léo, 4-6 : Rose, 7-8 : Hugo, 9-11 : Jade
 	itemRose1: sid('seeditem', 4),
 	itemHugo1: sid('seeditem', 7),
 	noteLeo: sid('seednote', 1),
 	invitationJade: sid('seedinvi', 1),
-	exercise: (n: number) => sid('seedexer', n) // 1 pont fessier … 5 rotation épaule
+	exercise: (n: number) => sid('seedexer', n) // 1 pont fessier … 15 étirement mollet (scripts/exercise-library.js)
 };
 
 export const EMAIL = {

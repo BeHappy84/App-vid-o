@@ -9,7 +9,9 @@
 		EXERCISE_TYPE_LABELS,
 		LEVEL_LABELS
 	} from '#lib/labels.ts';
+	import { platform } from '#lib/platform.ts';
 	import { pb } from '#lib/pocketbase.ts';
+	import { parseSources } from '#lib/sources.ts';
 	import { htmlToParagraphs } from '#lib/rich-text.ts';
 	import type { PageProps } from './$types';
 
@@ -17,6 +19,13 @@
 	const ex = $derived(data.exercise);
 	const instructions = $derived(htmlToParagraphs(ex.instructions));
 	const animationUrl = $derived(ex.animation ? pb.files.getURL(ex, ex.animation) : null);
+	const sources = $derived(parseSources(ex.sources));
+
+	/** Ouvre une source hors de l'app (navigateur du téléphone en natif). */
+	function openSource(event: MouseEvent, url: string) {
+		event.preventDefault();
+		platform.openExternal(url);
+	}
 </script>
 
 <svelte:head><title>{ex.title} — KinéSuivi</title></svelte:head>
@@ -73,6 +82,41 @@
 			{#if ex.breathing}
 				<h3>Respiration</h3>
 				<p class="pre">{ex.breathing}</p>
+			{/if}
+			{#if ex.muscles}
+				<h3>Muscles principalement sollicités</h3>
+				<p class="pre">{ex.muscles}</p>
+			{/if}
+		</section>
+
+		<section class="card">
+			<h2>Repères de la littérature</h2>
+			<p class="notice notice-info small">
+				<span aria-hidden="true">ℹ️</span> Information pour toi, kiné : ces repères ne sont jamais appliqués
+				automatiquement ni montrés au patient. Tu fixes la dose dans le programme.
+			</p>
+			<p class="pre">{ex.dosage_reference || 'Non renseigné.'}</p>
+			<h3>Sources</h3>
+			{#if sources.length}
+				<ol class="sources">
+					{#each sources as source, i (i)}
+						<li>
+							{source.text}
+							{#if source.url}
+								<a
+									href={source.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									onclick={(e) => openSource(e, source.url ?? '')}
+								>
+									Ouvrir la source<span class="sr-only"> (nouvelle fenêtre)</span>
+								</a>
+							{/if}
+						</li>
+					{/each}
+				</ol>
+			{:else}
+				<p class="muted">Aucune source renseignée.</p>
 			{/if}
 		</section>
 
@@ -142,6 +186,14 @@
 	.pre {
 		white-space: pre-wrap;
 		margin: 0.25rem 0;
+	}
+
+	.sources {
+		padding-left: 1.25rem;
+		margin: 0.25rem 0;
+		display: grid;
+		gap: 0.5rem;
+		overflow-wrap: anywhere;
 	}
 
 	dl {
