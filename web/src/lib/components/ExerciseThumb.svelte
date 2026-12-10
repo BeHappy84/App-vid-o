@@ -1,0 +1,40 @@
+<!-- Vignette d'un exercice, ou un pictogramme neutre si aucune image n'a été envoyée. -->
+<script lang="ts">
+	import { pb } from '#lib/pocketbase.ts';
+	import type { Exercise } from '#lib/types.ts';
+
+	let { exercise, size = 64 }: { exercise: Exercise; size?: number } = $props();
+
+	const src = $derived(
+		exercise.thumbnail ? pb.files.getURL(exercise, exercise.thumbnail, { thumb: '200x200' }) : null
+	);
+</script>
+
+{#if src}
+	<img {src} alt="" width={size} height={size} loading="lazy" style:--size="{size}px" />
+{:else}
+	<span class="placeholder" style:--size="{size}px" aria-hidden="true">🧍</span>
+{/if}
+
+<style>
+	img,
+	.placeholder {
+		width: var(--size);
+		height: var(--size);
+		border-radius: 8px;
+		flex-shrink: 0;
+	}
+
+	img {
+		object-fit: cover;
+		background: #eef0f2;
+	}
+
+	.placeholder {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		background: #eef0f2;
+		font-size: calc(var(--size) * 0.5);
+	}
+</style>

@@ -1,0 +1,681 @@
+<!--
+	Éditeur de programme (création et modification).
+
+	Tout se fait sur un brouillon en mémoire ; rien n'est envoyé avant « Enregistrer ».
+	L'enregistrement est une seule transaction (voir program-draft.ts et batch.ts) :
+	réglages du programme + exercices ajoutés, modifiés, réordonnés ou retirés.
+-->
+<script lang="ts">
+	import { beforeNavigate, goto } from '$app/navigation';
+	import Badge from './Badge.svelte';
+	import ExerciseFiltersBar from './ExerciseFiltersBar.svelte';
+	import ExerciseThumb from './ExerciseThumb.svelte';
+	import FieldError from './FieldError.svelte';
+	import FormNotice from './FormNotice.svelte';
+	import { runInTransaction } from '#lib/batch.ts';
+	import { dayToPb, pbToDay, todayDay } from '#lib/dates.ts';
+	import { toBatchError, toFormError } from '#lib/errors.ts';
+	import { EMPTY_FILTERS, filterExercises } from '#lib/exercise-filter.ts';
+	import { newRecordId } from '#lib/ids.ts';
+	import {
+		BODY_AREA_LABELS,
+		EXERCISE_STATUS_LABELS,
+		EXERCISE_TYPE_LABELS,
+		ITEM_STATUS_LABELS,
+		SIDE_LABELS,
+		toOptions
+	} from '#lib/labels.ts';
+	import { pb } from '#lib/pocketbase.ts';
+	import {
+		draftFromItem,
+		hasErrors,
+		newDraftItem,
+		planProgramSave,
+		validateDraft,
+		type DraftErrors,
+		type DraftItem,
+		type ProgramFields
+	} from '#lib/program-draft.ts';
+	import { moveItem } from '#lib/program-items.ts';
+	import type { Exercise, Patient, Program, ProgramItem } from '#lib/types.ts';
+
+	let {
+		patient,
+		program,
+		originalItems,
+		exercises,
+		otherActiveProgram,
+		kineId
+	}: {
+		patient: Patient;
+		program: Program | null;
+		originalItems: ProgramItem[];
+		exercises: Exercise[];
+		otherActiveProgram: Program | null;
+		kineId: string;
+	} = $props();
+
+	const patientHref = $derived(`/kine/patients/${patient.id}`);
+	const patientName = $derived(`${patient.first_name} ${patient.last_name}`);
+
+	// ---------- Brouillon (copié une fois depuis les données chargées) ----------
+	const init = (() => ({ program, originalItems }))();
+	let title = $state(init.program?.title ?? '');
+	let goal = $state(init.program?.goal ?? '');
+	let startDay = $state(init.program ? pbToDay(init.program.start_date) : todayDay());
+	let endDay = $state(init.program ? pbToDay(init.program.end_date) : '');
+	// Nouveau programme : actif par défaut (c'est le cas le plus courant).
+	let active = $state(init.program?.active ?? true);
+	let sessionsPerWeek = $state(init.program?.sessions_per_week ?? 3);
+	let painThreshold = $state(init.program?.pain_threshold ?? 6);
+	let autoPause = $state(init.program?.auto_pause_on_pain ?? true);
+	let inactivityDays = $state(init.program?.inactivity_days_alert ?? 4);
+	let items = $state<DraftItem[]>(init.originalItems.map(draftFromItem));
+
+	let filters = $state({ ...EMPTY_FILTERS });
+	let errors = $state<DraftErrors>({ program: {}, items: {} });
+	let message = $state<string | null>(null);
+	let saving = $state(false);
+	let saved = false;
+
+	const byId = $derived(new Map(exercises.map((e) => [e.id, e])));
+	const found = $derived(filterExercises(exercises, filters));
+	const willDeactivate = $derived(
+		active && otherActiveProgram && otherActiveProgram.id !== program?.id
+			? otherActiveProgram
+			: null
+	);
+
+	/** Les champs numériques vides valent `null` côté navigateur : on les ramène à 0. */
+	const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+
+	function currentFields(): ProgramFields {
+		return {
+			title,
+			goal,
+			start_date: dayToPb(startDay),
+			end_date: dayToPb(endDay),
+			active,
+			sessions_per_week: num(sessionsPerWeek),
+			pain_threshold: num(painThreshold),
+			auto_pause_on_pain: autoPause,
+			inactivity_days_alert: num(inactivityDays)
+		};
+	}
+
+	function currentItems(): DraftItem[] {
+		return items.map((i) => ({
+			...i,
+			sets: num(i.sets),
+			reps: num(i.reps),
+			hold_seconds: num(i.hold_seconds),
+			rest_seconds: num(i.rest_seconds)
+		}));
+	}
+
+	// ---------- Modifications non enregistrées ----------
+	const snapshot = () => JSON.stringify([currentFields(), currentItems()]);
+	const initialSnapshot = snapshot();
+	beforeNavigate(({ cancel }) => {
+		if (!saved && snapshot() !== initialSnapshot) {
+			if (!confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')) cancel();
+		}
+	});
+
+	// ---------- Actions sur la liste ----------
+	function add(exercise: Exercise) {
+		items.push(newDraftItem(exercise, `new-${newRecordId()}`));
+	}
+
+	function move(index: number, delta: -1 | 1) {
+		items = moveItem(items, index, delta);
+	}
+
+	function remove(index: number) {
+		items.splice(index, 1);
+	}
+
+	/** Remplace l'exercice par une variante choisie par le kiné, en gardant les réglages. */
+	function swap(index: number, variantId: string) {
+		const variant = byId.get(variantId);
+		if (variant)
+			items[index].exercise = { id: variant.id, title: variant.title, status: variant.status };
+	}
+
+	// ---------- Enregistrement ----------
+	async function save(event: SubmitEvent) {
+		event.preventDefault();
+		message = null;
+		const fields = currentFields();
+		const drafts = currentItems();
+		errors = validateDraft(fields, drafts);
+		if (hasErrors(errors)) {
+			message = 'Certains champs sont à corriger.';
+			return;
+		}
+
+		const newProgramId = newRecordId();
+		const ops = planProgramSave({
+			program,
+			newProgramId,
+			patientId: patient.id,
+			kineId,
+			fields,
+			originalItems,
+			items: drafts,
+			otherActiveProgramId: otherActiveProgram?.id ?? null,
+			newId: newRecordId
+		});
+
+		saving = true;
+		try {
+			await runInTransaction(ops);
+			saved = true;
+			await goto(patientHref);
+		} catch (err) {
+			const batch = toBatchError(err);
+			if (batch) {
+				// Retrouve l'élément concerné pour un message précis.
+				const op = ops[batch.index];
+				const itemKey = op && 'itemKey' in op ? op.itemKey : undefined;
+				const draft = itemKey ? drafts.find((d) => d.key === itemKey) : null;
+				const details = Object.values(batch.error.fields).join(' ');
+				message = draft
+					? `Exercice « ${draft.exercise.title} » : ${details || batch.error.message}`
+					: `${batch.error.message} ${details}`.trim();
+				if (op?.collection === 'programs') errors.program = batch.error.fields;
+			} else {
+				message = toFormError(err).message;
+			}
+		} finally {
+			saving = false;
+		}
+	}
+
+	async function deleteProgram() {
+		if (!program) return;
+		if (
+			!confirm(
+				`Supprimer le programme « ${program.title} » ?\nSes séances enregistrées seront aussi supprimées.`
+			)
+		)
+			return;
+		try {
+			await pb.collection('programs').delete(program.id);
+			saved = true;
+			await goto(patientHref);
+		} catch (err) {
+			message = toFormError(err).message;
+		}
+	}
+</script>
+
+<p class="small"><a href={patientHref}>← {patientName}</a></p>
+<div class="page-header">
+	<h1>{program ? 'Modifier le programme' : 'Nouveau programme'} — {patientName}</h1>
+	{#if program}
+		<button class="btn btn-danger btn-small" type="button" onclick={deleteProgram}>
+			Supprimer le programme
+		</button>
+	{/if}
+</div>
+
+<div class="layout">
+	<form class="stack" onsubmit={save} novalidate>
+		<FormNotice {message} />
+
+		<!-- Réglages du programme -->
+		<section class="card stack" aria-labelledby="settings-title">
+			<h2 id="settings-title">Programme</h2>
+			<div class="form-grid">
+				<div>
+					<label for="title">Titre</label>
+					<input
+						id="title"
+						maxlength="150"
+						placeholder="ex. Genou droit — phase 2"
+						bind:value={title}
+						aria-invalid={!!errors.program.title}
+						aria-describedby="title-error"
+					/>
+					<FieldError id="title-error" message={errors.program.title} />
+				</div>
+				<div>
+					<label for="sessions_per_week">Séances par semaine</label>
+					<input
+						id="sessions_per_week"
+						type="number"
+						min="1"
+						max="14"
+						bind:value={sessionsPerWeek}
+						aria-invalid={!!errors.program.sessions_per_week}
+						aria-describedby="spw-error"
+					/>
+					<FieldError id="spw-error" message={errors.program.sessions_per_week} />
+				</div>
+			</div>
+			<div>
+				<label for="goal">Objectif <span class="muted">(facultatif)</span></label>
+				<input
+					id="goal"
+					maxlength="1000"
+					placeholder="ex. Monter les escaliers sans douleur"
+					bind:value={goal}
+				/>
+			</div>
+			<div class="form-grid">
+				<div>
+					<label for="start">Début</label>
+					<input
+						id="start"
+						type="date"
+						bind:value={startDay}
+						aria-invalid={!!errors.program.start_date}
+						aria-describedby="start-error"
+					/>
+					<FieldError id="start-error" message={errors.program.start_date} />
+				</div>
+				<div>
+					<label for="end">Fin <span class="muted">(facultatif)</span></label>
+					<input
+						id="end"
+						type="date"
+						bind:value={endDay}
+						aria-invalid={!!errors.program.end_date}
+						aria-describedby="end-error"
+					/>
+					<FieldError id="end-error" message={errors.program.end_date} />
+				</div>
+			</div>
+			<label class="inline">
+				<input type="checkbox" bind:checked={active} />
+				Programme actif (c'est celui que le patient voit)
+			</label>
+			{#if willDeactivate}
+				<p class="notice notice-info small">
+					<span aria-hidden="true">ℹ️</span> Le programme actif actuel « {willDeactivate.title} » sera
+					désactivé à l'enregistrement (un seul programme actif par patient).
+				</p>
+			{/if}
+		</section>
+
+		<!-- Sécurité -->
+		<section class="card stack" aria-labelledby="safety-title">
+			<h2 id="safety-title">Sécurité</h2>
+			<p class="muted small">
+				Ces seuils déclenchent des alertes pour toi. L'app ne modifie jamais le programme
+				d'elle-même, à part la mise en pause d'un exercice douloureux si tu l'autorises ci-dessous.
+			</p>
+			<div class="form-grid">
+				<div>
+					<label for="pain_threshold">Seuil de douleur (0 à 10)</label>
+					<input
+						id="pain_threshold"
+						type="number"
+						min="0"
+						max="10"
+						bind:value={painThreshold}
+						aria-invalid={!!errors.program.pain_threshold}
+						aria-describedby="pain-hint pain-error"
+					/>
+					<span id="pain-hint" class="muted small">
+						Alerte si une douleur atteint ou dépasse ce seuil.
+					</span>
+					<FieldError id="pain-error" message={errors.program.pain_threshold} />
+				</div>
+				<div>
+					<label for="inactivity">Alerte d'inactivité après (jours)</label>
+					<input
+						id="inactivity"
+						type="number"
+						min="1"
+						max="60"
+						bind:value={inactivityDays}
+						aria-invalid={!!errors.program.inactivity_days_alert}
+						aria-describedby="inactivity-error"
+					/>
+					<FieldError id="inactivity-error" message={errors.program.inactivity_days_alert} />
+				</div>
+			</div>
+			<label class="inline">
+				<input type="checkbox" bind:checked={autoPause} />
+				Mettre automatiquement en pause un exercice dont la douleur atteint le seuil
+			</label>
+		</section>
+
+		<!-- Exercices -->
+		<section class="card" aria-labelledby="items-title">
+			<h2 id="items-title">Exercices ({items.length})</h2>
+			{#if items.length === 0}
+				<p class="empty">Ajoute des exercices depuis la bibliothèque.</p>
+			{/if}
+			<ol class="items">
+				{#each items as item, i (item.key)}
+					{@const e = errors.items[item.key] ?? {}}
+					{@const full = byId.get(item.exercise.id)}
+					<li class="item">
+						<header class="row">
+							<span class="num" aria-hidden="true">{i + 1}</span>
+							<strong class="item-title">{item.exercise.title}</strong>
+							{#if item.exercise.status !== 'valide'}
+								<Badge tone="warn">{EXERCISE_STATUS_LABELS[item.exercise.status]}</Badge>
+							{/if}
+							<span class="spacer"></span>
+							<button
+								class="btn btn-secondary btn-small"
+								type="button"
+								disabled={i === 0}
+								onclick={() => move(i, -1)}
+								aria-label="Monter « {item.exercise.title} »"
+							>
+								↑
+							</button>
+							<button
+								class="btn btn-secondary btn-small"
+								type="button"
+								disabled={i === items.length - 1}
+								onclick={() => move(i, 1)}
+								aria-label="Descendre « {item.exercise.title} »"
+							>
+								↓
+							</button>
+							<button
+								class="btn btn-danger btn-small"
+								type="button"
+								onclick={() => remove(i)}
+								aria-label="Retirer « {item.exercise.title} »"
+							>
+								Retirer
+							</button>
+						</header>
+
+						<div class="dosage">
+							<div>
+								<label for="sets-{item.key}">Séries</label>
+								<input
+									id="sets-{item.key}"
+									type="number"
+									min="1"
+									max="20"
+									bind:value={item.sets}
+									aria-invalid={!!e.sets}
+									aria-describedby="sets-err-{item.key}"
+								/>
+								<FieldError id="sets-err-{item.key}" message={e.sets} />
+							</div>
+							<div>
+								<label for="reps-{item.key}">Répétitions</label>
+								<input
+									id="reps-{item.key}"
+									type="number"
+									min="0"
+									max="200"
+									bind:value={item.reps}
+									aria-invalid={!!(e.reps || e.dosage)}
+									aria-describedby="dosage-err-{item.key}"
+								/>
+							</div>
+							<div>
+								<label for="hold-{item.key}">Maintien (s)</label>
+								<input
+									id="hold-{item.key}"
+									type="number"
+									min="0"
+									max="600"
+									bind:value={item.hold_seconds}
+									aria-invalid={!!(e.hold_seconds || e.dosage)}
+									aria-describedby="dosage-err-{item.key}"
+								/>
+							</div>
+							<div>
+								<label for="rest-{item.key}">Repos (s)</label>
+								<input
+									id="rest-{item.key}"
+									type="number"
+									min="0"
+									max="600"
+									bind:value={item.rest_seconds}
+									aria-invalid={!!e.rest_seconds}
+									aria-describedby="rest-err-{item.key}"
+								/>
+								<FieldError id="rest-err-{item.key}" message={e.rest_seconds} />
+							</div>
+							<div>
+								<label for="side-{item.key}">Côté</label>
+								<select id="side-{item.key}" bind:value={item.side}>
+									{#each toOptions(SIDE_LABELS) as o (o.value)}<option value={o.value}>
+											{o.label}
+										</option>{/each}
+								</select>
+							</div>
+							<div>
+								<label for="load-{item.key}">Charge</label>
+								<input
+									id="load-{item.key}"
+									maxlength="100"
+									placeholder="ex. élastique rouge"
+									bind:value={item.load}
+								/>
+							</div>
+						</div>
+						<FieldError id="dosage-err-{item.key}" message={e.dosage ?? e.reps ?? e.hold_seconds} />
+
+						<div>
+							<label for="custom-{item.key}">
+								Consigne personnalisée <span class="muted">(facultatif)</span>
+							</label>
+							<textarea
+								id="custom-{item.key}"
+								rows="2"
+								maxlength="2000"
+								bind:value={item.custom_instructions}></textarea>
+						</div>
+
+						<div class="form-grid">
+							<div>
+								<label for="status-{item.key}">Statut</label>
+								<select id="status-{item.key}" bind:value={item.status}>
+									{#each toOptions(ITEM_STATUS_LABELS) as o (o.value)}<option value={o.value}>
+											{o.label}
+										</option>{/each}
+								</select>
+							</div>
+							{#if item.status === 'en_pause'}
+								<div>
+									<label for="reason-{item.key}">Motif de la pause</label>
+									<input
+										id="reason-{item.key}"
+										maxlength="300"
+										bind:value={item.pause_reason}
+										aria-invalid={!!e.pause_reason}
+										aria-describedby="reason-err-{item.key}"
+									/>
+									<FieldError id="reason-err-{item.key}" message={e.pause_reason} />
+								</div>
+							{/if}
+						</div>
+
+						{#if full?.easier || full?.harder}
+							<div class="row small variants">
+								<span class="muted">Variantes :</span>
+								{#if full.easier && byId.get(full.easier)}
+									<button
+										class="btn btn-secondary btn-small"
+										type="button"
+										onclick={() => swap(i, full.easier)}
+									>
+										Plus facile : {byId.get(full.easier)?.title}
+									</button>
+								{/if}
+								{#if full.harder && byId.get(full.harder)}
+									<button
+										class="btn btn-secondary btn-small"
+										type="button"
+										onclick={() => swap(i, full.harder)}
+									>
+										Plus difficile : {byId.get(full.harder)?.title}
+									</button>
+								{/if}
+							</div>
+						{/if}
+					</li>
+				{/each}
+			</ol>
+		</section>
+
+		<div class="form-actions sticky">
+			<button class="btn" type="submit" disabled={saving}>
+				{saving ? 'Enregistrement…' : 'Enregistrer le programme'}
+			</button>
+			<a class="btn btn-secondary" href={patientHref}>Annuler</a>
+		</div>
+	</form>
+
+	<!-- Bibliothèque -->
+	<aside class="card picker" aria-labelledby="picker-title">
+		<h2 id="picker-title">Ajouter un exercice</h2>
+		<ExerciseFiltersBar bind:filters idPrefix="pick" />
+		<p class="muted small" aria-live="polite">{found.length} exercice(s)</p>
+		<ul>
+			{#each found as ex (ex.id)}
+				<li>
+					<ExerciseThumb exercise={ex} size={48} />
+					<div class="pick-main">
+						<strong>{ex.title}</strong>
+						<div class="muted small">
+							{EXERCISE_TYPE_LABELS[ex.type]} · niv. {ex.level} · {ex.body_areas
+								.map((a) => BODY_AREA_LABELS[a])
+								.join(', ')}
+						</div>
+						{#if ex.status !== 'valide'}<Badge tone="warn">
+								{EXERCISE_STATUS_LABELS[ex.status]}
+							</Badge>{/if}
+					</div>
+					<button
+						class="btn btn-small"
+						type="button"
+						onclick={() => add(ex)}
+						aria-label="Ajouter « {ex.title} »"
+					>
+						+ Ajouter
+					</button>
+				</li>
+			{:else}
+				<li class="muted">Aucun exercice ne correspond.</li>
+			{/each}
+		</ul>
+	</aside>
+</div>
+
+<style>
+	.layout {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr);
+		gap: 1.5rem;
+		align-items: start;
+	}
+
+	@media (max-width: 1000px) {
+		.layout {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	h2 {
+		margin: 0 0 0.5rem;
+	}
+
+	.inline {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-weight: normal;
+		min-height: 44px;
+	}
+
+	.items {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.item {
+		display: grid;
+		gap: 0.75rem;
+		padding: 1rem 0;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.num {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 50%;
+		background: var(--color-primary);
+		color: #fff;
+		font-weight: 700;
+	}
+
+	.item-title {
+		font-size: 1.05rem;
+	}
+
+	.dosage {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+		gap: 0.75rem;
+	}
+
+	.dosage label {
+		font-size: 0.9rem;
+	}
+
+	.variants {
+		gap: 0.5rem;
+	}
+
+	/* La barre d'enregistrement reste visible en bas de l'écran pendant l'édition. */
+	.sticky {
+		position: sticky;
+		bottom: 0;
+		margin: 0;
+		padding: 0.75rem 0 calc(0.75rem + var(--safe-bottom));
+		background: var(--color-bg);
+		border-top: 1px solid var(--color-border);
+	}
+
+	.picker {
+		position: sticky;
+		top: 3rem;
+		max-height: calc(100dvh - 4rem);
+		overflow-y: auto;
+	}
+
+	@media (max-width: 1000px) {
+		.picker {
+			position: static;
+			max-height: none;
+		}
+	}
+
+	.picker ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.picker li {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.6rem 0;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.pick-main {
+		flex: 1;
+		min-width: 0;
+	}
+</style>
