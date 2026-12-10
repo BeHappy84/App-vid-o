@@ -52,12 +52,17 @@ Nathan est sous **Windows** (PowerShell) ; les équivalents Linux/Mac sont dans 
 cd pb && ./pocketbase serve
 # Interface (http://localhost:5173)
 cd web && npm install && npm run dev
-# Vérifs
-cd web && npm run check && npm test && npm run lint
+# Vérifs (test:rules lance un PocketBase jetable : binaire requis)
+cd web && npm run check && npm test && npm run test:rules && npm run lint
+# Données de démo fictives (PocketBase lancé, .env racine rempli)
+cd web && npm run seed
 # Build statique → pb/pb_public (servi par PocketBase)
 cd web && npm run build
 ```
 SvelteKit 3 : alias `#lib/...` (pas `$lib`) avec l'extension `.ts` ; variables d'env dans `web/src/env.ts`.
+PocketBase : toute règle d'accès passe par `requireAuth()` (migration initiale) — sans connexion,
+`@request.auth.id` vaut "" et égale les relations vides. Toute nouvelle règle = un test dans
+`web/tests/rules/`. Dates de séance : `performed_at` (fixé par le serveur), pas `created`.
 
 ## Phases (détail : section 13 du cahier des charges)
 0 Installation · 1 Base & règles d'accès · 2 Espace kiné · 3 Lecteur 3D & outillage ·

@@ -57,4 +57,71 @@ Format : date — décision — raison.
   seront créés par l'admin ou le seed.
 
 ### Statut
-- **2026-12-10 — Phase 0 terminée, en attente de validation par Nathan.**
+- **2026-12-10 — Phase 0 validée par Nathan** (PocketBase + interface lancés sur son PC).
+
+## Phase 1 — Base de données et règles d'accès
+
+- **2026-12-10 — Schéma dans une seule migration** `pb/pb_migrations/1796920000_create_schema.js`
+  (toutes les collections de la section 6, index, règles), avec un retour arrière testé
+  (`migrate down` / `up`). Les évolutions futures se feront par de **nouvelles** migrations,
+  jamais en modifiant celle-ci une fois déployée.
+
+- **2026-12-10 — Faille trouvée par les tests, corrigée : `@request.auth.id != ""` devant
+  TOUTES les règles** (fonction `requireAuth()`). Sans connexion, `@request.auth.id` vaut "" :
+  la règle `user = @request.auth.id` devenait vraie pour une fiche patient sans compte (champ
+  `user` vide). Un visiteur anonyme pouvait donc lire la fiche et le programme de Jade (patiente
+  pas encore inscrite). Un test de non-régression a été ajouté.
+
+- **2026-12-10 — Écart au cahier des charges : `sessions.performed_at`** (date de la séance) en plus
+  de `created`. PocketBase force `created` à l'instant de l'écriture, même pour l'admin : le seed
+  ne pouvait donc pas créer de séances passées. `performed_at` est imposé à « maintenant » par le
+  serveur (`pb_hooks/data_integrity.pb.js`) pour tout le monde sauf l'admin : un patient ne peut
+  pas antidater une séance. Les calculs d'assiduité et d'alertes (phase 5) utiliseront
+  `performed_at`.
+
+- **2026-12-10 — Écart au cahier des charges : un patient lit aussi les exercices de SON
+  programme**, même s'ils ne sont pas encore « validés ». Sans cela, le patient ne pourrait pas
+  voir les exercices que son kiné lui a prescrits (c'est le kiné qui décide). Les autres exercices
+  non validés restent invisibles pour les patients.
+
+- **2026-12-10 — Règles précisées** (l'intention de la section 6, rendue stricte) :
+  - `users` : **aucune inscription publique** ; on ne peut pas changer son `role` ; un patient
+    voit le compte de son kiné, un kiné ceux de ses patients. Le champ `name` devient obligatoire.
+    Le champ `avatar` d'origine de PocketBase est conservé (inutilisé pour l'instant).
+  - `patients` : le kiné ne peut ni transférer un patient à un autre kiné, ni remplir `user` à la
+    main. Le lien vers un compte se fera par la route d'invitation, côté serveur (phase 4).
+  - `invitations` : le code (8 caractères, sans 0/O ni 1/I/L) est **généré par le serveur** ; le
+    kiné ne peut ni le choisir, ni marquer l'invitation comme utilisée, ni la modifier (il la
+    supprime et en recrée une). `expires_at` est fourni par le kiné : à fixer côté serveur en
+    phase 2 si on le juge utile.
+  - `exercises` : tous les kinés modifient la bibliothèque commune, sans pouvoir changer l'auteur ;
+    **suppression réservée à l'admin** (un exercice peut être utilisé dans des programmes).
+  - `programs` : **un seul programme actif par patient, garanti par un index unique partiel**
+    (la base refuse le second). Valeurs par défaut (seuil 6, pause auto activée, 4 jours
+    d'inactivité) appliquées par un hook si le kiné ne les envoie pas.
+  - `sessions` / `session_items` : créées seulement par le patient concerné, sur son programme
+    **actif** ; jamais modifiées ni supprimées. Les `session_items` doivent être ajoutés dans les
+    24 h suivant la séance et appartenir au même programme.
+  - `alerts` : création réservée au serveur ; le kiné ne peut modifier que `read`.
+  - Suppression d'un patient → suppression en cascade de ses notes, invitations, programmes,
+    séances et alertes.
+
+- **2026-12-10 — Champs numériques : jamais `required` quand 0 est une vraie valeur** (douleur 0/10,
+  repos 0 s), car PocketBase considère 0 comme « vide ». À valider côté interface.
+
+- **2026-12-10 — `scripts/seed.js` sans dépendance** (`fetch` de Node). Il utilise des identifiants
+  fixes préfixés `seed`, pour pouvoir se relancer sans doublon ni toucher aux autres données. Les
+  e-mails sont en `@exemple.test` (domaine réservé, qui n'existe pas), avec un mot de passe de démo
+  commun. Données conçues pour les phases suivantes : douleur en hausse chez Rose, inactivité chez
+  Hugo, invitation en attente pour Jade.
+
+- **2026-12-10 — Tests de règles** (`npm run test:rules`, 47 tests) : ils démarrent un PocketBase
+  jetable sur un dossier temporaire, appliquent les migrations, lancent le seed, puis vérifient ce
+  que chaque profil (anonyme, patient, kiné, autre kiné) peut et ne peut pas faire.
+
+- **2026-12-10 — En attente d'accord : `@types/node`** (MIT, développement uniquement). Il servirait
+  à vérifier les types du code des tests, qui tourne sous Node. En attendant, `tests/` est exclu de
+  `npm run check` ; les tests eux-mêmes tournent normalement.
+
+### Statut
+- **2026-12-10 — Phase 1 terminée, en attente de validation par Nathan.**
