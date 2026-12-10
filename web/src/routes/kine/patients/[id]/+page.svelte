@@ -11,6 +11,7 @@
 	import FormNotice from '#lib/components/FormNotice.svelte';
 	import InvitationPanel from '#lib/components/InvitationPanel.svelte';
 	import NotesPanel from '#lib/components/NotesPanel.svelte';
+	import ProgressCharts from '#lib/components/ProgressCharts.svelte';
 	import { formatDateTime, formatDay, parsePbDate } from '#lib/dates.ts';
 	import { toFormError } from '#lib/errors.ts';
 	import {
@@ -126,12 +127,20 @@
 {#if data.alerts.length > 0}
 	<section class="notice notice-error stack" aria-label="Alertes non lues">
 		{#each data.alerts as alert (alert.id)}
-			<p>
-				<strong><span aria-hidden="true">⚠️</span> {ALERT_TYPE_LABELS[alert.type]}</strong> —
-				{alert.message} <span class="small">({formatDateTime(alert.created)})</span>
-			</p>
+			<div class="alert-line">
+				<p>
+					<strong><span aria-hidden="true">⚠️</span> {ALERT_TYPE_LABELS[alert.type]}</strong> —
+					{alert.message} <span class="small">({formatDateTime(alert.created)})</span>
+				</p>
+				<button
+					class="btn btn-secondary btn-small"
+					type="button"
+					onclick={() => run(() => pb.collection('alerts').update(alert.id, { read: true }))}
+				>
+					Marquer comme lue
+				</button>
+			</div>
 		{/each}
-		<p class="small">Tu peux les marquer comme lues depuis le tableau de bord.</p>
 	</section>
 {/if}
 
@@ -143,6 +152,18 @@
 				<h2 id="program-title">Programme actif</h2>
 				<span class="spacer"></span>
 				{#if program}
+					<a
+						class="btn btn-secondary btn-small"
+						href="/kine/patients/{patient.id}/imprimer/programme"
+					>
+						<span aria-hidden="true">🖨</span>&nbsp;Fiche patient
+					</a>
+					<a
+						class="btn btn-secondary btn-small"
+						href="/kine/patients/{patient.id}/imprimer/rapport"
+					>
+						<span aria-hidden="true">🖨</span>&nbsp;Rapport de suivi
+					</a>
 					<a class="btn btn-small" href="/kine/programs/{program.id}">Modifier le programme</a>
 				{:else}
 					<a class="btn btn-small" href="/kine/programs/new?patient={patient.id}">
@@ -258,7 +279,7 @@
 						</table>
 					</div>
 				{/if}
-				<p class="muted small">La courbe de douleur arrive avec le suivi détaillé (phase 5).</p>
+				<ProgressCharts {program} sessions={programSessions} {now} />
 			</section>
 		{/if}
 
@@ -331,6 +352,19 @@
 </div>
 
 <style>
+	.alert-line {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		flex-wrap: wrap;
+	}
+
+	.alert-line p {
+		margin: 0;
+		flex: 1 1 20rem;
+	}
+
 	.detail summary {
 		cursor: pointer;
 		font-weight: 600;
