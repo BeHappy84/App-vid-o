@@ -21,7 +21,8 @@
 		"lint": "prettier --check .",
 		"test:rules": "vitest run --config vitest.rules.config.ts",
 		"seed": "node --env-file-if-exists=../.env ../scripts/seed.js",
-		"make:test-assets": "node scripts/make-test-assets.ts"
+		"make:test-assets": "node scripts/make-test-assets.ts",
+		"make:clips": "node scripts/make-exercise-clips.ts"
 	},
 	"devDependencies": {
 		"@capacitor/assets": "^4.0.0",

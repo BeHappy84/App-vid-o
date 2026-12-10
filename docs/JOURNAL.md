@@ -650,3 +650,41 @@ animations 3D, rendu 3D amélioré, finitions. Dépendances libres (licence ouve
   protocole d'étude : c'est indiqué dans la fiche.
 - **Programmes de démo** : Jade (cheville) fait maintenant montée sur pointe, équilibre et
   étirement du mollet, au lieu d'exercices de genou ; Hugo (épaule) a un pendulaire en plus.
+
+### Vraies animations 3D (générées par le code)
+
+- **Pas de Blender cette nuit** : les 15 clips sont décrits pose par pose en TypeScript
+  (`web/src/lib/viewer/exercise-clips.ts`) puis exportés en `.glb` par `npm run make:clips`
+  dans `assets-3d/exercices/<slug>.glb` (14 à 77 Ko chacun). Le seed les envoie dans le champ
+  `animation`. Mêmes règles que pour un clip Blender : squelette de référence, une boucle = une
+  répétition, côté GAUCHE pour un exercice unilatéral (miroir automatique pour la droite).
+- **Fabrique de clips** (`clip-builder.ts`) : cinématique directe et cinématique inverse à 2 os
+  (pieds et mains qui restent au sol : pont fessier, assis-debout, dos rond/dos creux,
+  étirement du mollet…). Le corps est posé au sol automatiquement, et l'avant du pied peut rester
+  fixe (montée sur pointe : le corps monte vraiment). Les tests vérifient chaque clip : au sol
+  sans le traverser (± 2,5 cm), mains et pieds bloqués immobiles (± 1,5 cm), boucle sans saut,
+  bon côté qui bouge, matériel de la fiche présent.
+- **Accessoires** (`props.ts`) : chaise, tapis, serviette roulée, élastique (le brin suit la
+  main) et mur, dans la couleur d'accent (le tapis en accent adouci, le mur translucide pour ne
+  pas cacher le patient). Dans le `.glb`, un accessoire est un nœud vide `prop_<type>` : un clip
+  fait dans Blender pourra en poser aussi.
+- **Tempo** : repris des fiches (« tiens 2 secondes », « redescends lentement »). Certaines
+  répétitions durent donc 4,5 à 7 s, au-delà des 2 à 4 s de la charte (section 9), pour
+  montrer la tenue. À valider par Nathan.
+- **Limites** : le mannequin provisoire n'a pas de colonne souple ni de doigts ; la
+  cinématique inverse ne travaille que dans le plan du membre. Ce sont des illustrations à
+  faire valider par un kiné, comme les fiches.
+
+### Rendu 3D amélioré
+
+- Inspiration (recherche du 10/12) : les applis d'exercices en 3D (PhysiaX, FysiOtherappy…)
+  misent sur un mannequin neutre qu'on tourne à 360°, vu « comme en vrai ». Côté technique,
+  les visionneuses Three.js soignées utilisent un éclairage de studio : ambiance de pièce,
+  mappage de tons, ombre douce de contact.
+- **Appliqué** : mappage de tons « Neutral » (respecte les couleurs de la charte), ambiance
+  `RoomEnvironment` (fournie avec Three.js : aucun fichier HDR à télécharger), contre-jour qui
+  détache la silhouette, fond un peu plus froid que le mannequin, sol qui se fond dans le fond
+  (brouillard calé sur la distance de la caméra), mannequin un peu moins mat.
+- **Cadrage selon l'exercice** : la caméra cadre tout ce que montre le clip (corps en mouvement
+  et accessoires), avec une vue plus plongeante quand l'exercice se fait près du sol (allongé,
+  à quatre pattes). Avant, un exercice allongé était cadré comme un corps debout.

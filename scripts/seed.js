@@ -413,9 +413,9 @@ export async function seed({
 		});
 	}
 
-	// Animations 3D générées (assets-3d/clips/<slug>.glb, voir web/scripts/make-exercise-clips.ts)
+	// Animations 3D générées (assets-3d/exercices/<slug>.glb, voir web/scripts/make-exercise-clips.ts)
 	for (const [i, ex] of EXERCISES.entries()) {
-		const file = new URL(`../assets-3d/clips/${ex.slug}.glb`, import.meta.url);
+		const file = new URL(`../assets-3d/exercices/${ex.slug}.glb`, import.meta.url);
 		if (!existsSync(file)) continue;
 		await pb.uploadFile(
 			'exercises',

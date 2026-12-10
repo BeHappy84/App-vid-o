@@ -30,6 +30,16 @@ describe('vues prédéfinies', () => {
 		expect(Math.tan((15 * Math.PI) / 180) * wide).toBeGreaterThan(1.75 / 2);
 	});
 
+	it('plongée supplémentaire pour un exercice près du sol, même distance', () => {
+		const target = [0, 0.3, 0] as const;
+		const normal = cameraPosition('front', target, 4);
+		const low = cameraPosition('front', target, 4, 18);
+		expect(low[1]).toBeGreaterThan(normal[1]);
+		const dist = (p: readonly number[]) =>
+			Math.hypot(p[0] - target[0], p[1] - target[1], p[2] - target[2]);
+		expect(dist(low)).toBeCloseTo(4);
+	});
+
 	it('transition douce de 0 à 1', () => {
 		expect(easeInOut(0)).toBe(0);
 		expect(easeInOut(1)).toBe(1);
