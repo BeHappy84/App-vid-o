@@ -310,3 +310,89 @@ Format : date — décision — raison.
 
 - **2026-12-10 — Phase 4 terminée, en attente de validation par Nathan** (activation et séance
   complète depuis son téléphone, puis vérification côté kiné).
+- **2026-12-10 — Phase 4 validée par Nathan** (« c'est bon ça marche »).
+
+## Phase 5 — Suivi et sécurité
+
+### Décisions
+
+- **2026-12-10 — Alertes créées par le serveur** (`pb/pb_hooks/alerts.pb.js`), exactement selon
+  la section 7.3. Les décisions sont des fonctions pures (`pb_hooks/lib/alert-rules.js`),
+  testées avec Vitest. Le seul effet automatique est la mise en pause d'un exercice, et
+  seulement si le kiné a activé la pause automatique. Jamais de changement des séries,
+  répétitions ou charges (un test le vérifie).
+- **2026-12-10 — Moment du contrôle** : juste après l'enregistrement d'une séance (hook
+  « after create success »). La séance et ses exercices partent dans le même lot, ils sont donc
+  tous en base à ce moment-là (vérifié). Une erreur dans les alertes n'annule jamais la séance :
+  elle est seulement écrite dans le journal de PocketBase.
+- **2026-12-10 — Précisions de la règle « douleur élevée »** :
+  - une alerte par exercice douloureux (≥ seuil), avec le motif de pause « Douleur X/10 le
+    JJ/MM » ;
+  - un exercice déjà en pause n'est pas remis en pause ;
+  - si la douleur après la séance est aussi au seuil, elle est ajoutée au message ;
+  - douleur après la séance seule → une alerte sans exercice et sans pause.
+- **2026-12-10 — « Douleur en hausse »** : calculée sur les 3 dernières séances **du programme
+  actif**. Pas de nouvelle alerte de ce type tant que la précédente n'a pas été lue, pour ne pas
+  les empiler. C'est une information, sans pause.
+- **2026-12-10 — Inactivité** : contrôle chaque jour à 6 h (heure du serveur), **et à chaque
+  démarrage de PocketBase**, car un PC n'est pas forcément allumé à 6 h. Le seuil est compté
+  depuis la dernière séance, ou depuis le début du programme s'il n'y a encore aucune séance.
+  Une seule alerte tant qu'il n'y a pas de nouvelle séance. Une route réservée à l'admin
+  (`POST /api/kinesuivi/inactivity/check`) lance le contrôle à la demande ; le seed l'appelle à
+  la fin.
+- **2026-12-10 — Message au patient** (choix de Nathan : « prévenu à l'envoi ») :
+  - pendant l'exercice : « Arrête cet exercice et contacte ton kiné. … Ton kiné sera prévenu à
+    l'envoi de ta séance. » ;
+  - si le kiné a activé la pause automatique, le patient lit aussi que l'exercice sera mis en
+    pause et que c'est son kiné qui décidera quand le reprendre ;
+  - écran final : « Ton kiné a été prévenu de ta douleur. » Hors ligne : « Ton kiné sera
+    prévenu dès que ta séance partira. »
+  - le message suit la même règle que le serveur (`kineWillBeAlerted`, testé), il est donc
+    toujours vrai. On n'écrit pas « Il a été prévenu » au moment du « J'ai mal », car ce serait
+    faux tant que la séance n'est pas envoyée.
+- **2026-12-10 — Graphiques avec Chart.js** (choix de Nathan, licence MIT, version 4.6) :
+  courbe de douleur avant/après avec le seuil du kiné, et séances par semaine avec l'objectif.
+  Chart.js est chargé à la demande (morceau séparé d'environ 73 Ko compressés). Les séries se
+  distinguent par le trait et la forme des points, pas seulement par la couleur. Chaque
+  graphique a un résumé lu par les lecteurs d'écran et un tableau « Voir les données ».
+- **2026-12-10 — Deux pages imprimables** (choix de Nathan) :
+  - **fiche programme pour le patient** : exercices, dosage, consignes, seuil de douleur, et un
+    tableau pour cocher ses séances sur 4 semaines ;
+  - **rapport de suivi pour le kiné** : assiduité, courbes, alertes (lues ou non) et séances.
+
+  Les deux s'impriment ou s'enregistrent en PDF depuis le navigateur. Le bandeau « Prototype »
+  reste sur le papier. Dans l'app native, l'impression est masquée (`platform.canPrint`, la
+  webview Android n'a pas de boîte d'impression).
+
+- **2026-12-10 — Alertes lues depuis la fiche patient**, en plus du tableau de bord.
+- **2026-12-10 — À régler en phase 6** : les dates des messages (« JJ/MM ») et l'heure du
+  contrôle (6 h) suivent le fuseau horaire du serveur. Sur le VPS, il faudra lancer PocketBase
+  avec `TZ=Europe/Paris`.
+
+### Vérifications
+
+- 139 tests unitaires :
+  - règles d'alerte : seuil « ≥ », pause, hausse, inactivité, une seule alerte ;
+  - données des graphiques ;
+  - message « prévenu » ;
+  - impression via `platform.ts`.
+- 64 tests sur un vrai PocketBase :
+  - douleur au seuil → alerte et pause ;
+  - pause désactivée → alerte seule ;
+  - douleur après seule → pas de pause ;
+  - rien sous le seuil ;
+  - aucune modification du dosage ;
+  - le patient ne voit jamais les alertes ;
+  - inactivité signalée une seule fois ;
+  - la route d'inactivité est réservée à l'admin.
+- Navigateur automatisé :
+  - Léo signale 7/10 et voit les bons messages ; l'exercice apparaît « en pause » sur son
+    accueil ;
+  - Camille voit l'alerte au tableau de bord et sur la fiche, avec le motif de pause et les
+    deux graphiques dessinés, puis la marque comme lue ;
+  - fiche programme et rapport exportés en PDF (2 pages A4 chacun).
+- Le build de production passe.
+
+### Statut
+
+- **2026-12-10 — Phase 5 terminée, en attente de validation par Nathan.**

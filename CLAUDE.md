@@ -74,6 +74,9 @@ Noms d'os = `viewer/skeleton.ts` (style « Game engine ») ; guide Blender : doc
 Exercice d'un seul côté : animé à GAUCHE, miroir automatique si le kiné prescrit le côté droit.
 Patients : connexion par identifiant (choisi à l'activation, route `pb_hooks/patient_accounts.pb.js`) ;
 déroulé de séance = logique pure dans `session-flow.ts`, envoi/file hors ligne dans `session-send.ts`.
+Alertes (section 7.3) : décisions pures dans `pb/pb_hooks/lib/alert-rules.js` (testées par
+`web/src/lib/alert-rules.test.ts`), accès base dans `lib/alerts.js`, branchement dans `alerts.pb.js`.
+Graphiques : Chart.js chargé à la demande (`ChartCanvas.svelte`), toujours avec résumé + tableau.
 
 ## Phases (détail : section 13 du cahier des charges)
 

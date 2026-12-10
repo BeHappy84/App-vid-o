@@ -127,6 +127,23 @@ reste aussi : son identifiant est donc déjà pris, choisis-en un autre. Pour re
 de zéro : arrête PocketBase, supprime `pb/pb_data/`, recrée ton compte admin puis relance le
 seed.
 
+## Suivi et alertes (espace kiné)
+
+- **Alertes automatiques** (créées par le serveur, rien n'est décidé à ta place) :
+  - douleur ≥ seuil pendant un exercice : alerte, et l'exercice est mis **en pause** si la pause
+    automatique est activée sur le programme. Tu le remets en route depuis la fiche du patient ;
+  - douleur ≥ seuil après la séance : alerte, sans pause ;
+  - douleur après séance en hausse sur 3 séances : alerte d'information ;
+  - aucune séance depuis X jours (réglage du programme) : contrôle chaque jour à 6 h et à
+    chaque démarrage de PocketBase.
+- **Fiche patient** : courbe de douleur, séances par semaine, alertes à marquer comme lues.
+- **Impression** (boutons sur la fiche) : « Fiche patient », la feuille d'exercices à donner au
+  patient, et « Rapport de suivi ». Dans la boîte d'impression, choisis « Enregistrer au format
+  PDF » pour obtenir un fichier.
+
+Avec le seed, Rose a déjà des alertes de douleur (en hausse, puis 6/10), et Hugo et Jade ont une
+alerte d'inactivité.
+
 ## Lecteur 3D et animations
 
 Guide complet pour débutant : [docs/PIPELINE_3D.md](docs/PIPELINE_3D.md) (Blender, noms d'os,
