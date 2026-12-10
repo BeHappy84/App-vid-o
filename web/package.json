@@ -25,6 +25,8 @@
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@types/node": "^22.20.8",
 		"@types/three": "^0.187.0",
+		"@vite-pwa/sveltekit": "^2.0.6",
+		"magicast": "^0.5.5",
 		"prettier": "^3.10.2",
 		"prettier-plugin-svelte": "^4.2.0",
 		"svelte": "^5.57.3",

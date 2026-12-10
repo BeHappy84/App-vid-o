@@ -10,6 +10,12 @@
 		<meta name="robots" content="noindex, nofollow" />
 		<meta name="theme-color" content="#1f6f8b" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
+		<!-- PWA : manifeste (généré au build) et icône pour l'écran d'accueil iOS. -->
+		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/icons/apple-touch-icon-180.png" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-title" content="KinéSuivi" />
 		<title>KinéSuivi</title>
 		%sveltekit.head%
 	</head>
