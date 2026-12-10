@@ -1,0 +1,166 @@
+/**
+ * Types des enregistrements PocketBase, calqués sur la migration
+ * pb/pb_migrations/1796920000_create_schema.js. À mettre à jour en même temps qu'elle.
+ */
+import type { RecordModel } from 'pocketbase';
+
+export const ROLES = ['kine', 'patient'] as const;
+export const BODY_AREAS = [
+	'cheville',
+	'genou',
+	'hanche',
+	'rachis_lombaire',
+	'rachis_cervical',
+	'epaule',
+	'coude',
+	'poignet_main',
+	'global'
+] as const;
+export const EXERCISE_TYPES = [
+	'mobilite',
+	'renforcement',
+	'etirement',
+	'proprioception',
+	'cardio',
+	'respiratoire'
+] as const;
+export const EQUIPMENT = [
+	'aucun',
+	'chaise',
+	'elastique',
+	'ballon',
+	'step',
+	'tapis',
+	'poids'
+] as const;
+export const EXERCISE_STATUSES = ['brouillon', 'a_valider', 'valide'] as const;
+export const SIDES = ['les_deux', 'gauche', 'droite', 'sans_objet'] as const;
+export const ITEM_STATUSES = ['actif', 'en_pause', 'arrete'] as const;
+export const FEELINGS = ['facile', 'adapte', 'difficile'] as const;
+export const ALERT_TYPES = ['douleur_elevee', 'douleur_en_hausse', 'inactivite'] as const;
+
+export type Role = (typeof ROLES)[number];
+export type BodyArea = (typeof BODY_AREAS)[number];
+export type ExerciseType = (typeof EXERCISE_TYPES)[number];
+export type Equipment = (typeof EQUIPMENT)[number];
+export type ExerciseStatus = (typeof EXERCISE_STATUSES)[number];
+export type Side = (typeof SIDES)[number];
+export type ItemStatus = (typeof ITEM_STATUSES)[number];
+export type Feeling = (typeof FEELINGS)[number];
+export type AlertType = (typeof ALERT_TYPES)[number];
+
+/** Dates PocketBase : chaîne « AAAA-MM-JJ HH:MM:SS.mmmZ » (UTC), "" si vide. */
+export type PbDate = string;
+
+export interface User extends RecordModel {
+	email: string;
+	name: string;
+	role: Role;
+	verified: boolean;
+}
+
+export interface Patient extends RecordModel {
+	kine: string;
+	user: string;
+	first_name: string;
+	last_name: string;
+	birth_year: number; // 0 = non renseigné
+	reason: string;
+	created: PbDate;
+}
+
+export interface PatientNote extends RecordModel {
+	patient: string;
+	kine: string;
+	text: string;
+	created: PbDate;
+	updated: PbDate;
+}
+
+export interface Invitation extends RecordModel {
+	patient: string;
+	code: string;
+	expires_at: PbDate;
+	used: boolean;
+	created: PbDate;
+}
+
+export interface Exercise extends RecordModel {
+	slug: string;
+	title: string;
+	body_areas: BodyArea[];
+	type: ExerciseType;
+	level: number;
+	start_position: string;
+	instructions: string; // HTML simple (<p>, <br>), voir rich-text.ts
+	breathing: string;
+	common_errors: string;
+	precautions: string;
+	equipment: Equipment[];
+	animation: string; // nom du fichier .glb, "" si absent
+	thumbnail: string;
+	easier: string;
+	harder: string;
+	status: ExerciseStatus;
+	validated_by: string;
+	author: string;
+}
+
+export interface Program extends RecordModel {
+	patient: string;
+	kine: string;
+	title: string;
+	goal: string;
+	start_date: PbDate;
+	end_date: PbDate;
+	active: boolean;
+	sessions_per_week: number;
+	pain_threshold: number;
+	auto_pause_on_pain: boolean;
+	inactivity_days_alert: number;
+}
+
+export interface ProgramItem extends RecordModel {
+	program: string;
+	exercise: string;
+	order: number;
+	sets: number;
+	reps: number; // 0 = non utilisé
+	hold_seconds: number; // 0 = non utilisé
+	rest_seconds: number;
+	side: Side;
+	load: string;
+	custom_instructions: string;
+	status: ItemStatus;
+	pause_reason: string;
+	expand?: { exercise?: Exercise };
+}
+
+export interface Session extends RecordModel {
+	patient: string;
+	program: string;
+	performed_at: PbDate;
+	pain_before: number;
+	pain_after: number;
+	feeling: Feeling | '';
+	comment: string;
+}
+
+export interface SessionItem extends RecordModel {
+	session: string;
+	program_item: string;
+	done: boolean;
+	sets_done: number;
+	pain: number;
+}
+
+export interface Alert extends RecordModel {
+	patient: string;
+	kine: string;
+	program_item: string;
+	type: AlertType;
+	message: string;
+	read: boolean;
+	created: PbDate;
+	expand?: { patient?: Patient };
+}

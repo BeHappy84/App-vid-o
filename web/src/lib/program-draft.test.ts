@@ -1,0 +1,203 @@
+import { describe, expect, it } from 'vitest';
+import {
+	draftFromItem,
+	hasErrors,
+	newDraftItem,
+	planProgramSave,
+	validateDraft,
+	type ProgramFields
+} from './program-draft.ts';
+import type { ProgramItem } from './types.ts';
+
+const fields: ProgramFields = {
+	title: ' Genou ',
+	goal: '',
+	start_date: '2026-12-01 00:00:00.000Z',
+	end_date: '',
+	active: true,
+	sessions_per_week: 3,
+	pain_threshold: 6,
+	auto_pause_on_pain: true,
+	inactivity_days_alert: 4
+};
+
+const exercise = (id: string) => ({ id, title: id, status: 'valide' as const });
+
+const item = (id: string, order: number, o: Partial<ProgramItem> = {}) =>
+	({
+		id,
+		program: 'prog',
+		exercise: `ex-${id}`,
+		order,
+		sets: 3,
+		reps: 10,
+		hold_seconds: 0,
+		rest_seconds: 45,
+		side: 'les_deux',
+		load: '',
+		custom_instructions: '',
+		status: 'actif',
+		pause_reason: '',
+		expand: { exercise: { id: `ex-${id}`, title: id, status: 'valide' } },
+		...o
+	}) as unknown as ProgramItem;
+
+let n = 0;
+const base = {
+	newProgramId: 'newprog',
+	patientId: 'pat',
+	kineId: 'kine',
+	fields,
+	otherActiveProgramId: null,
+	newId: () => `new${++n}`
+};
+
+describe('plan d’enregistrement d’un programme', () => {
+	it('crée le programme puis ses exercices, rattachés à l’id généré', () => {
+		n = 0;
+		const ops = planProgramSave({
+			...base,
+			program: null,
+			originalItems: [],
+			items: [newDraftItem(exercise('a'), 'k1'), newDraftItem(exercise('b'), 'k2')]
+		});
+		expect(ops.map((o) => `${o.kind}:${o.collection}`)).toEqual([
+			'create:programs',
+			'create:program_items',
+			'create:program_items'
+		]);
+		expect(ops[0]).toMatchObject({
+			data: { id: 'newprog', patient: 'pat', kine: 'kine', title: 'Genou' }
+		});
+		expect(ops[2]).toMatchObject({
+			data: { id: 'new2', program: 'newprog', exercise: 'b', order: 1 }
+		});
+	});
+
+	it('désactive d’abord l’autre programme actif du patient', () => {
+		const ops = planProgramSave({
+			...base,
+			program: null,
+			originalItems: [],
+			items: [],
+			otherActiveProgramId: 'old'
+		});
+		expect(ops[0]).toEqual({
+			kind: 'update',
+			collection: 'programs',
+			id: 'old',
+			data: { active: false }
+		});
+	});
+
+	it('ne désactive rien si le programme reste inactif', () => {
+		const ops = planProgramSave({
+			...base,
+			fields: { ...fields, active: false },
+			program: null,
+			originalItems: [],
+			items: [],
+			otherActiveProgramId: 'old'
+		});
+		expect(ops.some((o) => o.kind === 'update' && o.id === 'old')).toBe(false);
+	});
+
+	it('n’envoie que les changements : suppression, réordonnancement, modification', () => {
+		const originals = [item('a', 0), item('b', 1), item('c', 2)];
+		const drafts = [draftFromItem(originals[2]), draftFromItem(originals[0])]; // b retiré, c remonté
+		drafts[1].sets = 4;
+		const ops = planProgramSave({
+			...base,
+			program: { id: 'prog' },
+			originalItems: originals,
+			items: drafts
+		});
+		expect(ops).toEqual([
+			{
+				kind: 'update',
+				collection: 'programs',
+				id: 'prog',
+				data: expect.objectContaining({ title: 'Genou' })
+			},
+			{ kind: 'delete', collection: 'program_items', id: 'b' },
+			{
+				kind: 'update',
+				collection: 'program_items',
+				id: 'c',
+				data: expect.objectContaining({ order: 0 }),
+				itemKey: 'c'
+			},
+			{
+				kind: 'update',
+				collection: 'program_items',
+				id: 'a',
+				data: expect.objectContaining({ order: 1, sets: 4 }),
+				itemKey: 'a'
+			}
+		]);
+	});
+
+	it('n’envoie rien pour un exercice inchangé', () => {
+		const originals = [item('a', 0)];
+		const ops = planProgramSave({
+			...base,
+			program: { id: 'prog' },
+			originalItems: originals,
+			items: [draftFromItem(originals[0])]
+		});
+		expect(ops).toHaveLength(1); // seulement le programme
+	});
+
+	it('efface le motif quand un exercice n’est plus en pause', () => {
+		const originals = [item('a', 0, { status: 'en_pause', pause_reason: 'Douleur 7/10 le 02/12' })];
+		const draft = draftFromItem(originals[0]);
+		draft.status = 'actif';
+		const ops = planProgramSave({
+			...base,
+			program: { id: 'prog' },
+			originalItems: originals,
+			items: [draft]
+		});
+		expect(ops[1]).toMatchObject({ data: { status: 'actif', pause_reason: '' } });
+	});
+});
+
+describe('validation du brouillon', () => {
+	it('accepte un brouillon correct', () => {
+		expect(hasErrors(validateDraft(fields, [newDraftItem(exercise('a'), 'k')]))).toBe(false);
+	});
+
+	it('signale les erreurs du programme', () => {
+		const e = validateDraft(
+			{
+				...fields,
+				title: ' ',
+				start_date: '',
+				sessions_per_week: 0,
+				pain_threshold: 11,
+				inactivity_days_alert: 0
+			},
+			[]
+		);
+		expect(Object.keys(e.program).sort()).toEqual(
+			['inactivity_days_alert', 'pain_threshold', 'sessions_per_week', 'start_date', 'title'].sort()
+		);
+	});
+
+	it('refuse une fin avant le début', () => {
+		const e = validateDraft({ ...fields, end_date: '2026-11-01 00:00:00.000Z' }, []);
+		expect(e.program.end_date).toBeDefined();
+	});
+
+	it('exige répétitions ou maintien, et un motif pour une pause', () => {
+		const a = { ...newDraftItem(exercise('a'), 'a'), reps: 0, hold_seconds: 0 };
+		const b = {
+			...newDraftItem(exercise('b'), 'b'),
+			status: 'en_pause' as const,
+			pause_reason: ''
+		};
+		const e = validateDraft(fields, [a, b]);
+		expect(e.items.a.dosage).toBeDefined();
+		expect(e.items.b.pause_reason).toBeDefined();
+	});
+});
