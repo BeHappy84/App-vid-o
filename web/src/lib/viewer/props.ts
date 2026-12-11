@@ -19,7 +19,8 @@ export const PROP_KINDS: readonly PropKind[] = [
 	'wall',
 	'step',
 	'dumbbell',
-	'stick'
+	'stick',
+	'table'
 ];
 
 /**
@@ -140,20 +141,32 @@ export function createPropMesh(data: PropData, mats: PropMaterials): THREE.Objec
 			break;
 		}
 		case 'dumbbell': {
-			// Haltère court tenu dans la main : barre dans l'axe avant-arrière de la paume.
+			// Haltère court tenu dans la main : barre en travers de la paume (axe X de la main,
+			// la paume du mannequin étant plate dans ce plan).
 			const g = new THREE.Group();
 			const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.15, 10), mats.accent);
-			bar.rotation.x = Math.PI / 2;
+			bar.rotation.z = Math.PI / 2;
 			g.add(bar);
-			for (const z of [-0.075, 0.075]) {
+			for (const x of [-0.075, 0.075]) {
 				const weight = new THREE.Mesh(
 					new THREE.CylinderGeometry(0.035, 0.035, 0.04, 14),
 					mats.accent
 				);
-				weight.rotation.x = Math.PI / 2;
-				weight.position.z = z;
+				weight.rotation.z = Math.PI / 2;
+				weight.position.x = x;
 				g.add(weight);
 			}
+			object = g;
+			break;
+		}
+		case 'table': {
+			// Table (avant-bras posé dessus) : plateau 0,8 × 0,6 m, hauteur = dessus du plateau.
+			const h = THREE.MathUtils.clamp(data.height ?? 0.72, 0.5, 0.95);
+			const g = new THREE.Group();
+			g.add(box(0.8, 0.03, 0.6, 0, h - 0.015, 0, mats.accent));
+			for (const x of [-0.37, 0.37])
+				for (const z of [-0.27, 0.27])
+					g.add(box(0.04, h - 0.03, 0.04, x, (h - 0.03) / 2, z, mats.accent));
 			object = g;
 			break;
 		}

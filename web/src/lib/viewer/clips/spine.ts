@@ -35,6 +35,7 @@ import {
 	SUPINE_ARMS,
 	SUPINE_KNEES_BENT,
 	SUPINE_PELVIS,
+	thenAbout,
 	toDeg3,
 	type Bones
 } from './common.ts';
@@ -47,13 +48,6 @@ function turned(base: THREE.Quaternion, axis: V3, degrees: number): THREE.Quater
 	return new THREE.Quaternion()
 		.setFromAxisAngle(new THREE.Vector3(...axis), degrees * RAD)
 		.multiply(base);
-}
-
-/** Rotation d'os exprimée comme : d'abord `inner`, puis une rotation autour d'un axe du parent. */
-function thenAbout(axis: V3, degrees: number, inner: Deg3): Deg3 {
-	const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(...axis), degrees * RAD);
-	const e = new THREE.Euler(inner[0] * RAD, inner[1] * RAD, inner[2] * RAD);
-	return toDeg3(q.multiply(new THREE.Quaternion().setFromEuler(e)));
 }
 
 /** Colonne répartie sur ses trois étages (degrés au total, X flexion, Y rotation, Z inclinaison). */

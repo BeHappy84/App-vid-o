@@ -63,7 +63,8 @@ export interface FramePose {
 	free?: Effector[];
 }
 
-export type PropKind = 'chair' | 'mat' | 'towel' | 'band' | 'wall' | 'step' | 'dumbbell' | 'stick';
+export type PropKind =
+	'chair' | 'mat' | 'towel' | 'band' | 'wall' | 'step' | 'dumbbell' | 'stick' | 'table';
 
 export interface PropSpec {
 	kind: PropKind;
@@ -81,7 +82,7 @@ export interface PropSpec {
 	 * d'une attache fixe.
 	 */
 	from?: string;
-	/** Chaise : hauteur de l'assise ; serviette : diamètre ; marche : hauteur (mètres). */
+	/** Chaise : hauteur de l'assise ; serviette : diamètre ; marche, table : hauteur (mètres). */
 	height?: number;
 }
 

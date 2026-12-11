@@ -382,3 +382,12 @@ export function swivel(
 	const turn = new THREE.Quaternion().setFromAxisAngle(tip.normalize(), degrees * RAD);
 	return toDeg3(turn.multiply(qu));
 }
+
+/**
+ * Applique une rotation supplémentaire `degrees` autour d'un axe du repère PARENT, après la
+ * rotation `inner` (ex. bras levé puis amené en travers de la poitrine).
+ */
+export function thenAbout(axis: V3, degrees: number, inner: Deg3): Deg3 {
+	const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(...axis), degrees * RAD);
+	return toDeg3(q.multiply(quatOf(inner)));
+}
