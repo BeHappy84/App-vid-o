@@ -628,10 +628,10 @@ animations 3D, rendu 3D amélioré, finitions. Dépendances libres (licence ouve
     avec un avertissement. Ils ne sont **jamais** pré-remplis ni appliqués au programme : le kiné
     décide (règle 3) ;
   - `sources` : une référence par ligne, le lien s'ouvre hors de l'app.
-  Les règles d'accès ne changent pas ; tests ajoutés (un kiné modifie ces champs, un patient
-  non). Limite connue : un patient qui lit un exercice de son programme reçoit aussi
-  `dosage_reference` par l'API (PocketBase ne masque pas un champ selon le rôle). Ce sont des
-  données publiques de la littérature, sans risque ; l'interface patient ne les affiche pas.
+    Les règles d'accès ne changent pas ; tests ajoutés (un kiné modifie ces champs, un patient
+    non). Limite connue : un patient qui lit un exercice de son programme reçoit aussi
+    `dosage_reference` par l'API (PocketBase ne masque pas un champ selon le rôle). Ce sont des
+    données publiques de la littérature, sans risque ; l'interface patient ne les affiche pas.
 - **15 fiches** dans `scripts/exercise-library.js` (les 5 de la section 16, revues, et 10
   nouvelles : contraction statique du quadriceps, glissement du talon, montée sur pointe,
   équilibre unipodal, abduction de hanche couché sur le côté, quadrupédie bras/jambe opposés,
@@ -801,6 +801,20 @@ l'aspect « boudins », les mains et pieds, le tronc et le bassin.
   normale, hors visage, mains et pieds). Épaule arrondie : les sommets partagés tronc / bras
   tournent d'une fraction de la rotation du bras au lieu d'un simple mélange. Échelle fixée à 1
   (la déduire de la carrure annulait le gain de muscle).
+- **V3, « plus dans ce style »** (Nathan montre l'affiche de la série : corps « écorché »
+  blanc, fibres musculaires visibles) : on s'en **inspire** (un écorché, figure classique des
+  planches d'anatomie), sans reproduire le personnage. Ajouts :
+  - **fibres musculaires** : carte de normales fabriquée par le code (`avatar-fibers.ts`,
+    sans dépendance) : direction des fibres par zone (le long des membres, en éventail vers
+    l'épaule pour pectoraux, trapèzes et grand dorsal, verticales au grand droit, obliques sur
+    les flancs, vers la hanche pour les fessiers), bruit étiré dans ce sens (« Line Integral
+    Convolution »), PNG 1024 px ajouté au .glb. Pas de fibres sur le visage, le cou, les mains
+    et les pieds (charte : visage très simplifié) ;
+  - matière **blanc ivoire**, un peu plus satinée (`BODY_COLOR`, rugosité 0,42). Écart assumé
+    avec la charte 3D (section 9, « gris clair chaud ») : choix de Nathan ;
+  - poids du fichier : ~1,9 Mo (sous la limite de 2 Mo du cache hors ligne de la PWA :
+    au-delà, l'avatar ne serait plus disponible hors connexion).
+  - Limite : une légère couture reste visible en haut du dos (bord de deux zones de la
+    texture MakeHuman).
 - **À faire après validation de Nathan** : refaire les 148 vignettes avec le nouvel avatar
   (`make-thumbnails.mjs --all`).
-

@@ -27,7 +27,7 @@ import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { createBones } from '#lib/viewer/mannequin.ts';
 import { BONES } from '#lib/viewer/skeleton.ts';
-import { VIEWER_COLORS } from '#lib/viewer/style.ts';
+import { addNormalTexture, bakeFiberNormalMap, encodePng } from './avatar-fibers.ts';
 
 // ---------------------------------------------------------------------------------------------
 // Réglages
@@ -62,6 +62,11 @@ const DETAILS: [string, number][] = [
  * les mains et les pieds.
  */
 const RELIEF = 0.5;
+/** Fibres musculaires (carte de normales) : taille de la texture et profondeur des stries. */
+const FIBER_MAP_SIZE = 1024;
+const FIBER_DEPTH = 0.45;
+/** Couleur de la matière : blanc ivoire (style « écorché » en porcelaine). */
+const BODY_COLOR = 0xe6e1d8;
 /** Groupes de l'OBJ gardés : le corps et les yeux (globes lisses, sans iris : mannequin). */
 const KEPT_GROUPS = new Set(['body', 'helper-l-eye', 'helper-r-eye']);
 /** MakeHuman travaille en décimètres. */
@@ -83,28 +88,38 @@ interface Obj {
 	positions: THREE.Vector3[];
 	/** Triangles des groupes gardés (indices dans `positions`). */
 	triangles: number[];
+	/** Coordonnées de texture (u, v) du fichier, v vers le haut. */
+	uvs: [number, number][];
+	/** Pour chaque coin de `triangles`, l'indice de sa coordonnée de texture. */
+	triangleUvs: number[];
 }
 
 function readObj(file: string): Obj {
 	const positions: THREE.Vector3[] = [];
 	const triangles: number[] = [];
+	const uvs: [number, number][] = [];
+	const triangleUvs: number[] = [];
 	let group = '';
 	for (const line of readFileSync(file, 'utf8').split('\n')) {
 		if (line.startsWith('v ')) {
 			const [x, y, z] = line.slice(2).trim().split(/\s+/).map(Number);
 			positions.push(new THREE.Vector3(x, y, z));
+		} else if (line.startsWith('vt ')) {
+			const [u, v] = line.slice(3).trim().split(/\s+/).map(Number);
+			uvs.push([u, v]);
 		} else if (line.startsWith('g ')) {
 			group = line.slice(2).trim();
 		} else if (line.startsWith('f ') && KEPT_GROUPS.has(group)) {
-			const idx = line
-				.slice(2)
-				.trim()
-				.split(/\s+/)
-				.map((t) => Number(t.split('/')[0]) - 1);
-			for (let i = 1; i + 1 < idx.length; i++) triangles.push(idx[0], idx[i], idx[i + 1]);
+			const corners = line.slice(2).trim().split(/\s+/);
+			const idx = corners.map((t) => Number(t.split('/')[0]) - 1);
+			const uv = corners.map((t) => Number(t.split('/')[1]) - 1);
+			for (let i = 1; i + 1 < idx.length; i++) {
+				triangles.push(idx[0], idx[i], idx[i + 1]);
+				triangleUvs.push(uv[0], uv[i], uv[i + 1]);
+			}
 		}
 	}
-	return { positions, triangles };
+	return { positions, triangles, uvs, triangleUvs };
 }
 
 /** Applique un fichier `.target` (décalages de sommets) avec un poids. */
@@ -475,6 +490,13 @@ const FACE = /^(head|jaw|levator|oris|orbicularis|risorius|special0[1-5]|tempora
 const smoothing = new Float32Array(used.length);
 /** Intensité de l'accentuation du relief par sommet (0 → 1). */
 const relief = new Float32Array(used.length);
+/** Part des os des membres (fibres le long du membre) et du visage, par sommet. */
+const limbShare = new Float32Array(used.length);
+const faceShare = new Float32Array(used.length);
+/** Intensité des fibres musculaires par sommet (0 → 1). */
+const fiberAmount = new Float32Array(used.length);
+/** Os dont les fibres suivent l'axe du membre (vertical au repos) ; le cou aussi. */
+const LIMB = /^(shoulder01|upperarm|lowerarm|upperleg|lowerleg|neck)/;
 
 used.forEach((v, i) => {
 	const src = obj.positions[v].clone().multiplyScalar(DM);
@@ -488,6 +510,15 @@ used.forEach((v, i) => {
 		for (const [bone, w] of weights) p.addScaledVector(mapFor(bone)(src), w / sum);
 	const shareOf = (re: RegExp) => weights.reduce((s, [b, w]) => s + (re.test(b) ? w : 0), 0) / sum;
 	relief[i] = 1 - shareOf(NO_RELIEF);
+	limbShare[i] = shareOf(LIMB);
+	faceShare[i] = shareOf(FACE);
+	fiberAmount[i] =
+		total < 1e-6
+			? 0
+			: Math.max(
+					0,
+					1 - shareOf(/^(wrist|metacarpal|finger|foot|toe|eye)/) - faceShare[i] - shareOf(/^neck/)
+				);
 	smoothing[i] =
 		weights.reduce((s, [b, w]) => s + (FACE.test(b) ? w : 0) + (/^breast/.test(b) ? 4 * w : 0), 0) /
 		sum;
@@ -599,17 +630,88 @@ function taubinSmooth(
 	}
 }
 
+// Normales lisses calculées sur le maillage soudé (avant de couper les coutures de texture).
+const welded = new THREE.BufferGeometry();
+welded.setAttribute('position', new THREE.BufferAttribute(position, 3));
+welded.setIndex(triangles);
+welded.computeVertexNormals();
+const normal = welded.getAttribute('normal').array as Float32Array;
+
+/*
+ * Direction des fibres musculaires, sommet par sommet (pose de repos, bras le long du corps) :
+ * - membres et cou : le long du membre (vertical) ;
+ * - haut du tronc (pectoraux, trapèzes) et dos (grand dorsal) : en éventail vers l'épaule ;
+ * - ventre : vertical au milieu (grand droit), en oblique sur les côtés (obliques) ;
+ * - fesses : vers le haut de la cuisse (grand trochanter) ;
+ * - visage : en étoile autour de la bouche.
+ */
+const shoulderJoint = (x: number) => ours.get(x >= 0 ? 'upperarm_l' : 'upperarm_r')!;
+const mouth = headMap.to.clone().add(new THREE.Vector3(0, 0.03, 0.09).multiplyScalar(SCALE));
+const fibers = new Float32Array(used.length * 3);
+for (let i = 0; i < used.length; i++) {
+	const p = new THREE.Vector3(position[i * 3], position[i * 3 + 1], position[i * 3 + 2]);
+	const front = normal[i * 3 + 2] > 0.2;
+	let torso: THREE.Vector3;
+	if (p.y > 1.25 || (!front && p.y > 0.98)) torso = shoulderJoint(p.x).clone().sub(p);
+	else if (front) torso = new THREE.Vector3(Math.abs(p.x) < 0.07 ? 0 : Math.sign(p.x) * 0.7, 1, 0);
+	else torso = new THREE.Vector3(Math.sign(p.x) * 0.17, 0.86, 0).sub(p);
+	torso.normalize();
+	const face = p.clone().sub(mouth).normalize();
+	const f = new THREE.Vector3(0, 1, 0)
+		.multiplyScalar(limbShare[i])
+		.addScaledVector(torso, Math.max(0, 1 - limbShare[i] - faceShare[i]))
+		.addScaledVector(face, faceShare[i]);
+	fibers.set([f.x, f.y, f.z], i * 3);
+}
+
+/*
+ * Coutures de texture : un sommet MakeHuman peut avoir plusieurs coordonnées de texture (bords
+ * des zones de l'image). On crée un sommet par couple (sommet, coordonnée) ; normales et poids
+ * sont recopiés, la surface reste lisse.
+ */
+const splitKey = new Map<string, number>();
+const splitFrom: number[] = [];
+const splitUv: number[] = [];
+const splitIndex = triangles.map((v, k) => {
+	const t = obj.triangleUvs[k];
+	const key = `${v}/${t}`;
+	let j = splitKey.get(key);
+	if (j === undefined) {
+		j = splitFrom.length;
+		splitKey.set(key, j);
+		splitFrom.push(v);
+		const [u, vv] = obj.uvs[t] ?? [0, 0];
+		splitUv.push(u, 1 - vv); // glTF : v = 0 en haut de l'image
+	}
+	return j;
+});
+function split(
+	src: ArrayLike<number>,
+	width: number,
+	Type: Float32ArrayConstructor | Uint16ArrayConstructor
+) {
+	const out = new Type(splitFrom.length * width);
+	splitFrom.forEach((v, j) => {
+		for (let c = 0; c < width; c++) out[j * width + c] = src[v * width + c];
+	});
+	return out;
+}
+
 const geometry = new THREE.BufferGeometry();
-geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
-geometry.setAttribute('skinIndex', new THREE.BufferAttribute(skinIndex, 4));
-geometry.setAttribute('skinWeight', new THREE.BufferAttribute(skinWeight, 4));
-geometry.setIndex(triangles);
-geometry.computeVertexNormals();
+geometry.setAttribute('position', new THREE.BufferAttribute(split(position, 3, Float32Array), 3));
+geometry.setAttribute('normal', new THREE.BufferAttribute(split(normal, 3, Float32Array), 3));
+geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(splitUv), 2));
+geometry.setAttribute('skinIndex', new THREE.BufferAttribute(split(skinIndex, 4, Uint16Array), 4));
+geometry.setAttribute(
+	'skinWeight',
+	new THREE.BufferAttribute(split(skinWeight, 4, Float32Array), 4)
+);
+geometry.setIndex(splitIndex);
 
 const material = new THREE.MeshStandardMaterial({
 	name: 'mannequin',
-	color: VIEWER_COLORS.body,
-	roughness: 0.55,
+	color: BODY_COLOR,
+	roughness: 0.42,
 	metalness: 0
 });
 const mesh = new THREE.SkinnedMesh(geometry, material);
@@ -625,7 +727,7 @@ const box = new THREE.Box3().setFromBufferAttribute(
 	geometry.getAttribute('position') as THREE.BufferAttribute
 );
 console.log(
-	`Sommets ${used.length}, triangles ${obj.triangles.length / 3}, ` +
+	`Sommets ${splitFrom.length}, triangles ${obj.triangles.length / 3}, ` +
 		`hauteur ${(box.max.y - box.min.y).toFixed(3)} m (pieds à ${box.min.y.toFixed(3)} m)`
 );
 
@@ -654,7 +756,19 @@ const result = (await new GLTFExporter().parseAsync(scene, {
 	binary: true,
 	trs: true
 })) as ArrayBuffer;
+const fiberMap = bakeFiberNormalMap({
+	positions: geometry.getAttribute('position').array as Float32Array,
+	uvs: new Float32Array(splitUv),
+	fibers: split(fibers, 3, Float32Array) as Float32Array,
+	strength: split(fiberAmount, 1, Float32Array) as Float32Array,
+	indices: splitIndex,
+	size: FIBER_MAP_SIZE
+});
+const png = encodePng(fiberMap, FIBER_MAP_SIZE, FIBER_MAP_SIZE);
+const glb = addNormalTexture(result, png, FIBER_DEPTH);
 const outDir = resolve(here, '../static/3d');
 mkdirSync(outDir, { recursive: true });
-writeFileSync(resolve(outDir, 'avatar.glb'), Buffer.from(result));
-console.log(`✔ static/3d/avatar.glb (${(result.byteLength / 1024).toFixed(0)} Ko)`);
+writeFileSync(resolve(outDir, 'avatar.glb'), glb);
+console.log(
+	`✔ static/3d/avatar.glb (${(glb.length / 1024).toFixed(0)} Ko, dont fibres ${(png.length / 1024).toFixed(0)} Ko)`
+);

@@ -197,8 +197,11 @@ Ce que fait `web/scripts/make-avatar.ts` :
    donc justes, **sans rien refaire**.
 3. **Poids de peau** : ceux de MakeHuman (163 os) regroupés sur nos 23 os (le tronc est
    réparti entre nos 4 os de colonne selon la hauteur).
-4. **Visage et poitrine lissés** (charte : visage très simplifié), matière unie mate
-   `VIEWER_COLORS.body`, export glTF binaire (~800 Ko, 27 000 triangles).
+4. **Fibres musculaires** (style « écorché ») : carte de normales calculée par
+   `web/scripts/avatar-fibers.ts` (direction des fibres par zone, bruit étiré dans ce sens),
+   ajoutée au .glb. Réglages `FIBER_MAP_SIZE`, `FIBER_DEPTH`. Garder le .glb sous 2 Mo
+   (limite du cache hors ligne de la PWA).
+5. **Visage et poitrine lissés** (charte : visage très simplifié), matière blanc ivoire satinée, export glTF binaire (~1,9 Mo dont ~0,9 Mo de fibres, 27 000 triangles).
 
 Sans `avatar.glb`, le lecteur reprend le **mannequin provisoire** (formes simples, mêmes os).
 
