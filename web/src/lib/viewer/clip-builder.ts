@@ -56,9 +56,15 @@ export interface FramePose {
 	 * [0, 0, 0] = immobile. Doit valoir [0, 0, 0] à p = 0.
 	 */
 	lock?: Partial<Record<Effector, V3>>;
+	/**
+	 * Extrémités bloquées dont l'orientation suit la pose au lieu de rester celle du départ
+	 * (talon qui se décolle pendant une fente, pied qui se pose sur une marche…).
+	 */
+	free?: Effector[];
 }
 
-export type PropKind = 'chair' | 'mat' | 'towel' | 'band' | 'wall';
+export type PropKind =
+	'chair' | 'mat' | 'towel' | 'band' | 'wall' | 'step' | 'dumbbell' | 'stick' | 'table';
 
 export interface PropSpec {
 	kind: PropKind;
@@ -66,9 +72,17 @@ export interface PropSpec {
 	position: V3;
 	/** Rotation autour de la verticale (degrés). */
 	yaw?: number;
-	/** Élastique : os auquel l'autre bout est accroché (la main). */
+	/**
+	 * Élastique : os auquel l'autre bout est accroché (la main) ; haltère : main qui le tient.
+	 * Bâton : toujours de la main droite à la main gauche (pas de réglage).
+	 */
 	attach?: string;
-	/** Chaise : hauteur de l'assise ; serviette : diamètre (mètres). */
+	/**
+	 * Élastique en boucle entre deux os (chevilles, genoux) : os qui porte l'autre bout, au lieu
+	 * d'une attache fixe.
+	 */
+	from?: string;
+	/** Chaise : hauteur de l'assise ; serviette : diamètre ; marche, table : hauteur (mètres). */
 	height?: number;
 }
 
@@ -79,6 +93,12 @@ export interface ClipSpec {
 	frame: (p: number) => FramePose;
 	/** 'start' : le corps est posé au sol une fois (défaut) ; 'each' : à chaque image. */
 	ground?: 'start' | 'each';
+	/**
+	 * Hauteur de l'appui le plus bas à l'instant p (défaut : 0, le sol). Sert quand le
+	 * patient est debout sur une marche : le point le plus bas du corps est posé à cette
+	 * hauteur (au départ, ou à chaque image avec `ground: 'each'`).
+	 */
+	floor?: (p: number) => number;
 	/** Os dont la position horizontale reste celle de p = 0 (moyenne si plusieurs). */
 	anchors?: string[];
 	/** Accessoires, placés d'après la pose de départ (positions des os, monde). */
@@ -253,7 +273,8 @@ export function buildClip(spec: ClipSpec): BuiltClip {
 		}
 	}
 	applyPose(rig, start);
-	const groundStart = -lowestPoint(rig);
+	const floor = spec.floor ?? (() => 0);
+	const groundStart = floor(0) - lowestPoint(rig);
 	rig.root.position.y += groundStart;
 	rig.model.updateMatrixWorld(true);
 	const lockStart = new Map<string, { pos: THREE.Vector3; quat: THREE.Quaternion }>();
@@ -298,6 +319,7 @@ export function buildClip(spec: ClipSpec): BuiltClip {
 				solveTwoBone(rig, name, aim);
 				aim.add(goal.clone().sub(worldPos(rig, name)));
 			}
+			if (pose.free?.includes(name)) continue;
 			const end = rig.bones.get(name)!;
 			const parentQuat = end.parent!.getWorldQuaternion(new THREE.Quaternion());
 			end.quaternion.copy(parentQuat.invert().multiply(ref.quat));
@@ -306,7 +328,7 @@ export function buildClip(spec: ClipSpec): BuiltClip {
 
 		// 4. Au sol à chaque image (le corps monte et descend : montée sur pointe…).
 		if (spec.ground === 'each') {
-			rig.root.position.y -= lowestPoint(rig);
+			rig.root.position.y += floor(p) - lowestPoint(rig);
 			// Les ancres ne bougent pas en hauteur ; on recale l'horizontale après coup.
 			if (spec.anchors?.length) {
 				rig.model.updateMatrixWorld(true);

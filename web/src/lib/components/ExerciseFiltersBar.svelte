@@ -21,7 +21,12 @@
 <div class="filters" role="search">
 	<div class="search">
 		<label for="{idPrefix}-text">Rechercher</label>
-		<input id="{idPrefix}-text" type="search" placeholder="Titre…" bind:value={filters.text} />
+		<input
+			id="{idPrefix}-text"
+			type="search"
+			placeholder="Titre ou muscle…"
+			bind:value={filters.text}
+		/>
 	</div>
 	<div>
 		<label for="{idPrefix}-area">Zone</label>

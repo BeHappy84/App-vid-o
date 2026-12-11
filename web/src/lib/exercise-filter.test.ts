@@ -20,7 +20,8 @@ const list = [
 		slug: 'pont-fessier',
 		body_areas: ['hanche'],
 		type: 'renforcement',
-		equipment: ['tapis']
+		equipment: ['tapis'],
+		muscles: 'Grand fessier, ischio-jambiers'
 	}),
 	ex({
 		title: 'Élévation jambe tendue',
@@ -41,6 +42,12 @@ describe('filtres de la bibliothèque', () => {
 		expect(
 			filterExercises(list, { ...EMPTY_FILTERS, text: 'ELEVATION' }).map((e) => e.slug)
 		).toEqual(['elevation']);
+	});
+
+	it('cherche aussi dans les muscles travaillés', () => {
+		expect(filterExercises(list, { ...EMPTY_FILTERS, text: 'ischio' }).map((e) => e.slug)).toEqual([
+			'pont-fessier'
+		]);
 	});
 
 	it('combine zone, type, niveau, matériel et statut', () => {

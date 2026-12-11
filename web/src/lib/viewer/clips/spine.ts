@@ -1,0 +1,818 @@
+/**
+ * Clips du rachis (lombaire, cervical, dorsal) : fiches de scripts/exercises/rachis-lombaire.js
+ * et rachis-cervical.js. Mêmes règles que ../exercise-clips.ts.
+ */
+import * as THREE from 'three';
+import {
+	BODY,
+	pitched,
+	upHoldDown,
+	type ClipSpec,
+	type Deg3,
+	type FramePose,
+	type V3
+} from '../clip-builder.ts';
+import {
+	ankle,
+	ARMS_RELAXED,
+	chairUnderPelvis,
+	halves,
+	legTo,
+	matUnder,
+	PRONE,
+	PRONE_ARMS_UNDER_HEAD,
+	PRONE_LEGS,
+	PRONE_PELVIS,
+	QUAD_BODY,
+	QUAD_PELVIS,
+	QUADRUPED,
+	SEATED,
+	SEATED_PELVIS,
+	SIDE_LYING,
+	SIDE_LYING_LEFT,
+	SIDE_PELVIS,
+	smooth,
+	SUPINE_ARMS,
+	SUPINE_KNEES_BENT,
+	SUPINE_PELVIS,
+	thenAbout,
+	toDeg3,
+	type Bones
+} from './common.ts';
+
+const RAD = Math.PI / 180;
+const DEG = 180 / Math.PI;
+
+/** Orientation du corps tournée autour d'un axe du monde (degrés). */
+function turned(base: THREE.Quaternion, axis: V3, degrees: number): THREE.Quaternion {
+	return new THREE.Quaternion()
+		.setFromAxisAngle(new THREE.Vector3(...axis), degrees * RAD)
+		.multiply(base);
+}
+
+/** Colonne répartie sur ses trois étages (degrés au total, X flexion, Y rotation, Z inclinaison). */
+function spine(
+	x: number,
+	y = 0,
+	z = 0,
+	weights: [number, number, number] = [0.3, 0.35, 0.35]
+): Bones {
+	const [a, b, c] = weights;
+	return {
+		spine_01: [x * a, y * a, z * a],
+		spine_02: [x * b, y * b, z * b],
+		spine_03: [x * c, y * c, z * c]
+	};
+}
+
+/** Pieds à plat bloqués (couché sur le dos, genoux pliés). */
+const FEET_LOCK = { foot_l: [0, 0, 0], foot_r: [0, 0, 0] } as const;
+
+// =============================================================================================
+// Rachis lombaire
+// =============================================================================================
+
+const genouPoitrine: ClipSpec = {
+	slug: 'genou-poitrine',
+	duration: 5,
+	frame(p): FramePose {
+		// Genou gauche ramené à deux mains vers la poitrine, tenue, pied reposé.
+		const k = upHoldDown(p, 0.25, 0.4, 0.25);
+		return {
+			body: BODY.supine,
+			pelvis: SUPINE_PELVIS,
+			bones: {
+				...SUPINE_KNEES_BENT,
+				thigh_l: [-45 - 75 * k, 0, 0],
+				calf_l: [100 + 25 * k, 0, 0],
+				upperarm_l: [-55 * k, 0, 8 - 4 * k],
+				upperarm_r: [-50 * k, 0, -8 + 18 * k],
+				lowerarm_l: [-40 * k, 0, 0],
+				lowerarm_r: [-45 * k, 0, 0]
+			},
+			lock: { foot_r: [0, 0, 0] }
+		};
+	},
+	props: matUnder()
+};
+
+const deuxGenouxPoitrine: ClipSpec = {
+	slug: 'deux-genoux-poitrine',
+	duration: 6,
+	frame(p): FramePose {
+		// Un genou puis l'autre vers la poitrine, tenue, puis un pied après l'autre.
+		const l = p < 0.5 ? smooth(p / 0.18) : 1 - smooth((p - 0.7) / 0.13);
+		const r = p < 0.5 ? smooth((p - 0.15) / 0.18) : 1 - smooth((p - 0.82) / 0.13);
+		const hands = Math.min(l, r);
+		return {
+			body: BODY.supine,
+			pelvis: SUPINE_PELVIS,
+			bones: {
+				...SUPINE_KNEES_BENT,
+				thigh_l: [-45 - 75 * l, 0, 0],
+				calf_l: [100 + 25 * l, 0, 0],
+				thigh_r: [-45 - 75 * r, 0, 0],
+				calf_r: [100 + 25 * r, 0, 0],
+				upperarm_l: [-55 * hands, 0, 8],
+				upperarm_r: [-55 * hands, 0, -8],
+				lowerarm_l: [-45 * hands, 0, 0],
+				lowerarm_r: [-45 * hands, 0, 0]
+			}
+		};
+	},
+	ground: 'each',
+	props: matUnder()
+};
+
+const rotationLombaire: ClipSpec = {
+	slug: 'rotation-lombaire-couche',
+	duration: 7,
+	frame(p): FramePose {
+		// Genoux qui descendent d'un côté, retour, puis de l'autre ; épaules au sol.
+		const [a, b] = halves(p, (q) => upHoldDown(q, 0.35, 0.25, 0.35));
+		const roll = 26 * (a - b);
+		return {
+			body: BODY.supine,
+			// Le bord du bassin qui tourne s'enfoncerait dans le tapis : on le soulève d'autant.
+			pelvis: [SUPINE_PELVIS[0], SUPINE_PELVIS[1] + 0.0006 * Math.abs(roll), SUPINE_PELVIS[2]],
+			bones: {
+				...SUPINE_KNEES_BENT,
+				// Le bassin tourne avec les jambes, le thorax reste à plat.
+				pelvis: [0, roll, 0],
+				spine_01: [0, -roll * 0.6, 0],
+				spine_02: [0, -roll * 0.4, 0],
+				// Bras écartés en croix.
+				upperarm_l: [0, 0, 85],
+				upperarm_r: [0, 0, -85]
+			}
+		};
+	},
+	props: matUnder()
+};
+
+const basculeBassin: ClipSpec = {
+	slug: 'bascule-bassin-couche',
+	duration: 5,
+	frame(p): FramePose {
+		// Rétroversion (dos plaqué), relâché, légère antéversion (dos creusé), relâché.
+		const tilt = -10 * Math.sin(2 * Math.PI * p);
+		return {
+			body: BODY.supine,
+			pelvis: SUPINE_PELVIS,
+			bones: {
+				...SUPINE_KNEES_BENT,
+				pelvis: [tilt, 0, 0],
+				spine_01: [-tilt * 0.8, 0, 0],
+				thigh_l: [-45 - tilt, 0, 0],
+				thigh_r: [-45 - tilt, 0, 0],
+				// Mains posées sur le ventre.
+				upperarm_l: [-25, -30, 18],
+				upperarm_r: [-25, 30, -18],
+				lowerarm_l: [-95, 0, 0],
+				lowerarm_r: [-95, 0, 0]
+			},
+			lock: FEET_LOCK
+		};
+	},
+	props: matUnder()
+};
+
+/**
+ * Sur le ventre, le buste se redresse par la colonne (le bassin reste posé) en appui sur les
+ * avant-bras (« sphinx ») ou sur les mains. Les bras sont calculés dans le plan vertical.
+ */
+const EXT_WEIGHTS: [number, number, number] = [0.45, 0.33, 0.22];
+
+/** Épaule (x, y), monde, avant la mise au sol, pour une extension totale `e` (degrés). */
+function proneShoulder(e: number): [number, number] {
+	const a1 = e * EXT_WEIGHTS[0] * RAD;
+	const a2 = a1 + e * EXT_WEIGHTS[1] * RAD;
+	const a3 = e * RAD;
+	const x = PRONE_PELVIS[0] - 0.1 - 0.12 * (Math.cos(a1) + Math.cos(a2) + Math.cos(a3));
+	const y = PRONE_PELVIS[1] + 0.12 * (Math.sin(a1) + Math.sin(a2) + Math.sin(a3));
+	return [x, y];
+}
+
+/**
+ * Angles d'épaule et de coude (flexion, degrés) pour poser le poignet en `hand` depuis
+ * l'épaule `shoulder`, le haut du buste incliné de `e` ; coude vers les pieds.
+ */
+function proneArm(shoulder: [number, number], hand: [number, number], e: number): [number, number] {
+	const [l1, l2] = [0.29, 0.26];
+	const dx = hand[0] - shoulder[0];
+	const dy = hand[1] - shoulder[1];
+	const reach = Math.min(Math.hypot(dx, dy), l1 + l2 - 1e-4);
+	const bend =
+		Math.PI -
+		Math.acos(Math.min(Math.max((l1 ** 2 + l2 ** 2 - reach ** 2) / (2 * l1 * l2), -1), 1));
+	const alpha = Math.atan2(l2 * Math.sin(bend), l1 + l2 * Math.cos(bend));
+	// Direction du bras (monde, x vers les pieds) : le coude part vers les pieds.
+	const upper = Math.atan2(dy, dx) + alpha;
+	const lower = upper - bend;
+	return [upper * DEG + e, (lower - upper) * DEG];
+}
+
+/** Extension bras tendus : la main reste posée à côté de l'épaule de départ. */
+const PRESS_UP: [number, number] = [6, 62];
+const PRESS_HAND: [number, number] = [proneShoulder(PRESS_UP[0])[0] + 0.06, 0.05];
+
+const extensionBrasTendus: ClipSpec = {
+	slug: 'extension-lombaire-bras-tendus',
+	duration: 4.5,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.3, 0.15, 0.4);
+		const e = PRESS_UP[0] + (PRESS_UP[1] - PRESS_UP[0]) * k;
+		const [upper, lower] = proneArm(proneShoulder(e), PRESS_HAND, e);
+		return {
+			body: PRONE,
+			pelvis: PRONE_PELVIS,
+			bones: {
+				...PRONE_LEGS,
+				...spine(-e, 0, 0, EXT_WEIGHTS),
+				neck_01: [8 - 8 * k, 0, 0],
+				upperarm_l: [upper, 0, 0],
+				upperarm_r: [upper, 0, 0],
+				lowerarm_l: [lower, 0, 0],
+				lowerarm_r: [lower, 0, 0],
+				hand_l: [-70, 0, 0],
+				hand_r: [-70, 0, 0]
+			}
+		};
+	},
+	props: matUnder()
+};
+
+/**
+ * Sphinx : le buste se redresse sur les avant-bras, qui restent à plat. Le coude reste à
+ * 29 cm sous l'épaule : il se replace sous l'épaule à mesure que le buste monte (le bassin,
+ * lui, ne bouge pas).
+ */
+const SPHINX: [number, number] = [22, 40];
+
+const extensionCoudes: ClipSpec = {
+	slug: 'extension-lombaire-sur-coudes',
+	duration: 6,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.25, 0.45, 0.25);
+		const e = SPHINX[0] + (SPHINX[1] - SPHINX[0]) * k;
+		const shoulder = proneShoulder(e);
+		const drop = Math.min(shoulder[1] - 0.045, 0.2899);
+		const elbow: [number, number] = [shoulder[0] - Math.sqrt(0.29 ** 2 - drop ** 2), 0.045];
+		const dir = Math.atan2(elbow[1] - shoulder[1], elbow[0] - shoulder[0]) * DEG;
+		return {
+			body: PRONE,
+			pelvis: PRONE_PELVIS,
+			bones: {
+				...PRONE_LEGS,
+				...spine(-e, 0, 0, EXT_WEIGHTS),
+				neck_01: [6 - 6 * k, 0, 0],
+				upperarm_l: [dir + e, 0, 0],
+				upperarm_r: [dir + e, 0, 0],
+				lowerarm_l: [-180 - dir, 0, 0],
+				lowerarm_r: [-180 - dir, 0, 0]
+			}
+		};
+	},
+	props: matUnder()
+};
+
+/**
+ * Planche ventrale sur les avant-bras : `e` = inclinaison du corps (tête en haut), `t` =
+ * pente des cuisses. Les épaules restent au-dessus des coudes.
+ */
+const SHOULDER_Y = 0.36;
+const TRUNK = 0.46;
+function plankPose(
+	e: number,
+	t: number,
+	knees: boolean
+): { body: THREE.Quaternion; pelvis: V3; bones: Bones } {
+	const pelvisY = SHOULDER_Y - TRUNK * Math.sin(e * RAD);
+	const pelvisX = TRUNK * Math.cos(e * RAD) - 0.3;
+	return {
+		body: pitched(PRONE, -e),
+		pelvis: [pelvisX, pelvisY, 0],
+		bones: {
+			// Bras vertical sous l'épaule, avant-bras à plat vers l'avant.
+			upperarm_l: [-(90 - e), 0, 6],
+			upperarm_r: [-(90 - e), 0, -6],
+			lowerarm_l: [-90, 0, 0],
+			lowerarm_r: [-90, 0, 0],
+			neck_01: [-e * 0.5, 0, 0],
+			thigh_l: [e - t, 0, 0],
+			thigh_r: [e - t, 0, 0],
+			...(knees
+				? { calf_l: [t, 0, 0], calf_r: [t, 0, 0], foot_l: [60, 0, 0], foot_r: [60, 0, 0] }
+				: {
+						foot_l: [-20 + 30 * (1 - t / Math.max(e, 1)), 0, 0],
+						foot_r: [-20 + 30 * (1 - t / Math.max(e, 1)), 0, 0]
+					})
+		}
+	};
+}
+
+const gainageVentralGenoux: ClipSpec = {
+	slug: 'gainage-ventral-genoux',
+	duration: 6,
+	frame(p): FramePose {
+		// Le bassin décolle jusqu'à l'alignement épaules-hanches-genoux, tenue, repos.
+		const k = upHoldDown(p, 0.2, 0.55, 0.2);
+		const e = 28 - 8.5 * k;
+		const hipY = SHOULDER_Y - (TRUNK + 0.05) * Math.sin(e * RAD);
+		const t = Math.asin(Math.min((hipY - 0.05) / 0.42, 1)) * DEG;
+		return plankPose(e, t, true);
+	},
+	props: matUnder()
+};
+
+const gainageVentral: ClipSpec = {
+	slug: 'gainage-ventral',
+	duration: 6,
+	frame(p): FramePose {
+		// Bassin au sol, puis le corps se tend d'un bloc (appui sur la pointe des pieds).
+		const k = upHoldDown(p, 0.2, 0.55, 0.2);
+		const e = 26 - 15 * k;
+		const hipY = SHOULDER_Y - (TRUNK + 0.05) * Math.sin(e * RAD);
+		const t = Math.asin(Math.min(Math.max((hipY - 0.1) / 0.82, 0), 1)) * DEG;
+		return plankPose(e, t, false);
+	},
+	ground: 'each',
+	props: matUnder()
+};
+
+/**
+ * Planche latérale sur l'avant-bras gauche (couché sur le côté gauche). Au repos, le bassin
+ * et les jambes sont au sol, le buste soulevé sur l'avant-bras ; puis tout le corps s'aligne
+ * en pivotant autour des genoux ou des pieds.
+ */
+function sidePlank(slug: string, knees: boolean): ClipSpec {
+	const rest = 28;
+	const line = knees ? 19 : 11;
+	return {
+		slug,
+		duration: 6,
+		frame(p): FramePose {
+			const k = upHoldDown(p, 0.2, 0.55, 0.2);
+			const tilt = rest + (line - rest) * k;
+			// Jambes ramenées à plat au repos (rotation inverse de celle du corps).
+			const legs = -tilt * (1 - k);
+			return {
+				body: turned(SIDE_LYING_LEFT, [0, 0, 1], tilt),
+				pelvis: SIDE_PELVIS,
+				bones: {
+					// Avant-bras gauche au sol, coude sous l'épaule ; main droite sur la hanche.
+					upperarm_l: [0, 0, 90 - tilt],
+					lowerarm_l: [-90, 0, 0],
+					upperarm_r: [0, 0, -10],
+					lowerarm_r: [-30, 0, 0],
+					thigh_l: [0, 0, legs],
+					thigh_r: [0, 0, legs],
+					...(knees ? { calf_l: [90, 0, 0], calf_r: [90, 0, 0] } : {}),
+					neck_01: [0, 0, -tilt * 0.5]
+				}
+			};
+		},
+		ground: 'each',
+		props: matUnder()
+	};
+}
+
+const gainageLateralGenoux = sidePlank('gainage-lateral-genoux', true);
+const gainageLateral = sidePlank('gainage-lateral', false);
+
+const curlUp: ClipSpec = {
+	slug: 'curl-up-modifie',
+	duration: 5,
+	frame(p): FramePose {
+		// La tête et les épaules décollent à peine, d'un bloc, tenue, retour.
+		const k = upHoldDown(p, 0.2, 0.5, 0.2);
+		return {
+			body: BODY.supine,
+			pelvis: SUPINE_PELVIS,
+			bones: {
+				// Jambe droite pliée, gauche tendue ; mains sous le creux du dos.
+				thigh_r: SUPINE_KNEES_BENT.thigh_r,
+				calf_r: SUPINE_KNEES_BENT.calf_r,
+				foot_r: SUPINE_KNEES_BENT.foot_r,
+				foot_l: [5, 0, 0],
+				upperarm_l: [12, 0, 22],
+				upperarm_r: [12, 0, -22],
+				lowerarm_l: [-55, 0, 0],
+				lowerarm_r: [-55, 0, 0],
+				spine_02: [5 * k, 0, 0],
+				spine_03: [7 * k, 0, 0]
+			}
+		};
+	},
+	props: matUnder()
+};
+
+const deadBug: ClipSpec = {
+	slug: 'insecte-mort-dead-bug',
+	duration: 7,
+	frame(p): FramePose {
+		// Bras droit derrière la tête + jambe gauche tendue, retour, puis l'autre diagonale.
+		const [a, b] = halves(p, (q) => upHoldDown(q, 0.35, 0.15, 0.4));
+		const arm = (k: number): Deg3 => [-90 - 75 * k, 0, 0];
+		const thigh = (k: number): Deg3 => [-90 + 70 * k, 0, 0];
+		const calf = (k: number): Deg3 => [90 - 88 * k, 0, 0];
+		return {
+			body: BODY.supine,
+			pelvis: SUPINE_PELVIS,
+			bones: {
+				upperarm_r: arm(a),
+				thigh_l: thigh(a),
+				calf_l: calf(a),
+				upperarm_l: arm(b),
+				thigh_r: thigh(b),
+				calf_r: calf(b),
+				foot_l: [10, 0, 0],
+				foot_r: [10, 0, 0]
+			}
+		};
+	},
+	props: matUnder()
+};
+
+const superman: ClipSpec = {
+	slug: 'superman-alterne-ventre',
+	duration: 6,
+	frame(p): FramePose {
+		// Bras droit + jambe gauche, puis bras gauche + jambe droite, de quelques centimètres.
+		const [a, b] = halves(p, (q) => upHoldDown(q, 0.25, 0.35, 0.3));
+		return {
+			body: PRONE,
+			pelvis: PRONE_PELVIS,
+			bones: {
+				...PRONE_LEGS,
+				// Bras tendus devant, posés au sol.
+				upperarm_l: [-172 - 14 * b, 0, 14],
+				upperarm_r: [-172 - 14 * a, 0, -14],
+				thigh_l: [12 * a, 0, 0],
+				thigh_r: [12 * b, 0, 0],
+				neck_01: [12, 0, 0]
+			}
+		};
+	},
+	props: matUnder()
+};
+
+const pontMarche: ClipSpec = {
+	slug: 'pont-fessier-marche',
+	duration: 7,
+	frame(p): FramePose {
+		// Montée en pont, pied gauche décollé puis reposé, pied droit, puis descente.
+		const up = p < 0.5 ? smooth(p / 0.15) : 1 - smooth((p - 0.85) / 0.15);
+		const left = Math.sin(Math.PI * Math.min(Math.max((p - 0.2) / 0.28, 0), 1)) ** 2;
+		const right = Math.sin(Math.PI * Math.min(Math.max((p - 0.52) / 0.28, 0), 1)) ** 2;
+		const lift = 0.15 * up;
+		const tilt = Math.asin(lift / 0.36) * DEG;
+		return {
+			body: pitched(BODY.supine, -tilt),
+			pelvis: [SUPINE_PELVIS[0], SUPINE_PELVIS[1] + lift, SUPINE_PELVIS[2]],
+			bones: {
+				...SUPINE_KNEES_BENT,
+				spine_03: [0.3 * tilt, 0, 0],
+				neck_01: [0.7 * tilt, 0, 0],
+				head: [0.3 * tilt, 0, 0],
+				upperarm_l: [0.6 * tilt, 0, 8],
+				upperarm_r: [0.6 * tilt, 0, -8]
+			},
+			lock: { foot_l: [0, 0.07 * left, 0], foot_r: [0, 0.07 * right, 0] }
+		};
+	},
+	anchors: ['spine_03'],
+	props: matUnder()
+};
+
+const postureEnfant: ClipSpec = {
+	slug: 'posture-enfant',
+	duration: 7,
+	frame(p): FramePose {
+		// Depuis quatre pattes : fesses vers les talons, bras allongés, tenue, retour.
+		const k = upHoldDown(p, 0.3, 0.4, 0.3);
+		return {
+			body: pitched(QUAD_BODY, 11 * k),
+			pelvis: [QUAD_PELVIS[0] + 0.3 * k, QUAD_PELVIS[1] - 0.27 * k, 0],
+			bones: {
+				...QUADRUPED,
+				thigh_l: [-97 - 40 * k, 0, 0],
+				thigh_r: [-97 - 40 * k, 0, 0],
+				...spine(4 * k),
+				neck_01: [-8 - 6 * k, 0, 0]
+			},
+			// Les mains glissent vers l'avant : bras allongés devant soi.
+			lock: {
+				hand_l: [-0.17 * k, 0, 0],
+				hand_r: [-0.17 * k, 0, 0],
+				foot_l: [0, 0, 0],
+				foot_r: [0, 0, 0]
+			}
+		};
+	},
+	props: matUnder()
+};
+
+const inclinaisonTronc: ClipSpec = {
+	slug: 'inclinaison-laterale-tronc-debout',
+	duration: 6,
+	frame(p): FramePose {
+		// La main glisse le long de la cuisse : côté gauche, retour, côté droit.
+		const [a, b] = halves(p, (q) => upHoldDown(q, 0.35, 0.15, 0.4));
+		const bend = 28 * (a - b);
+		return {
+			bones: {
+				...ARMS_RELAXED,
+				...spine(0, 0, -bend),
+				neck_01: [0, 0, -bend * 0.2],
+				upperarm_l: [0, 0, 6 + bend * 0.3],
+				upperarm_r: [0, 0, -6 + bend * 0.3]
+			}
+		};
+	},
+	anchors: ['ball_l', 'ball_r']
+};
+
+const retroversionMur: ClipSpec = {
+	slug: 'retroversion-bassin-debout-mur',
+	duration: 4,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.3, 0.25, 0.3);
+		const tilt = -9 * k;
+		const pelvis: V3 = [0, 0.92, 0];
+		return {
+			pelvis,
+			bones: {
+				...ARMS_RELAXED,
+				pelvis: [tilt, 0, 0],
+				spine_01: [-tilt * 0.7, 0, 0],
+				spine_02: [-tilt * 0.3, 0, 0],
+				...legTo('l', pelvis, ankle('l', 0.15), { pitch: tilt }),
+				...legTo('r', pelvis, ankle('r', 0.15), { pitch: tilt })
+			}
+		};
+	},
+	props: (at) => [{ kind: 'wall', position: [0, 0, at('spine_02').z - 0.17] }]
+};
+
+// =============================================================================================
+// Rachis cervical et dorsal
+// =============================================================================================
+
+const flechisseursProfonds: ClipSpec = {
+	slug: 'flechisseurs-profonds-cou-couche',
+	duration: 5,
+	frame(p): FramePose {
+		// Petit « oui » : menton rentré, tête posée, tenue, relâchement.
+		const k = upHoldDown(p, 0.2, 0.5, 0.2);
+		return {
+			body: BODY.supine,
+			pelvis: SUPINE_PELVIS,
+			bones: { ...SUPINE_KNEES_BENT, ...SUPINE_ARMS, neck_01: [-5 * k, 0, 0], head: [12 * k, 0, 0] }
+		};
+	},
+	props: matUnder()
+};
+
+/** Assis : mouvement de la tête (et du cou) des deux côtés. */
+function seatedHead(slug: string, pose: (a: number, b: number) => Bones, duration = 6): ClipSpec {
+	return {
+		slug,
+		duration,
+		frame(p): FramePose {
+			const [a, b] = halves(p, (q) => upHoldDown(q, 0.35, 0.15, 0.4));
+			return { pelvis: SEATED_PELVIS, bones: { ...SEATED, ...pose(a, b) } };
+		},
+		props: chairUnderPelvis
+	};
+}
+
+const rotationCou = seatedHead('rotation-cou-active', (a, b) => {
+	const r = 65 * (a - b);
+	return { neck_01: [0, r * 0.4, 0], head: [0, r * 0.6, 0] };
+});
+const inclinaisonCou = seatedHead('inclinaison-cou-active', (a, b) => {
+	const z = 38 * (b - a);
+	return { neck_01: [0, 0, z * 0.55], head: [0, 0, z * 0.45] };
+});
+const flexionExtensionCou = seatedHead('flexion-extension-cou-active', (a, b) => ({
+	// Menton vers la poitrine, puis regard vers le plafond.
+	neck_01: [30 * a - 25 * b, 0, 0],
+	head: [15 * a - 18 * b, 0, 0]
+}));
+
+/** Isométrique : la main se pose, la tête pousse sans bouger (tenue), la main se retire. */
+function isometric(slug: string, arms: Bones): ClipSpec {
+	return {
+		slug,
+		duration: 6,
+		frame(p): FramePose {
+			const k = upHoldDown(p, 0.2, 0.55, 0.2);
+			const bones: Bones = { ...SEATED };
+			for (const [name, angles] of Object.entries(arms)) {
+				const from = SEATED[name] ?? [0, 0, 0];
+				bones[name] = [
+					from[0] + (angles![0] - from[0]) * k,
+					from[1] + (angles![1] - from[1]) * k,
+					from[2] + (angles![2] - from[2]) * k
+				];
+			}
+			return { pelvis: SEATED_PELVIS, bones };
+		},
+		props: chairUnderPelvis
+	};
+}
+
+const isoFlexion = isometric('isometrique-cou-flexion', {
+	upperarm_l: [-95, 0, -25],
+	lowerarm_l: [-120, 0, 0],
+	hand_l: [-10, 0, 0]
+});
+const isoLateral = isometric('isometrique-cou-lateral', {
+	upperarm_l: [-35, 0, 70],
+	lowerarm_l: [-140, 0, 0],
+	hand_l: [-20, 0, 0]
+});
+const isoExtension = isometric('isometrique-cou-extension', {
+	upperarm_l: [-135, 0, 55],
+	upperarm_r: [-135, 0, -55],
+	lowerarm_l: [-130, 0, 0],
+	lowerarm_r: [-130, 0, 0]
+});
+
+const trapezeSuperieur: ClipSpec = {
+	slug: 'etirement-trapeze-superieur',
+	duration: 6,
+	frame(p): FramePose {
+		// Main gauche tenant le bord de la chaise ; la tête penche à droite, main droite posée.
+		const k = upHoldDown(p, 0.25, 0.45, 0.25);
+		return {
+			pelvis: SEATED_PELVIS,
+			bones: {
+				...SEATED,
+				upperarm_l: [5, 0, 12],
+				lowerarm_l: [-5, 0, 0],
+				neck_01: [0, 0, 18 * k],
+				head: [0, 0, 16 * k],
+				upperarm_r: [-60 * k - 25 * (1 - k), 0, -75 * k - 4 * (1 - k)],
+				lowerarm_r: [-38 - 100 * k, 0, 0]
+			}
+		};
+	},
+	props: chairUnderPelvis
+};
+
+const elevateurScapula: ClipSpec = {
+	slug: 'etirement-elevateur-scapula',
+	duration: 6,
+	frame(p): FramePose {
+		// Tête tournée de 45° à droite, puis le nez descend vers l'aisselle droite.
+		const turn = upHoldDown(p, 0.15, 0.7, 0.15);
+		const k = upHoldDown(p, 0.3, 0.35, 0.2);
+		return {
+			pelvis: SEATED_PELVIS,
+			bones: {
+				...SEATED,
+				upperarm_l: [5, 0, 12],
+				lowerarm_l: [-5, 0, 0],
+				neck_01: [22 * k, -18 * turn, 0],
+				head: [18 * k, -27 * turn, 0]
+			}
+		};
+	},
+	props: chairUnderPelvis
+};
+
+const enroulementsEpaules: ClipSpec = {
+	slug: 'enroulements-epaules',
+	duration: 6,
+	frame(p): FramePose {
+		// Deux grands cercles vers l'arrière, puis deux vers l'avant.
+		const a = 4 * Math.PI * (p < 0.5 ? p : 1 - p);
+		const up = 14 * (0.5 - 0.5 * Math.cos(a));
+		const back = 12 * Math.sin(a) * (p < 0.5 ? 1 : 1);
+		return {
+			pelvis: SEATED_PELVIS,
+			bones: {
+				...SEATED,
+				upperarm_l: [0, 0, 6],
+				upperarm_r: [0, 0, -6],
+				lowerarm_l: [-8, 0, 0],
+				lowerarm_r: [-8, 0, 0],
+				clavicle_l: [0, back, up],
+				clavicle_r: [0, -back, -up]
+			}
+		};
+	},
+	props: chairUnderPelvis
+};
+
+const serrageOmoplates: ClipSpec = {
+	slug: 'serrage-omoplates-assis',
+	duration: 5,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.2, 0.5, 0.2);
+		return {
+			pelvis: SEATED_PELVIS,
+			bones: {
+				...SEATED,
+				// Coudes pliés à 90°, les omoplates se rapprochent et descendent.
+				upperarm_l: [0, 0, 8],
+				upperarm_r: [0, 0, -8],
+				lowerarm_l: [-90, 0, 0],
+				lowerarm_r: [-90, 0, 0],
+				clavicle_l: [0, 16 * k, -4 * k],
+				clavicle_r: [0, -16 * k, 4 * k]
+			}
+		};
+	},
+	props: chairUnderPelvis
+};
+
+const rotationThoracique: ClipSpec = {
+	slug: 'rotation-thoracique-assis',
+	duration: 6,
+	frame(p): FramePose {
+		// Bras croisés ; le buste tourne d'un côté, la tête suit, puis de l'autre côté.
+		const [a, b] = halves(p, (q) => upHoldDown(q, 0.35, 0.15, 0.4));
+		const r = 40 * (a - b);
+		return {
+			pelvis: SEATED_PELVIS,
+			bones: {
+				...SEATED,
+				...spine(0, r, 0, [0.2, 0.4, 0.4]),
+				neck_01: [0, r * 0.25, 0],
+				upperarm_l: [-35, -70, -8],
+				upperarm_r: [-35, 70, 8],
+				lowerarm_l: [-120, 0, 0],
+				lowerarm_r: [-120, 0, 0]
+			}
+		};
+	},
+	props: chairUnderPelvis
+};
+
+const livreOuvert: ClipSpec = {
+	slug: 'livre-ouvert-couche-cote',
+	duration: 6,
+	frame(p): FramePose {
+		// Couché sur le côté droit : le bras gauche s'ouvre vers l'arrière comme une page.
+		const k = upHoldDown(p, 0.35, 0.15, 0.4);
+		const open = 150 * k;
+		return {
+			body: BODY.sideLying,
+			pelvis: SIDE_PELVIS,
+			bones: {
+				...SIDE_LYING,
+				thigh_l: [-90, 0, 0],
+				thigh_r: [-90, 0, 0],
+				calf_l: [90, 0, 0],
+				calf_r: [90, 0, 0],
+				upperarm_r: [-90, 0, 0],
+				lowerarm_r: [0, 0, 0],
+				upperarm_l: thenAbout([0, 1, 0], open * 0.75, [-90, 0, 0]),
+				lowerarm_l: [0, 0, 0],
+				...spine(0, open * 0.3, 0, [0.1, 0.4, 0.5]),
+				neck_01: [0, open * 0.12, -12],
+				head: [0, open * 0.1, 0]
+			}
+		};
+	},
+	ground: 'each',
+	props: matUnder()
+};
+
+// =============================================================================================
+
+export const SPINE_CLIPS: readonly ClipSpec[] = [
+	genouPoitrine,
+	deuxGenouxPoitrine,
+	rotationLombaire,
+	basculeBassin,
+	extensionCoudes,
+	extensionBrasTendus,
+	gainageVentralGenoux,
+	gainageVentral,
+	gainageLateralGenoux,
+	gainageLateral,
+	curlUp,
+	deadBug,
+	superman,
+	pontMarche,
+	postureEnfant,
+	inclinaisonTronc,
+	retroversionMur,
+	flechisseursProfonds,
+	rotationCou,
+	inclinaisonCou,
+	flexionExtensionCou,
+	isoFlexion,
+	isoLateral,
+	isoExtension,
+	trapezeSuperieur,
+	elevateurScapula,
+	enroulementsEpaules,
+	serrageOmoplates,
+	rotationThoracique,
+	livreOuvert
+];

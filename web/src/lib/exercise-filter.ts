@@ -30,6 +30,6 @@ export function filterExercises<T extends Exercise>(list: readonly T[], f: Exerc
 			(!f.equipment || ex.equipment.includes(f.equipment)) &&
 			(!f.level || ex.level === f.level) &&
 			(!f.status || ex.status === f.status) &&
-			words.every((w) => normalize(`${ex.title} ${ex.slug}`).includes(w))
+			words.every((w) => normalize(`${ex.title} ${ex.slug} ${ex.muscles ?? ''}`).includes(w))
 	);
 }

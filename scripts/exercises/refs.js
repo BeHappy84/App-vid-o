@@ -1,0 +1,124 @@
+// @ts-check
+/**
+ * Références vérifiées et repères de dosage partagés par toutes les fiches d'exercices.
+ * Une référence = une ligne (auteurs, titre, revue, année, lien) ; le lien final est cliquable
+ * dans l'app. Ajouter une référence ici seulement après l'avoir vérifiée (PubMed, DOI, site
+ * officiel) ; noter « à vérifier » dans la fiche si un détail n'a pas été relu.
+ */
+
+/** Références réutilisées (une ligne chacune). */
+export const REF = {
+	acsm2009:
+		'American College of Sports Medicine. Progression models in resistance training for healthy adults. Med Sci Sports Exerc. 2009;41(3):687-708. https://pubmed.ncbi.nlm.nih.gov/19204579/',
+	acsm2026:
+		'American College of Sports Medicine. Mise à jour 2026 des recommandations sur le renforcement musculaire (résumé officiel). https://acsm.org/resistance-training-guidelines-update-2026/',
+	garber2011:
+		'Garber CE et al. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults. Med Sci Sports Exerc. 2011;43(7):1334-59. doi:10.1249/MSS.0b013e318213fefb. https://pubmed.ncbi.nlm.nih.gov/21694556/',
+	ekstrom2007:
+		'Ekstrom RA, Donatelli RA, Carp KC. Electromyographic analysis of core trunk, hip, and thigh muscles during 9 rehabilitation exercises. J Orthop Sports Phys Ther. 2007;37(12):754-62. https://pubmed.ncbi.nlm.nih.gov/?term=Electromyographic+analysis+of+core+trunk+hip+and+thigh+muscles+during+9+rehabilitation+exercises',
+	distefano2009:
+		'DiStefano LJ, Blackburn JT, Marshall SW, Padua DA. Gluteal muscle activation during common therapeutic exercises. J Orthop Sports Phys Ther. 2009;39(7):532-40. doi:10.2519/jospt.2009.2796. https://pubmed.ncbi.nlm.nih.gov/19574661/',
+	reinold2004:
+		'Reinold MM et al. Electromyographic analysis of the rotator cuff and deltoid musculature during common shoulder external rotation exercises. J Orthop Sports Phys Ther. 2004;34(7):385-94. https://pubmed.ncbi.nlm.nih.gov/15296366/',
+	long2010:
+		'Long JL et al. Activation of the shoulder musculature during pendulum exercises and light activities. J Orthop Sports Phys Ther. 2010. https://pubmed.ncbi.nlm.nih.gov/?term=Activation+of+the+shoulder+musculature+during+pendulum+exercises+and+light+activities',
+	jones1999:
+		'Jones CJ, Rikli RE, Beam WC. A 30-s chair-stand test as a measure of lower body strength in community-residing older adults. Res Q Exerc Sport. 1999;70(2):113-9. https://pubmed.ncbi.nlm.nih.gov/10380242/',
+	jette2020:
+		'Jette DU et al. Physical Therapist Management of Total Knee Arthroplasty (guide de pratique clinique APTA). Phys Ther. 2020;100(9):1603-31. doi:10.1093/ptj/pzaa099. https://pmc.ncbi.nlm.nih.gov/articles/PMC7462050/',
+	hasPtg2008:
+		'HAS. Critères de suivi en rééducation et d’orientation après arthroplastie totale du genou — argumentaire. 2008. https://www.has-sante.fr/upload/docs/application/pdf/reeducation_genou_ptg_-_argumentaire.pdf',
+	hasLombalgie2019:
+		'HAS. Prise en charge du patient présentant une lombalgie commune — recommandation de bonne pratique. 2019. https://www.has-sante.fr/jcms/c_2961499/fr/lombalgie-commune',
+	hasLcc2024:
+		'HAS. Fiche « Activité physique et sportive — lombalgie commune chronique ». 2024. https://www.has-sante.fr/upload/docs/application/pdf/2024-04/fiche_aps_lombalgie_commune_chronique.pdf',
+	mcgill2016:
+		'McGill S. Low Back Disorders: Evidence-Based Prevention and Rehabilitation. 3e éd. Human Kinetics; 2016.',
+	vuurberg2018:
+		'Vuurberg G et al. Diagnosis, treatment and prevention of ankle sprains: update of an evidence-based clinical guideline. Br J Sports Med. 2018;52(15):956. https://pubmed.ncbi.nlm.nih.gov/29514819/',
+	heberLosier2017:
+		'Hébert-Losier K et al. Updated reliability and normative values for the standing heel-rise test in healthy adults. Physiotherapy. 2017. https://pubmed.ncbi.nlm.nih.gov/28886865/',
+	blanpied2017:
+		'Blanpied PR et al. Neck Pain: Revision 2017 — Clinical Practice Guidelines. J Orthop Sports Phys Ther. 2017;47(7):A1-A83. https://doi.org/10.2519/jospt.2017.0302',
+
+	// --- Ajoutées le 11/12/2026 (vérifiées par recherche : PubMed, DOI ou site de l'éditeur) ---
+	willy2019:
+		'Willy RW et al. Patellofemoral Pain: Clinical Practice Guidelines (APTA). J Orthop Sports Phys Ther. 2019;49(9):CPG1-CPG95. doi:10.2519/jospt.2019.0302. https://pubmed.ncbi.nlm.nih.gov/31475628/',
+	kolasinski2020:
+		'Kolasinski SL et al. 2019 American College of Rheumatology/Arthritis Foundation Guideline for the Management of Osteoarthritis of the Hand, Hip, and Knee. Arthritis Rheumatol. 2020;72(2):220-33. https://doi.org/10.1002/art.41142',
+	vanMelick2016:
+		'van Melick N et al. Evidence-based clinical practice update: practice guidelines for anterior cruciate ligament rehabilitation (KNGF). Br J Sports Med. 2016;50(24):1506-15. https://pubmed.ncbi.nlm.nih.gov/27539507/',
+	ayotte2007:
+		'Ayotte NW et al. Electromyographical analysis of selected lower extremity muscles during 5 unilateral weight-bearing exercises. J Orthop Sports Phys Ther. 2007;37(2):48-55. https://doi.org/10.2519/jospt.2007.2354',
+	rio2015:
+		'Rio E et al. Isometric exercise induces analgesia and reduces inhibition in patellar tendinopathy. Br J Sports Med. 2015;49(19):1277-83. https://pubmed.ncbi.nlm.nih.gov/25979840/',
+	koc2025:
+		'Koc TA et al. Hip Pain and Mobility Deficits — Hip Osteoarthritis: Revision 2025 (APTA). J Orthop Sports Phys Ther. 2025;55(11):CPG1-CPG31. https://doi.org/10.2519/jospt.2025.0301',
+	cibulka2017:
+		'Cibulka MT et al. Hip Pain and Mobility Deficits — Hip Osteoarthritis: Revision 2017 (APTA). J Orthop Sports Phys Ther. 2017;47(6):A1-A37. https://doi.org/10.2519/jospt.2017.0301',
+	selkowitz2013:
+		'Selkowitz DM, Beneck GJ, Powers CM. Which exercises target the gluteal muscles while minimizing activation of the tensor fascia lata? J Orthop Sports Phys Ther. 2013;43(2):54-64. https://pubmed.ncbi.nlm.nih.gov/23160432/',
+	boren2011:
+		'Boren K et al. Electromyographic analysis of gluteus medius and gluteus maximus during rehabilitation exercises. Int J Sports Phys Ther. 2011;6(3):206-23. https://pubmed.ncbi.nlm.nih.gov/22034614/',
+	bandy1997:
+		'Bandy WD, Irion JM, Briggler M. The effect of time and frequency of static stretching on flexibility of the hamstring muscles. Phys Ther. 1997;77(10):1090-6. https://pubmed.ncbi.nlm.nih.gov/9327823/',
+	martin2021:
+		'Martin RL et al. Ankle Stability and Movement Coordination Impairments: Lateral Ankle Ligament Sprains Revision 2021 (APTA). J Orthop Sports Phys Ther. 2021;51(4):CPG1-CPG80. https://pubmed.ncbi.nlm.nih.gov/33789434/',
+	chimenti2024:
+		'Chimenti RL et al. Achilles Pain, Stiffness, and Muscle Power Deficits: Midportion Achilles Tendinopathy Revision 2024 (APTA). J Orthop Sports Phys Ther. 2024;54(12):CPG1-CPG32. https://doi.org/10.2519/jospt.2024.0302',
+	alfredson1998:
+		'Alfredson H et al. Heavy-load eccentric calf muscle training for the treatment of chronic Achilles tendinosis. Am J Sports Med. 1998;26(3):360-6. https://pubmed.ncbi.nlm.nih.gov/9617396/',
+	koc2023:
+		'Koc TA Jr et al. Heel Pain — Plantar Fasciitis: Revision 2023 (APTA). J Orthop Sports Phys Ther. 2023;53(12):CPG1-CPG39. https://pubmed.ncbi.nlm.nih.gov/38037331/',
+	george2021:
+		'George SZ et al. Interventions for the Management of Acute and Chronic Low Back Pain: Revision 2021 (APTA). J Orthop Sports Phys Ther. 2021;51(11):CPG1-CPG60. https://pubmed.ncbi.nlm.nih.gov/34719942/',
+	jull2002:
+		'Jull G et al. A randomized controlled trial of exercise and manipulative therapy for cervicogenic headache. Spine. 2002;27(17):1835-43. https://doi.org/10.1097/00007632-200209010-00004',
+	cools2007:
+		'Cools AM et al. Rehabilitation of scapular muscle balance: which exercises to prescribe? Am J Sports Med. 2007;35(10):1744-51. https://doi.org/10.1177/0363546507303560',
+	ekstrom2003:
+		'Ekstrom RA, Donatelli RA, Soderberg GL. Surface electromyographic analysis of exercises for the trapezius and serratus anterior muscles. J Orthop Sports Phys Ther. 2003;33(5):247-58. https://pubmed.ncbi.nlm.nih.gov/12774999/',
+	escamilla2009:
+		'Escamilla RF et al. Shoulder muscle activity and function in common shoulder rehabilitation exercises. Sports Med. 2009;39(8):663-85. https://doi.org/10.2165/00007256-200939080-00004',
+	kelley2013:
+		'Kelley MJ et al. Shoulder Pain and Mobility Deficits: Adhesive Capsulitis (APTA). J Orthop Sports Phys Ther. 2013;43(5):A1-A31. https://doi.org/10.2519/jospt.2013.0302',
+	lucado2022:
+		'Lucado AM et al. Lateral Elbow Pain and Muscle Function Impairments (APTA). J Orthop Sports Phys Ther. 2022;52(12):CPG1-CPG111. https://pubmed.ncbi.nlm.nih.gov/36453071/',
+	tyler2010:
+		'Tyler TF et al. Addition of isolated wrist extensor eccentric exercise to standard treatment for chronic lateral epicondylosis: a prospective randomized trial. J Shoulder Elbow Surg. 2010;19(6):917-22. https://pubmed.ncbi.nlm.nih.gov/?term=Addition+of+isolated+wrist+extensor+eccentric+exercise+to+standard+treatment+for+chronic+lateral+epicondylosis',
+	erickson2019:
+		'Erickson M et al. Hand Pain and Sensory Deficits: Carpal Tunnel Syndrome (APTA). J Orthop Sports Phys Ther. 2019;49(5):CPG1-CPG85. https://pubmed.ncbi.nlm.nih.gov/31039690/',
+	kloppenburg2019:
+		'Kloppenburg M et al. 2018 update of the EULAR recommendations for the management of hand osteoarthritis. Ann Rheum Dis. 2019;78(1):16-24. https://pubmed.ncbi.nlm.nih.gov/30154087/',
+	sherrington2019:
+		'Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev. 2019;1:CD012424. https://pubmed.ncbi.nlm.nih.gov/30703272/',
+	campbell1997:
+		'Campbell AJ et al. Randomised controlled trial of a general practice programme of home based exercise to prevent falls in elderly women (programme Otago). BMJ. 1997;315:1065-9. https://pubmed.ncbi.nlm.nih.gov/9366737/',
+	bull2020:
+		'Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-62. https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/',
+	spruit2013:
+		'Spruit MA et al. An official ATS/ERS statement: key concepts and advances in pulmonary rehabilitation. Am J Respir Crit Care Med. 2013;188(8):e13-64. https://pubmed.ncbi.nlm.nih.gov/24127811/',
+	hasBpco2019:
+		'HAS. Guide du parcours de soins — bronchopneumopathie chronique obstructive (BPCO). 2014, actualisé 2019. https://www.has-sante.fr/jcms/c_1242507/fr/guide-du-parcours-de-soins-bronchopneumopathie-chronique-obstructive-bpco',
+	hasRehabResp2014:
+		'HAS. Fiche « Comment mettre en œuvre la réhabilitation respiratoire pour les patients ayant une BPCO ? ». 2014. https://has-sante.fr/upload/docs/application/pdf/2014-06/fps_bpco_rehabilitation_respiratoire_web_2014-06-02_17-33-40_489.pdf'
+};
+
+/** Repère générique pour le renforcement (réutilisé, toujours avec sa source). */
+export const STRENGTH_DOSAGE =
+	'Repère général ACSM 2009 (adulte débutant) : charge permettant 8 à 12 répétitions, 1 à 3 séries, 2 à 3 jours/semaine ; endurance musculaire : charge légère, plus de 15 répétitions, repos < 90 s. ' +
+	'Mise à jour ACSM 2026 : la régularité compte davantage que le réglage fin des paramètres ; poids du corps et élastiques sont efficaces.';
+
+export const STRETCH_DOSAGE =
+	'Repère ACSM (Garber 2011) : étirement statique tenu 10 à 30 s (30 à 60 s chez la personne âgée), 2 à 4 répétitions, environ 60 s cumulées par groupe musculaire, au moins 2 à 3 jours/semaine.';
+
+export const NEUROMOTOR_DOSAGE =
+	'Repère ACSM (Garber 2011) pour l’entraînement neuromoteur (équilibre, proprioception) : 2 à 3 jours/semaine, 20 à 30 min/jour au total.';
+
+/** Repère d'endurance aérobie (OMS 2020) pour les exercices de type « cardio ». */
+export const AEROBIC_DOSAGE =
+	'Repère OMS 2020 (Bull 2020, adulte et personne âgée) : 150 à 300 min/semaine d’activité d’intensité modérée (ou 75 à 150 min d’intensité soutenue), plus du renforcement musculaire au moins 2 jours/semaine ; toute activité vaut mieux qu’aucune.';
+
+/** Repère pour les exercices de mobilité articulaire (pas de dosage chiffré consensuel). */
+export const MOBILITY_DOSAGE =
+	'Pas de dosage chiffré consensuel pour les exercices de mobilité active : séries de mouvements lents dans l’amplitude non douloureuse, à fixer par le kiné selon la tolérance (voir la source de la fiche).';

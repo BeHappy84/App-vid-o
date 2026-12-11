@@ -141,11 +141,16 @@ function createClient(baseUrl) {
 // Utilitaires de dates
 // ---------------------------------------------------------------------------
 
-/** Date au format PocketBase, `days` jours avant `now`, à l'heure donnée. */
+/**
+ * Date au format PocketBase, `days` jours avant `now`, à l'heure donnée (UTC). L'heure est
+ * plafonnée à l'heure actuelle : la date obtenue est toujours au moins `days` jours entiers
+ * avant `now` (sinon, le matin, « il y a 9 jours à 18 h » ne fait que 8 jours révolus et
+ * l'alerte d'inactivité de démo change selon l'heure du seed).
+ */
 function daysAgo(/** @type {Date} */ now, /** @type {number} */ days, hour = 18) {
 	const d = new Date(now);
 	d.setUTCDate(d.getUTCDate() - days);
-	d.setUTCHours(hour, 0, 0, 0);
+	d.setUTCHours(Math.min(hour, now.getUTCHours()), 0, 0, 0);
 	return d.toISOString().replace('T', ' ');
 }
 

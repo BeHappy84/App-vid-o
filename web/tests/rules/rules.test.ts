@@ -5,6 +5,7 @@
  */
 import PocketBase, { ClientResponseError } from 'pocketbase';
 import { beforeAll, describe, expect, inject, it } from 'vitest';
+import { EXERCISE_LIBRARY } from '../../../scripts/exercise-library.js';
 import { DEMO_PASSWORD, EMAIL, ID, SUPERUSER } from './fixtures.ts';
 
 const url = inject('pbUrl');
@@ -486,7 +487,7 @@ describe('kiné (Camille)', () => {
 
 	describe('bibliothèque d’exercices', () => {
 		it('lit tous les exercices, quel que soit leur statut', async () => {
-			expect(await visibleIds(camille, 'exercises')).toHaveLength(15);
+			expect(await visibleIds(camille, 'exercises')).toHaveLength(EXERCISE_LIBRARY.length);
 		});
 
 		it('modifie les champs sourcés (muscles, repères de dosage, sources)', async () => {

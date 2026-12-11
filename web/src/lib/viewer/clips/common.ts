@@ -1,0 +1,393 @@
+/**
+ * Poses et accessoires partagés par les clips d'exercices (voir ../exercise-clips.ts).
+ * Conventions d'angles : voir ../clip-builder.ts.
+ */
+import * as THREE from 'three';
+import {
+	BODY,
+	bodyBasis,
+	pitched,
+	smooth,
+	type ClipSpec,
+	type Deg3,
+	type PropSpec,
+	type V3
+} from '../clip-builder.ts';
+
+export type Bones = Partial<Record<string, Deg3>>;
+
+/** Bras le long du corps, détendus (debout). */
+export const ARMS_RELAXED: Bones = {
+	upperarm_l: [0, 0, 6],
+	upperarm_r: [0, 0, -6],
+	lowerarm_l: [-8, 0, 0],
+	lowerarm_r: [-8, 0, 0]
+};
+
+/** Assis sur une chaise : cuisses horizontales, genoux à ~95°, mains sur les cuisses. */
+export const SEATED: Bones = {
+	thigh_l: [-90, 0, 0],
+	thigh_r: [-90, 0, 0],
+	calf_l: [95, 0, 0],
+	calf_r: [95, 0, 0],
+	foot_l: [-5, 0, 0],
+	foot_r: [-5, 0, 0],
+	upperarm_l: [-25, 0, 4],
+	upperarm_r: [-25, 0, -4],
+	lowerarm_l: [-38, 0, 0],
+	lowerarm_r: [-38, 0, 0]
+};
+export const SEATED_PELVIS: V3 = [0, 0.56, 0];
+
+/** Sur le dos, jambes tendues, bras le long du corps. */
+export const SUPINE_PELVIS: V3 = [-0.05, 0.1, 0];
+export const SUPINE_ARMS: Bones = { upperarm_l: [0, 0, 8], upperarm_r: [0, 0, -8] };
+
+/** Sur le dos, genoux pliés, pieds à plat. */
+export const SUPINE_KNEES_BENT: Bones = {
+	thigh_l: [-45, 0, 0],
+	thigh_r: [-45, 0, 0],
+	calf_l: [100, 0, 0],
+	calf_r: [100, 0, 0],
+	foot_l: [35, 0, 0],
+	foot_r: [35, 0, 0]
+};
+
+/**
+ * Sur le ventre : même repère que la position à quatre pattes (tête vers −X, côté gauche
+ * vers la caméra), le corps à plat.
+ */
+export const PRONE = BODY.quadruped;
+export const PRONE_PELVIS: V3 = [0.1, 0.12, 0];
+/** Sur le ventre, front posé sur les mains (coudes pliés de chaque côté de la tête). */
+export const PRONE_ARMS_UNDER_HEAD: Bones = {
+	upperarm_l: [-90, -60, 72],
+	upperarm_r: [-90, 60, -72],
+	lowerarm_l: [-120, 0, 0],
+	lowerarm_r: [-120, 0, 0],
+	neck_01: [10, 0, 0]
+};
+/** Sur le ventre, pieds en pointe (dessus du pied au sol). */
+export const PRONE_LEGS: Bones = { foot_l: [55, 0, 0], foot_r: [55, 0, 0] };
+
+/** Couché sur le côté droit, jambe du dessous pliée, tête sur le bras du dessous. */
+export const SIDE_PELVIS: V3 = [0, 0.2, 0];
+export const SIDE_LYING: Bones = {
+	thigh_r: [-35, 0, 0],
+	calf_r: [70, 0, 0],
+	upperarm_r: [-165, 0, 0],
+	lowerarm_r: [-40, 0, 0],
+	upperarm_l: [-70, 0, -40],
+	lowerarm_l: [-25, 0, 0],
+	neck_01: [0, 0, -12]
+};
+
+/** À quatre pattes : mains sous les épaules, genoux sous les hanches. */
+export const QUADRUPED: Bones = {
+	upperarm_l: [-83, 0, 0],
+	upperarm_r: [-83, 0, 0],
+	// Coudes à peine fléchis (jamais verrouillés) : de la marge pour suivre le dos.
+	lowerarm_l: [-10, 0, 0],
+	lowerarm_r: [-10, 0, 0],
+	hand_l: [-90, 0, 0],
+	hand_r: [-90, 0, 0],
+	thigh_l: [-97, 0, 0],
+	thigh_r: [-97, 0, 0],
+	calf_l: [97, 0, 0],
+	calf_r: [97, 0, 0],
+	foot_l: [70, 0, 0],
+	foot_r: [70, 0, 0],
+	neck_01: [-8, 0, 0]
+};
+export const QUAD_BODY = pitched(BODY.quadruped, -7);
+export const QUAD_PELVIS: V3 = [0.25, 0.55, 0];
+
+/** Chaise derrière le bassin assis (le patient regarde +Z). */
+export const chairUnderPelvis: ClipSpec['props'] = (at) => {
+	const pelvis = at('pelvis');
+	return [{ kind: 'chair', position: [pelvis.x, 0, pelvis.z - 0.05], height: pelvis.y - 0.11 }];
+};
+
+/** Tapis sous un corps allongé (centré sur le bassin). */
+export const matUnder =
+	(alongX = true): ClipSpec['props'] =>
+	(at) => {
+		const pelvis = at('pelvis');
+		return [{ kind: 'mat', position: [pelvis.x + (alongX ? 0.05 : 0), 0, pelvis.z], yaw: 0 }];
+	};
+
+/** Haltère dans une main (ou les deux). */
+export const dumbbells = (...hands: ('hand_l' | 'hand_r')[]): ClipSpec['props'] => {
+	return (at) =>
+		hands.map((hand): PropSpec => {
+			const p = at(hand);
+			return { kind: 'dumbbell', position: [p.x, p.y, p.z], attach: hand };
+		});
+};
+
+/** Assemble plusieurs fabriques d'accessoires. */
+export const withProps =
+	(...makers: ClipSpec['props'][]): ClipSpec['props'] =>
+	(at) =>
+		makers.flatMap((make) => make?.(at) ?? []);
+
+/** Chaise de côté (à gauche du patient debout), dossier sous la main gauche. */
+export const chairAtLeftHand: ClipSpec['props'] = (at) => {
+	const hand = at('hand_l');
+	return [{ kind: 'chair', position: [hand.x + 0.24, 0, hand.z], yaw: 90, height: 0.45 }];
+};
+
+/** Chaise devant le patient debout, dossier sous les deux mains. */
+export const chairInFront: ClipSpec['props'] = (at) => {
+	const hand = at('hand_l');
+	return [{ kind: 'chair', position: [0, 0, hand.z + 0.27], height: 0.45 }];
+};
+
+/** Bras tendus vers l'avant, mains posées sur un dossier de chaise devant soi. */
+export const HANDS_ON_CHAIR: Bones = {
+	upperarm_l: [-35, 0, 4],
+	upperarm_r: [-35, 0, -4],
+	lowerarm_l: [-10, 0, 0],
+	lowerarm_r: [-10, 0, 0]
+};
+
+/** Main gauche posée sur un dossier à côté de soi (bras légèrement écarté). */
+export const LEFT_HAND_ON_CHAIR: Bones = { upperarm_l: [0, 0, 22], lowerarm_l: [-20, 0, 0] };
+
+/**
+ * Deux temps égaux dans une boucle (ex. jambe gauche puis jambe droite) : renvoie la
+ * progression de chaque moitié, 0 hors de sa moitié.
+ */
+export function halves(p: number, shape: (q: number) => number): [number, number] {
+	return p < 0.5 ? [shape(p / 0.5), 0] : [0, shape((p - 0.5) / 0.5)];
+}
+
+/** Oscillation douce 0 → 1 → 0 sur la boucle (sans tenue). */
+export const wave = (p: number): number => 0.5 - 0.5 * Math.cos(2 * Math.PI * p);
+
+/** Aller-retour rapide puis repos : 0 → 1 → 0 sur la fraction `active` de la boucle. */
+export const pulse = (p: number, active = 1): number =>
+	p < active ? Math.sin((Math.PI * p) / active) ** 2 : 0;
+
+export { smooth };
+
+// ---------------------------------------------------------------------------------------------
+// Jambes placées par cinématique inverse (debout)
+// ---------------------------------------------------------------------------------------------
+
+const THIGH = 0.42;
+const SHIN = 0.4;
+const DEG = 180 / Math.PI;
+const RAD = Math.PI / 180;
+
+/** Bassin debout (avant la mise au sol) et chevilles pieds à plat sous les hanches. */
+export const STAND_PELVIS: V3 = [0, 0.95, 0];
+export const ANKLE_Y = 0.08;
+export const ankle = (side: 'l' | 'r', z = 0, x = 0, y = 0): V3 => [
+	(side === 'l' ? 0.09 : -0.09) + x,
+	ANKLE_Y + y,
+	z
+];
+
+/**
+ * Angles de hanche, genou et cheville pour amener la cheville d'un côté sur `target`
+ * (monde, avant la mise au sol), le corps debout éventuellement penché en avant de `pitch`
+ * degrés (à donner aussi à `body: pitched(BODY.standing, pitch)`).
+ * `foot` : inclinaison du pied dans le monde (0 = à plat, > 0 = talon levé).
+ * L'écart latéral (abduction) est calculé exactement pour la cuisse ; le genou plie dans le
+ * plan de la jambe, ce qui reste juste tant que l'écart est modéré.
+ */
+export function legTo(
+	side: 'l' | 'r',
+	pelvis: V3,
+	target: V3,
+	opts: { pitch?: number; foot?: number } = {}
+): Bones {
+	const pitch = (opts.pitch ?? 0) * RAD;
+	const hip = new THREE.Vector3(
+		pelvis[0] + (side === 'l' ? 0.09 : -0.09),
+		pelvis[1] - 0.05 * Math.cos(pitch),
+		pelvis[2] - 0.05 * Math.sin(pitch)
+	);
+	const d = new THREE.Vector3(...target).sub(hip);
+	const reach = THREE.MathUtils.clamp(d.length(), 0.05, THIGH + SHIN - 1e-4);
+	const cosKnee = (THIGH ** 2 + SHIN ** 2 - reach ** 2) / (2 * THIGH * SHIN);
+	const bend = Math.PI - Math.acos(THREE.MathUtils.clamp(cosKnee, -1, 1));
+	const u = d.normalize();
+	const abd = Math.asin(THREE.MathUtils.clamp(u.x, -1, 1));
+	const alpha = Math.atan2(SHIN * Math.sin(bend), THIGH + SHIN * Math.cos(bend));
+	const flexWorld = Math.atan2(-u.z, -u.y) - alpha;
+	const footLocal = (opts.foot ?? 0) * RAD - flexWorld - bend;
+	return {
+		[`thigh_${side}`]: [(flexWorld - pitch) * DEG, 0, abd * DEG],
+		[`calf_${side}`]: [bend * DEG, 0, 0],
+		[`foot_${side}`]: [footLocal * DEG, 0, -abd * DEG]
+	};
+}
+
+/**
+ * Déplacement de la cheville quand le pied pivote autour de l'avant du pied (talon qui
+ * monte, θ > 0, ou qui descend sous le bord d'une marche, θ < 0) : l'avant du pied reste fixe.
+ */
+export function heelRaise(degrees: number): [number, number] {
+	const t = degrees * RAD;
+	return [
+		0.06 * Math.cos(t) + 0.13 * Math.sin(t) - 0.06,
+		0.06 * Math.sin(t) - 0.13 * Math.cos(t) + 0.13
+	];
+}
+
+/**
+ * Marche sur place, comme sur un tapis roulant : à la phase φ (0 → 1 = un pas de chaque
+ * jambe), cheville de la jambe gauche ; la droite est décalée d'un demi-cycle.
+ * Appui 60 % du cycle (le pied recule au sol), envol 40 % (le pied revient devant).
+ */
+export interface WalkStyle {
+	/** Demi-longueur du pas (m). */
+	stride: number;
+	/** Hauteur de passage du pied (m). */
+	lift: number;
+	/** Inclinaison du pied pendant l'appui (0 à plat, > 0 sur la pointe, < 0 sur les talons). */
+	foot: number;
+	/** Écart des pieds par rapport aux hanches (m, > 0 vers l'intérieur). */
+	narrow: number;
+	/** Hauteur du bassin. */
+	pelvisY: number;
+	/** Sens de la marche (1 en avant, −1 en arrière). */
+	dir: 1 | -1;
+}
+
+export const NORMAL_WALK: WalkStyle = {
+	stride: 0.18,
+	lift: 0.08,
+	foot: 0,
+	narrow: 0,
+	pelvisY: 0.925,
+	dir: 1
+};
+
+function walkAnkle(side: 'l' | 'r', phase: number, style: WalkStyle): { at: V3; foot: number } {
+	const f = ((phase % 1) + 1) % 1;
+	const x = (side === 'l' ? 0.09 : -0.09) - (side === 'l' ? 1 : -1) * style.narrow;
+	const s = style.stride * style.dir;
+	if (f < 0.6) {
+		// Appui : le pied recule à plat ; le talon se décolle à la fin (sauf sur les talons).
+		const q = f / 0.6;
+		const roll = style.dir === 1 && style.foot >= 0 ? 25 * smooth((q - 0.75) / 0.25) : 0;
+		const tilt = style.foot + roll;
+		const [dy, dz] = tilt > 0 ? heelRaise(tilt) : [0, 0];
+		return { at: [x, ANKLE_Y + dy, s * (1 - 2 * q) + dz], foot: tilt };
+	}
+	const q = (f - 0.6) / 0.4;
+	const m = smooth(q);
+	const endTilt = style.dir === 1 && style.foot >= 0 ? style.foot + 25 : style.foot;
+	const tilt = endTilt + (style.foot - endTilt) * smooth(q / 0.6);
+	const [dy0, dz0] = endTilt > 0 ? heelRaise(endTilt) : [0, 0];
+	return {
+		at: [
+			x,
+			ANKLE_Y + dy0 * (1 - m) + style.lift * Math.sin(Math.PI * q),
+			-s + 2 * s * m + dz0 * (1 - m)
+		],
+		foot: tilt
+	};
+}
+
+/** Pose des jambes, du bassin et des bras pour la marche sur place à la phase φ. */
+export function walkPose(
+	phase: number,
+	style: WalkStyle = NORMAL_WALK
+): { pelvis: V3; bones: Bones } {
+	// Le bassin monte un peu au milieu de chaque appui.
+	const pelvis: V3 = [0, style.pelvisY + 0.012 * Math.cos(4 * Math.PI * (phase - 0.15)), 0];
+	const left = walkAnkle('l', phase, style);
+	const right = walkAnkle('r', phase + 0.5, style);
+	const swing = 18 * Math.sin(2 * Math.PI * (phase - 0.15)) * style.dir;
+	return {
+		pelvis,
+		bones: {
+			...legTo('l', pelvis, left.at, { foot: left.foot }),
+			...legTo('r', pelvis, right.at, { foot: right.foot }),
+			// Bras opposés aux jambes.
+			upperarm_l: [swing, 0, 6],
+			upperarm_r: [-swing, 0, -6],
+			lowerarm_l: [-15, 0, 0],
+			lowerarm_r: [-15, 0, 0]
+		}
+	};
+}
+
+// ---------------------------------------------------------------------------------------------
+// Autres positions
+// ---------------------------------------------------------------------------------------------
+
+/** Couché sur le côté GAUCHE (droite en haut), tête vers +X, visage vers la caméra. */
+export const SIDE_LYING_LEFT = bodyBasis([0, -1, 0], [1, 0, 0], [0, 0, 1]);
+
+/** Assis par terre, jambes allongées, buste un peu en arrière, mains au sol derrière soi. */
+export const LONG_SIT_LEAN = -12;
+export const LONG_SIT_BODY = pitched(BODY.standing, LONG_SIT_LEAN);
+export const LONG_SIT_PELVIS: V3 = [0, 0.12, 0];
+export const LONG_SIT: Bones = {
+	thigh_l: [-90 - LONG_SIT_LEAN, 0, 0],
+	thigh_r: [-90 - LONG_SIT_LEAN, 0, 0],
+	foot_l: [-5, 0, 0],
+	foot_r: [-5, 0, 0],
+	upperarm_l: [40, 0, 14],
+	upperarm_r: [40, 0, -14],
+	lowerarm_l: [-5, 0, 0],
+	lowerarm_r: [-5, 0, 0],
+	hand_l: [-60, 0, 0],
+	hand_r: [-60, 0, 0]
+};
+
+/** Conversion quaternion → angles d'os (degrés, ordre XYZ). */
+export function toDeg3(q: THREE.Quaternion): Deg3 {
+	const e = new THREE.Euler().setFromQuaternion(q, 'XYZ');
+	return [e.x * DEG, e.y * DEG, e.z * DEG];
+}
+
+const quatOf = (r: Deg3) =>
+	new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0] * RAD, r[1] * RAD, r[2] * RAD));
+
+/**
+ * Orientation d'un os de membre en trois gestes lisibles, appliqués dans cet ordre :
+ * rotation autour de l'axe du membre (`roll`, + = rotation externe à gauche), écart latéral
+ * (`abd`, + = abduction à gauche), puis flexion/extension (`flex`, même signe que l'axe X).
+ */
+export function limb(flex: number, abd: number, roll = 0): Deg3 {
+	const q = new THREE.Quaternion()
+		.setFromAxisAngle(new THREE.Vector3(1, 0, 0), flex * RAD)
+		.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), abd * RAD))
+		.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), roll * RAD));
+	return toDeg3(q);
+}
+
+/**
+ * Fait tourner tout un membre (2 os) d'un angle donné autour de l'axe qui joint sa racine
+ * et son extrémité : l'extrémité ne bouge pas. Sert au « coquillage » (le genou s'ouvre,
+ * les pieds restent collés) ou aux essuie-glaces.
+ */
+export function swivel(
+	upper: Deg3,
+	lower: Deg3,
+	degrees: number,
+	lengths: [number, number] = [THIGH, SHIN]
+): Deg3 {
+	const qu = quatOf(upper);
+	const tip = new THREE.Vector3(0, -lengths[1], 0)
+		.applyQuaternion(quatOf(lower))
+		.add(new THREE.Vector3(0, -lengths[0], 0))
+		.applyQuaternion(qu);
+	const turn = new THREE.Quaternion().setFromAxisAngle(tip.normalize(), degrees * RAD);
+	return toDeg3(turn.multiply(qu));
+}
+
+/**
+ * Applique une rotation supplémentaire `degrees` autour d'un axe du repère PARENT, après la
+ * rotation `inner` (ex. bras levé puis amené en travers de la poitrine).
+ */
+export function thenAbout(axis: V3, degrees: number, inner: Deg3): Deg3 {
+	const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(...axis), degrees * RAD);
+	return toDeg3(q.multiply(quatOf(inner)));
+}

@@ -78,6 +78,10 @@ function noServiceWorkerModule(): Plugin {
 function pwaOptions(): Parameters<typeof withPwa>[1] {
 	return {
 		strategies: 'generateSW',
+		// Adresse ABSOLUE du service worker : avec la base relative de SvelteKit, une page ouverte
+		// directement sur /kine/library cherchait /kine/library/sw.js (renvoyé en HTML → erreur).
+		base: '/',
+		scope: '/',
 		registerType: 'autoUpdate',
 		// Enregistrement fait à la main (src/lib/pwa.ts), SEULEMENT dans le navigateur :
 		// jamais dans l'app native, où les fichiers sont déjà sur le téléphone.

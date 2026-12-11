@@ -1,5 +1,6 @@
 /**
- * Accessoires des clips (chaise, tapis, serviette roulée, élastique, mur).
+ * Accessoires des clips (chaise, tapis, serviette roulée, élastique, mur, marche, haltère,
+ * bâton).
  *
  * Dans le fichier .glb d'un clip, un accessoire est un simple nœud vide nommé `prop_<type>`,
  * avec ses réglages dans `extras` (userData) : position et orientation viennent du nœud.
@@ -10,12 +11,29 @@
 import * as THREE from 'three';
 import type { PropKind, PropSpec } from './clip-builder.ts';
 
-export const PROP_KINDS: readonly PropKind[] = ['chair', 'mat', 'towel', 'band', 'wall'];
+export const PROP_KINDS: readonly PropKind[] = [
+	'chair',
+	'mat',
+	'towel',
+	'band',
+	'wall',
+	'step',
+	'dumbbell',
+	'stick',
+	'table'
+];
+
+/**
+ * Accessoires tenus en main : le lecteur les accroche à l'os de la main (`attach`) au lieu de
+ * les laisser à leur place. Le bâton va d'une main à l'autre (recalculé à chaque image).
+ */
+export const HELD_PROPS: readonly PropKind[] = ['dumbbell'];
 
 export interface PropData {
 	kind: PropKind;
 	height?: number;
 	attach?: string;
+	from?: string;
 }
 
 /** Nœud à exporter dans le .glb d'un clip. */
@@ -27,6 +45,7 @@ export function propNode(spec: PropSpec): THREE.Object3D {
 	const data: PropData = { kind: spec.kind };
 	if (spec.height !== undefined) data.height = spec.height;
 	if (spec.attach) data.attach = spec.attach;
+	if (spec.from) data.from = spec.from;
 	node.userData = { kinesuivi_prop: data };
 	return node;
 }
@@ -47,7 +66,8 @@ export function readPropData(node: THREE.Object3D): PropData | null {
 	const height =
 		typeof data.height === 'number' && Number.isFinite(data.height) ? data.height : undefined;
 	const attach = typeof data.attach === 'string' ? data.attach : undefined;
-	return { kind: data.kind as PropKind, height, attach };
+	const from = typeof data.from === 'string' ? data.from : undefined;
+	return { kind: data.kind as PropKind, height, attach, from };
 }
 
 export interface PropMaterials {
@@ -114,6 +134,47 @@ export function createPropMesh(data: PropData, mats: PropMaterials): THREE.Objec
 			object = hook;
 			break;
 		}
+		case 'step': {
+			// Marche d'escalier (ou step) : la hauteur est celle du dessus.
+			const h = THREE.MathUtils.clamp(data.height ?? 0.17, 0.08, 0.3);
+			object = box(0.7, h, 0.36, 0, h / 2, 0, mats.accent);
+			break;
+		}
+		case 'dumbbell': {
+			// Haltère court tenu dans la main : barre en travers de la paume (axe X de la main,
+			// la paume du mannequin étant plate dans ce plan).
+			const g = new THREE.Group();
+			const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.15, 10), mats.accent);
+			bar.rotation.z = Math.PI / 2;
+			g.add(bar);
+			for (const x of [-0.075, 0.075]) {
+				const weight = new THREE.Mesh(
+					new THREE.CylinderGeometry(0.035, 0.035, 0.04, 14),
+					mats.accent
+				);
+				weight.rotation.z = Math.PI / 2;
+				weight.position.x = x;
+				g.add(weight);
+			}
+			object = g;
+			break;
+		}
+		case 'table': {
+			// Table (avant-bras posé dessus) : plateau 0,8 × 0,6 m, hauteur = dessus du plateau.
+			const h = THREE.MathUtils.clamp(data.height ?? 0.72, 0.5, 0.95);
+			const g = new THREE.Group();
+			g.add(box(0.8, 0.03, 0.6, 0, h - 0.015, 0, mats.accent));
+			for (const x of [-0.37, 0.37])
+				for (const z of [-0.27, 0.27])
+					g.add(box(0.04, h - 0.03, 0.04, x, (h - 0.03) / 2, z, mats.accent));
+			object = g;
+			break;
+		}
+		case 'stick': {
+			// Le bâton est dessiné par un `BandUpdater` épais d'une main à l'autre : ici, rien.
+			object = new THREE.Group();
+			break;
+		}
 	}
 	object.traverse((o) => {
 		if (o instanceof THREE.Mesh) {
@@ -124,7 +185,10 @@ export function createPropMesh(data: PropData, mats: PropMaterials): THREE.Objec
 	return object;
 }
 
-/** Brin d'élastique entre une attache fixe et un os (la main), mis à jour à chaque image. */
+/**
+ * Brin d'élastique entre une attache fixe et un os (la main), mis à jour à chaque image.
+ * Sert aussi au bâton (entre les deux mains, plus épais et dépassant un peu de chaque côté).
+ */
 export class BandUpdater {
 	readonly mesh: THREE.Mesh;
 	private readonly from = new THREE.Vector3();
@@ -133,6 +197,8 @@ export class BandUpdater {
 
 	private readonly anchor: THREE.Object3D;
 	private readonly hand: THREE.Object3D;
+	/** Dépassement à chaque bout (bâton), en mètres. */
+	private readonly overhang: number;
 	private readonly space: THREE.Object3D;
 
 	/**
@@ -142,13 +208,16 @@ export class BandUpdater {
 		anchor: THREE.Object3D,
 		hand: THREE.Object3D,
 		space: THREE.Object3D,
-		material: THREE.Material
+		material: THREE.Material,
+		radius = 0.009,
+		overhang = 0
 	) {
+		this.overhang = overhang;
 		this.anchor = anchor;
 		this.hand = hand;
 		this.space = space;
 		// Cylindre de hauteur 1, étiré à la bonne longueur à chaque mise à jour.
-		const geometry = new THREE.CylinderGeometry(0.009, 0.009, 1, 8);
+		const geometry = new THREE.CylinderGeometry(radius, radius, 1, 8);
 		geometry.translate(0, 0.5, 0);
 		this.mesh = new THREE.Mesh(geometry, material);
 		this.mesh.castShadow = true;
@@ -161,8 +230,9 @@ export class BandUpdater {
 		this.space.worldToLocal(this.to);
 		const dir = this.to.clone().sub(this.from);
 		const length = dir.length();
-		this.mesh.position.copy(this.from);
-		this.mesh.quaternion.setFromUnitVectors(this.up, dir.normalize());
-		this.mesh.scale.set(1, Math.max(length, 0.001), 1);
+		dir.normalize();
+		this.mesh.position.copy(this.from).addScaledVector(dir, -this.overhang);
+		this.mesh.quaternion.setFromUnitVectors(this.up, dir);
+		this.mesh.scale.set(1, Math.max(length + 2 * this.overhang, 0.001), 1);
 	}
 }

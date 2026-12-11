@@ -1,0 +1,1320 @@
+/**
+ * Clips du membre inférieur (genou, hanche, cheville) : fiches de scripts/exercises/genou.js,
+ * hanche.js et cheville.js. Mêmes règles que ../exercise-clips.ts (une boucle = une
+ * répétition, côté travaillé = GAUCHE, amplitudes reprises des consignes des fiches).
+ */
+import {
+	BODY,
+	pitched,
+	smooth,
+	upHoldDown,
+	type ClipSpec,
+	type Deg3,
+	type FramePose,
+	type V3
+} from '../clip-builder.ts';
+import {
+	ankle,
+	ARMS_RELAXED,
+	chairAtLeftHand,
+	chairInFront,
+	chairUnderPelvis,
+	halves,
+	HANDS_ON_CHAIR,
+	heelRaise,
+	LEFT_HAND_ON_CHAIR,
+	legTo,
+	limb,
+	LONG_SIT,
+	LONG_SIT_BODY,
+	LONG_SIT_PELVIS,
+	matUnder,
+	NORMAL_WALK,
+	PRONE,
+	PRONE_ARMS_UNDER_HEAD,
+	PRONE_LEGS,
+	PRONE_PELVIS,
+	SEATED,
+	SEATED_PELVIS,
+	SIDE_LYING,
+	SIDE_LYING_LEFT,
+	SIDE_PELVIS,
+	SUPINE_ARMS,
+	SUPINE_KNEES_BENT,
+	SUPINE_PELVIS,
+	swivel,
+	walkPose,
+	withProps,
+	type Bones,
+	type WalkStyle
+} from './common.ts';
+
+/** Hauteur d'une marche d'escalier (m). */
+const STEP = 0.17;
+
+/** Phase d'une étape [a, b] de la boucle, lissée (0 avant, 1 après). */
+const span = (p: number, a: number, b: number): number => smooth((p - a) / (b - a));
+
+/** Mains posées sur le dossier devant soi, bloquées. */
+const HANDS_LOCK = { hand_l: [0, 0, 0], hand_r: [0, 0, 0] } as const;
+
+/** Bras le long du corps, un peu écartés (équilibre pendant un pas). */
+const ARMS_OUT: Bones = {
+	upperarm_l: [0, 0, 14],
+	upperarm_r: [0, 0, -14],
+	lowerarm_l: [-12, 0, 0],
+	lowerarm_r: [-12, 0, 0]
+};
+
+/** Mur derrière le dos (squat contre le mur). */
+const wallBehind: ClipSpec['props'] = (at) => [
+	{ kind: 'wall', position: [0, 0, at('spine_02').z - 0.17] }
+];
+
+/** Mur devant soi, sous les mains. */
+const wallAtHands: ClipSpec['props'] = (at) => [
+	{ kind: 'wall', position: [0, 0, at('hand_l').z + 0.04] }
+];
+
+/** Chaise à droite du patient, dossier sous la main droite. */
+const chairAtRightHand: ClipSpec['props'] = (at) => {
+	const hand = at('hand_r');
+	return [{ kind: 'chair', position: [hand.x - 0.24, 0, hand.z], yaw: -90, height: 0.45 }];
+};
+
+/** Élastique en boucle autour des deux chevilles. */
+const bandAnkles: ClipSpec['props'] = (at) => {
+	const foot = at('foot_l');
+	return [{ kind: 'band', position: [foot.x, foot.y, foot.z], from: 'foot_r', attach: 'foot_l' }];
+};
+
+// =============================================================================================
+// Genou
+// =============================================================================================
+
+const extensionTerminale: ClipSpec = {
+	slug: 'extension-terminale-genou-serviette',
+	duration: 5,
+	frame(p): FramePose {
+		// Talon qui décolle jusqu'au genou tendu, tenue 2 s (« 3 à 5 s » raccourcis), retour.
+		const k = upHoldDown(p, 0.2, 0.4, 0.25);
+		return {
+			body: BODY.supine,
+			pelvis: SUPINE_PELVIS,
+			bones: {
+				...SUPINE_ARMS,
+				thigh_r: SUPINE_KNEES_BENT.thigh_r,
+				calf_r: SUPINE_KNEES_BENT.calf_r,
+				foot_r: SUPINE_KNEES_BENT.foot_r,
+				thigh_l: [-16, 0, 0],
+				calf_l: [32 * (1 - k), 0, 0],
+				foot_l: [10 - 25 * k, 0, 0]
+			}
+		};
+	},
+	props: (at) => {
+		const knee = at('calf_l');
+		return [...matUnder()!(at), { kind: 'towel', position: [knee.x, 0, knee.z], height: 0.13 }];
+	}
+};
+
+const squatMur: ClipSpec = {
+	slug: 'squat-dos-au-mur',
+	duration: 6,
+	frame(p): FramePose {
+		// Glisse le long du mur (≈ 60° de flexion de genou), tenue, remontée.
+		const k = upHoldDown(p, 0.25, 0.4, 0.25);
+		const pelvis: V3 = [0, 0.875 - 0.12 * k, 0];
+		return {
+			pelvis,
+			bones: {
+				...ARMS_RELAXED,
+				...legTo('l', pelvis, ankle('l', 0.32)),
+				...legTo('r', pelvis, ankle('r', 0.32)),
+				head: [-4, 0, 0]
+			}
+		};
+	},
+	props: wallBehind
+};
+
+const miniSquat: ClipSpec = {
+	slug: 'mini-squat-appui-chaise',
+	duration: 4,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.32, 0.1, 0.38);
+		const pitch = 16 * k;
+		const pelvis: V3 = [0, 0.93 - 0.11 * k, -0.08 * k];
+		return {
+			body: pitched(BODY.standing, pitch),
+			pelvis,
+			bones: {
+				...HANDS_ON_CHAIR,
+				...legTo('l', pelvis, ankle('l'), { pitch }),
+				...legTo('r', pelvis, ankle('r'), { pitch }),
+				neck_01: [-pitch * 0.6, 0, 0]
+			},
+			lock: HANDS_LOCK
+		};
+	},
+	props: chairInFront
+};
+
+const squat: ClipSpec = {
+	slug: 'squat-poids-du-corps',
+	duration: 4,
+	frame(p): FramePose {
+		// Descente 1,3 s jusqu'aux cuisses presque parallèles au sol, remontée 1,4 s.
+		const k = upHoldDown(p, 0.33, 0.07, 0.36);
+		const pitch = 34 * k;
+		const pelvis: V3 = [0, 0.92 - 0.32 * k, -0.17 * k];
+		return {
+			body: pitched(BODY.standing, pitch),
+			pelvis,
+			bones: {
+				...legTo('l', pelvis, ankle('l', 0, 0.04), { pitch }),
+				...legTo('r', pelvis, ankle('r', 0, -0.04), { pitch }),
+				// Bras tendus devant soi (horizontaux).
+				upperarm_l: [-80 + pitch, 0, 8],
+				upperarm_r: [-80 + pitch, 0, -8],
+				neck_01: [-pitch * 0.7, 0, 0]
+			}
+		};
+	}
+};
+
+/**
+ * Fente : pas de la jambe `stepper` (avant ou arrière), descente, tenue, remontée, retour.
+ * La jambe arrière finit sur la pointe du pied (talon décollé).
+ */
+function lunge(slug: string, forward: boolean): ClipSpec {
+	return {
+		slug,
+		duration: 5.5,
+		frame(p): FramePose {
+			const out = p < 0.5 ? span(p, 0, 0.2) : 1 - span(p, 0.82, 1);
+			const down = p < 0.5 ? span(p, 0.2, 0.42) : 1 - span(p, 0.6, 0.82);
+			const length = 0.6 * out * (forward ? 1 : -1);
+			const arc = 0.07 * Math.sin(Math.PI * out) * (p < 0.2 || p > 0.82 ? 1 : 0);
+			const pelvis: V3 = [0, 0.92 - 0.1 * out - 0.26 * down, length / 2];
+			// Pied arrière : talon qui monte, l'avant du pied reste au sol.
+			const heel = 20 * out + 30 * down;
+			const [hy, hz] = heelRaise(heel);
+			const front: V3 = forward ? ankle('l', length, 0, arc) : ankle('l');
+			const back: V3 = forward ? ankle('r', hz, 0, hy) : ankle('r', length + hz, 0, arc + hy);
+			return {
+				pelvis,
+				bones: {
+					...ARMS_OUT,
+					...legTo('l', pelvis, front),
+					...legTo('r', pelvis, back, { foot: heel })
+				}
+			};
+		}
+	};
+}
+
+const fenteAvant = lunge('fente-avant', true);
+const fenteArriere = lunge('fente-arriere', false);
+
+/** Marche posée devant (montée avant) ou à gauche (montée latérale). */
+export function stepUp(slug: string, lateral: boolean): ClipSpec {
+	const reach = lateral ? 0.34 : 0.38;
+	const at = (side: 'l' | 'r', d: number, lift: number): V3 =>
+		lateral ? ankle(side, 0, d, lift) : ankle(side, d, 0, lift);
+	return {
+		slug,
+		duration: 6.5,
+		frame(p): FramePose {
+			// 1. le pied gauche se pose sur la marche ; 2. on monte, le pied droit rejoint ;
+			// 3. tenue ; 4. le pied droit redescend en freinant ; 5. le pied gauche redescend.
+			const a = p < 0.5 ? span(p, 0, 0.15) : 1 - span(p, 0.8, 0.95);
+			const q = p < 0.5 ? span(p, 0.15, 0.45) : 1 - span(p, 0.55, 0.8);
+			const aArc = 0.07 * Math.sin(Math.PI * a);
+			const qArc = 0.08 * Math.sin(Math.PI * q);
+			const pelvis: V3 = lateral
+				? [reach * q, 0.92 + STEP * q, 0]
+				: [0, 0.92 + STEP * q, reach * q];
+			const pitch = lateral ? 0 : 10 * Math.sin(Math.PI * q);
+			return {
+				body: pitched(BODY.standing, pitch),
+				pelvis,
+				bones: {
+					...ARMS_OUT,
+					...legTo('l', pelvis, at('l', reach * a, STEP * a + aArc), { pitch }),
+					...legTo('r', pelvis, at('r', reach * q, STEP * q + qArc), { pitch }),
+					spine_01: lateral ? [0, 0, -4 * Math.sin(Math.PI * q)] : [0, 0, 0]
+				}
+			};
+		},
+		floor: (p) => (p >= 0.15 && p < 0.8 ? STEP : 0),
+		props: (pos) => {
+			const foot = pos('foot_l');
+			return [
+				lateral
+					? {
+							kind: 'step',
+							position: [foot.x + reach - 0.07, 0, foot.z + 0.04],
+							yaw: 90,
+							height: STEP
+						}
+					: { kind: 'step', position: [0, 0, foot.z + reach + 0.06], height: STEP }
+			];
+		}
+	};
+}
+
+const monteeMarcheAvant = stepUp('montee-marche-avant', false);
+const monteeMarcheLaterale = stepUp('montee-marche-laterale', true);
+
+const descenteMarche: ClipSpec = {
+	slug: 'descente-marche-controlee',
+	duration: 5,
+	frame(p): FramePose {
+		// Descente lente du talon libre (≈ 3 s), effleure le sol, remontée.
+		const k = upHoldDown(p, 0.55, 0.05, 0.3);
+		const pelvis: V3 = [0.03, 0.92 + STEP - 0.17 * k, -0.04 * k];
+		const pitch = 12 * k;
+		return {
+			body: pitched(BODY.standing, pitch),
+			pelvis,
+			bones: {
+				...ARMS_OUT,
+				...legTo('l', pelvis, ankle('l', 0, 0, STEP), { pitch }),
+				...legTo('r', pelvis, ankle('r', 0.26, 0, STEP + 0.02 - 0.15 * k), { pitch, foot: -12 })
+			}
+		};
+	},
+	floor: () => STEP,
+	props: (at) => [{ kind: 'step', position: [0, 0, at('foot_l').z - 0.03], height: STEP }]
+};
+
+const squatUnipodal: ClipSpec = {
+	slug: 'squat-unipodal-assiste',
+	duration: 4.5,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.33, 0.1, 0.37);
+		const pitch = 14 * k;
+		const pelvis: V3 = [0.05, 0.925 - 0.1 * k, -0.06 * k];
+		return {
+			body: pitched(BODY.standing, pitch),
+			pelvis,
+			bones: {
+				...ARMS_RELAXED,
+				...LEFT_HAND_ON_CHAIR,
+				...legTo('l', pelvis, ankle('l'), { pitch }),
+				// Pied droit légèrement décollé, en avant (il suit la descente sans toucher le sol).
+				thigh_r: [-22 - 1.6 * pitch, 0, 0],
+				calf_r: [40 + 40 * k, 0, 0],
+				foot_r: [10, 0, 0]
+			}
+		};
+	},
+	props: chairAtLeftHand
+};
+
+const extensionGenouElastique: ClipSpec = {
+	slug: 'extension-genou-assis-elastique',
+	duration: 4.5,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.3, 0.25, 0.4);
+		return {
+			pelvis: SEATED_PELVIS,
+			bones: { ...SEATED, calf_l: [95 - 92 * k, 0, 0], foot_l: [-5 - 12 * k, 0, 0] }
+		};
+	},
+	props: (at) => {
+		const pelvis = at('pelvis');
+		const knee = at('calf_l');
+		return [
+			...chairUnderPelvis!(at),
+			// Élastique attaché au pied avant de la chaise, côté gauche.
+			{ kind: 'band', position: [knee.x, 0.06, pelvis.z + 0.14], attach: 'foot_l' }
+		];
+	}
+};
+
+const flexionGenouDebout: ClipSpec = {
+	slug: 'flexion-genou-debout-elastique',
+	duration: 4,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.3, 0.1, 0.4);
+		return {
+			bones: {
+				...HANDS_ON_CHAIR,
+				// Cuisse verticale, talon vers la fesse.
+				calf_l: [95 * k, 0, 0],
+				foot_l: [15 * k, 0, 0]
+			},
+			lock: HANDS_LOCK
+		};
+	},
+	props: withProps(chairInFront, bandAnkles)
+};
+
+const flexionGenouVentre: ClipSpec = {
+	slug: 'flexion-genou-sur-le-ventre',
+	duration: 4.5,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.38, 0.08, 0.42);
+		return {
+			body: PRONE,
+			pelvis: PRONE_PELVIS,
+			bones: {
+				...PRONE_ARMS_UNDER_HEAD,
+				...PRONE_LEGS,
+				calf_l: [115 * k, 0, 0],
+				foot_l: [55 - 40 * k, 0, 0]
+			}
+		};
+	},
+	props: matUnder()
+};
+
+const flexionGenouGlisse: ClipSpec = {
+	slug: 'flexion-genou-assis-glisse',
+	duration: 5,
+	frame(p): FramePose {
+		// Le pied glisse sous la chaise, tenue (« 5 s » raccourcies), retour vers l'avant.
+		const k = upHoldDown(p, 0.3, 0.35, 0.3);
+		return {
+			pelvis: SEATED_PELVIS,
+			bones: { ...SEATED },
+			lock: { foot_l: [0, 0, -0.17 * k] }
+		};
+	},
+	props: chairUnderPelvis
+};
+
+const extensionPassive: ClipSpec = {
+	slug: 'extension-passive-genou-talon-sureleve',
+	duration: 6,
+	frame(p): FramePose {
+		// Le genou se détend vers le sol sous l'effet de la pesanteur, reste, puis se replie un peu.
+		const k = upHoldDown(p, 0.3, 0.45, 0.2);
+		return {
+			pelvis: SEATED_PELVIS,
+			bones: {
+				...SEATED,
+				thigh_l: [-95, 0, 0],
+				calf_l: [25, 0, 0],
+				foot_l: [-5, 0, 0],
+				upperarm_l: [-15, 0, 8],
+				lowerarm_l: [-20, 0, 0]
+			},
+			// Le genou se tend : le talon glisse un peu vers l'avant sur l'assise.
+			lock: { foot_l: [0, 0, 0.015 * k] }
+		};
+	},
+	props: (at) => {
+		const heel = at('foot_l');
+		return [
+			...chairUnderPelvis!(at),
+			// Deuxième chaise sous le talon, dossier vers l'extérieur.
+			{ kind: 'chair', position: [heel.x, 0, heel.z + 0.06], yaw: 180, height: heel.y - 0.07 }
+		];
+	}
+};
+
+const presseJambe: ClipSpec = {
+	slug: 'presse-jambe-elastique-couche',
+	duration: 4,
+	frame(p): FramePose {
+		// Pousse le pied jusqu'à tendre le genou (jambe à ~45°), retour en freinant.
+		const k = upHoldDown(p, 0.33, 0.07, 0.45);
+		return {
+			body: BODY.supine,
+			pelvis: SUPINE_PELVIS,
+			bones: {
+				thigh_r: SUPINE_KNEES_BENT.thigh_r,
+				calf_r: SUPINE_KNEES_BENT.calf_r,
+				foot_r: SUPINE_KNEES_BENT.foot_r,
+				thigh_l: [-105 + 62 * k, 0, 0],
+				calf_l: [115 - 115 * k, 0, 0],
+				foot_l: [-10, 0, 0],
+				// Mains près de la poitrine, une extrémité de l'élastique dans chaque main.
+				upperarm_l: [-40, 0, 12],
+				upperarm_r: [-40, 0, -12],
+				lowerarm_l: [-100, 0, 0],
+				lowerarm_r: [-100, 0, 0]
+			}
+		};
+	},
+	props: (at) => {
+		const foot = at('ball_l');
+		return [
+			...matUnder()!(at),
+			{ kind: 'band', position: [foot.x, foot.y, foot.z], from: 'hand_l', attach: 'ball_l' },
+			{ kind: 'band', position: [foot.x, foot.y, foot.z], from: 'hand_r', attach: 'ball_l' }
+		];
+	}
+};
+
+const pontIschioChaise: ClipSpec = {
+	slug: 'pont-ischio-pieds-sur-chaise',
+	duration: 5,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.28, 0.4, 0.32);
+		const lift = 0.13 * k;
+		const tilt = Math.asin(lift / 0.36) * (180 / Math.PI);
+		const legs: Bones = {
+			thigh_l: [-40, 0, 0],
+			thigh_r: [-40, 0, 0],
+			calf_l: [25, 0, 0],
+			calf_r: [25, 0, 0],
+			foot_l: [-5, 0, 0],
+			foot_r: [-5, 0, 0]
+		};
+		return {
+			body: pitched(BODY.supine, -tilt),
+			pelvis: [SUPINE_PELVIS[0], SUPINE_PELVIS[1] + lift, SUPINE_PELVIS[2]],
+			bones: {
+				...legs,
+				spine_03: [0.3 * tilt, 0, 0],
+				neck_01: [0.7 * tilt, 0, 0],
+				head: [0.3 * tilt, 0, 0],
+				upperarm_l: [0.6 * tilt, 0, 8],
+				upperarm_r: [0.6 * tilt, 0, -8]
+			},
+			lock: { foot_l: [0, 0, 0], foot_r: [0, 0, 0] }
+		};
+	},
+	anchors: ['spine_03'],
+	props: (at) => {
+		const heel = at('foot_l');
+		return [
+			...matUnder()!(at),
+			// Assise sous les talons, dossier côté opposé au patient.
+			{ kind: 'chair', position: [heel.x - 0.12, 0, 0], yaw: 90, height: heel.y - 0.07 }
+		];
+	}
+};
+
+const ischioAssis: ClipSpec = {
+	slug: 'etirement-ischio-jambiers-assis',
+	duration: 6,
+	frame(p): FramePose {
+		// Penché en avant à partir des hanches, dos droit, tenue, redressement.
+		const k = upHoldDown(p, 0.25, 0.45, 0.25);
+		const lean = 28 * k;
+		return {
+			body: pitched(BODY.standing, lean),
+			pelvis: [0, SEATED_PELVIS[1], 0.1],
+			bones: {
+				...SEATED,
+				// Jambe gauche tendue devant, talon au sol, pointe vers le plafond.
+				thigh_l: [-58 - lean, 0, 0],
+				calf_l: [0, 0, 0],
+				foot_l: [-18, 0, 0],
+				thigh_r: [-90 - lean, 0, 0],
+				foot_r: [-5, 0, 0],
+				upperarm_l: [-40 + lean * 0.3, 0, 6],
+				upperarm_r: [-40 + lean * 0.3, 0, -6],
+				lowerarm_l: [-10, 0, 0],
+				lowerarm_r: [-10, 0, 0],
+				neck_01: [-lean * 0.5, 0, 0]
+			}
+		};
+	},
+	props: chairUnderPelvis
+};
+
+const ischioCoucheServiette: ClipSpec = {
+	slug: 'etirement-ischio-jambiers-couche-serviette',
+	duration: 6,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.25, 0.45, 0.25);
+		return {
+			body: BODY.supine,
+			pelvis: SUPINE_PELVIS,
+			bones: {
+				thigh_r: SUPINE_KNEES_BENT.thigh_r,
+				calf_r: SUPINE_KNEES_BENT.calf_r,
+				foot_r: SUPINE_KNEES_BENT.foot_r,
+				thigh_l: [-20 - 52 * k, 0, 0],
+				calf_l: [8 * (1 - k), 0, 0],
+				foot_l: [-10, 0, 0],
+				// Les mains tiennent la serviette passée sous le pied.
+				upperarm_l: [-55 - 35 * k, 0, 6],
+				upperarm_r: [-55 - 35 * k, 0, -6],
+				lowerarm_l: [-25, 0, 0],
+				lowerarm_r: [-25, 0, 0]
+			}
+		};
+	},
+	props: (at) => {
+		const foot = at('ball_l');
+		return [
+			...matUnder()!(at),
+			{ kind: 'band', position: [foot.x, foot.y, foot.z], from: 'hand_l', attach: 'ball_l' },
+			{ kind: 'band', position: [foot.x, foot.y, foot.z], from: 'hand_r', attach: 'ball_l' }
+		];
+	}
+};
+
+const quadricepsDebout: ClipSpec = {
+	slug: 'etirement-quadriceps-debout',
+	duration: 6,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.25, 0.45, 0.25);
+		return {
+			pelvis: [-0.03 * k, 0.95, 0],
+			bones: {
+				// Main droite sur le dossier, main gauche qui tient la cheville.
+				upperarm_r: [0, 0, -22],
+				lowerarm_r: [-20, 0, 0],
+				thigh_l: [2 * k, 0, 0],
+				calf_l: [140 * k, 0, 0],
+				foot_l: [35 * k, 0, 0],
+				upperarm_l: [28 * k, 0, 8 + 4 * k],
+				lowerarm_l: [-10 * k, 0, 0]
+			}
+		};
+	},
+	props: chairAtRightHand
+};
+
+// =============================================================================================
+// Hanche
+// =============================================================================================
+
+/** Couché sur le côté droit, hanches à 45°, genoux à 90°, pieds l'un sur l'autre. */
+const CLAM_THIGH: Deg3 = [-45, 0, 0];
+const CLAM_CALF: Deg3 = [90, 0, 0];
+
+function clam(slug: string, band: boolean): ClipSpec {
+	return {
+		slug,
+		duration: 4,
+		frame(p): FramePose {
+			const k = upHoldDown(p, 0.3, 0.2, 0.4);
+			return {
+				body: BODY.sideLying,
+				pelvis: SIDE_PELVIS,
+				bones: {
+					...SIDE_LYING,
+					thigh_r: CLAM_THIGH,
+					calf_r: CLAM_CALF,
+					// Le genou du dessus s'ouvre, les pieds restent collés.
+					thigh_l: swivel(CLAM_THIGH, CLAM_CALF, -40 * k),
+					calf_l: CLAM_CALF
+				}
+			};
+		},
+		props: band
+			? (at) => {
+					const knee = at('calf_l');
+					return [
+						...matUnder()!(at),
+						{ kind: 'band', position: [knee.x, knee.y, knee.z], from: 'calf_r', attach: 'calf_l' }
+					];
+				}
+			: matUnder()
+	};
+}
+
+const clamCoquillage = clam('clam-coquillage', false);
+const clamElastique = clam('clam-elastique', true);
+
+const pontUnipodal: ClipSpec = {
+	slug: 'pont-fessier-unipodal',
+	duration: 5,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.28, 0.4, 0.32);
+		const lift = 0.15 * k;
+		const tilt = Math.asin(lift / 0.36) * (180 / Math.PI);
+		return {
+			body: pitched(BODY.supine, -tilt),
+			pelvis: [SUPINE_PELVIS[0], SUPINE_PELVIS[1] + lift, SUPINE_PELVIS[2]],
+			bones: {
+				thigh_l: SUPINE_KNEES_BENT.thigh_l,
+				calf_l: SUPINE_KNEES_BENT.calf_l,
+				foot_l: SUPINE_KNEES_BENT.foot_l,
+				// Jambe droite tendue dans le prolongement de la cuisse gauche.
+				thigh_r: [-45 + tilt, 0, 0],
+				calf_r: [0, 0, 0],
+				foot_r: [-5, 0, 0],
+				spine_03: [0.3 * tilt, 0, 0],
+				neck_01: [0.7 * tilt, 0, 0],
+				head: [0.3 * tilt, 0, 0],
+				upperarm_l: [0.6 * tilt, 0, 8],
+				upperarm_r: [0.6 * tilt, 0, -8]
+			},
+			lock: { foot_l: [0, 0, 0] }
+		};
+	},
+	anchors: ['spine_03'],
+	props: matUnder()
+};
+
+const marcheLaterale: ClipSpec = {
+	slug: 'marche-laterale-elastique',
+	duration: 5,
+	frame(p): FramePose {
+		// Pas à gauche (gauche puis droite), puis retour à droite (droite puis gauche).
+		const w = 0.25;
+		const l1 = span(p, 0, 0.2);
+		const r1 = span(p, 0.25, 0.45);
+		const r2 = span(p, 0.5, 0.7);
+		const l2 = span(p, 0.75, 0.95);
+		const left = w * (l1 - l2);
+		const right = w * (r1 - r2);
+		const lift = (q: number) => 0.05 * Math.sin(Math.PI * q);
+		const pelvis: V3 = [(left + right) / 2, 0.89, 0];
+		return {
+			pelvis,
+			bones: {
+				upperarm_l: [-10, 0, 12],
+				upperarm_r: [-10, 0, -12],
+				lowerarm_l: [-60, 0, 0],
+				lowerarm_r: [-60, 0, 0],
+				...legTo('l', pelvis, ankle('l', 0, 0.04 + left, lift(l1) + lift(l2))),
+				...legTo('r', pelvis, ankle('r', 0, -0.04 + right, lift(r1) + lift(r2)))
+			}
+		};
+	},
+	props: bandAnkles
+};
+
+/** Debout derrière une chaise, en appui sur la jambe droite, la gauche travaille. */
+function standingHip(slug: string, leg: (k: number) => Bones, band = false): ClipSpec {
+	return {
+		slug,
+		duration: 4,
+		frame(p): FramePose {
+			const k = upHoldDown(p, 0.3, 0.15, 0.4);
+			return {
+				// Le poids passe un peu sur la jambe droite (les mains, bloquées, suivent mal un
+				// grand déplacement latéral : il reste discret).
+				pelvis: [-0.01 * smooth(3 * k), 0.95, 0],
+				bones: { ...HANDS_ON_CHAIR, ...leg(k) },
+				lock: HANDS_LOCK
+			};
+		},
+		props: band ? withProps(chairInFront, bandAnkles) : chairInFront
+	};
+}
+
+const abductionDebout = standingHip('abduction-hanche-debout', (k) => ({
+	thigh_l: [0, 0, 26 * k],
+	foot_l: [5 * k, 0, -8 * k],
+	spine_01: [0, 0, -3 * k]
+}));
+const abductionDeboutElastique = standingHip(
+	'abduction-hanche-debout-elastique',
+	(k) => ({ thigh_l: [0, 0, 24 * k], foot_l: [5 * k, 0, -8 * k], spine_01: [0, 0, -3 * k] }),
+	true
+);
+const extensionDebout = standingHip('extension-hanche-debout', (k) => ({
+	thigh_l: [22 * k, 0, 0],
+	foot_l: [-6 * k, 0, 0]
+}));
+
+const extensionVentre: ClipSpec = {
+	slug: 'extension-hanche-sur-le-ventre',
+	duration: 4.5,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.25, 0.4, 0.3);
+		return {
+			body: PRONE,
+			pelvis: PRONE_PELVIS,
+			bones: { ...PRONE_ARMS_UNDER_HEAD, ...PRONE_LEGS, thigh_l: [14 * k, 0, 0] }
+		};
+	},
+	props: matUnder()
+};
+
+const souleveTerreUnipodal: ClipSpec = {
+	slug: 'souleve-de-terre-unipodal',
+	duration: 5,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.4, 0.1, 0.4);
+		const pitch = 62 * k;
+		const pelvis: V3 = [0.05, 0.925 - 0.05 * k, -0.12 * k];
+		return {
+			body: pitched(BODY.standing, pitch),
+			pelvis,
+			bones: {
+				...legTo('l', pelvis, ankle('l'), { pitch }),
+				// Jambe droite qui part en arrière dans le prolongement du buste.
+				thigh_r: [-6 * (1 - k), 0, 0],
+				calf_r: [12 + 45 * (1 - k), 0, 0],
+				foot_r: [20, 0, 0],
+				// Main gauche qui glisse sur le dossier, main droite libre.
+				upperarm_l: [-pitch * 0.8, 0, 22],
+				lowerarm_l: [-20, 0, 0],
+				upperarm_r: [-pitch * 0.9, 0, -8],
+				lowerarm_r: [-10, 0, 0],
+				neck_01: [-pitch * 0.4, 0, 0]
+			}
+		};
+	},
+	props: chairAtLeftHand
+};
+
+const fenteLaterale: ClipSpec = {
+	slug: 'fente-laterale',
+	duration: 5,
+	frame(p): FramePose {
+		const out = p < 0.5 ? span(p, 0, 0.2) : 1 - span(p, 0.8, 1);
+		const down = p < 0.5 ? span(p, 0.2, 0.42) : 1 - span(p, 0.58, 0.8);
+		const arc = 0.06 * Math.sin(Math.PI * out) * (p < 0.2 || p > 0.8 ? 1 : 0);
+		const pitch = 25 * down;
+		const pelvis: V3 = [0.22 * out + 0.2 * down, 0.93 - 0.05 * out - 0.1 * down, -0.1 * down];
+		return {
+			body: pitched(BODY.standing, pitch),
+			pelvis,
+			bones: {
+				// Mains sur les hanches.
+				upperarm_l: [10, -40, 40],
+				upperarm_r: [10, 40, -40],
+				lowerarm_l: [-95, 0, 0],
+				lowerarm_r: [-95, 0, 0],
+				...legTo('l', pelvis, ankle('l', 0, -0.07 + 0.62 * out, arc), { pitch }),
+				...legTo('r', pelvis, ankle('r', 0, 0.07), { pitch }),
+				neck_01: [-pitch * 0.5, 0, 0]
+			}
+		};
+	}
+};
+
+const adductionCote: ClipSpec = {
+	slug: 'adduction-hanche-couche-cote',
+	duration: 4.5,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.28, 0.35, 0.3);
+		return {
+			// Couché sur le côté GAUCHE : la jambe du dessous (gauche) monte.
+			body: SIDE_LYING_LEFT,
+			pelvis: SIDE_PELVIS,
+			bones: {
+				upperarm_l: [-165, 0, 0],
+				lowerarm_l: [-40, 0, 0],
+				upperarm_r: [-70, 0, 40],
+				lowerarm_r: [-25, 0, 0],
+				neck_01: [0, 0, 12],
+				// Jambe du dessus pliée, pied posé au sol devant le genou du dessous.
+				thigh_r: [-75, 0, 28],
+				calf_r: [80, 0, 0],
+				foot_r: [0, 0, 0],
+				thigh_l: [0, 0, -14 * k],
+				foot_l: [-5, 0, 0]
+			}
+		};
+	},
+	props: matUnder()
+};
+
+const genouxHauts: ClipSpec = {
+	slug: 'marche-sur-place-genoux-hauts',
+	duration: 5,
+	frame(p): FramePose {
+		// Genou gauche, puis genou droit, comme une marche au ralenti.
+		const [l, r] = halves(p, (q) => upHoldDown(q, 0.4, 0.15, 0.4));
+		return {
+			pelvis: [0.02 * (r - l), 0.95, 0],
+			bones: {
+				...ARMS_RELAXED,
+				...LEFT_HAND_ON_CHAIR,
+				thigh_l: [-88 * l, 0, 0],
+				calf_l: [92 * l, 0, 0],
+				foot_l: [10 * l, 0, 0],
+				thigh_r: [-88 * r, 0, 0],
+				calf_r: [92 * r, 0, 0],
+				foot_r: [10 * r, 0, 0]
+			}
+		};
+	},
+	props: chairAtLeftHand
+};
+
+const flechisseursGenouSol: ClipSpec = {
+	slug: 'etirement-flechisseurs-hanche-genou-au-sol',
+	duration: 6,
+	frame(p): FramePose {
+		// Rétroversion, puis le bassin avance (≈ 10 cm), tenue, retour.
+		const k = upHoldDown(p, 0.25, 0.45, 0.25);
+		const pitch = -6 * k;
+		// Genou gauche posé au sol derrière, immobile.
+		const kneeZ = -0.06;
+		const kneeY = 0.05;
+		const hipZ = -0.02 + 0.11 * k;
+		const ext = Math.asin((hipZ - kneeZ) / 0.42) * (180 / Math.PI);
+		const hipY = kneeY + 0.42 * Math.cos((ext * Math.PI) / 180);
+		const pelvis: V3 = [0, hipY + 0.05, hipZ];
+		return {
+			body: pitched(BODY.standing, pitch),
+			pelvis,
+			bones: {
+				thigh_l: [ext - pitch, 0, 0],
+				calf_l: [90 - ext, 0, 0],
+				foot_l: [60, 0, 0],
+				...legTo('r', pelvis, ankle('r', 0.46), { pitch }),
+				upperarm_l: [-30, 0, 10],
+				upperarm_r: [-38, 0, -10],
+				lowerarm_l: [-35, 0, 0],
+				lowerarm_r: [-35, 0, 0]
+			}
+		};
+	},
+	props: (at) => {
+		const knee = at('calf_l');
+		return [{ kind: 'mat', position: [knee.x, 0, knee.z], yaw: 90 }];
+	}
+};
+
+const fessierFigure4: ClipSpec = {
+	slug: 'etirement-fessier-figure-4',
+	duration: 6,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.28, 0.42, 0.25);
+		return {
+			body: BODY.supine,
+			pelvis: SUPINE_PELVIS,
+			bones: {
+				// Jambe droite ramenée vers soi, cheville gauche posée sur le genou droit.
+				thigh_r: [-50 - 30 * k, 0, 0],
+				calf_r: [100, 0, 0],
+				foot_r: [30, 0, 0],
+				// (pose trouvée par recherche : cheville gauche sur le genou droit, genou gauche ouvert)
+				thigh_l: limb(-85 - 30 * k, 30, 60),
+				calf_l: [105, 0, 0],
+				foot_l: [-10, 0, 0],
+				upperarm_l: [-70 - 20 * k, 0, 4],
+				upperarm_r: [-70 - 20 * k, 0, -4],
+				lowerarm_l: [-40, 0, 0],
+				lowerarm_r: [-40, 0, 0]
+			}
+		};
+	},
+	props: matUnder()
+};
+
+const papillon: ClipSpec = {
+	slug: 'etirement-adducteurs-papillon',
+	duration: 6,
+	frame(p): FramePose {
+		// Les genoux descendent doucement vers le sol, tenue, relâchement.
+		const k = upHoldDown(p, 0.3, 0.4, 0.25);
+		// Plantes des pieds jointes devant le bassin, genoux ouverts qui descendent.
+		const flex = -115 + 15 * k;
+		const abd = 50 + 10 * k;
+		const roll = 55 + 20 * k;
+		return {
+			pelvis: [0, 0.13, 0],
+			bones: {
+				thigh_l: limb(flex, abd, roll),
+				thigh_r: limb(flex, -abd, -roll),
+				calf_l: [130, 0, 0],
+				calf_r: [130, 0, 0],
+				foot_l: [20, 0, 0],
+				foot_r: [20, 0, 0],
+				// Mains sur les chevilles.
+				upperarm_l: [-45, 0, -4],
+				upperarm_r: [-45, 0, 4],
+				lowerarm_l: [-15, 0, 0],
+				lowerarm_r: [-15, 0, 0]
+			}
+		};
+	},
+	ground: 'each',
+	props: matUnder(false)
+};
+
+const essuieGlace: ClipSpec = {
+	slug: 'rotations-hanche-couche-essuie-glace',
+	duration: 4,
+	frame(p): FramePose {
+		// Rotation interne (pointes qui se rapprochent) puis externe (pointes qui s'écartent).
+		const r = 28 * Math.sin(2 * Math.PI * p);
+		return {
+			body: BODY.supine,
+			pelvis: SUPINE_PELVIS,
+			bones: {
+				...SUPINE_ARMS,
+				thigh_l: [0, -r, 6],
+				thigh_r: [0, r, -6],
+				foot_l: [10, 0, 0],
+				foot_r: [10, 0, 0]
+			}
+		};
+	},
+	props: matUnder()
+};
+
+// =============================================================================================
+// Cheville
+// =============================================================================================
+
+/** Assis jambes allongées : mouvement du pied gauche, élastique selon l'exercice. */
+function longSitAnkle(
+	slug: string,
+	foot: (k: number) => Deg3,
+	band: (
+		at: (bone: string) => { x: number; y: number; z: number }
+	) => ReturnType<NonNullable<ClipSpec['props']>>
+): ClipSpec {
+	return {
+		slug,
+		duration: 3.5,
+		frame(p): FramePose {
+			const k = upHoldDown(p, 0.3, 0.12, 0.42);
+			return {
+				body: LONG_SIT_BODY,
+				pelvis: LONG_SIT_PELVIS,
+				bones: { ...LONG_SIT, foot_l: foot(k) }
+			};
+		},
+		props: band
+	};
+}
+
+const flexionDorsaleElastique = longSitAnkle(
+	'flexion-dorsale-cheville-elastique',
+	(k) => [20 - 40 * k, 0, 0],
+	(at) => {
+		const ball = at('ball_l');
+		return [{ kind: 'band', position: [ball.x, 0.06, ball.z + 0.4], attach: 'ball_l' }];
+	}
+);
+const flexionPlantaireElastique: ClipSpec = {
+	slug: 'flexion-plantaire-cheville-elastique',
+	duration: 3.5,
+	frame(p): FramePose {
+		const k = upHoldDown(p, 0.3, 0.12, 0.42);
+		return {
+			// Buste droit, une extrémité de l'élastique dans chaque main.
+			pelvis: LONG_SIT_PELVIS,
+			bones: {
+				...LONG_SIT,
+				thigh_l: [-90, 0, 0],
+				thigh_r: [-90, 0, 0],
+				upperarm_l: [-45, 0, 10],
+				upperarm_r: [-45, 0, -10],
+				lowerarm_l: [-40, 0, 0],
+				lowerarm_r: [-40, 0, 0],
+				hand_l: [0, 0, 0],
+				hand_r: [0, 0, 0],
+				foot_l: [-10 + 45 * k, 0, 0]
+			}
+		};
+	},
+	props: (at) => {
+		const ball = at('ball_l');
+		return [
+			{ kind: 'band', position: [ball.x, ball.y, ball.z], from: 'hand_l', attach: 'ball_l' },
+			{ kind: 'band', position: [ball.x, ball.y, ball.z], from: 'hand_r', attach: 'ball_l' }
+		];
+	}
+};
+
+const eversionElastique = longSitAnkle(
+	'eversion-cheville-elastique',
+	(k) => [5, 0, 25 * k],
+	(at) => {
+		const ball = at('ball_l');
+		return [{ kind: 'band', position: [ball.x - 0.3, 0.06, ball.z + 0.05], attach: 'ball_l' }];
+	}
+);
+const inversionElastique = longSitAnkle(
+	'inversion-cheville-elastique',
+	(k) => [5, 0, -28 * k],
+	(at) => {
+		const ball = at('ball_l');
+		return [{ kind: 'band', position: [ball.x + 0.35, 0.06, ball.z + 0.05], attach: 'ball_l' }];
+	}
+);
+
+const cerclesCheville: ClipSpec = {
+	slug: 'mobilisation-cheville-cercles',
+	duration: 6,
+	frame(p): FramePose {
+		// Un grand cercle dans un sens, puis un dans l'autre ; la jambe reste immobile.
+		const a = 2 * Math.PI * (p < 0.5 ? p * 2 : (1 - p) * 2);
+		const fade = Math.sin(Math.PI * (p < 0.5 ? p * 2 : (p - 0.5) * 2)) ** 0.3;
+		return {
+			pelvis: SEATED_PELVIS,
+			bones: {
+				...SEATED,
+				calf_l: [18, 0, 0],
+				foot_l: [8 + 22 * Math.sin(a) * fade, 0, 20 * (1 - Math.cos(a)) * 0.5 * fade]
+			}
+		};
+	},
+	props: chairUnderPelvis
+};
+
+const genouAuMur: ClipSpec = {
+	slug: 'genou-au-mur-flexion-dorsale',
+	duration: 4,
+	frame(p): FramePose {
+		// Le genou avance vers le mur, talon au sol, puis revient.
+		const k = upHoldDown(p, 0.35, 0.1, 0.4);
+		const pelvis: V3 = [0, 0.9 - 0.06 * k, 0.02 + 0.14 * k];
+		return {
+			pelvis,
+			bones: {
+				upperarm_l: [-72, 0, 8],
+				upperarm_r: [-72, 0, -8],
+				lowerarm_l: [-30, 0, 0],
+				lowerarm_r: [-30, 0, 0],
+				hand_l: [-60, 0, 0],
+				hand_r: [-60, 0, 0],
+				...legTo('l', pelvis, ankle('l', 0.24)),
+				...legTo('r', pelvis, ankle('r', -0.26))
+			},
+			lock: HANDS_LOCK
+		};
+	},
+	props: wallAtHands
+};
+
+const unipodalYeuxFermes: ClipSpec = {
+	slug: 'equilibre-unipodal-yeux-fermes',
+	duration: 6,
+	frame(p): FramePose {
+		// Appui sur la jambe gauche ; petites oscillations, yeux fermés (tête un peu baissée).
+		const k = upHoldDown(p, 0.15, 0.65, 0.15);
+		const sway = 0.012 * Math.sin(6 * Math.PI * p) * k;
+		return {
+			pelvis: [0.045 * smooth(2 * k) + sway, 0.95, 0.008 * Math.sin(4 * Math.PI * p) * k],
+			bones: {
+				...ARMS_RELAXED,
+				upperarm_l: [0, 0, 22],
+				lowerarm_l: [-20, 0, 0],
+				upperarm_r: [0, 0, -6 - 10 * k],
+				thigh_r: [-22 * k, 0, 0],
+				calf_r: [75 * k, 0, 0],
+				foot_r: [15 * k, 0, 0],
+				calf_l: [4 * k, 0, 0],
+				head: [8 * k, 0, 0]
+			}
+		};
+	},
+	ground: 'each',
+	anchors: ['ball_l'],
+	props: chairAtLeftHand
+};
+
+const tandem: ClipSpec = {
+	slug: 'equilibre-pieds-en-tandem',
+	duration: 6,
+	frame(p): FramePose {
+		// Le pied gauche se place devant le droit (talon contre les orteils), tenue, retour.
+		const k = p < 0.5 ? span(p, 0, 0.2) : 1 - span(p, 0.8, 1);
+		const arc = 0.04 * Math.sin(Math.PI * k) * (p < 0.2 || p > 0.8 ? 1 : 0);
+		const pelvis: V3 = [-0.05 * k, 0.94, 0.12 * k];
+		return {
+			pelvis,
+			bones: {
+				...ARMS_RELAXED,
+				...LEFT_HAND_ON_CHAIR,
+				...legTo('l', pelvis, ankle('l', 0.24 * k, -0.16 * k, arc)),
+				...legTo('r', pelvis, ankle('r'))
+			}
+		};
+	},
+	props: chairAtLeftHand
+};
+
+/** Marche sur place (deux pas par boucle), dans un style donné. */
+function walk(slug: string, style: Partial<WalkStyle>, duration = 2.4): ClipSpec {
+	const s: WalkStyle = { ...NORMAL_WALK, ...style };
+	return {
+		slug,
+		duration,
+		frame: (p) => walkPose(p, s),
+		ground: 'each'
+	};
+}
+
+const marcheTalonPointe = walk(
+	'marche-talon-pointe',
+	{ stride: 0.13, narrow: 0.08, lift: 0.06, pelvisY: 0.935 },
+	3
+);
+const marcheTalons = walk('marche-sur-les-talons', { stride: 0.13, foot: -22, lift: 0.06 }, 2.6);
+const marchePointes = walk(
+	'marche-sur-la-pointe-des-pieds',
+	{ stride: 0.13, foot: 32, lift: 0.06, pelvisY: 0.98 },
+	2.6
+);
+
+const talonsUnipodal: ClipSpec = {
+	slug: 'elevation-talons-unipodale',
+	duration: 4,
+	frame(p): FramePose {
+		// Montée 1 s, redescente lente (2 s).
+		const k = upHoldDown(p, 0.25, 0.1, 0.5);
+		return {
+			pelvis: [0.04, 0.95, 0],
+			bones: {
+				...HANDS_ON_CHAIR,
+				foot_l: [30 * k, 0, 0],
+				thigh_r: [-12, 0, 0],
+				calf_r: [70, 0, 0],
+				foot_r: [10, 0, 0]
+			}
+		};
+	},
+	ground: 'each',
+	anchors: ['ball_l'],
+	props: chairInFront
+};
+
+/** Excentrique du mollet sur une marche (genou tendu ou plié). */
+function eccentricCalf(slug: string, kneeBent: boolean): ClipSpec {
+	const reach = kneeBent ? 0.76 : 0.815;
+	return {
+		slug,
+		duration: 6,
+		frame(p): FramePose {
+			// Montée sur les deux pointes, pied droit levé, descente lente du talon gauche
+			// sous le niveau de la marche (≈ 3 s), pied droit reposé, retour au niveau.
+			const up = span(p, 0, 0.14);
+			const rightOff = p < 0.6 ? span(p, 0.14, 0.24) : 1 - span(p, 0.72, 0.82);
+			const lower = span(p, 0.24, 0.72);
+			const back = span(p, 0.82, 1);
+			const heelL = 28 * up - 43 * lower + 15 * back;
+			const heelR = p < 0.72 ? 28 * up : heelL;
+			const [ly, lz] = heelRaise(heelL);
+			const [ry, rz] = heelRaise(heelR);
+			const ankleL = ankle('l', lz, 0, STEP + ly);
+			const pelvis: V3 = [0.04 * rightOff, ankleL[1] + reach + 0.05, ankleL[2]];
+			const right: Bones = rightOff
+				? {
+						thigh_r: [-20 * rightOff, 0, 0],
+						calf_r: [70 * rightOff, 0, 0],
+						foot_r: [heelR + 10 * rightOff, 0, 0]
+					}
+				: {};
+			return {
+				pelvis,
+				bones: {
+					// Main droite sur la rampe (bras un peu écarté).
+					...ARMS_RELAXED,
+					upperarm_r: [-10, 0, -20],
+					...legTo('l', pelvis, ankleL, { foot: heelL }),
+					...legTo('r', pelvis, ankle('r', rz, 0, STEP + ry), { foot: heelR }),
+					...right
+				}
+			};
+		},
+		floor: () => STEP,
+		anchors: ['ball_l'],
+		props: (at) => [
+			// Bord de la marche sous l'avant des pieds, talons dans le vide.
+			{ kind: 'step', position: [0, 0, at('ball_l').z - 0.16], height: STEP }
+		]
+	};
+}
+
+const excentriqueTendu = eccentricCalf('excentrique-mollet-marche-genou-tendu', false);
+const excentriquePlie = eccentricCalf('excentrique-mollet-marche-genou-plie', true);
+
+const soleaireMur: ClipSpec = {
+	slug: 'etirement-soleaire-mur',
+	duration: 6,
+	frame(p): FramePose {
+		// Les deux genoux plient, talon arrière (gauche) au sol, tenue, remontée.
+		const k = upHoldDown(p, 0.25, 0.45, 0.25);
+		const pelvis: V3 = [0, 0.875 - 0.09 * k, 0.03 * k];
+		return {
+			body: pitched(BODY.standing, 6),
+			pelvis,
+			bones: {
+				upperarm_l: [-74, 0, 8],
+				upperarm_r: [-74, 0, -8],
+				lowerarm_l: [-30, 0, 0],
+				lowerarm_r: [-30, 0, 0],
+				hand_l: [-60, 0, 0],
+				hand_r: [-60, 0, 0],
+				...legTo('l', pelvis, ankle('l', -0.3), { pitch: 6 }),
+				...legTo('r', pelvis, ankle('r', 0.2), { pitch: 6 })
+			},
+			lock: HANDS_LOCK
+		};
+	},
+	props: wallAtHands
+};
+
+const fasciaPlantaire: ClipSpec = {
+	slug: 'etirement-fascia-plantaire-assis',
+	duration: 6,
+	frame(p): FramePose {
+		// Cheville gauche sur le genou droit ; la main tire les orteils vers le tibia.
+		const k = upHoldDown(p, 0.25, 0.45, 0.25);
+		return {
+			pelvis: SEATED_PELVIS,
+			bones: {
+				...SEATED,
+				thigh_l: limb(-130, 35, 60),
+				calf_l: [125, 0, 0],
+				foot_l: [-10 - 20 * k, 0, 0],
+				upperarm_l: [-45, 0, 10],
+				lowerarm_l: [-50, 0, 0],
+				upperarm_r: [-35, 0, 10],
+				lowerarm_r: [-70, 0, 0],
+				spine_01: [8, 0, 0]
+			}
+		};
+	},
+	props: chairUnderPelvis
+};
+
+// =============================================================================================
+
+export const LOWER_LIMB_CLIPS: readonly ClipSpec[] = [
+	extensionTerminale,
+	squatMur,
+	miniSquat,
+	squat,
+	fenteAvant,
+	fenteArriere,
+	monteeMarcheAvant,
+	monteeMarcheLaterale,
+	descenteMarche,
+	squatUnipodal,
+	extensionGenouElastique,
+	flexionGenouDebout,
+	flexionGenouVentre,
+	flexionGenouGlisse,
+	extensionPassive,
+	presseJambe,
+	pontIschioChaise,
+	ischioAssis,
+	ischioCoucheServiette,
+	quadricepsDebout,
+	clamCoquillage,
+	clamElastique,
+	pontUnipodal,
+	marcheLaterale,
+	abductionDebout,
+	abductionDeboutElastique,
+	extensionDebout,
+	extensionVentre,
+	souleveTerreUnipodal,
+	fenteLaterale,
+	adductionCote,
+	genouxHauts,
+	flechisseursGenouSol,
+	fessierFigure4,
+	papillon,
+	essuieGlace,
+	flexionDorsaleElastique,
+	flexionPlantaireElastique,
+	eversionElastique,
+	inversionElastique,
+	cerclesCheville,
+	genouAuMur,
+	unipodalYeuxFermes,
+	tandem,
+	marcheTalonPointe,
+	marcheTalons,
+	marchePointes,
+	talonsUnipodal,
+	excentriqueTendu,
+	excentriquePlie,
+	soleaireMur,
+	fasciaPlantaire
+];
