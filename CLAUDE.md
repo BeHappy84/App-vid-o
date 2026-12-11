@@ -74,9 +74,14 @@ PocketBase : toute règle d'accès passe par `requireAuth()` (migration initiale
 3D : moteur dans `web/src/lib/viewer/` (Three.js chargé à la demande), composant `Viewer3D.svelte`.
 Noms d'os = `viewer/skeleton.ts` (style « Game engine ») ; guide Blender : docs/PIPELINE_3D.md.
 Exercice d'un seul côté : animé à GAUCHE, miroir automatique si le kiné prescrit le côté droit.
-Clips de démo générés par le code : poses clés dans `viewer/exercise-clips.ts`, moteur (IK, sol,
-appuis fixes) `viewer/clip-builder.ts`, `npm run make:clips` → `assets-3d/exercices/`. Matériel =
-nœuds vides `prop_<type>` dans le .glb, dessinés par `viewer/props.ts`.
+Clips de démo générés par le code : 15 de base dans `viewer/exercise-clips.ts`, les autres par
+région dans `viewer/clips/` (poses et aides communes : `clips/common.ts` — `legTo` jambe par IK,
+`limb`, `thenAbout`, `walkPose`) ; moteur (IK, sol, appuis fixes, `floor` pour une marche,
+`free`) `viewer/clip-builder.ts`, `npm run make:clips` → `assets-3d/exercices/`. Matériel =
+nœuds vides `prop_<type>` dans le .glb (chaise, tapis, élastique, marche, haltère, bâton,
+table, mur), dessinés par `viewer/props.ts`. Piège : un membre « bloqué » (lock) ne doit pas
+avoir d'écart latéral (Z), l'IK ne travaille que dans le plan sagittal. Vignettes :
+`web/scripts/make-thumbnails.mjs` (lecteur réel, PocketBase + seed lancés).
 Contenu des exercices de démo : `scripts/exercise-library.js` (15 fiches animées) + `scripts/exercises/`
 (fiches par région, références vérifiées dans `refs.js`, cohérence testée par `web/src/lib/exercise-library.test.ts`) — **toute info clinique (muscles,
 dosage, consignes) doit citer une source vérifiable** (champ `sources`) ; `dosage_reference` est

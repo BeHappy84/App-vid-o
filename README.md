@@ -73,8 +73,9 @@ Les patients se connectent avec un **identifiant** (pas besoin d'e-mail) : `leo`
 
 Le seed ajoute aussi une bibliothèque de **156 exercices de démo sourcés** (statut « à valider » :
 muscles, repères de dosage de la littérature, références — contenu dans `scripts/exercise-library.js`
-et `scripts/exercises/`, une fiche par région). Les 15 premiers ont leur animation 3D et leur
-vignette (`assets-3d/exercices/`). Le seed crée aussi un programme actif par patient et
+et `scripts/exercises/`, une fiche par région). 148 ont leur animation 3D et leur vignette
+(`assets-3d/exercices/`) ; les 8 autres (exercices des doigts, marche en huit, se relever du
+sol) affichent « Animation à venir ». Le seed crée aussi un programme actif par patient et
 quelques séances passées. Rose a une douleur en hausse et Hugo ne fait plus ses séances
 depuis 9 jours : de quoi tester les alertes de la phase 5.
 

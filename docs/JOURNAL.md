@@ -748,3 +748,31 @@ Demande de Nathan : « bosse sur liste exercice au moins 150, avec explications 
     (« il y a 9 jours ») ne faisait que 8 jours révolus et un test des règles échouait selon
     l'heure. Heure plafonnée à l'heure courante.
 
+## 11/12/2026 — Animations 3D des nouvelles fiches (148 exercices animés sur 156)
+
+Demande de Nathan : « Tu peux déjà travailler les animations ».
+
+- **133 nouveaux clips** générés par le code, comme les 15 premiers (même mannequin, même
+  moteur) : membre inférieur 52, rachis et cou 30, épaule, coude et poignet 32, global 19.
+  Rangés par région dans `web/src/lib/viewer/clips/` ; les poses partagées sont dans
+  `clips/common.ts` (jambe placée par cinématique inverse `legTo`, marche sur place
+  `walkPose`, rotations de membre lisibles `limb` / `thenAbout`).
+- **Moteur** : hauteur du sol variable (`floor`, pour monter sur une marche), extrémité
+  bloquée dont l'orientation suit la pose (`free`, pied qui se pose sur la marche).
+- **Nouveaux accessoires** : marche (step), haltère tenu en main (barre en travers de la
+  paume), bâton tenu à deux mains, élastique en boucle entre deux os (chevilles), table (avant-
+  bras posé). Test : le matériel de chaque fiche (chaise, tapis, élastique, marche, poids) est
+  montré par son clip.
+- **Non animés (8)**, le lecteur affiche « Animation à venir » : les 6 exercices des doigts
+  (le mannequin n'a pas de doigts articulés), la marche en huit (trajet dans la pièce) et se
+  relever du sol (enchaînement de positions, à montrer par le kiné).
+- **Compromis assumés** (illustration, pas mesure) : les exercices « sur le ventre au bord
+  d'un lit, bras pendant » (épaule) sont montrés au sol avec une amplitude réduite ; dans le
+  sphinx, les coudes glissent un peu ; les respirations ne montrent que la position et un
+  léger mouvement du buste et des mains (le mannequin ne gonfle pas le ventre).
+- **Vignettes** des 133 clips prises dans le vrai lecteur 3D (`make-thumbnails.mjs` : seulement
+  les fiches animées, instant le plus parlant calculé depuis le clip).
+- Vérifié : chaque clip touche le sol sans le traverser (± 2,5 cm), appuis bloqués tenus à
+  1,5 cm, boucle sans saut ; contrôle visuel de chaque clip (figurines face/profil puis
+  vignettes du lecteur réel). Tous les clips sont à relire par Nathan dans l'app.
+

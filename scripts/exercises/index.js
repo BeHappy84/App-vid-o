@@ -1,7 +1,7 @@
 // @ts-check
 /**
- * Fiches d'exercices par région, ajoutées le 11/12/2026 (140 fiches, sans animation 3D pour
- * l'instant). L'ordre des régions puis des fiches fixe les identifiants du seed : ajouter
+ * Fiches d'exercices par région, ajoutées le 11/12/2026 (141 fiches ; animations 3D dans
+ * web/src/lib/viewer/clips/, sauf exercices des doigts, marche en huit et se relever du sol). L'ordre des régions puis des fiches fixe les identifiants du seed : ajouter
  * toujours à la FIN (nouveau fichier en dernier, ou fin du tableau de la dernière région).
  */
 import { CHEVILLE } from './cheville.js';
