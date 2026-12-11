@@ -328,7 +328,19 @@ interface GltfJson {
  * Three.js a besoin d'un navigateur pour encoder les images : on l'ajoute donc après coup.)
  */
 export function addNormalTexture(glb: ArrayBuffer, png: Buffer, scale: number): Buffer {
-	const buf = Buffer.from(glb);
+	return addTexture(glb, png, { material: 0, slot: 'normal', scale });
+}
+
+/**
+ * Ajoute une image PNG à un .glb et la branche sur un matériau : couleur de base
+ * (`baseColor`) ou carte de normales (`normal`, avec son intensité `scale`).
+ */
+export function addTexture(
+	glb: ArrayBuffer | Buffer,
+	png: Buffer,
+	target: { material: number; slot: 'baseColor' | 'normal'; scale?: number }
+): Buffer {
+	const buf = Buffer.isBuffer(glb) ? Buffer.from(glb) : Buffer.from(new Uint8Array(glb));
 	const jsonLength = buf.readUInt32LE(12);
 	const json = JSON.parse(buf.subarray(20, 20 + jsonLength).toString('utf8')) as GltfJson;
 	const binHeader = 20 + jsonLength;
@@ -356,7 +368,15 @@ export function addNormalTexture(glb: ArrayBuffer, png: Buffer, scale: number): 
 		...(json.textures ?? []),
 		{ source: json.images.length - 1, sampler: json.samplers.length - 1 }
 	];
-	json.materials[0].normalTexture = { index: json.textures.length - 1, scale };
+	const texture = json.textures.length - 1;
+	const material = json.materials[target.material];
+	if (target.slot === 'normal')
+		material.normalTexture = { index: texture, scale: target.scale ?? 1 };
+	else
+		material.pbrMetallicRoughness = {
+			...(material.pbrMetallicRoughness as object | undefined),
+			baseColorTexture: { index: texture }
+		};
 	let text = Buffer.from(JSON.stringify(json), 'utf8');
 	text = Buffer.concat([text, Buffer.alloc(pad(text.length), 0x20)]);
 	const header = Buffer.alloc(12);
