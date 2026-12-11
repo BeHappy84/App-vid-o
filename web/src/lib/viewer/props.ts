@@ -1,0 +1,168 @@
+/**
+ * Accessoires des clips (chaise, tapis, serviette roulée, élastique, mur).
+ *
+ * Dans le fichier .glb d'un clip, un accessoire est un simple nœud vide nommé `prop_<type>`,
+ * avec ses réglages dans `extras` (userData) : position et orientation viennent du nœud.
+ * Le lecteur le remplace par une forme simple, dans la couleur d'accent de la charte
+ * (section 9 : « couleur d'accent unique pour le matériel »). Ainsi un clip fait dans Blender
+ * peut aussi poser ses accessoires : il suffit d'un « Empty » bien nommé.
+ */
+import * as THREE from 'three';
+import type { PropKind, PropSpec } from './clip-builder.ts';
+
+export const PROP_KINDS: readonly PropKind[] = ['chair', 'mat', 'towel', 'band', 'wall'];
+
+export interface PropData {
+	kind: PropKind;
+	height?: number;
+	attach?: string;
+}
+
+/** Nœud à exporter dans le .glb d'un clip. */
+export function propNode(spec: PropSpec): THREE.Object3D {
+	const node = new THREE.Object3D();
+	node.name = `prop_${spec.kind}`;
+	node.position.set(...spec.position);
+	node.rotation.y = THREE.MathUtils.degToRad(spec.yaw ?? 0);
+	const data: PropData = { kind: spec.kind };
+	if (spec.height !== undefined) data.height = spec.height;
+	if (spec.attach) data.attach = spec.attach;
+	node.userData = { kinesuivi_prop: data };
+	return node;
+}
+
+/**
+ * Lit les réglages d'un nœud chargé (null si ce n'est pas un accessoire connu).
+ * Un simple « Empty » Blender nommé `prop_chair` (ou `prop_chair.001`) suffit : sans réglages,
+ * les valeurs par défaut s'appliquent (chaise de 45 cm…).
+ */
+export function readPropData(node: THREE.Object3D): PropData | null {
+	const raw = (node.userData as { kinesuivi_prop?: unknown }).kinesuivi_prop;
+	if (!raw || typeof raw !== 'object') {
+		const fromName = /^prop_([a-z]+)(?:[._]\d+)?$/.exec(node.name)?.[1];
+		return PROP_KINDS.includes(fromName as PropKind) ? { kind: fromName as PropKind } : null;
+	}
+	const data = raw as Record<string, unknown>;
+	if (!PROP_KINDS.includes(data.kind as PropKind)) return null;
+	const height =
+		typeof data.height === 'number' && Number.isFinite(data.height) ? data.height : undefined;
+	const attach = typeof data.attach === 'string' ? data.attach : undefined;
+	return { kind: data.kind as PropKind, height, attach };
+}
+
+export interface PropMaterials {
+	/** Matériel : couleur d'accent. */
+	accent: THREE.Material;
+	/** Tapis : accent adouci (une grande surface orange écraserait l'image). */
+	soft: THREE.Material;
+	/** Mur : translucide, pour ne pas cacher le patient vu de face. */
+	glass: THREE.Material;
+}
+
+function box(w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material) {
+	const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+	mesh.position.set(x, y, z);
+	return mesh;
+}
+
+function post(height: number, x: number, z: number, radius: number, m: THREE.Material) {
+	const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, 10), m);
+	mesh.position.set(x, height / 2, z);
+	return mesh;
+}
+
+/** Chaise simple : assise à `seat` m, dossier du côté −Z (derrière la personne assise). */
+function chair(seat: number, m: THREE.Material): THREE.Group {
+	const g = new THREE.Group();
+	const half = 0.2;
+	g.add(box(0.44, 0.035, 0.42, 0, seat - 0.0175, 0, m));
+	for (const x of [-half, half]) {
+		for (const z of [-half + 0.01, half - 0.01]) g.add(post(seat - 0.035, x, z, 0.014, m));
+		g.add(post(seat + 0.42, x, -half + 0.01, 0.014, m)); // montants du dossier
+	}
+	g.add(box(0.44, 0.07, 0.025, 0, seat + 0.37, -half + 0.01, m));
+	return g;
+}
+
+/**
+ * Forme d'un accessoire (repère du nœud). L'élastique est un cas à part : seule son
+ * attache fixe est créée ici, le brin est recalculé à chaque image (voir `BandUpdater`).
+ */
+export function createPropMesh(data: PropData, mats: PropMaterials): THREE.Object3D {
+	let object: THREE.Object3D;
+	switch (data.kind) {
+		case 'chair':
+			object = chair(THREE.MathUtils.clamp(data.height ?? 0.45, 0.3, 0.7), mats.accent);
+			break;
+		case 'mat':
+			object = box(1.9, 0.012, 0.62, 0, 0.006, 0, mats.soft);
+			break;
+		case 'towel': {
+			const d = THREE.MathUtils.clamp(data.height ?? 0.09, 0.03, 0.2);
+			const mesh = new THREE.Mesh(new THREE.CylinderGeometry(d / 2, d / 2, 0.36, 16), mats.accent);
+			mesh.rotation.x = Math.PI / 2; // axe horizontal, en travers de la jambe
+			mesh.position.y = d / 2;
+			object = mesh;
+			break;
+		}
+		case 'wall':
+			object = box(0.9, 1.8, 0.04, 0, 0.9, 0.02, mats.glass);
+			object.userData.noFraming = true;
+			break;
+		case 'band': {
+			const hook = new THREE.Mesh(new THREE.SphereGeometry(0.025, 12, 8), mats.accent);
+			object = hook;
+			break;
+		}
+	}
+	object.traverse((o) => {
+		if (o instanceof THREE.Mesh) {
+			o.castShadow = data.kind !== 'wall' && data.kind !== 'mat';
+			o.receiveShadow = true;
+		}
+	});
+	return object;
+}
+
+/** Brin d'élastique entre une attache fixe et un os (la main), mis à jour à chaque image. */
+export class BandUpdater {
+	readonly mesh: THREE.Mesh;
+	private readonly from = new THREE.Vector3();
+	private readonly to = new THREE.Vector3();
+	private readonly up = new THREE.Vector3(0, 1, 0);
+
+	private readonly anchor: THREE.Object3D;
+	private readonly hand: THREE.Object3D;
+	private readonly space: THREE.Object3D;
+
+	/**
+	 * @param anchor attache fixe ; @param hand os qui tire ; @param space repère du brin
+	 */
+	constructor(
+		anchor: THREE.Object3D,
+		hand: THREE.Object3D,
+		space: THREE.Object3D,
+		material: THREE.Material
+	) {
+		this.anchor = anchor;
+		this.hand = hand;
+		this.space = space;
+		// Cylindre de hauteur 1, étiré à la bonne longueur à chaque mise à jour.
+		const geometry = new THREE.CylinderGeometry(0.009, 0.009, 1, 8);
+		geometry.translate(0, 0.5, 0);
+		this.mesh = new THREE.Mesh(geometry, material);
+		this.mesh.castShadow = true;
+	}
+
+	update(): void {
+		this.anchor.getWorldPosition(this.from);
+		this.hand.getWorldPosition(this.to);
+		this.space.worldToLocal(this.from);
+		this.space.worldToLocal(this.to);
+		const dir = this.to.clone().sub(this.from);
+		const length = dir.length();
+		this.mesh.position.copy(this.from);
+		this.mesh.quaternion.setFromUnitVectors(this.up, dir.normalize());
+		this.mesh.scale.set(1, Math.max(length, 0.001), 1);
+	}
+}

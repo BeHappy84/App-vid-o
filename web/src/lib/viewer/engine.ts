@@ -14,12 +14,14 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { clone as cloneWithSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { platform } from '../platform.ts';
 import { createCachedFetch } from './file-cache.ts';
 import { fetchGlb, GlbLoadError, type GlbErrorCode } from './glb.ts';
 import { createRigidMannequin } from './mannequin.ts';
 import { ClipBonesError, prepareClip } from './clip.ts';
+import { BandUpdater, createPropMesh, readPropData, type PropMaterials } from './props.ts';
 import { BONE_NAMES } from './skeleton.ts';
 import { CAMERA_FOV, cameraPosition, easeInOut, fitDistance, type ViewName } from './views.ts';
 import { VIEWER_COLORS, VIEWER_LIGHTS } from './style.ts';
@@ -108,13 +110,20 @@ export class ViewerEngine {
 	/** Groupe retourné (échelle X = -1) pour le miroir gauche/droite. */
 	private readonly pivot = new THREE.Group();
 	private readonly ownedMaterials: THREE.Material[] = [];
+	private environment: THREE.Texture | null = null;
 
 	private mixer: THREE.AnimationMixer | null = null;
+	/** Accessoires du clip (chaise, tapis…) et brins d'élastique à suivre. */
+	private readonly props = new THREE.Group();
+	private bands: BandUpdater[] = [];
+	private propMaterials: PropMaterials | null = null;
 	private action: THREE.AnimationAction | null = null;
 	private playing = false;
 	private view: CameraView = 'three_quarter';
 	private target = new THREE.Vector3(0, 0.9, 0);
 	private bodySize = { height: 1.75, width: 0.8 };
+	/** Exercice près du sol : vue un peu plus plongeante pour bien voir le corps. */
+	private lowPose = false;
 	private tween: { from: THREE.Vector3; to: THREE.Vector3; start: number } | null = null;
 	private dirty = true;
 	private visible = true;
@@ -134,6 +143,9 @@ export class ViewerEngine {
 		});
 		// Section 8 : résolution limitée pour tenir 30 images/s sur un téléphone d'entrée de gamme.
 		this.renderer.setPixelRatio(Math.min(dpr, 2));
+		// Rendu « studio » : mappage de tons neutre (couleurs de la charte respectées).
+		this.renderer.toneMapping = THREE.NeutralToneMapping;
+		this.renderer.toneMappingExposure = VIEWER_LIGHTS.exposure;
 		this.renderer.shadowMap.enabled = true;
 		this.renderer.shadowMap.type = THREE.PCFShadowMap; // ombre douce via `shadow.radius`
 		this.canvas = this.renderer.domElement;
@@ -145,6 +157,7 @@ export class ViewerEngine {
 
 		this.buildStage();
 		this.scene.add(this.pivot);
+		this.pivot.add(this.props);
 
 		this.controls = new OrbitControls(this.camera, this.canvas);
 		this.controls.enablePan = false;
@@ -173,16 +186,29 @@ export class ViewerEngine {
 		this.updateLoop();
 	}
 
-	/** Décor commun (charte) : fond uni, sol simple, une lumière principale + ambiance. */
+	/**
+	 * Décor commun (charte) : fond uni, sol simple qui se fond dans le fond (brouillard),
+	 * éclairage de studio : ambiance d'une pièce (reflets doux, sans fichier à télécharger),
+	 * une lumière principale avec ombre douce et un contre-jour qui détache la silhouette.
+	 */
 	private buildStage(): void {
 		this.scene.background = new THREE.Color(VIEWER_COLORS.background);
+		this.scene.fog = new THREE.Fog(VIEWER_COLORS.background, 4, 9);
+
+		const pmrem = new THREE.PMREMGenerator(this.renderer);
+		const room = new RoomEnvironment();
+		this.environment = pmrem.fromScene(room, 0.04).texture;
+		room.dispose();
+		pmrem.dispose();
+		this.scene.environment = this.environment;
+		this.scene.environmentIntensity = VIEWER_LIGHTS.environmentIntensity;
 
 		const floorMaterial = new THREE.MeshStandardMaterial({
 			color: VIEWER_COLORS.floor,
 			roughness: 1
 		});
 		this.ownedMaterials.push(floorMaterial);
-		const floor = new THREE.Mesh(new THREE.CircleGeometry(1.6, 48), floorMaterial);
+		const floor = new THREE.Mesh(new THREE.CircleGeometry(8, 64), floorMaterial);
 		floor.rotation.x = -Math.PI / 2;
 		floor.receiveShadow = true;
 		this.scene.add(floor);
@@ -195,14 +221,18 @@ export class ViewerEngine {
 		key.castShadow = true;
 		key.shadow.mapSize.set(1024, 1024);
 		const s = key.shadow.camera;
-		s.left = s.bottom = -1.4;
-		s.right = s.top = 1.4;
+		s.left = s.bottom = -1.6;
+		s.right = s.top = 1.6;
 		s.near = 0.5;
-		s.far = 9;
-		key.shadow.radius = 4;
+		s.far = 10;
+		key.shadow.radius = 5;
 		key.shadow.bias = -0.0005;
 		key.shadow.normalBias = 0.02;
 		this.scene.add(key);
+
+		const rim = new THREE.DirectionalLight(0xffffff, VIEWER_LIGHTS.rimIntensity);
+		rim.position.set(...VIEWER_LIGHTS.rimPosition);
+		this.scene.add(rim);
 	}
 
 	/**
@@ -228,7 +258,7 @@ export class ViewerEngine {
 		} else {
 			const material = new THREE.MeshStandardMaterial({
 				color: VIEWER_COLORS.body,
-				roughness: 0.85,
+				roughness: 0.62,
 				side: THREE.DoubleSide
 			});
 			this.ownedMaterials.push(material);
@@ -241,7 +271,8 @@ export class ViewerEngine {
 		const restPose = new Map(
 			[...bones].map(([name, o]) => [name, { position: o.position.clone() }])
 		);
-		const clip = await this.loadClip(clipUrl, model, restPose);
+		const clip = await this.loadClip(clipUrl, model, restPose, bones);
+		if (clip.kind === 'ready') this.frameContent(model, clip.duration);
 		if (clip.kind === 'ready' && autoplay) this.play();
 		this.dirty = true;
 		return { avatar: avatarGltf ? 'file' : 'mannequin', clip };
@@ -250,7 +281,8 @@ export class ViewerEngine {
 	private async loadClip(
 		url: string | null,
 		model: THREE.Object3D,
-		restPose: Map<string, { position: THREE.Vector3 }>
+		restPose: Map<string, { position: THREE.Vector3 }>,
+		bones: Map<string, THREE.Object3D>
 	): Promise<ClipState> {
 		if (!url) return { kind: 'none' };
 		try {
@@ -263,6 +295,7 @@ export class ViewerEngine {
 			this.action.setLoop(THREE.LoopRepeat, Infinity);
 			this.action.play();
 			this.mixer.update(0); // première pose du clip, même en pause
+			this.addProps(gltf.scene, bones);
 			return { kind: 'ready', duration: clip.duration, unknownBones: report.unknown };
 		} catch (err) {
 			if (err instanceof ClipBonesError) return { kind: 'error', code: 'bones' };
@@ -270,6 +303,95 @@ export class ViewerEngine {
 			console.error(err);
 			return { kind: 'error', code: 'invalid' };
 		}
+	}
+
+	private materials(): PropMaterials {
+		if (!this.propMaterials) {
+			const accent = new THREE.MeshStandardMaterial({
+				color: VIEWER_COLORS.accent,
+				roughness: 0.6
+			});
+			const soft = new THREE.MeshStandardMaterial({
+				color: VIEWER_COLORS.accentSoft,
+				roughness: 1
+			});
+			const glass = new THREE.MeshStandardMaterial({
+				color: VIEWER_COLORS.wall,
+				roughness: 1,
+				transparent: true,
+				opacity: 0.22,
+				depthWrite: false
+			});
+			this.ownedMaterials.push(accent, soft, glass);
+			this.propMaterials = { accent, soft, glass };
+		}
+		return this.propMaterials;
+	}
+
+	/** Remplace les nœuds `prop_*` du clip par des formes simples (voir props.ts). */
+	private addProps(clipScene: THREE.Object3D, bones: Map<string, THREE.Object3D>): void {
+		clipScene.updateMatrixWorld(true);
+		clipScene.traverse((node) => {
+			const data = readPropData(node);
+			if (!data) return;
+			const mats = this.materials();
+			const mesh = createPropMesh(data, mats);
+			node.matrixWorld.decompose(mesh.position, mesh.quaternion, new THREE.Vector3());
+			// Les formes posées par createPropMesh gardent leur propre décalage local.
+			const holder = new THREE.Group();
+			holder.position.copy(mesh.position);
+			holder.quaternion.copy(mesh.quaternion);
+			mesh.position.set(0, 0, 0);
+			mesh.quaternion.identity();
+			holder.add(mesh);
+			this.props.add(holder);
+			const hand = data.attach ? bones.get(data.attach) : undefined;
+			if (data.kind === 'band' && hand) {
+				const band = new BandUpdater(holder, hand, this.pivot, mats.accent);
+				this.props.add(band.mesh);
+				this.bands.push(band);
+			}
+		});
+		this.updateBands();
+	}
+
+	private updateBands(): void {
+		if (this.bands.length === 0) return;
+		this.pivot.updateMatrixWorld(true);
+		for (const band of this.bands) band.update();
+	}
+
+	/**
+	 * Recadre la caméra sur tout ce que montre le clip (corps en mouvement + accessoires) :
+	 * un exercice allongé ou à quatre pattes n'a pas la taille d'un corps debout.
+	 */
+	private frameContent(model: THREE.Object3D, duration: number): void {
+		if (!this.mixer || !this.action) return;
+		const box = new THREE.Box3();
+		const steps = 8;
+		for (let i = 0; i < steps; i++) {
+			this.action.time = (duration * i) / steps;
+			this.mixer.update(0);
+			model.updateMatrixWorld(true);
+			box.expandByObject(model);
+		}
+		this.action.time = 0;
+		this.mixer.update(0);
+		this.props.updateMatrixWorld(true);
+		for (const child of this.props.children) {
+			// Le mur est immense et translucide : il ne compte pas pour le cadrage.
+			if (child.children[0]?.userData.noFraming) continue;
+			box.expandByObject(child);
+		}
+		this.updateBands();
+		if (box.isEmpty()) return;
+		const size = box.getSize(new THREE.Vector3());
+		const center = box.getCenter(new THREE.Vector3());
+		this.bodySize = { height: Math.max(size.y, 0.5), width: Math.max(size.x, size.z, 0.4) };
+		this.lowPose = size.y < 1.05; // allongé, à quatre pattes…
+		this.target.set(center.x, center.y, center.z);
+		this.controls.target.copy(this.target);
+		this.setView(this.view === 'free' ? 'three_quarter' : this.view, false);
 	}
 
 	private setModel(model: THREE.Object3D): void {
@@ -315,7 +437,15 @@ export class ViewerEngine {
 	}
 
 	setView(view: ViewName, animate = true): void {
-		const to = new THREE.Vector3(...cameraPosition(view, this.target.toArray(), this.distance()));
+		// Le sol se fond dans le fond au-delà du personnage, quelle que soit la distance.
+		if (this.scene.fog instanceof THREE.Fog) {
+			const d = this.distance();
+			this.scene.fog.near = d + 1.2;
+			this.scene.fog.far = d + 5;
+		}
+		const to = new THREE.Vector3(
+			...cameraPosition(view, this.target.toArray(), this.distance(), this.lowPose ? 18 : 0)
+		);
 		this.view = view;
 		this.controls.target.copy(this.target);
 		if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -359,6 +489,7 @@ export class ViewerEngine {
 		const dt = Math.min(this.timer.getDelta(), 0.1); // pas de saut après une pause du navigateur
 		if (this.playing && this.mixer) {
 			this.mixer.update(dt);
+			this.updateBands();
 			this.dirty = true;
 		}
 		if (this.tween) {
@@ -401,6 +532,7 @@ export class ViewerEngine {
 			}
 		});
 		this.ownedMaterials.forEach((m) => m.dispose());
+		this.environment?.dispose();
 		this.renderer.dispose();
 		// Les navigateurs limitent le nombre de contextes WebGL : on rend celui-ci tout de suite.
 		this.renderer.forceContextLoss();

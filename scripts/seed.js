@@ -19,7 +19,9 @@
  * en tant que superuser, ce qui contourne les règles d'accès (normal pour un seed).
  */
 
+import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { EXERCISE_LIBRARY, EXERCISE_LINKS } from './exercise-library.js';
 
 // ---------------------------------------------------------------------------
 // Petit client REST
@@ -39,16 +41,30 @@ function createClient(baseUrl) {
 	const base = baseUrl.replace(/\/+$/, '');
 	let token = '';
 
+	/**
+	 * fetch avec nouvelle tentative si le serveur limite le débit (429) : en production
+	 * (`production.pb.js`), les limites de PocketBase sont actives et le seed enchaîne
+	 * beaucoup de requêtes (fiches, animations, vignettes).
+	 * @param {string} url @param {() => RequestInit} init
+	 */
+	async function fetchWithRetry(url, init) {
+		for (let attempt = 0; ; attempt++) {
+			const res = await fetch(url, init());
+			if (res.status !== 429 || attempt >= 5) return res;
+			await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** attempt));
+		}
+	}
+
 	/** @param {string} method @param {string} path @param {unknown} [body] */
 	async function request(method, path, body) {
-		const res = await fetch(base + path, {
+		const res = await fetchWithRetry(base + path, () => ({
 			method,
 			headers: {
 				'content-type': 'application/json',
 				...(token ? { authorization: token } : {})
 			},
 			body: body === undefined ? undefined : JSON.stringify(body)
-		});
+		}));
 		const data = await res.json().catch(() => null);
 		if (!res.ok) {
 			throw new PbError(
@@ -61,6 +77,33 @@ function createClient(baseUrl) {
 	}
 
 	return {
+		/**
+		 * Envoie (ou remplace) le fichier d'un champ « file » en multipart.
+		 * @param {string} collection @param {string} id @param {string} field
+		 * @param {string} filename @param {Uint8Array<ArrayBuffer>} bytes @param {string} type
+		 */
+		async uploadFile(collection, id, field, filename, bytes, type) {
+			const res = await fetchWithRetry(
+				`${base}/api/collections/${collection}/records/${id}`,
+				() => {
+					// Corps reconstruit à chaque tentative (un FormData déjà envoyé n'est pas réutilisé).
+					const form = new FormData();
+					form.append(field, new Blob([bytes], { type }), filename);
+					/** @type {Record<string, string>} */
+					const headers = token ? { authorization: token } : {};
+					return { method: 'PATCH', headers, body: form };
+				}
+			);
+			if (!res.ok) {
+				const data = await res.json().catch(() => null);
+				throw new PbError(
+					`upload ${filename} → ${res.status} ${JSON.stringify(data)}`,
+					res.status,
+					data
+				);
+			}
+		},
+
 		/** Appel d'une route serveur (ex. contrôle d'inactivité). @param {string} path */
 		post(path) {
 			return request('POST', path, {});
@@ -117,91 +160,13 @@ const sid = (/** @type {string} */ prefix, /** @type {number} */ n) =>
 const REVIEW_NOTE =
 	'⚠️ Texte de démonstration rédigé automatiquement : à relire et valider par un kiné diplômé.';
 
-/** Les 5 exercices de la section 16, statut « a_valider ». */
-const EXERCISES = [
-	{
-		slug: 'pont-fessier',
-		title: 'Pont fessier',
-		body_areas: ['hanche', 'rachis_lombaire'],
-		type: 'renforcement',
-		level: 1,
-		equipment: ['tapis'],
-		start_position:
-			'Allongé sur le dos sur un tapis, genoux fléchis, pieds à plat écartés de la largeur du bassin, bras le long du corps.',
-		instructions:
-			'<p>Serre les fessiers puis décolle doucement le bassin du sol jusqu’à former une ligne droite épaules–hanches–genoux.</p><p>Tiens la position 2 secondes, puis redescends lentement, vertèbre par vertèbre.</p>',
-		breathing: 'Souffle en montant, inspire en redescendant.',
-		common_errors:
-			'Cambrer le bas du dos en haut du mouvement ; écarter les genoux ; pousser avec la nuque.',
-		precautions:
-			'Ne pas forcer en cas de douleur lombaire vive. Arrêter si une douleur apparaît et en parler à ton kiné.'
-	},
-	{
-		slug: 'assis-debout-chaise',
-		title: 'Assis-debout depuis une chaise',
-		body_areas: ['genou', 'hanche'],
-		type: 'renforcement',
-		level: 1,
-		equipment: ['chaise'],
-		start_position:
-			'Assis au bord d’une chaise stable (dossier contre un mur), pieds à plat légèrement en arrière des genoux.',
-		instructions:
-			'<p>Penche légèrement le buste en avant puis lève-toi en poussant dans les talons, sans t’aider des mains si possible.</p><p>Rassieds-toi lentement, en contrôlant la descente.</p>',
-		breathing: 'Souffle en te levant, inspire en te rasseyant.',
-		common_errors:
-			'Genoux qui rentrent vers l’intérieur ; se laisser tomber sur la chaise ; prendre un élan avec les bras.',
-		precautions:
-			'Utilise une chaise qui ne glisse pas. En cas de vertige ou de déséquilibre, garde une main sur un appui stable.'
-	},
-	{
-		slug: 'elevation-jambe-tendue',
-		title: 'Élévation jambe tendue allongé',
-		body_areas: ['genou'],
-		type: 'renforcement',
-		level: 1,
-		equipment: ['tapis'],
-		start_position:
-			'Allongé sur le dos, la jambe à travailler tendue, l’autre genou plié pied à plat.',
-		instructions:
-			'<p>Contracte la cuisse de la jambe tendue (genou bien verrouillé), pointe du pied vers toi.</p><p>Lève la jambe jusqu’à la hauteur du genou opposé, tiens 2 secondes, puis redescends lentement.</p>',
-		breathing: 'Souffle en levant la jambe, inspire en la reposant.',
-		common_errors: 'Plier le genou pendant la montée ; monter trop vite ; creuser le dos.',
-		precautions:
-			'Après une chirurgie du genou, respecte les consignes de ton kiné sur l’amplitude. Arrête en cas de douleur.'
-	},
-	{
-		slug: 'flexion-extension-genou-assis',
-		title: 'Flexion-extension de genou assis',
-		body_areas: ['genou'],
-		type: 'mobilite',
-		level: 1,
-		equipment: ['chaise'],
-		start_position: 'Assis sur une chaise, dos droit, pieds à plat au sol.',
-		instructions:
-			'<p>Tends lentement une jambe devant toi jusqu’à ce que le genou soit droit, tiens 2 secondes.</p><p>Replie ensuite le genou le plus loin possible sous la chaise, sans douleur, puis reviens.</p>',
-		breathing: 'Respire calmement, sans bloquer ta respiration.',
-		common_errors: 'Mouvement trop rapide ; se pencher en arrière pour tendre la jambe.',
-		precautions:
-			'Reste dans une amplitude confortable. Une légère tension est normale, une douleur vive ne l’est pas.'
-	},
-	{
-		slug: 'rotation-externe-epaule-elastique',
-		title: 'Rotation externe d’épaule à l’élastique',
-		body_areas: ['epaule'],
-		type: 'renforcement',
-		level: 2,
-		equipment: ['elastique'],
-		start_position:
-			'Debout, coude plié à 90° collé contre le corps (une petite serviette roulée sous le bras peut aider), l’élastique tenu dans la main.',
-		instructions:
-			'<p>Garde le coude collé au corps et fais pivoter l’avant-bras vers l’extérieur en étirant l’élastique.</p><p>Reviens lentement en contrôlant le retour de l’élastique.</p>',
-		breathing: 'Souffle en tirant sur l’élastique, inspire au retour.',
-		common_errors: 'Décoller le coude du corps ; hausser l’épaule ; lâcher l’élastique au retour.',
-		precautions:
-			'Vérifie que l’élastique est bien fixé et en bon état. Arrête en cas de douleur dans l’épaule.'
-	}
-].map((e) => ({
+/**
+ * Exercices sourcés (scripts/exercise-library.js), tous au statut « a_valider » : le kiné
+ * diplômé relit, corrige et valide. Les 5 premiers sont ceux de la section 16.
+ */
+const EXERCISES = EXERCISE_LIBRARY.map((e) => ({
 	...e,
+	sources: e.sources.join('\n'),
 	status: 'a_valider',
 	validated_by: '',
 	precautions: `${e.precautions}\n\n${REVIEW_NOTE}`
@@ -322,7 +287,8 @@ const PROGRAMS = [
 					side: 'gauche',
 					load: 'élastique jaune'
 				}
-			]
+			],
+			[12, { sets: 2, hold_seconds: 60, rest_seconds: 30, side: 'gauche' }]
 		],
 		// Plus de séance depuis 9 jours : utile pour tester l'alerte d'inactivité.
 		sessions: [
@@ -335,9 +301,11 @@ const PROGRAMS = [
 		title: 'Cheville — proprioception',
 		goal: 'Reprendre la course à pied (démo).',
 		sessions_per_week: 5,
+		// Index (base 0) dans EXERCISES : 7 montée sur pointe, 8 équilibre, 14 étirement mollet.
 		items: [
-			[1, { sets: 2, reps: 10, rest_seconds: 45, side: 'les_deux' }],
-			[3, { sets: 2, reps: 12, rest_seconds: 30, side: 'les_deux' }]
+			[7, { sets: 3, reps: 12, rest_seconds: 45, side: 'sans_objet' }],
+			[8, { sets: 3, hold_seconds: 30, rest_seconds: 30, side: 'droite' }],
+			[14, { sets: 3, hold_seconds: 30, rest_seconds: 15, side: 'droite' }]
 		],
 		sessions: []
 	}
@@ -379,6 +347,8 @@ export async function seed({
 		users: 0,
 		patients: 0,
 		exercises: 0,
+		animations: 0,
+		thumbnails: 0,
 		programs: 0,
 		items: 0,
 		sessions: 0
@@ -450,8 +420,40 @@ export async function seed({
 		counts.exercises++;
 	}
 	// Variantes plus facile / plus difficile (choisies par le kiné, ici pour la démo)
-	await pb.upsert('exercises', ids.exercise(4), { harder: ids.exercise(3) });
-	await pb.upsert('exercises', ids.exercise(3), { easier: ids.exercise(4) });
+	const exerciseIdBySlug = (/** @type {string} */ slug) => {
+		const i = EXERCISES.findIndex((e) => e.slug === slug);
+		if (i < 0) throw new Error(`Exercice ${slug} introuvable`);
+		return ids.exercise(i + 1);
+	};
+	for (const link of EXERCISE_LINKS) {
+		await pb.upsert('exercises', exerciseIdBySlug(link.slug), {
+			easier: link.easier ? exerciseIdBySlug(link.easier) : '',
+			harder: link.harder ? exerciseIdBySlug(link.harder) : ''
+		});
+	}
+
+	// Animations 3D générées et leurs vignettes (assets-3d/exercices/<slug>.glb et .jpg, voir
+	// web/scripts/make-exercise-clips.ts et make-thumbnails.mjs)
+	const assets = [
+		{ field: 'animation', ext: 'glb', type: 'model/gltf-binary' },
+		{ field: 'thumbnail', ext: 'jpg', type: 'image/jpeg' }
+	];
+	for (const [i, ex] of EXERCISES.entries()) {
+		for (const asset of assets) {
+			const file = new URL(`../assets-3d/exercices/${ex.slug}.${asset.ext}`, import.meta.url);
+			if (!existsSync(file)) continue;
+			await pb.uploadFile(
+				'exercises',
+				ids.exercise(i + 1),
+				asset.field,
+				`${ex.slug}.${asset.ext}`,
+				new Uint8Array(readFileSync(file)),
+				asset.type
+			);
+			if (asset.field === 'animation') counts.animations++;
+			else counts.thumbnails++;
+		}
+	}
 
 	// Programmes, exercices du programme, séances passées
 	let itemN = 0;

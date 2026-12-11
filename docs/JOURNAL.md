@@ -612,3 +612,97 @@ Format : date — décision — raison.
   les critères sont remplis : l'app Android tourne sur son téléphone, connectée au VPS, avec une
   3D fluide et un rappel de séance qui s'affiche. iOS n'est pas testé, faute de Mac. **Toutes les
   phases du cahier des charges (0 à 7) sont terminées.**
+
+## Nuit autonome du 10 au 11/12/2026 (à évaluer par Nathan)
+
+Demande de Nathan : avancer seul pendant la nuit, dans cet ordre : exercices sourcés, vraies
+animations 3D, rendu 3D amélioré, finitions. Dépendances libres (licence ouverte) autorisées,
+« à valider demain ». Tout est sur la branche `claude/nice-hamilton-ep2o49`, avec une PR vers
+`main` : rien n'arrive sur `main` sans Nathan.
+
+### Exercices sourcés
+
+- **Nouveaux champs d'exercice** (migration `1796950000_exercise_sources.js`) :
+  - `muscles` : affiché au kiné et au patient (« Muscles travaillés ») ;
+  - `dosage_reference` : repères de dosage de la littérature, affichés **au kiné seulement**,
+    avec un avertissement. Ils ne sont **jamais** pré-remplis ni appliqués au programme : le kiné
+    décide (règle 3) ;
+  - `sources` : une référence par ligne, le lien s'ouvre hors de l'app.
+  Les règles d'accès ne changent pas ; tests ajoutés (un kiné modifie ces champs, un patient
+  non). Limite connue : un patient qui lit un exercice de son programme reçoit aussi
+  `dosage_reference` par l'API (PocketBase ne masque pas un champ selon le rôle). Ce sont des
+  données publiques de la littérature, sans risque ; l'interface patient ne les affiche pas.
+- **15 fiches** dans `scripts/exercise-library.js` (les 5 de la section 16, revues, et 10
+  nouvelles : contraction statique du quadriceps, glissement du talon, montée sur pointe,
+  équilibre unipodal, abduction de hanche couché sur le côté, quadrupédie bras/jambe opposés,
+  dos rond/dos creux, pendulaire, rentrée du menton, étirement du mollet). Toutes restent
+  « à valider » avec la mention de relecture.
+- **Sources utilisées** (vérifiées par recherche web ; PubMed n'était pas joignable directement
+  depuis l'environnement, donc certains liens sont des recherches PubMed par titre) : HAS
+  (lombalgie 2019 et 2024, PTG 2008), guide APTA PTG (Jette 2020), ACSM 2009, 2011 (Garber) et
+  la mise à jour 2026, études EMG (Reinold 2004, Ekstrom 2007, DiStefano 2009, Long 2010), test
+  de lever de chaise (Jones 1999), montée sur pointe (Hébert-Losier 2017), entorse de cheville
+  (Vuurberg 2018), cervicalgie (Blanpied 2017).
+- **Points à vérifier par un kiné** : les chiffres EMG n'ont été repris que lorsqu'ils figuraient
+  dans le résumé (Reinold : 62 % et 67 % de la contraction maximale). Les éléments tirés de
+  l'ouvrage de McGill (maintiens courts, quelques cycles lents) viennent de mes connaissances,
+  sans relecture de l'ouvrage cette nuit. Le « 10 × 10 s » de la rentrée du menton vient d'un
+  protocole d'étude : c'est indiqué dans la fiche.
+- **Programmes de démo** : Jade (cheville) fait maintenant montée sur pointe, équilibre et
+  étirement du mollet, au lieu d'exercices de genou ; Hugo (épaule) a un pendulaire en plus.
+
+### Vraies animations 3D (générées par le code)
+
+- **Pas de Blender cette nuit** : les 15 clips sont décrits pose par pose en TypeScript
+  (`web/src/lib/viewer/exercise-clips.ts`) puis exportés en `.glb` par `npm run make:clips`
+  dans `assets-3d/exercices/<slug>.glb` (14 à 77 Ko chacun). Le seed les envoie dans le champ
+  `animation`. Mêmes règles que pour un clip Blender : squelette de référence, une boucle = une
+  répétition, côté GAUCHE pour un exercice unilatéral (miroir automatique pour la droite).
+- **Fabrique de clips** (`clip-builder.ts`) : cinématique directe et cinématique inverse à 2 os
+  (pieds et mains qui restent au sol : pont fessier, assis-debout, dos rond/dos creux,
+  étirement du mollet…). Le corps est posé au sol automatiquement, et l'avant du pied peut rester
+  fixe (montée sur pointe : le corps monte vraiment). Les tests vérifient chaque clip : au sol
+  sans le traverser (± 2,5 cm), mains et pieds bloqués immobiles (± 1,5 cm), boucle sans saut,
+  bon côté qui bouge, matériel de la fiche présent.
+- **Accessoires** (`props.ts`) : chaise, tapis, serviette roulée, élastique (le brin suit la
+  main) et mur, dans la couleur d'accent (le tapis en accent adouci, le mur translucide pour ne
+  pas cacher le patient). Dans le `.glb`, un accessoire est un nœud vide `prop_<type>` : un clip
+  fait dans Blender pourra en poser aussi.
+- **Tempo** : repris des fiches (« tiens 2 secondes », « redescends lentement »). Certaines
+  répétitions durent donc 4,5 à 7 s, au-delà des 2 à 4 s de la charte (section 9), pour
+  montrer la tenue. À valider par Nathan.
+- **Limites** : le mannequin provisoire n'a pas de colonne souple ni de doigts ; la
+  cinématique inverse ne travaille que dans le plan du membre. Ce sont des illustrations à
+  faire valider par un kiné, comme les fiches.
+
+### Rendu 3D amélioré
+
+- Inspiration (recherche du 10/12) : les applis d'exercices en 3D (PhysiaX, FysiOtherappy…)
+  misent sur un mannequin neutre qu'on tourne à 360°, vu « comme en vrai ». Côté technique,
+  les visionneuses Three.js soignées utilisent un éclairage de studio : ambiance de pièce,
+  mappage de tons, ombre douce de contact.
+- **Appliqué** : mappage de tons « Neutral » (respecte les couleurs de la charte), ambiance
+  `RoomEnvironment` (fournie avec Three.js : aucun fichier HDR à télécharger), contre-jour qui
+  détache la silhouette, fond un peu plus froid que le mannequin, sol qui se fond dans le fond
+  (brouillard calé sur la distance de la caméra), mannequin un peu moins mat.
+- **Cadrage selon l'exercice** : la caméra cadre tout ce que montre le clip (corps en mouvement
+  et accessoires), avec une vue plus plongeante quand l'exercice se fait près du sol (allongé,
+  à quatre pattes). Avant, un exercice allongé était cadré comme un corps debout.
+- **Vignettes** : capturées dans le vrai lecteur 3D au moment le plus parlant de chaque
+  répétition (`web/scripts/make-thumbnails.mjs`, outil ponctuel qui demande Playwright, non
+  ajouté au projet), commitées en `assets-3d/exercices/<slug>.jpg` (≈ 12 Ko) et envoyées par le
+  seed. La bibliothèque et l'éditeur de programme montrent enfin une image par exercice.
+
+### Finitions
+
+- **Seed** : nouvelle tentative avec attente croissante si le serveur limite le débit (429). En
+  production les limites de PocketBase sont actives, et le seed envoie maintenant 30 fichiers.
+- **Matériel depuis Blender** : un Empty `prop_chair` (etc.) rangé dans une collection nommée
+  comme le clip est exporté avec lui (`export_clips.py`) ; le lecteur le reconnaît à son seul
+  nom. Non testé dans Blender cette nuit (pas de Blender ici) : à essayer sur un clip.
+- Liens des sources numérotés pour les lecteurs d'écran ; README, CLAUDE.md et PIPELINE_3D à
+  jour.
+- **Pistes pour la suite** : [PISTES_AMELIORATION.md](PISTES_AMELIORATION.md) (exercices à
+  ajouter avec leur source de départ, ressources d'interface gratuites, axes priorisés).
+- **Aucune nouvelle dépendance** ajoutée au projet (Playwright, utilisé pour les vignettes, est
+  celui de l'environnement de travail, pas une dépendance du projet).

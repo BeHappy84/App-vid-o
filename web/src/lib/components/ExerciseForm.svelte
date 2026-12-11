@@ -55,6 +55,9 @@
 	let breathing = $state(init?.breathing ?? '');
 	let commonErrors = $state(init?.common_errors ?? '');
 	let precautions = $state(init?.precautions ?? '');
+	let muscles = $state(init?.muscles ?? '');
+	let dosageReference = $state(init?.dosage_reference ?? '');
+	let sources = $state(init?.sources ?? '');
 	let easier = $state(init?.easier ?? '');
 	let harder = $state(init?.harder ?? '');
 	let status = $state<ExerciseStatus>(init?.status ?? 'brouillon');
@@ -138,6 +141,9 @@
 			breathing: breathing.trim(),
 			common_errors: commonErrors.trim(),
 			precautions: precautions.trim(),
+			muscles: muscles.trim(),
+			dosage_reference: dosageReference.trim(),
+			sources: sources.trim(),
 			easier,
 			harder,
 			status,
@@ -258,6 +264,40 @@
 		<div>
 			<label for="precautions">Précautions et contre-indications</label>
 			<textarea id="precautions" rows="3" maxlength="2000" bind:value={precautions}></textarea>
+		</div>
+	</section>
+
+	<section class="card stack">
+		<h2>Fiche sourcée</h2>
+		<div>
+			<label for="muscles">Muscles principalement sollicités</label>
+			<textarea id="muscles" rows="2" maxlength="1000" bind:value={muscles}></textarea>
+			<span class="muted small">Affiché aussi au patient (« Muscles travaillés »).</span>
+		</div>
+		<div>
+			<label for="dosage_reference">Repères de dosage (littérature)</label>
+			<textarea
+				id="dosage_reference"
+				rows="4"
+				maxlength="3000"
+				bind:value={dosageReference}
+				aria-describedby="dosage-hint"></textarea>
+			<span id="dosage-hint" class="muted small">
+				Information pour le kiné uniquement : jamais montrée au patient ni appliquée automatiquement
+				au programme.
+			</span>
+		</div>
+		<div>
+			<label for="sources">Sources</label>
+			<textarea
+				id="sources"
+				rows="4"
+				maxlength="5000"
+				bind:value={sources}
+				aria-describedby="sources-hint"></textarea>
+			<span id="sources-hint" class="muted small">
+				Une référence par ligne : auteurs, titre, revue, année, puis le lien (https://…).
+			</span>
 		</div>
 	</section>
 

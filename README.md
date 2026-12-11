@@ -71,8 +71,10 @@ Les patients se connectent avec un **identifiant** (pas besoin d'e-mail) : `leo`
 `hugo` (leur e-mail de démo marche aussi). Jade n'a pas encore de compte : le seed affiche son
 **code d'invitation** à la fin (ex. `code d'invitation F24Y9MW2`).
 
-Le seed ajoute aussi 5 exercices de démo (statut « à valider »), un programme actif par patient
-et quelques séances passées. Rose a une douleur en hausse et Hugo ne fait plus ses séances
+Le seed ajoute aussi 15 exercices de démo **sourcés** (statut « à valider » : muscles, repères de
+dosage de la littérature, références — contenu dans `scripts/exercise-library.js`), chacun avec
+son animation 3D et sa vignette (`assets-3d/exercices/`), un programme actif par patient et
+quelques séances passées. Rose a une douleur en hausse et Hugo ne fait plus ses séances
 depuis 9 jours : de quoi tester les alertes de la phase 5.
 
 ## Commandes utiles (dans `web/`)
@@ -82,6 +84,7 @@ depuis 9 jours : de quoi tester les alertes de la phase 5.
 | `npm run dev`              | serveur de développement (rechargement automatique)                                        |
 | `npm run dev:lan`          | idem, accessible depuis ton téléphone en Wi-Fi (voir plus bas)                             |
 | `npm run make:test-assets` | refait le clip 3D de test et le mannequin de référence (Node ≥ 22.18)                      |
+| `npm run make:clips`       | refait les animations des 15 exercices de démo dans `assets-3d/exercices/` (Node ≥ 22.18)  |
 | `npm run check`            | vérification TypeScript / Svelte                                                           |
 | `npm test`                 | tests unitaires Vitest                                                                     |
 | `npm run test:rules`       | tests des règles d'accès : démarrent un PocketBase **jetable** (ta base n'est pas touchée) |
@@ -198,7 +201,7 @@ Ne sont **pas** dans Git, donc à refaire sur chaque machine :
 docs/        cahier des charges, journal des décisions, guides
 web/         interface SvelteKit (TypeScript), build 100 % statique
 pb/          PocketBase : VERSION, migrations, hooks, pb_public (build généré)
-assets-3d/   sources Blender (non servies)
+assets-3d/   sources Blender, animations et vignettes des exercices de démo (envoyées par le seed)
 scripts/     téléchargement de PocketBase, seed, pilotage du VPS (vps.sh)
 deploy/      scripts d'installation et de déploiement exécutés sur le VPS
 web/android, web/ios   projets natifs Capacitor (générés, puis adaptés : bouton retour, icônes…)

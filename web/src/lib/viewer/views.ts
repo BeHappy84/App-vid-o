@@ -37,11 +37,19 @@ export function fitDistance(height: number, width: number, fovDeg: number, aspec
 	return Math.max(forHeight, forWidth);
 }
 
-/** Position de la caméra pour une vue, autour de `target`, à `distance`. */
-export function cameraPosition(view: ViewName, target: Vec3, distance: number): Vec3 {
+/**
+ * Position de la caméra pour une vue, autour de `target`, à `distance`.
+ * `extraElevation` (degrés) : plongée supplémentaire, pour les exercices près du sol.
+ */
+export function cameraPosition(
+	view: ViewName,
+	target: Vec3,
+	distance: number,
+	extraElevation = 0
+): Vec3 {
 	const { azimuth, elevation } = VIEW_ANGLES[view];
 	const az = (azimuth * Math.PI) / 180;
-	const el = (elevation * Math.PI) / 180;
+	const el = ((elevation + extraElevation) * Math.PI) / 180;
 	return [
 		target[0] + distance * Math.cos(el) * Math.sin(az),
 		target[1] + distance * Math.sin(el),

@@ -172,6 +172,9 @@ describe('patient (Léo)', () => {
 		await expectDenied(leo.collection('patients').update(ID.patientLeo, { reason: 'piraté' }));
 		await expectDenied(leo.collection('programs').update(ID.programLeo, { pain_threshold: 10 }));
 		await expectDenied(leo.collection('program_items').update(ID.itemLeo1, { sets: 1 }));
+		await expectDenied(
+			leo.collection('exercises').update(ID.exercise(2), { dosage_reference: 'piraté' })
+		);
 		await expectDenied(leo.collection('users').update(ID.userLeo, { role: 'kine' }));
 		// …mais peut changer son propre nom.
 		const me = await leo.collection('users').update(ID.userLeo, { name: 'Léo Fictif' });
@@ -483,7 +486,26 @@ describe('kiné (Camille)', () => {
 
 	describe('bibliothèque d’exercices', () => {
 		it('lit tous les exercices, quel que soit leur statut', async () => {
-			expect(await visibleIds(camille, 'exercises')).toHaveLength(5);
+			expect(await visibleIds(camille, 'exercises')).toHaveLength(15);
+		});
+
+		it('modifie les champs sourcés (muscles, repères de dosage, sources)', async () => {
+			const before = await admin.collection('exercises').getOne(ID.exercise(1));
+			try {
+				await camille.collection('exercises').update(ID.exercise(1), {
+					muscles: 'Grand fessier (modifié)',
+					dosage_reference: 'Repère modifié',
+					sources: 'Référence modifiée'
+				});
+				const after = await admin.collection('exercises').getOne(ID.exercise(1));
+				expect(after.muscles).toBe('Grand fessier (modifié)');
+			} finally {
+				await admin.collection('exercises').update(ID.exercise(1), {
+					muscles: before.muscles,
+					dosage_reference: before.dosage_reference,
+					sources: before.sources
+				});
+			}
 		});
 
 		it('crée et modifie des exercices, sans usurper l’auteur ni supprimer', async () => {
