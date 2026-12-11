@@ -218,7 +218,7 @@ const fenteAvant = lunge('fente-avant', true);
 const fenteArriere = lunge('fente-arriere', false);
 
 /** Marche posée devant (montée avant) ou à gauche (montée latérale). */
-function stepUp(slug: string, lateral: boolean): ClipSpec {
+export function stepUp(slug: string, lateral: boolean): ClipSpec {
 	const reach = lateral ? 0.34 : 0.38;
 	const at = (side: 'l' | 'r', d: number, lift: number): V3 =>
 		lateral ? ankle(side, 0, d, lift) : ankle(side, d, 0, lift);
