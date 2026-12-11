@@ -203,7 +203,7 @@ export function ourJoints(): Map<string, THREE.Vector3> {
 }
 
 /** Transformation rigide + étirement le long d'un axe : x ↦ to + R·S·(x − from). */
-interface SegmentMap {
+export interface SegmentMap {
 	from: THREE.Vector3;
 	to: THREE.Vector3;
 	rotation: THREE.Quaternion;
@@ -214,7 +214,7 @@ interface SegmentMap {
 	scale: number;
 }
 
-function applyMap(m: SegmentMap, p: THREE.Vector3): THREE.Vector3 {
+export function applyMap(m: SegmentMap, p: THREE.Vector3): THREE.Vector3 {
 	const v = p.clone().sub(m.from).multiplyScalar(m.scale).applyQuaternion(m.rotation);
 	// Étirement seulement en aval de l'articulation : la partie située « avant » la tête de
 	// l'os (haut du deltoïde, arrière du coude) ne doit pas être repoussée vers le parent.
@@ -226,7 +226,7 @@ function applyMap(m: SegmentMap, p: THREE.Vector3): THREE.Vector3 {
  * Segment d'un membre : l'os MakeHuman [mhHead → mhTail] est amené sur [ourHead → ourTail]
  * (rotation minimale, puis torsion autour du nouvel axe), étiré à la bonne longueur.
  */
-function limbMap(
+export function limbMap(
 	mhHead: THREE.Vector3,
 	mhTail: THREE.Vector3,
 	ourHead: THREE.Vector3,
@@ -253,7 +253,7 @@ function limbMap(
  * Torsion (radians) à donner à la main, une fois alignée vers le bas, pour que le pouce
  * pointe vers l'intérieur (paume vers l'arrière, comme le mannequin de référence).
  */
-function handTwist(
+export function handTwist(
 	wrist: THREE.Vector3,
 	tip: THREE.Vector3,
 	thumb: THREE.Vector3,

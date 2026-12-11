@@ -338,7 +338,13 @@ export function addNormalTexture(glb: ArrayBuffer, png: Buffer, scale: number): 
 export function addTexture(
 	glb: ArrayBuffer | Buffer,
 	png: Buffer,
-	target: { material: number; slot: 'baseColor' | 'normal'; scale?: number }
+	target: {
+		material: number;
+		slot: 'baseColor' | 'normal';
+		scale?: number;
+		/** Format de l'image (PNG par défaut ; JPEG bien plus léger pour une photo). */
+		mimeType?: 'image/png' | 'image/jpeg';
+	}
 ): Buffer {
 	const buf = Buffer.isBuffer(glb) ? Buffer.from(glb) : Buffer.from(new Uint8Array(glb));
 	const jsonLength = buf.readUInt32LE(12);
@@ -358,7 +364,7 @@ export function addTexture(
 	json.bufferViews.push({ buffer: 0, byteOffset: offset, byteLength: png.length });
 	json.images = [
 		...(json.images ?? []),
-		{ bufferView: json.bufferViews.length - 1, mimeType: 'image/png' }
+		{ bufferView: json.bufferViews.length - 1, mimeType: target.mimeType ?? 'image/png' }
 	];
 	json.samplers = [
 		...(json.samplers ?? []),
