@@ -285,8 +285,8 @@ const pompesMurPlus: ClipSpec = {
 				foot_l: [-lean, 0, 0],
 				foot_r: [-lean, 0, 0],
 				// Pas d'écart latéral : les mains sont bloquées (cinématique inverse dans le plan).
-				upperarm_l: [-110, 0, 0],
-				upperarm_r: [-110, 0, 0],
+				upperarm_l: [-100, 0, 0],
+				upperarm_r: [-100, 0, 0],
 				lowerarm_l: [-20, 0, 0],
 				lowerarm_r: [-20, 0, 0],
 				hand_l: [-75, 0, 0],
