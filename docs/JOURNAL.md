@@ -776,3 +776,25 @@ Demande de Nathan : « Tu peux déjà travailler les animations ».
   1,5 cm, boucle sans saut ; contrôle visuel de chaque clip (figurines face/profil puis
   vignettes du lecteur réel). Tous les clips sont à relire par Nathan dans l'app.
 
+## 11/12/2026 — Avatar définitif « mannequin type Westworld »
+
+Demande de Nathan : « un mannequin type Westworld, assez simple mais un corps musclé et
+détaillé », silhouette neutre / androgyne ; ce qui gênait dans le mannequin provisoire :
+l'aspect « boudins », les mains et pieds, le tronc et le bassin.
+
+- **Source** : données du dépôt `makehumancommunity/makehuman` (commit `a8bc2d5…`), licence
+  **CC0** (corps de base, cibles de morphologie, squelette, poids). Aucune nouvelle dépendance
+  (Three.js déjà présent), le logiciel MakeHuman (AGPL) n'est pas utilisé.
+- **Script** `web/scripts/make-avatar.ts` (`npm run make:avatar`) : morphologie androgyne,
+  musclée et sèche, puis **calage sur notre squelette** (mêmes os, même pose de repos) : les
+  148 animations fonctionnent telles quelles. Visage et poitrine lissés (charte : visage très
+  simplifié, pas d'effet « faux humain »).
+- **Pièges rencontrés** : le bras de MakeHuman est « en A » ; l'étirer depuis l'épaule
+  remontait le haut du deltoïde (épaulettes) → étirement seulement en aval de l'articulation.
+  Notre os du cou est plus bas que la base du cou réelle → la peau du cou et des trapèzes
+  garde sa place anatomique, l'os n'est que le pivot.
+- Vérifié dans le vrai lecteur (face, profil, dos, 9 exercices dont chaise, tapis, haltère,
+  élastique) : ~800 Ko, 27 000 triangles (raisonnable sur téléphone).
+- **À faire après validation de Nathan** : refaire les 148 vignettes avec le nouvel avatar
+  (`make-thumbnails.mjs --all`).
+

@@ -11,12 +11,12 @@ exercice et l'envoyer dans l'app. Tout est gratuit.
 
 ## 1. Ce dont tu as besoin
 
-| Outil                                                                   | Prix    | Licence                       | Pour quoi              |
-| ----------------------------------------------------------------------- | ------- | ----------------------------- | ---------------------- |
-| [Blender](https://www.blender.org/download/) (5.x)                      | gratuit | GPL                           | animer et exporter     |
-| `assets-3d/avatar/mannequin-reference.glb` (dans le dépôt)              | —       | —                             | le squelette de départ |
-| `assets-3d/scripts/export_clips.py` (dans le dépôt)                     | —       | —                             | l'export automatique   |
-| [MakeHuman](http://www.makehumancommunity.org/) (facultatif, plus tard) | gratuit | CC0 pour les modèles exportés | l'avatar définitif     |
+| Outil                                                                   | Prix    | Licence                | Pour quoi              |
+| ----------------------------------------------------------------------- | ------- | ---------------------- | ---------------------- |
+| [Blender](https://www.blender.org/download/) (5.x)                      | gratuit | GPL                    | animer et exporter     |
+| `assets-3d/avatar/mannequin-reference.glb` (dans le dépôt)              | —       | —                      | le squelette de départ |
+| `assets-3d/scripts/export_clips.py` (dans le dépôt)                     | —       | —                      | l'export automatique   |
+| [MakeHuman](http://www.makehumancommunity.org/) (données, déjà utilisé) | gratuit | CC0 (données du corps) | l'avatar définitif     |
 
 Installe Blender sur Windows avec l'installeur `.msi` (ou depuis le Microsoft Store).
 
@@ -172,36 +172,42 @@ pas tourné a donc son dossier derrière lui.
 
 ---
 
-## 5. L'avatar définitif (plus tard)
+## 5. L'avatar définitif
 
-Tant que `web/static/3d/avatar.glb` n'existe pas, le lecteur affiche le **mannequin
-provisoire** (formes simples, mêmes os) avec la mention « Mannequin provisoire ».
+`web/static/3d/avatar.glb` est fabriqué **par un script**, à partir des données libres de
+**MakeHuman** (corps de base, morphologies, squelette et poids de peau, licence **CC0** :
+aucune obligation, pas même de citer ; le logiciel MakeHuman, sous AGPL, n'est ni utilisé ni
+livré). Version des données : commit `a8bc2d54ff0ac92e78ff71431b1023eda42bf482` du dépôt
+`makehumancommunity/makehuman`.
 
-Pour le remplacer :
+```bash
+git clone --depth 1 https://github.com/makehumancommunity/makehuman ../makehuman
+cd web && npm run make:avatar -- ../../makehuman
+```
 
-1. Fabrique le personnage :
-   - avec **MakeHuman** : export _FBX_ ou _glTF_ avec le squelette **« Game engine »** ;
-   - ou en modelant dans Blender autour du squelette de référence.
+Ce que fait `web/scripts/make-avatar.ts` :
 
-   Dans les deux cas, respecte la charte (section 9) : mannequin neutre, gris clair chaud,
-   mat, tenue unie, visage très simplifié.
+1. **Morphologie** « mannequin type Westworld » : androgyne (50 % / 50 %), jeune adulte, très
+   musclé, sec ; musculature dessinée (pectoraux, dos, épaules, bras, jambes, abdominaux),
+   poitrine minimale. Réglages en tête du script (`MORPH`, `DETAILS`).
+2. **Calage sur notre squelette** : chaque segment (bras, avant-bras, main, cuisse, jambe,
+   pied) est tourné et étiré pour que ses articulations tombent exactement sur celles de
+   `skeleton.ts`, bras le long du corps, paumes vers l'arrière. Les 148 clips existants restent
+   donc justes, **sans rien refaire**.
+3. **Poids de peau** : ceux de MakeHuman (163 os) regroupés sur nos 23 os (le tronc est
+   réparti entre nos 4 os de colonne selon la hauteur).
+4. **Visage et poitrine lissés** (charte : visage très simplifié), matière unie mate
+   `VIEWER_COLORS.body`, export glTF binaire (~800 Ko, 27 000 triangles).
 
-2. **Garde exactement les noms d'os** de la section 2, et la **même pose de repos** que le
-   squelette de référence (debout, bras le long du corps).
-3. Exporte avec le script, option `--avatar` :
-
-   ```powershell
-   & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" avatar.blend `
-     --background --python assets-3d\scripts\export_clips.py -- --out export_glb --avatar
-   ```
-
-4. Copie `export_glb/avatar.glb` dans `web/static/3d/`, puis commite.
+Sans `avatar.glb`, le lecteur reprend le **mannequin provisoire** (formes simples, mêmes os).
 
 > ⚠ **Important** : un clip anime des rotations **par rapport à la pose de repos** de son
-> squelette. Des clips faits sur le mannequin de référence restent justes sur un avatar qui a
-> la même pose de repos et les mêmes orientations d'os. Si tu changes de squelette (autre
-> pose de repos, os réorientés), il faudra refaire ou recibler les clips. **Fixe l'avatar
-> avant de produire beaucoup d'animations.**
+> squelette. L'avatar garde la pose de repos et les orientations d'os du mannequin de
+> référence : c'est ce qui permet de garder les clips. Si tu changes de squelette (autre
+> pose de repos, os réorientés), il faudra refaire ou recibler les clips.
+
+Pour un avatar fait à la main dans Blender (autre option) : garde exactement les noms d'os de
+la section 2 et la même pose de repos, puis exporte avec `export_clips.py -- --avatar`.
 
 ---
 

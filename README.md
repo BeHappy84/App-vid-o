@@ -86,6 +86,7 @@ depuis 9 jours : de quoi tester les alertes de la phase 5.
 | `npm run dev`              | serveur de développement (rechargement automatique)                                        |
 | `npm run dev:lan`          | idem, accessible depuis ton téléphone en Wi-Fi (voir plus bas)                             |
 | `npm run make:test-assets` | refait le clip 3D de test et le mannequin de référence (Node ≥ 22.18)                      |
+| `npm run make:avatar`      | refait l'avatar 3D depuis les données MakeHuman (CC0), voir docs/PIPELINE_3D.md            |
 | `npm run make:clips`       | refait les animations des 15 exercices de démo dans `assets-3d/exercices/` (Node ≥ 22.18)  |
 | `npm run check`            | vérification TypeScript / Svelte                                                           |
 | `npm test`                 | tests unitaires Vitest                                                                     |

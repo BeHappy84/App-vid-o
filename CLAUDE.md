@@ -72,7 +72,8 @@ PocketBase : toute règle d'accès passe par `requireAuth()` (migration initiale
 `@request.auth.id` vaut "" et égale les relations vides. Toute nouvelle règle = un test dans
 `web/tests/rules/`. Dates de séance : `performed_at` (fixé par le serveur), pas `created`.
 3D : moteur dans `web/src/lib/viewer/` (Three.js chargé à la demande), composant `Viewer3D.svelte`.
-Noms d'os = `viewer/skeleton.ts` (style « Game engine ») ; guide Blender : docs/PIPELINE_3D.md.
+Avatar `web/static/3d/avatar.glb` = `npm run make:avatar -- <clone makehuman>` (données MakeHuman
+CC0, calé sur nos os : ne jamais changer la pose de repos). Noms d'os = `viewer/skeleton.ts` (style « Game engine ») ; guide Blender : docs/PIPELINE_3D.md.
 Exercice d'un seul côté : animé à GAUCHE, miroir automatique si le kiné prescrit le côté droit.
 Clips de démo générés par le code : 15 de base dans `viewer/exercise-clips.ts`, les autres par
 région dans `viewer/clips/` (poses et aides communes : `clips/common.ts` — `legTo` jambe par IK,
