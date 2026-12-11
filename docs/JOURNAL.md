@@ -795,6 +795,12 @@ l'aspect « boudins », les mains et pieds, le tronc et le bassin.
   garde sa place anatomique, l'os n'est que le pivot.
 - Vérifié dans le vrai lecteur (face, profil, dos, 9 exercices dont chaise, tapis, haltère,
   élastique) : ~800 Ko, 27 000 triangles (raisonnable sur téléphone).
+- **V2, « plus musclé et détaillé »** (demande de Nathan) : retouches musculaires à fond
+  (pectoraux, grand dorsal, abdominaux, bras, cuisses), moins de graisse sous-cutanée, et
+  **relief accentué** (`RELIEF` : les sillons entre les muscles sont creusés le long de la
+  normale, hors visage, mains et pieds). Épaule arrondie : les sommets partagés tronc / bras
+  tournent d'une fraction de la rotation du bras au lieu d'un simple mélange. Échelle fixée à 1
+  (la déduire de la carrure annulait le gain de muscle).
 - **À faire après validation de Nathan** : refaire les 148 vignettes avec le nouvel avatar
   (`make-thumbnails.mjs --all`).
 

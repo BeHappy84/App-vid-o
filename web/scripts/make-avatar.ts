@@ -34,24 +34,34 @@ import { VIEWER_COLORS } from '#lib/viewer/style.ts';
 // ---------------------------------------------------------------------------------------------
 
 /** Morphologie (0 → 1, 0,5 = moyenne) : androgyne, musclé, sec. */
-const MORPH = { gender: 0.5, muscle: 1, weight: 0.3 };
+const MORPH = { gender: 0.5, muscle: 1, weight: 0.1 };
 /**
  * Retouches locales (cibles MakeHuman, poids 0 → 1) : musculature dessinée (pectoraux, dos,
  * épaules, bras, jambes, abdominaux) et poitrine effacée, pour un corps « écorché lisse »
  * de mannequin plutôt qu'une personne. `{s}` = l puis r.
  */
 const DETAILS: [string, number][] = [
-	['torso/torso-muscle-pectoral-incr', 0.6],
-	['torso/torso-muscle-dorsi-incr', 0.6],
-	['torso/torso-vshape-incr', 0.35],
-	['stomach/stomach-tone-incr', 0.8],
-	['armslegs/{s}-upperarm-shoulder-muscle-incr', 0.7],
-	['armslegs/{s}-upperarm-muscle-incr', 0.6],
-	['armslegs/{s}-lowerarm-muscle-incr', 0.5],
-	['armslegs/{s}-upperleg-muscle-incr', 0.5],
-	['armslegs/{s}-lowerleg-muscle-incr', 0.5],
+	['torso/torso-muscle-pectoral-incr', 0.9],
+	['torso/torso-muscle-dorsi-incr', 1],
+	['torso/torso-vshape-incr', 0.5],
+	['stomach/stomach-tone-incr', 1],
+	['armslegs/{s}-upperarm-shoulder-muscle-incr', 0.5],
+	['armslegs/{s}-upperarm-muscle-incr', 0.8],
+	['armslegs/{s}-lowerarm-muscle-incr', 0.7],
+	['armslegs/{s}-upperleg-muscle-incr', 0.8],
+	['armslegs/{s}-lowerleg-muscle-incr', 0.4],
+	['armslegs/{s}-upperarm-fat-decr', 0.6],
+	['armslegs/{s}-lowerarm-fat-decr', 0.6],
+	['armslegs/{s}-upperleg-fat-decr', 0.6],
+	['armslegs/{s}-lowerleg-fat-decr', 0.4],
 	['breast/breast-point-decr', 1]
 ];
+/**
+ * Relief musculaire accentué (0 = tel quel) : les reliefs de taille moyenne (séparations entre
+ * muscles) sont exagérés, comme sur un écorché ou un mannequin d'anatomie. Pas sur le visage,
+ * les mains et les pieds.
+ */
+const RELIEF = 0.5;
 /** Groupes de l'OBJ gardés : le corps et les yeux (globes lisses, sans iris : mannequin). */
 const KEPT_GROUPS = new Set(['body', 'helper-l-eye', 'helper-r-eye']);
 /** MakeHuman travaille en décimètres. */
@@ -306,9 +316,12 @@ const ours = ourJoints();
  */
 const mhHipY = (mh.head('upperleg01.L').y + mh.head('upperleg01.R').y) / 2;
 const mhShoulderY = (mh.head('upperarm01.L').y + mh.head('upperarm01.R').y) / 2;
-const mhShoulderX = (mh.head('upperarm01.L').x - mh.head('upperarm01.R').x) / 2;
-/** Échelle générale (largeur, profondeur, tête) : écart des épaules MakeHuman → le nôtre. */
-const SCALE = ours.get('upperarm_l')!.x / mhShoulderX;
+/**
+ * Échelle générale (largeur, profondeur, tête) : 1, MakeHuman a déjà la bonne carrure. (La
+ * déduire de l'écart des épaules annulerait la musculature : plus de deltoïdes = épaules plus
+ * écartées = corps rétréci.) Le bras est de toute façon raccroché à notre articulation.
+ */
+const SCALE = 1;
 const TORSO_Y = (ours.get('upperarm_l')!.y - ours.get('thigh_l')!.y) / (mhShoulderY - mhHipY);
 console.log(
 	`Échelle MakeHuman → avatar : ${SCALE.toFixed(3)} (tronc en hauteur ${TORSO_Y.toFixed(3)})`
@@ -418,12 +431,50 @@ const skinWeight = new Float32Array(used.length * 4);
 const boneIndex = new Map(BONES.map((b, i) => [b.name, i]));
 const spineJoints = ['spine_01', 'spine_02', 'spine_03'].map((n) => ours.get(n)!.y);
 
-/** Os du bras (côté quelconque) : reçoivent le renfort à la jonction de l'épaule. */
-const ARM = /^(shoulder01|upperarm|lowerarm|wrist|metacarpal|finger)/;
+/**
+ * Épaule : un simple mélange des positions « tronc » et « bras » (le bras tourne de ~40° pour
+ * passer de la pose en A de MakeHuman à bras le long du corps) laisserait un angle carré au
+ * sommet de l'épaule. Pour les sommets partagés entre le tronc et le haut du bras seulement,
+ * on fait plutôt TOURNER la position « tronc » autour de l'articulation, d'une fraction de la
+ * rotation du bras égale à la part du bras : le moignon de l'épaule s'arrondit.
+ */
+const UPPER_ARM = /^(shoulder01|upperarm0[12])\.([LR])$/;
+const TRUNK = /^(root|spine0[1-5]|pelvis\.[LR]|breast\.[LR]|clavicle\.[LR]|neck0[1-3])$/;
+function shoulderBlend(
+	src: THREE.Vector3,
+	weights: [string, number][],
+	sum: number
+): THREE.Vector3 | null {
+	let side = '';
+	let arm = 0;
+	const base = new THREE.Vector3();
+	for (const [bone, w] of weights) {
+		const m = UPPER_ARM.exec(bone);
+		if (m) {
+			if (side && side !== m[2]) return null;
+			side = m[2];
+			arm += w;
+		} else if (TRUNK.test(bone)) base.addScaledVector(mapFor(bone)(src), w);
+		else return null; // coude, main… : mélange ordinaire
+	}
+	if (!side || arm >= sum - 1e-6) return null;
+	base.divideScalar(sum - arm);
+	const a = arm / sum;
+	const map = maps.get(`upperarm01.${side}`)!;
+	const joint = map.to;
+	const turn = new THREE.Quaternion().slerp(map.rotation, a);
+	return base.sub(joint).applyQuaternion(turn).add(joint);
+}
+
+/** Os où le relief n'est pas accentué : visage, cou, poitrine, mains, pieds. */
+const NO_RELIEF =
+	/^(neck|breast|wrist|metacarpal|finger|foot|toe)|^(head|jaw|levator|oris|orbicularis|risorius|special|temporalis|oculi|eye|tongue)/;
 /** Os du visage (pas le crâne ni le cou) : zone lissée pour un visage de mannequin. */
 const FACE = /^(head|jaw|levator|oris|orbicularis|risorius|special0[1-5]|temporalis|oculi|eye)/;
 /** Intensité du lissage par sommet (0 → 1) : visage et poitrine. */
 const smoothing = new Float32Array(used.length);
+/** Intensité de l'accentuation du relief par sommet (0 → 1). */
+const relief = new Float32Array(used.length);
 
 used.forEach((v, i) => {
 	const src = obj.positions[v].clone().multiplyScalar(DM);
@@ -431,21 +482,14 @@ used.forEach((v, i) => {
 	const total = weights.reduce((sum, [, w]) => sum + w, 0);
 	if (total < 1e-6) weights = [['head', 1]]; // yeux sans poids : suivent la tête
 	// 1. Position calée : mélange des transformations des os MakeHuman.
-	// À la jonction tronc/bras, on renforce la part du bras (a ↦ 1 − (1 − a)²) : le bras
-	// descend de ~40° par rapport au corps de MakeHuman (bras « en A ») et un simple mélange
-	// laisserait le haut de l'épaule à l'horizontale (effet « épaulette »).
 	const sum = weights.reduce((s, [, w]) => s + w, 0);
-	const armShare = weights.reduce((s, [b, w]) => s + (ARM.test(b) ? w : 0), 0) / sum;
-	const boosted = armShare;
-	const p = new THREE.Vector3();
-	for (const [bone, w] of weights) {
-		const share = ARM.test(bone)
-			? (boosted / armShare) * (w / sum)
-			: ((1 - boosted) / (1 - armShare || 1)) * (w / sum);
-		p.addScaledVector(mapFor(bone)(src), share);
-	}
+	const p = shoulderBlend(src, weights, sum) ?? new THREE.Vector3();
+	if (p.lengthSq() === 0)
+		for (const [bone, w] of weights) p.addScaledVector(mapFor(bone)(src), w / sum);
+	const shareOf = (re: RegExp) => weights.reduce((s, [b, w]) => s + (re.test(b) ? w : 0), 0) / sum;
+	relief[i] = 1 - shareOf(NO_RELIEF);
 	smoothing[i] =
-		weights.reduce((s, [b, w]) => s + (FACE.test(b) ? w : 0) + (/^breast/.test(b) ? 2 * w : 0), 0) /
+		weights.reduce((s, [b, w]) => s + (FACE.test(b) ? w : 0) + (/^breast/.test(b) ? 4 * w : 0), 0) /
 		sum;
 	position.set([p.x, p.y, p.z], i * 3);
 	// 2. Poids sur nos os.
@@ -474,12 +518,69 @@ used.forEach((v, i) => {
 	});
 });
 
-taubinSmooth(
-	position,
-	obj.triangles.map((v) => newIndex.get(v)!),
-	smoothing,
-	25
-);
+const triangles = obj.triangles.map((v) => newIndex.get(v)!);
+const neighbours = neighbourLists(position.length / 3, triangles);
+enhanceRelief(position, triangles, neighbours, relief, RELIEF);
+taubinSmooth(position, neighbours, smoothing, 25);
+
+/** Voisins de chaque sommet (par les arêtes des triangles). */
+function neighbourLists(n: number, tris: number[]): number[][] {
+	const sets: Set<number>[] = Array.from({ length: n }, () => new Set());
+	for (let t = 0; t < tris.length; t += 3)
+		for (let k = 0; k < 3; k++) {
+			sets[tris[t + k]].add(tris[t + ((k + 1) % 3)]);
+			sets[tris[t + k]].add(tris[t + ((k + 2) % 3)]);
+		}
+	return sets.map((set) => [...set]);
+}
+
+/** Une passe de lissage laplacien : chaque sommet va vers la moyenne de ses voisins. */
+function laplacianStep(pos: Float32Array, neighbours: number[][], factor: (v: number) => number) {
+	const next = pos.slice();
+	for (let v = 0; v < neighbours.length; v++) {
+		const s = factor(v);
+		if (s === 0 || neighbours[v].length === 0) continue;
+		for (let c = 0; c < 3; c++) {
+			let mean = 0;
+			for (const u of neighbours[v]) mean += pos[u * 3 + c];
+			mean /= neighbours[v].length;
+			next[v * 3 + c] = pos[v * 3 + c] + s * (mean - pos[v * 3 + c]);
+		}
+	}
+	pos.set(next);
+}
+
+/**
+ * Accentue le relief (« masque flou » appliqué à la forme) : on compare la surface à une
+ * version lissée d'elle-même, et on pousse chaque sommet le long de sa normale en proportion
+ * de l'écart. Les bosses (ventres musculaires) ressortent, les creux (sillons entre les
+ * muscles) se creusent. Seul l'écart le long de la normale compte, pour ne pas déformer le
+ * maillage en glissant les sommets sur la surface.
+ */
+function enhanceRelief(
+	pos: Float32Array,
+	tris: number[],
+	neighbours: number[][],
+	strength: Float32Array,
+	amount: number
+): void {
+	if (amount === 0) return;
+	const geo = new THREE.BufferGeometry();
+	geo.setAttribute('position', new THREE.BufferAttribute(pos.slice(), 3));
+	geo.setIndex(tris);
+	geo.computeVertexNormals();
+	const normals = geo.getAttribute('normal');
+	const smooth = pos.slice();
+	for (let i = 0; i < 8; i++) laplacianStep(smooth, neighbours, () => 0.5);
+	for (let v = 0; v < neighbours.length; v++) {
+		const s = Math.min(1, Math.max(0, strength[v])) * amount;
+		if (s === 0) continue;
+		const n = [normals.getX(v), normals.getY(v), normals.getZ(v)];
+		let along = 0;
+		for (let c = 0; c < 3; c++) along += (pos[v * 3 + c] - smooth[v * 3 + c]) * n[c];
+		for (let c = 0; c < 3; c++) pos[v * 3 + c] += s * along * n[c];
+	}
+}
 
 /**
  * Lissage de Taubin (λ/μ, sans rétrécissement global), pondéré sommet par sommet : il gomme
@@ -488,34 +589,13 @@ taubinSmooth(
  */
 function taubinSmooth(
 	pos: Float32Array,
-	tris: number[],
+	neighbours: number[][],
 	strength: Float32Array,
 	iterations: number
 ): void {
-	const n = pos.length / 3;
-	const neighbours: Set<number>[] = Array.from({ length: n }, () => new Set());
-	for (let t = 0; t < tris.length; t += 3)
-		for (let k = 0; k < 3; k++) {
-			neighbours[tris[t + k]].add(tris[t + ((k + 1) % 3)]);
-			neighbours[tris[t + k]].add(tris[t + ((k + 2) % 3)]);
-		}
-	const step = (factor: number) => {
-		const next = pos.slice();
-		for (let v = 0; v < n; v++) {
-			const s = Math.min(1, strength[v]) * factor;
-			if (s === 0 || neighbours[v].size === 0) continue;
-			for (let c = 0; c < 3; c++) {
-				let mean = 0;
-				for (const u of neighbours[v]) mean += pos[u * 3 + c];
-				mean /= neighbours[v].size;
-				next[v * 3 + c] = pos[v * 3 + c] + s * (mean - pos[v * 3 + c]);
-			}
-		}
-		pos.set(next);
-	};
 	for (let i = 0; i < iterations; i++) {
-		step(0.5);
-		step(-0.53);
+		laplacianStep(pos, neighbours, (v) => Math.min(1, strength[v]) * 0.5);
+		laplacianStep(pos, neighbours, (v) => Math.min(1, strength[v]) * -0.53);
 	}
 }
 
@@ -523,7 +603,7 @@ const geometry = new THREE.BufferGeometry();
 geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
 geometry.setAttribute('skinIndex', new THREE.BufferAttribute(skinIndex, 4));
 geometry.setAttribute('skinWeight', new THREE.BufferAttribute(skinWeight, 4));
-geometry.setIndex(obj.triangles.map((v) => newIndex.get(v)!));
+geometry.setIndex(triangles);
 geometry.computeVertexNormals();
 
 const material = new THREE.MeshStandardMaterial({

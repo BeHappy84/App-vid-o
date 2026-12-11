@@ -189,7 +189,8 @@ Ce que fait `web/scripts/make-avatar.ts` :
 
 1. **Morphologie** « mannequin type Westworld » : androgyne (50 % / 50 %), jeune adulte, très
    musclé, sec ; musculature dessinée (pectoraux, dos, épaules, bras, jambes, abdominaux),
-   poitrine minimale. Réglages en tête du script (`MORPH`, `DETAILS`).
+   poitrine minimale, relief des muscles accentué. Réglages en tête du script (`MORPH`,
+   `DETAILS`, `RELIEF`).
 2. **Calage sur notre squelette** : chaque segment (bras, avant-bras, main, cuisse, jambe,
    pied) est tourné et étiré pour que ses articulations tombent exactement sur celles de
    `skeleton.ts`, bras le long du corps, paumes vers l'arrière. Les 148 clips existants restent
