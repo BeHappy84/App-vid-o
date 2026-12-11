@@ -13,7 +13,12 @@ describe('accessoires des clips', () => {
 		const node = propNode({ kind: 'chair', position: [0, 0, -0.05], yaw: 90, height: 0.44 });
 		expect(node.name).toBe('prop_chair');
 		expect(node.rotation.y).toBeCloseTo(Math.PI / 2);
-		expect(readPropData(node)).toEqual({ kind: 'chair', height: 0.44, attach: undefined });
+		expect(readPropData(node)).toEqual({
+			kind: 'chair',
+			height: 0.44,
+			attach: undefined,
+			from: undefined
+		});
 	});
 
 	it('ignore les nœuds inconnus ou mal formés', () => {

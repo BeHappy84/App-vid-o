@@ -20,7 +20,7 @@ describe('clips des exercices de démo', () => {
 		expect(new Set(clipSlugs).size).toBe(clipSlugs.length);
 		for (const slug of clipSlugs) expect(librarySlugs).toContain(slug);
 		// Les 15 premières fiches (bibliothèque de base) sont toutes animées.
-		expect(clipSlugs.sort()).toEqual(librarySlugs.slice(0, 15).sort());
+		for (const slug of librarySlugs.slice(0, 15)) expect(clipSlugs).toContain(slug);
 	});
 
 	describe.each(built)('$spec.slug', ({ spec, clip, samples, props }) => {
@@ -41,11 +41,13 @@ describe('clips des exercices de démo', () => {
 				expect(pos.distanceTo(last.get(bone)!), bone).toBeLessThan(1e-6);
 		});
 
-		it('posé au sol, sans le traverser (tolérance 2,5 cm)', () => {
-			expect(Math.abs(samples[0].minY)).toBeLessThan(0.005);
+		it('posé au sol (ou sur la marche), sans le traverser (tolérance 2,5 cm)', () => {
+			const floor = spec.floor ?? (() => 0);
+			expect(Math.abs(samples[0].minY - floor(0))).toBeLessThan(0.005);
 			for (const s of samples) {
+				const p = s.time >= spec.duration - 1e-9 ? 0 : s.time / spec.duration;
 				expect(s.minY, `t = ${s.time.toFixed(2)} s`).toBeGreaterThan(-0.025);
-				expect(s.minY, `t = ${s.time.toFixed(2)} s`).toBeLessThan(0.025);
+				expect(s.minY, `t = ${s.time.toFixed(2)} s`).toBeLessThan(floor(p) + 0.025);
 			}
 		});
 
@@ -65,12 +67,14 @@ describe('clips des exercices de démo', () => {
 			}
 		});
 
-		it('le matériel de la fiche est montré (chaise, tapis, élastique)', () => {
+		it('le matériel de la fiche est montré (chaise, tapis, élastique, marche, haltère)', () => {
 			const sheet = EXERCISE_LIBRARY.find((e) => e.slug === spec.slug)!;
 			const kinds = new Set(props.map((p) => p.kind));
 			if (sheet.equipment.includes('chaise')) expect(kinds).toContain('chair');
 			if (sheet.equipment.includes('tapis')) expect(kinds).toContain('mat');
 			if (sheet.equipment.includes('elastique')) expect(kinds).toContain('band');
+			if (sheet.equipment.includes('step')) expect(kinds).toContain('step');
+			if (sheet.equipment.includes('poids')) expect(kinds).toContain('dumbbell');
 		});
 	});
 });

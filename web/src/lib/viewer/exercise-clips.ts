@@ -21,58 +21,23 @@ import {
 	type Deg3,
 	type FramePose
 } from './clip-builder.ts';
-
-type Bones = Partial<Record<string, Deg3>>;
-
-/** Bras le long du corps, détendus (debout). */
-const ARMS_RELAXED: Bones = {
-	upperarm_l: [0, 0, 6],
-	upperarm_r: [0, 0, -6],
-	lowerarm_l: [-8, 0, 0],
-	lowerarm_r: [-8, 0, 0]
-};
-
-/** Assis sur une chaise : cuisses horizontales, genoux à ~95°, mains sur les cuisses. */
-const SEATED: Bones = {
-	thigh_l: [-90, 0, 0],
-	thigh_r: [-90, 0, 0],
-	calf_l: [95, 0, 0],
-	calf_r: [95, 0, 0],
-	foot_l: [-5, 0, 0],
-	foot_r: [-5, 0, 0],
-	upperarm_l: [-25, 0, 4],
-	upperarm_r: [-25, 0, -4],
-	lowerarm_l: [-38, 0, 0],
-	lowerarm_r: [-38, 0, 0]
-};
-const SEATED_PELVIS = [0, 0.56, 0] as const;
-
-/** Sur le dos, jambes tendues, bras le long du corps. */
-const SUPINE_PELVIS = [-0.05, 0.1, 0] as const;
-
-/** Sur le dos, genoux pliés, pieds à plat. */
-const SUPINE_KNEES_BENT: Bones = {
-	thigh_l: [-45, 0, 0],
-	thigh_r: [-45, 0, 0],
-	calf_l: [100, 0, 0],
-	calf_r: [100, 0, 0],
-	foot_l: [35, 0, 0],
-	foot_r: [35, 0, 0]
-};
-
-/** Chaise derrière le bassin assis (le patient regarde +Z). */
-const chairUnderPelvis: ClipSpec['props'] = (at) => {
-	const pelvis = at('pelvis');
-	return [{ kind: 'chair', position: [pelvis.x, 0, pelvis.z - 0.05], height: pelvis.y - 0.11 }];
-};
-
-/** Tapis sous un corps allongé (centré sur le bassin). */
-const matUnder =
-	(alongX = true): ClipSpec['props'] =>
-	(at) => {
-		const pelvis = at('pelvis');
-		return [{ kind: 'mat', position: [pelvis.x + (alongX ? 0.05 : 0), 0, pelvis.z], yaw: 0 }];
-	};
+import {
+	ARMS_RELAXED,
+	chairUnderPelvis,
+	matUnder,
+	QUAD_BODY,
+	QUAD_PELVIS,
+	QUADRUPED,
+	SEATED,
+	SEATED_PELVIS,
+	SUPINE_KNEES_BENT,
+	SUPINE_PELVIS,
+	type Bones
+} from './clips/common.ts';
+import { LOWER_LIMB_CLIPS } from './clips/lower-limb.ts';
+import { SPINE_CLIPS } from './clips/spine.ts';
+import { UPPER_LIMB_CLIPS } from './clips/upper-limb.ts';
+import { GLOBAL_CLIPS } from './clips/global.ts';
 
 // ---------------------------------------------------------------------------------------------
 
@@ -318,26 +283,6 @@ const abductionHanche: ClipSpec = {
 	props: matUnder()
 };
 
-/** À quatre pattes : mains sous les épaules, genoux sous les hanches. */
-const QUADRUPED: Bones = {
-	upperarm_l: [-83, 0, 0],
-	upperarm_r: [-83, 0, 0],
-	// Coudes à peine fléchis (jamais verrouillés) : de la marge pour suivre le dos.
-	lowerarm_l: [-10, 0, 0],
-	lowerarm_r: [-10, 0, 0],
-	hand_l: [-90, 0, 0],
-	hand_r: [-90, 0, 0],
-	thigh_l: [-97, 0, 0],
-	thigh_r: [-97, 0, 0],
-	calf_l: [97, 0, 0],
-	calf_r: [97, 0, 0],
-	foot_l: [70, 0, 0],
-	foot_r: [70, 0, 0],
-	neck_01: [-8, 0, 0]
-};
-const QUAD_BODY = pitched(BODY.quadruped, -7);
-const QUAD_PELVIS = [0.25, 0.55, 0] as const;
-
 const quadrupedie: ClipSpec = {
 	slug: 'quadrupedie-bras-jambe-opposes',
 	duration: 7,
@@ -504,5 +449,10 @@ export const EXERCISE_CLIPS: readonly ClipSpec[] = [
 	dosRondDosCreux,
 	pendulaire,
 	rentreeMenton,
-	etirementMollet
+	etirementMollet,
+	// Fiches ajoutées ensuite (scripts/exercises/), par région.
+	...LOWER_LIMB_CLIPS,
+	...SPINE_CLIPS,
+	...UPPER_LIMB_CLIPS,
+	...GLOBAL_CLIPS
 ];

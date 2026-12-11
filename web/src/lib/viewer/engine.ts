@@ -21,7 +21,13 @@ import { createCachedFetch } from './file-cache.ts';
 import { fetchGlb, GlbLoadError, type GlbErrorCode } from './glb.ts';
 import { createRigidMannequin } from './mannequin.ts';
 import { ClipBonesError, prepareClip } from './clip.ts';
-import { BandUpdater, createPropMesh, readPropData, type PropMaterials } from './props.ts';
+import {
+	BandUpdater,
+	createPropMesh,
+	HELD_PROPS,
+	readPropData,
+	type PropMaterials
+} from './props.ts';
 import { BONE_NAMES } from './skeleton.ts';
 import { CAMERA_FOV, cameraPosition, easeInOut, fitDistance, type ViewName } from './views.ts';
 import { VIEWER_COLORS, VIEWER_LIGHTS } from './style.ts';
@@ -344,12 +350,41 @@ export class ViewerEngine {
 			mesh.position.set(0, 0, 0);
 			mesh.quaternion.identity();
 			holder.add(mesh);
-			this.props.add(holder);
 			const hand = data.attach ? bones.get(data.attach) : undefined;
+			if (HELD_PROPS.includes(data.kind) && hand) {
+				// Tenu en main : suit l'os de la main (au creux de la paume).
+				holder.position.set(0, -0.07, 0);
+				holder.quaternion.identity();
+				hand.add(holder);
+				return;
+			}
+			this.props.add(holder);
+			const from = data.from ? bones.get(data.from) : undefined;
 			if (data.kind === 'band' && hand) {
-				const band = new BandUpdater(holder, hand, this.pivot, mats.accent);
+				// Boucle entre deux os (chevilles, genoux) ou attache fixe.
+				let anchor: THREE.Object3D = holder;
+				if (from) {
+					holder.visible = false;
+					anchor = new THREE.Object3D();
+					from.add(anchor);
+				}
+				const band = new BandUpdater(anchor, hand, this.pivot, mats.accent);
 				this.props.add(band.mesh);
 				this.bands.push(band);
+			}
+			const left = bones.get('hand_l');
+			const right = bones.get('hand_r');
+			if (data.kind === 'stick' && left && right) {
+				// Bâton tenu à deux mains (dépasse de 12 cm de chaque côté).
+				const anchor = new THREE.Object3D();
+				anchor.position.set(0, -0.07, 0);
+				right.add(anchor);
+				const target = new THREE.Object3D();
+				target.position.set(0, -0.07, 0);
+				left.add(target);
+				const stick = new BandUpdater(anchor, target, this.pivot, mats.accent, 0.014, 0.12);
+				this.props.add(stick.mesh);
+				this.bands.push(stick);
 			}
 		});
 		this.updateBands();
