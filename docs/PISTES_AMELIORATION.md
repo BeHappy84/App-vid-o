@@ -80,7 +80,7 @@ Effort : ★ = une soirée, ★★ = quelques jours, ★★★ = gros chantier.
 
 ### Priorité haute
 
-1. **Relecture clinique des 15 fiches** (Nathan) : valider/passer en « validé », corriger les
+1. **Relecture clinique des fiches** (156 depuis le 11/12, Nathan) : valider/passer en « validé », corriger les
    dosages et les consignes. Sans ça, rien ne doit sortir du prototype. ★
 2. **Vue par défaut par exercice** : profil pour l'étirement du mollet ou le pont, face pour
    l'abduction… Un champ `default_view` choisi par le kiné (pas déduit par l'app). ★

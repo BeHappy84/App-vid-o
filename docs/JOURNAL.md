@@ -706,3 +706,45 @@ animations 3D, rendu 3D amélioré, finitions. Dépendances libres (licence ouve
   ajouter avec leur source de départ, ressources d'interface gratuites, axes priorisés).
 - **Aucune nouvelle dépendance** ajoutée au projet (Playwright, utilisé pour les vignettes, est
   celui de l'environnement de travail, pas une dépendance du projet).
+
+## 11/12/2026 — Bibliothèque de 156 exercices sourcés
+
+Demande de Nathan : « bosse sur liste exercice au moins 150, avec explications ».
+
+- **141 nouvelles fiches** (156 au total), rangées par région dans `scripts/exercises/` : genou
+  (20), hanche (16), cheville et pied (16), rachis lombaire et tronc (17), cou et haut du dos
+  (13), épaule (21), coude, poignet et main (17), global : endurance, équilibre et prévention
+  des chutes, renforcement global, respiration (21). Même contenu que les 15 premières :
+  position de départ, déroulé, respiration, erreurs fréquentes, précautions, muscles, repères
+  de dosage (kiné seulement) et sources. Toutes « à valider », sans animation 3D pour l'instant
+  (le lecteur affiche « Animation à venir »).
+- **30 nouvelles références vérifiées** ce matin par recherche (PubMed, DOI, site de l'éditeur ;
+  `scripts/exercises/refs.js`) : guides APTA (douleur fémoro-patellaire, arthrose de hanche
+  2017 et 2025, entorse de cheville 2021, tendinopathie d'Achille 2024, talalgie plantaire 2023,
+  lombalgie 2021, capsulite 2013, coude latéral 2022, canal carpien 2019), ACR 2019, EULAR main
+  2018, KNGF LCA 2016, Cochrane chutes 2019, programme Otago (Campbell 1997), OMS 2020, ATS/ERS
+  2013, HAS BPCO, études EMG (Selkowitz 2013, Boren 2011, Ayotte 2007, Cools 2007, Ekstrom 2003,
+  Escamilla 2009), Bandy 1997, Alfredson 1998, Rio 2015, Jull 2002, Tyler 2010.
+- **Règle suivie** : un chiffre n'est écrit dans `dosage_reference` que s'il figure dans le
+  résumé de la source ; sinon la fiche dit « à relire dans l'article » (ex. le 3 × 15
+  d'Alfredson, le protocole exact de Rio 2015, le contenu détaillé d'Otago). Les muscles
+  relèvent de l'anatomie classique ; les sources justifient le choix de l'exercice et le cadre
+  du dosage. Les recommandations sur les mouvements répétés en extension (lombalgie), les
+  glissements nerveux et tendineux (canal carpien), les techniques respiratoires sont
+  explicitement renvoyées à l'avis du kiné.
+- **Progressions** « plus facile / plus difficile » pour 36 fiches (familles pont fessier,
+  squat, gainage, équilibre, mollet, rotation externe d'épaule…), jamais appliquées
+  automatiquement.
+- **Test de cohérence** (`exercise-library.test.ts`) : slugs et titres uniques, valeurs
+  autorisées par le schéma, longueurs des champs, au moins une source avec lien, tutoiement
+  dans les textes patient, progressions valides.
+- **Recherche** de la bibliothèque et de l'éditeur de programme : cherche aussi dans les
+  muscles (« fessier », « coiffe »…).
+- **Bugs corrigés en passant** :
+  - le service worker était enregistré avec une adresse relative : une page ouverte directement
+    sur une route (`/kine/library` après rechargement) cherchait `/kine/library/sw.js` (erreur
+    « unsupported MIME type » vue la nuit dernière). Adresse absolue `/sw.js` désormais ;
+  - le seed datait les séances passées à 18 h UTC : le matin, la dernière séance de Hugo
+    (« il y a 9 jours ») ne faisait que 8 jours révolus et un test des règles échouait selon
+    l'heure. Heure plafonnée à l'heure courante.
+

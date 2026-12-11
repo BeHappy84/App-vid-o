@@ -71,9 +71,10 @@ Les patients se connectent avec un **identifiant** (pas besoin d'e-mail) : `leo`
 `hugo` (leur e-mail de démo marche aussi). Jade n'a pas encore de compte : le seed affiche son
 **code d'invitation** à la fin (ex. `code d'invitation F24Y9MW2`).
 
-Le seed ajoute aussi 15 exercices de démo **sourcés** (statut « à valider » : muscles, repères de
-dosage de la littérature, références — contenu dans `scripts/exercise-library.js`), chacun avec
-son animation 3D et sa vignette (`assets-3d/exercices/`), un programme actif par patient et
+Le seed ajoute aussi une bibliothèque de **156 exercices de démo sourcés** (statut « à valider » :
+muscles, repères de dosage de la littérature, références — contenu dans `scripts/exercise-library.js`
+et `scripts/exercises/`, une fiche par région). Les 15 premiers ont leur animation 3D et leur
+vignette (`assets-3d/exercices/`). Le seed crée aussi un programme actif par patient et
 quelques séances passées. Rose a une douleur en hausse et Hugo ne fait plus ses séances
 depuis 9 jours : de quoi tester les alertes de la phase 5.
 

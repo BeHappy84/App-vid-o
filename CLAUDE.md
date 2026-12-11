@@ -77,7 +77,8 @@ Exercice d'un seul côté : animé à GAUCHE, miroir automatique si le kiné pre
 Clips de démo générés par le code : poses clés dans `viewer/exercise-clips.ts`, moteur (IK, sol,
 appuis fixes) `viewer/clip-builder.ts`, `npm run make:clips` → `assets-3d/exercices/`. Matériel =
 nœuds vides `prop_<type>` dans le .glb, dessinés par `viewer/props.ts`.
-Contenu des exercices de démo : `scripts/exercise-library.js` — **toute info clinique (muscles,
+Contenu des exercices de démo : `scripts/exercise-library.js` (15 fiches animées) + `scripts/exercises/`
+(fiches par région, références vérifiées dans `refs.js`, cohérence testée par `web/src/lib/exercise-library.test.ts`) — **toute info clinique (muscles,
 dosage, consignes) doit citer une source vérifiable** (champ `sources`) ; `dosage_reference` est
 une info pour le kiné, jamais appliquée automatiquement.
 Patients : connexion par identifiant (choisi à l'activation, route `pb_hooks/patient_accounts.pb.js`) ;

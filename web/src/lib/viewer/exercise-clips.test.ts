@@ -14,10 +14,13 @@ const known = new Set(BONE_NAMES);
 const built = EXERCISE_CLIPS.map((spec) => ({ spec, ...buildClip(spec) }));
 
 describe('clips des exercices de démo', () => {
-	it('un clip par exercice de la bibliothèque, même identifiant', () => {
-		expect(EXERCISE_CLIPS.map((c) => c.slug).sort()).toEqual(
-			EXERCISE_LIBRARY.map((e) => e.slug).sort()
-		);
+	it('chaque clip correspond à une fiche de la bibliothèque (un seul clip par fiche)', () => {
+		const clipSlugs = EXERCISE_CLIPS.map((c) => c.slug);
+		const librarySlugs = EXERCISE_LIBRARY.map((e) => e.slug);
+		expect(new Set(clipSlugs).size).toBe(clipSlugs.length);
+		for (const slug of clipSlugs) expect(librarySlugs).toContain(slug);
+		// Les 15 premières fiches (bibliothèque de base) sont toutes animées.
+		expect(clipSlugs.sort()).toEqual(librarySlugs.slice(0, 15).sort());
 	});
 
 	describe.each(built)('$spec.slug', ({ spec, clip, samples, props }) => {

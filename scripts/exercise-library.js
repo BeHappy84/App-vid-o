@@ -15,52 +15,10 @@
  *   ajouter à la fin.
  */
 
-/** Références réutilisées (une ligne chacune). */
-export const REF = {
-	acsm2009:
-		'American College of Sports Medicine. Progression models in resistance training for healthy adults. Med Sci Sports Exerc. 2009;41(3):687-708. https://pubmed.ncbi.nlm.nih.gov/19204579/',
-	acsm2026:
-		'American College of Sports Medicine. Mise à jour 2026 des recommandations sur le renforcement musculaire (résumé officiel). https://acsm.org/resistance-training-guidelines-update-2026/',
-	garber2011:
-		'Garber CE et al. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults. Med Sci Sports Exerc. 2011;43(7):1334-59. doi:10.1249/MSS.0b013e318213fefb. https://pubmed.ncbi.nlm.nih.gov/21694556/',
-	ekstrom2007:
-		'Ekstrom RA, Donatelli RA, Carp KC. Electromyographic analysis of core trunk, hip, and thigh muscles during 9 rehabilitation exercises. J Orthop Sports Phys Ther. 2007;37(12):754-62. https://pubmed.ncbi.nlm.nih.gov/?term=Electromyographic+analysis+of+core+trunk+hip+and+thigh+muscles+during+9+rehabilitation+exercises',
-	distefano2009:
-		'DiStefano LJ, Blackburn JT, Marshall SW, Padua DA. Gluteal muscle activation during common therapeutic exercises. J Orthop Sports Phys Ther. 2009;39(7):532-40. doi:10.2519/jospt.2009.2796. https://pubmed.ncbi.nlm.nih.gov/19574661/',
-	reinold2004:
-		'Reinold MM et al. Electromyographic analysis of the rotator cuff and deltoid musculature during common shoulder external rotation exercises. J Orthop Sports Phys Ther. 2004;34(7):385-94. https://pubmed.ncbi.nlm.nih.gov/15296366/',
-	long2010:
-		'Long JL et al. Activation of the shoulder musculature during pendulum exercises and light activities. J Orthop Sports Phys Ther. 2010. https://pubmed.ncbi.nlm.nih.gov/?term=Activation+of+the+shoulder+musculature+during+pendulum+exercises+and+light+activities',
-	jones1999:
-		'Jones CJ, Rikli RE, Beam WC. A 30-s chair-stand test as a measure of lower body strength in community-residing older adults. Res Q Exerc Sport. 1999;70(2):113-9. https://pubmed.ncbi.nlm.nih.gov/10380242/',
-	jette2020:
-		'Jette DU et al. Physical Therapist Management of Total Knee Arthroplasty (guide de pratique clinique APTA). Phys Ther. 2020;100(9):1603-31. doi:10.1093/ptj/pzaa099. https://pmc.ncbi.nlm.nih.gov/articles/PMC7462050/',
-	hasPtg2008:
-		'HAS. Critères de suivi en rééducation et d’orientation après arthroplastie totale du genou — argumentaire. 2008. https://www.has-sante.fr/upload/docs/application/pdf/reeducation_genou_ptg_-_argumentaire.pdf',
-	hasLombalgie2019:
-		'HAS. Prise en charge du patient présentant une lombalgie commune — recommandation de bonne pratique. 2019. https://www.has-sante.fr/jcms/c_2961499/fr/lombalgie-commune',
-	hasLcc2024:
-		'HAS. Fiche « Activité physique et sportive — lombalgie commune chronique ». 2024. https://www.has-sante.fr/upload/docs/application/pdf/2024-04/fiche_aps_lombalgie_commune_chronique.pdf',
-	mcgill2016:
-		'McGill S. Low Back Disorders: Evidence-Based Prevention and Rehabilitation. 3e éd. Human Kinetics; 2016.',
-	vuurberg2018:
-		'Vuurberg G et al. Diagnosis, treatment and prevention of ankle sprains: update of an evidence-based clinical guideline. Br J Sports Med. 2018;52(15):956. https://pubmed.ncbi.nlm.nih.gov/29514819/',
-	heberLosier2017:
-		'Hébert-Losier K et al. Updated reliability and normative values for the standing heel-rise test in healthy adults. Physiotherapy. 2017. https://pubmed.ncbi.nlm.nih.gov/28886865/',
-	blanpied2017:
-		'Blanpied PR et al. Neck Pain: Revision 2017 — Clinical Practice Guidelines. J Orthop Sports Phys Ther. 2017;47(7):A1-A83. doi:10.2519/jospt.2017.0302'
-};
+import { REF, STRENGTH_DOSAGE, STRETCH_DOSAGE, NEUROMOTOR_DOSAGE } from './exercises/refs.js';
+import { EXTRA_EXERCISES, EXTRA_LINKS } from './exercises/index.js';
 
-/** Repère générique pour le renforcement (réutilisé, toujours avec sa source). */
-const STRENGTH_DOSAGE =
-	'Repère général ACSM 2009 (adulte débutant) : charge permettant 8 à 12 répétitions, 1 à 3 séries, 2 à 3 jours/semaine ; endurance musculaire : charge légère, plus de 15 répétitions, repos < 90 s. ' +
-	'Mise à jour ACSM 2026 : la régularité compte davantage que le réglage fin des paramètres ; poids du corps et élastiques sont efficaces.';
-
-const STRETCH_DOSAGE =
-	'Repère ACSM (Garber 2011) : étirement statique tenu 10 à 30 s (30 à 60 s chez la personne âgée), 2 à 4 répétitions, environ 60 s cumulées par groupe musculaire, au moins 2 à 3 jours/semaine.';
-
-const NEUROMOTOR_DOSAGE =
-	'Repère ACSM (Garber 2011) pour l’entraînement neuromoteur (équilibre, proprioception) : 2 à 3 jours/semaine, 20 à 30 min/jour au total.';
+export { REF };
 
 /**
  * @typedef {{
@@ -72,7 +30,7 @@ const NEUROMOTOR_DOSAGE =
  */
 
 /** @type {ExerciseSheet[]} */
-export const EXERCISE_LIBRARY = [
+const BASE_LIBRARY = [
 	// 1
 	{
 		slug: 'pont-fessier',
@@ -410,11 +368,21 @@ export const EXERCISE_LIBRARY = [
 	}
 ];
 
+/**
+ * Bibliothèque complète : les 15 fiches ci-dessus (animées en 3D), puis les fiches par région
+ * de `scripts/exercises/` (sans animation pour l'instant). L'ordre fixe les identifiants du seed.
+ * @type {ExerciseSheet[]}
+ */
+export const EXERCISE_LIBRARY = [...BASE_LIBRARY, ...EXTRA_EXERCISES];
+
 /** Variantes plus facile / plus difficile (par slug), proposées au kiné, jamais automatiques. */
-export const EXERCISE_LINKS = [
+const BASE_LINKS = [
 	{ slug: 'flexion-extension-genou-assis', harder: 'elevation-jambe-tendue' },
 	{ slug: 'elevation-jambe-tendue', easier: 'contraction-statique-quadriceps' },
 	{ slug: 'contraction-statique-quadriceps', harder: 'elevation-jambe-tendue' },
 	{ slug: 'dos-rond-dos-creux', harder: 'quadrupedie-bras-jambe-opposes' },
 	{ slug: 'quadrupedie-bras-jambe-opposes', easier: 'dos-rond-dos-creux' }
 ];
+
+/** Liens « plus facile / plus difficile » (par slug). */
+export const EXERCISE_LINKS = [...BASE_LINKS, ...EXTRA_LINKS];
