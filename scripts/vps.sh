@@ -71,6 +71,14 @@ install)
 	;;
 deploy)
 	need_domain
+	# Dépendances à jour avant le build : npm écrit node_modules/.package-lock.json à chaque
+	# installation. Si package-lock.json est plus récent (paquet ajouté depuis, reçu par git pull)
+	# ou si node_modules manque, on réinstalle exactement les versions du lockfile.
+	if [[ ! -f "$ROOT/web/node_modules/.package-lock.json" ||
+		"$ROOT/web/package-lock.json" -nt "$ROOT/web/node_modules/.package-lock.json" ]]; then
+		echo "0/3 Installation des dépendances (package-lock.json a changé)…"
+		(cd "$ROOT/web" && npm ci)
+	fi
 	echo "1/3 Build de l'interface (même adresse que PocketBase : PUBLIC_PB_URL vide)…"
 	(cd "$ROOT/web" && PUBLIC_PB_URL='' npm run build)
 	[[ -f "$ROOT/pb/pb_public/index.html" ]] || die "Build introuvable dans pb/pb_public."
