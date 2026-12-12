@@ -89,6 +89,8 @@ export interface PlatformEnv {
 	requestWakeLock?: () => Promise<{ release(): Promise<void> }>;
 	/** `window.print` (boîte d'impression / PDF du navigateur). */
 	print?: () => void;
+	/** Téléchargement d'un fichier fabriqué dans la page (lien `download` du navigateur). */
+	download?: (fileName: string, content: Blob) => void;
 	/** Cache Storage de la webview (`window.caches`), quand il existe. */
 	caches?: CacheBackend;
 	/** Chargement du plugin de notifications locales (natif seulement). */
@@ -118,6 +120,13 @@ export interface Platform {
 	 */
 	readonly canPrint: boolean;
 	print(): void;
+	/**
+	 * Enregistrement d'un fichier (export CSV) possible ? Non dans l'app native : la webview
+	 * ignore les liens `download` (il faudrait un plugin de fichiers ; le kiné travaille sur
+	 * ordinateur ou tablette, dans le navigateur).
+	 */
+	readonly canDownload: boolean;
+	downloadFile(fileName: string, content: Blob): void;
 	/**
 	 * Cache des fichiers d'exercices tenu par l'app elle-même : seulement en natif (dans la PWA,
 	 * c'est le service worker qui garde les animations).
@@ -309,6 +318,10 @@ export function createPlatform(env: PlatformEnv = {}): Platform {
 		print() {
 			if (!isNative) env.print?.();
 		},
+		canDownload: !isNative && env.download !== undefined,
+		downloadFile(fileName, content) {
+			if (!isNative) env.download?.(fileName, content);
+		},
 		async keepScreenOn() {
 			// Phase 7 : en natif, plugin de maintien de l'écran allumé si besoin.
 			try {
@@ -359,6 +372,18 @@ function readBrowserEnv(): PlatformEnv {
 		requestWakeLock:
 			'wakeLock' in navigator ? () => navigator.wakeLock.request('screen') : undefined,
 		print: () => window.print(),
+		download: (fileName, content) => {
+			const url = URL.createObjectURL(content);
+			const link = document.createElement('a');
+			link.href = url;
+			link.download = fileName;
+			link.rel = 'noopener';
+			document.body.append(link);
+			link.click();
+			link.remove();
+			// Laisse au navigateur le temps de lancer le téléchargement avant de libérer.
+			setTimeout(() => URL.revokeObjectURL(url), 10_000);
+		},
 		caches: 'caches' in window ? window.caches : undefined,
 		// Import dynamique : le code du plugin n'est chargé que dans l'app native.
 		loadReminderBackend: capacitor?.isNativePlatform?.()

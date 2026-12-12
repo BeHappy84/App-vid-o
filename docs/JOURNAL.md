@@ -1013,3 +1013,21 @@ Demande de Nathan : « Passer à MPFB ». Avatar créé avec MPFB 2.0.18 dans Bl
   exercice affiche maintenant sa vignette (3 cm environ) à côté du titre.
 - Image chargée tout de suite (`lazy={false}` sur `ExerciseThumb`) : une image « différée »
   peut manquer à l'impression. Vérifié en PDF (Chromium) sur le programme de démo.
+
+## 12/12/2026 — Export CSV des séances pour le kiné
+
+- Axe n° 12. Dans le **rapport de suivi** (fiche patient → rapport), bouton « Exporter les
+  séances (CSV, tableur) ». Une ligne par exercice de chaque séance : date, heure, exercice,
+  côté, fait oui/non, séries faites / prescrites, douleur pendant l'exercice, douleur avant et
+  après la séance, ressenti, commentaire du patient. **Données brutes, aucun calcul ni
+  interprétation** : le kiné en fait ce qu'il veut dans son tableur.
+- Format pensé pour Excel/LibreOffice en français : séparateur « ; », virgule décimale, BOM
+  UTF-8 (accents corrects), dates `2026-12-09` (triables), heure locale.
+- **Sécurité** : un commentaire de patient commençant par `=`, `+`, `-` ou `@` serait exécuté
+  comme une formule par le tableur (« injection CSV ») : il est préfixé d'une apostrophe.
+- Logique pure testée (`csv.ts`, `sessions-export.ts`) ; téléchargement via `platform.ts`
+  (`canDownload`/`downloadFile`) : **navigateur seulement**, comme l'impression — la webview
+  native ignore les liens de téléchargement (il faudrait un plugin de fichiers, donc une
+  dépendance ; le kiné travaille sur ordinateur ou tablette). Vérifié dans Chromium : fichier
+  `seances-fictif-leo.csv`, 18 lignes de démo.
+- Aucune nouvelle dépendance, aucune règle d'accès changée (le kiné lit déjà ces données).

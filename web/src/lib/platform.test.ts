@@ -150,6 +150,22 @@ describe('vibration et écran allumé', () => {
 		native.print();
 		expect(printed).toBe(1);
 	});
+
+	it('export de fichier : dans le navigateur oui, dans l’app native non', () => {
+		const download = vi.fn();
+		const file = new Blob(['a;b']);
+		const web = createPlatform({ download });
+		expect(web.canDownload).toBe(true);
+		web.downloadFile('seances.csv', file);
+		expect(download).toHaveBeenCalledWith('seances.csv', file);
+		const native = createPlatform({
+			download,
+			capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' }
+		});
+		expect(native.canDownload).toBe(false);
+		native.downloadFile('seances.csv', file);
+		expect(download).toHaveBeenCalledTimes(1);
+	});
 });
 
 describe('cache des fichiers d’exercices', () => {

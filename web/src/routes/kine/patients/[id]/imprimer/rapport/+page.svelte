@@ -14,7 +14,10 @@
 	import ProgressCharts from '#lib/components/ProgressCharts.svelte';
 	import { formatDate, formatDateTime, formatDay, parsePbDate } from '#lib/dates.ts';
 	import { ALERT_TYPE_LABELS, FEELING_LABELS, ITEM_STATUS_LABELS } from '#lib/labels.ts';
+	import { safeFileName } from '#lib/csv.ts';
+	import { platform } from '#lib/platform.ts';
 	import { formatDosage } from '#lib/program-items.ts';
+	import { sessionsCsv } from '#lib/sessions-export.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -35,6 +38,11 @@
 		const items = data.sessionItems.filter((si) => si.session === sessionId);
 		return items.length ? `${items.filter((i) => i.done).length} / ${items.length}` : '—';
 	};
+	function exportCsv() {
+		const csv = sessionsCsv(data.sessions, data.sessionItems, data.items);
+		const name = safeFileName(`seances ${data.patient.last_name} ${data.patient.first_name}`);
+		platform.downloadFile(`${name}.csv`, new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+	}
 	const maxPain = (sessionId: string) => {
 		const pains = data.sessionItems.filter((si) => si.session === sessionId).map((i) => i.pain);
 		return pains.length ? Math.max(...pains) : 0;
@@ -45,7 +53,13 @@
 	<title>Rapport de suivi — {data.patient.first_name} {data.patient.last_name}</title>
 </svelte:head>
 
-<PrintBar back={`/kine/patients/${data.patient.id}`} />
+<PrintBar back={`/kine/patients/${data.patient.id}`}>
+	{#if platform.canDownload}
+		<button class="btn btn-secondary" type="button" onclick={exportCsv}>
+			<span aria-hidden="true">⬇</span>&nbsp;Exporter les séances (CSV, tableur)
+		</button>
+	{/if}
+</PrintBar>
 
 <article class="report stack">
 	<header>

@@ -109,7 +109,8 @@ Effort : ★ = une soirée, ★★ = quelques jours, ★★★ = gros chantier.
 10. **Mode sombre** et **grande police** (préférences système respectées). ★★
 11. **Traductions** (patients non francophones) : toutes les chaînes déjà en un seul endroit
     faciliteraient le travail. ★★★
-12. **Statistiques d'assiduité exportables** pour le kiné (CSV), toujours sur données fictives. ★
+12. ~~**Statistiques d'assiduité exportables**~~ : **fait le 12/12/2026** (bouton « Exporter
+   les séances (CSV) » du rapport de suivi ; navigateur seulement, pas dans l'app native).
 
 ---
 
