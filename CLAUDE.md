@@ -72,9 +72,14 @@ PocketBase : toute règle d'accès passe par `requireAuth()` (migration initiale
 `@request.auth.id` vaut "" et égale les relations vides. Toute nouvelle règle = un test dans
 `web/tests/rules/`. Dates de séance : `performed_at` (fixé par le serveur), pas `created`.
 3D : moteur dans `web/src/lib/viewer/` (Three.js chargé à la demande), composant `Viewer3D.svelte`.
-Avatar `web/static/3d/avatar.glb` = femme « cartoon » : `web/scripts/import-mixamo.ts` sur les sources
-`assets-3d/sources/femme/` (FBX Mixamo + texture ; crédits Meshy CC BY 4.0, TRELLIS, Mixamo dans le README),
-calé sur nos os : ne jamais changer la pose de repos ; .glb < 2 Mo sinon hors du cache PWA. Ancien
+Avatar `web/static/3d/avatar.glb` = femme MPFB (MakeHuman, CC0) : `web/scripts/import-mpfb.ts` sur
+`assets-3d/sources/mpfb/` (JSON + 2 planches, tenue peinte sur la peau ; Blender : `assets-3d/avatar/avatar-mpfb.blend`),
+os aux longueurs de ce corps (`skeleton.ts`) ; orientations de repos (os alignés, bras le long du corps) à ne
+jamais changer ; changer une longueur d'os = `npm run make:clips` + `make:test-assets` + réimport de l'avatar
+(positions de bassin/appuis des clips écrites pour un bassin à 0,95 m, mises à l'échelle par `bodyScale`) ;
+.glb < 5 Mo sinon le build PWA échoue (`maximumFileSizeToCacheInBytes`, vite.config.ts). Sol « salle de sport »
+dessiné par le code (`viewer/floor.ts`). Avatar
+précédent (femme Mixamo) : `import-mixamo.ts`, sources `assets-3d/sources/femme/`. Ancien
 mannequin MakeHuman : `npm run make:avatar -- <clone makehuman>`. Noms d'os = `viewer/skeleton.ts` (style « Game engine ») ; guide Blender : docs/PIPELINE_3D.md.
 Exercice d'un seul côté : animé à GAUCHE, miroir automatique si le kiné prescrit le côté droit.
 Clips de démo générés par le code : 15 de base dans `viewer/exercise-clips.ts`, les autres par

@@ -174,7 +174,61 @@ pas tourné a donc son dossier derrière lui.
 
 ## 5. L'avatar définitif
 
-### 5.1 Avatar actuel : la femme « cartoon » (depuis le 12/12/2026)
+### 5.1 Avatar actuel : femme MPFB / MakeHuman (depuis le 12/12/2026)
+
+`web/static/3d/avatar.glb` vient d'une femme créée dans Blender avec **MPFB 2.0.18** (module
+MakeHuman pour Blender), recalée sur notre squelette par `web/scripts/import-mpfb.ts`.
+
+- Fichier Blender : `assets-3d/avatar/avatar-mpfb.blend` (squelette **GameEngine** de MPFB :
+  mêmes noms d'os que `skeleton.ts`, seul `Root` renommé en `root` ; bras et jambes posés
+  verticalement, c'est la pose exportée).
+- Sources de l'import, commitées dans `assets-3d/sources/mpfb/` :
+  - `avatar-mpfb.json` : articulations MPFB, et pour chaque morceau (corps, baskets, yeux,
+    cheveux, sourcils, cils) positions, UV, poids de peau, triangles, place dans la planche ;
+  - `atlas-opaque.jpg` (2048 px) : peau (avec la tenue peinte), baskets, yeux ;
+  - `atlas-cheveux.png` (1024 px, transparence) : queue de cheval, sourcils, cils.
+
+```bash
+cd web && node scripts/import-mpfb.ts ../assets-3d/sources/mpfb static/3d/avatar.glb
+```
+
+Ce que fait `import-mpfb.ts` : chaque segment du corps est posé sur nos articulations
+(fonctions communes de `avatar-makehuman.ts`). Depuis le 12/12/2026, **nos os ont les
+longueurs de ce corps MPFB** (`skeleton.ts`) : plus d'étirement, l'avatar garde ses vraies
+proportions. Épaules arrondies, poids de la colonne répartis sur nos 4 vertèbres, doigts sur
+la main. Deux maillages : `corps` (opaque) et `cheveux` (découpe alpha, bords adoucis par
+`alphaToCoverage` dans le lecteur). Résultat ≈ 1,9 Mo (limite : 5 Mo, voir
+`maximumFileSizeToCacheInBytes` dans `vite.config.ts` ; au-delà, le build PWA échoue).
+
+**Changer les proportions du squelette** (autre corps) : modifier les `offset` de
+`web/src/lib/viewer/skeleton.ts` (positions des articulations, bras le long du corps), puis
+`npm run make:clips` (les 148 clips) et `npm run make:test-assets`, puis réimporter
+l'avatar. Les positions du bassin et des appuis écrites dans les clips sont pensées pour un
+corps de référence au bassin à 0,95 m et mises à l'échelle automatiquement (`bodyScale`,
+`clip-builder.ts`) ; le matériel garde ses vraies dimensions. Lancer `npm test` : quelques
+clips peuvent demander un petit réglage (main qui glisse, pied qui traverse le sol).
+
+**La tenue est peinte sur la peau**, pas modélisée : le t-shirt MPFB `female_sportsuit01` se
+déchirait aux aisselles dès que les bras bougeaient (poids de peau des manches faits pour la
+pose en A). Seules les baskets sont un vêtement 3D (la peau cachée dessous est retirée).
+
+- Brassière noire « maintien léger » (modèle choisi par Nathan) : encolure ronde en U,
+  bretelles fines, dos nageur échancré, large bande élastique sous la poitrine avec une
+  couture, liseré discret au bord.
+- Legging anthracite, ceinture et bande latérale bordeaux.
+- Poitrine arrondie comme sous une vraie brassière : cible MakeHuman `breast-point-decr` (et
+  `nipple-point/size-decr`) dans le .blend, puis pointe lissée dans le JSON (lissage fait par
+  script, absent du .blend : réexporter le corps depuis Blender oblige à le refaire).
+
+Les scripts Blender qui ont fait le JSON et les planches (Python, hors dépôt) dépendaient de
+la scène : la source qui fait foi est le JSON + les planches commités. Pour retoucher la
+tenue : peindre directement dans `atlas-opaque.jpg` (zone peau = carré en bas à gauche,
+1536 px), puis relancer la commande.
+
+Licences : données MakeHuman du pack « makehuman system assets » en **CC0** ; MPFB (GPL-3.0)
+est un outil de fabrication, rien de son code n'est livré dans l'app.
+
+### 5.2 Avatar précédent : la femme « cartoon » (remplacée le 12/12/2026)
 
 `web/static/3d/avatar.glb` vient d'un personnage riggé par Mixamo, recalé sur notre squelette
 par `web/scripts/import-mixamo.ts`. Sources commitées dans `assets-3d/sources/femme/` :
@@ -208,7 +262,7 @@ exporter le FBX et la texture, relancer la commande ci-dessus, puis refaire les 
 Défauts connus de la texture (à reprendre au pinceau dans Blender) : petite dent foncée sur
 l'encolure de la brassière, à gauche ; trait clair vertical derrière la nuque.
 
-### 5.2 Ancien avatar : mannequin MakeHuman (toujours disponible)
+### 5.3 Ancien avatar : mannequin MakeHuman (toujours disponible)
 
 Ce .glb peut aussi être fabriqué **par un script**, à partir des données libres de
 **MakeHuman** (corps de base, morphologies, squelette et poids de peau, licence **CC0** :
@@ -235,18 +289,18 @@ Ce que fait `web/scripts/make-avatar.ts` :
    réparti entre nos 4 os de colonne selon la hauteur).
 4. **Fibres musculaires** (style « écorché ») : carte de normales calculée par
    `web/scripts/avatar-fibers.ts` (direction des fibres par zone, bruit étiré dans ce sens),
-   ajoutée au .glb. Réglages `FIBER_MAP_SIZE`, `FIBER_DEPTH`. Garder le .glb sous 2 Mo
+   ajoutée au .glb. Réglages `FIBER_MAP_SIZE`, `FIBER_DEPTH`. Garder le .glb sous 5 Mo
    (limite du cache hors ligne de la PWA).
 5. **Visage et poitrine lissés** (charte : visage très simplifié), matière blanc ivoire satinée, export glTF binaire (~1,9 Mo dont ~0,9 Mo de fibres, 27 000 triangles).
 
 Sans `avatar.glb`, le lecteur reprend le **mannequin provisoire** (formes simples, mêmes os).
 
 > ⚠ **Important** : un clip anime des rotations **par rapport à la pose de repos** de son
-> squelette. L'avatar garde la pose de repos et les orientations d'os du mannequin de
-> référence : c'est ce qui permet de garder les clips. Si tu changes de squelette (autre
-> pose de repos, os réorientés), il faudra refaire ou recibler les clips.
+> squelette. Les orientations d'os (os alignés sur le monde, bras le long du corps) ne
+> changent jamais. Les longueurs des os, elles, peuvent changer : il suffit de regénérer les
+> clips (voir 5.1). Un clip fait à la main dans Blender, lui, serait à refaire.
 
-### 5.3 Avatar fait à la main
+### 5.4 Avatar fait à la main
 
 Pour un avatar fait à la main dans Blender (autre option) : garde exactement les noms d'os de
 la section 2 et la même pose de repos, puis exporte avec `export_clips.py -- --avatar`.

@@ -912,3 +912,66 @@ _(Entrée écrite par la session Blender de Nathan, sur son PC ; reprise ici tel
 - _Note ajoutée ensuite : l'avatar femme est intégré à l'app depuis (voir « Nouvel avatar : la
   femme « cartoon » » plus haut) ; `femme.blend` et `docs/STABLEGEN.md` sont restés sur le PC
   de Nathan, à commiter s'il veut les garder dans le dépôt._
+
+## 12/12/2026 — Avatar MPFB (MakeHuman) : remplace la femme « cartoon »
+
+Demande de Nathan : « Passer à MPFB ». Avatar créé avec MPFB 2.0.18 dans Blender 5.3 (pack
+« makehuman system assets », CC0).
+
+- `assets-3d/avatar/avatar-mpfb.blend` : femme MPFB, squelette **GameEngine** (53 os, noms de
+  `skeleton.ts` ; seul `Root` renommé en `root`), peau `young_caucasian_female`, yeux marron,
+  cils, sourcils, queue de cheval, baskets `shoes01`. Bras et jambes posés verticalement
+  (pose exportée). Textures recolorées dans `assets-3d/avatar/mpfb/` (la bibliothèque MPFB
+  n'est pas modifiée).
+- Import : `web/scripts/import-mpfb.ts` lit `assets-3d/sources/mpfb/` (JSON exporté de
+  Blender + 2 planches de textures) et cale le corps sur notre squelette avec les fonctions
+  de l'ancien mannequin (`avatar-makehuman.ts`). Pose de repos inchangée : les 148 clips
+  restent justes. .glb de 1,95 Mo (limite 2 Mo), 2 maillages (corps opaque, cheveux en
+  découpe alpha).
+- **Tenue peinte sur la peau** : le t-shirt 3D de MPFB se déchirait aux aisselles (poids des
+  manches faits pour la pose en A) ; retirer la peau cachée dessous ouvrait des trous. Les
+  baskets restent en 3D. Legging anthracite à liserés bordeaux.
+- Brassière : la première version (anthracite, encolure en V, liserés bordeaux) jugée « très
+  moche » par Nathan ; repeinte d'après le modèle qu'il a choisi (brassière de sport noire
+  maintien léger) : encolure en U, bretelles fines, dos nageur, large bande sous la poitrine.
+  Poitrine arrondie (cibles MakeHuman `breast-point-decr`, `nipple-*-decr`, puis lissage de
+  la pointe dans le JSON) pour qu'on ne devine plus les mamelons.
+- Vérifié dans Blender avec 4 clips (assis-debout, quadrupédie, pendulaire, rotation externe
+  à l'élastique) : pas de déchirure aux épaules ni aux hanches. **Pas encore vu dans le vrai
+  lecteur** ni sur téléphone.
+- **Vignettes non refaites** : les 148 vignettes montrent encore la femme « cartoon ». À
+  refaire avec `make-thumbnails.mjs --all` (PocketBase + build + seed, Playwright installé à
+  part).
+- L'avatar femme « cartoon » reste disponible (`import-mixamo.ts`, `assets-3d/sources/femme/`)
+  si on veut revenir en arrière.
+- Licences : MakeHuman CC0 ; MPFB GPL-3.0 = outil de fabrication, non livré. Crédits du
+  README mis à jour.
+
+### 12/12/2026 — Squelette aux proportions de l'avatar MPFB, limite 5 Mo, sol de salle de sport
+
+- **Pourquoi l'avatar paraissait moins beau que dans Blender** : il était étiré sur les
+  longueurs d'os de l'ancien mannequin (bassin à 0,95 m, bras et jambes plus longs). Nathan a
+  validé de **changer le squelette** plutôt que de déformer le corps.
+- `skeleton.ts` : longueurs des os = articulations du corps MPFB (bassin à 0,823 m). Les
+  orientations de repos ne changent pas. Le mannequin provisoire est désormais calculé à partir
+  de ces longueurs (`mannequin.ts`).
+- Les clips décrivent les positions du bassin et les glissements des mains/pieds pour un corps
+  de référence au bassin à 0,95 m : `bodyScale` (`clip-builder.ts`, ≈ 0,87) les met à
+  l'échelle, ce qui évite de réécrire ~110 valeurs. Le matériel garde ses vraies dimensions.
+- Petits réglages pour que les tests passent (mêmes tolérances qu'avant) : coudes à 15° à
+  quatre pattes (au lieu de 10°, marge pour suivre le dos), bascule du bassin en dos creux
+  22° (au lieu de 17°), mains de la posture de l'enfant glissant de 14 cm (au lieu de 17),
+  pont ischio sur chaise un peu moins incliné, pied du mannequin raccourci (appui sur l'avant
+  du pied correct).
+- 148 clips, clip de test et mannequin de référence regénérés ; avatar réimporté sans
+  étirement (1,9 Mo). Vu dans le vrai lecteur : chaise, pieds sur chaise, quatre pattes,
+  marche, mur, élastique, squat, pont.
+- **Limite du cache hors ligne : 2 → 5 Mo** (`maximumFileSizeToCacheInBytes`). Avec cette
+  version du plugin, un fichier trop gros fait échouer le build (pas d'oubli silencieux).
+  L'app native n'a pas de limite.
+- **Lecteur** : sol « salle de sport » (dalles de caoutchouc gris moucheté de 1 m, joints
+  discrets) dessiné par le code (`floor.ts`, aucun fichier à télécharger, même rendu à chaque
+  ouverture) ; ombre plus nette (2048 px) ; bords des cheveux adoucis (`alphaToCoverage`).
+- Pas de carte de relief de la peau : la peau MPFB n'en fournit pas (couleur seulement).
+- **Vignettes toujours à refaire** (`make-thumbnails.mjs --all`), et le seed doit renvoyer les
+  nouveaux clips à PocketBase. Pas encore vu sur téléphone.

@@ -83,6 +83,10 @@ function pwaOptions(): Parameters<typeof withPwa>[1] {
 		base: '/',
 		scope: '/',
 		registerType: 'autoUpdate',
+		// Taille maximale d'un fichier gardé hors ligne (2 Mo par défaut ; au-delà, le build
+		// échoue). 5 Mo = avatar détaillé, téléchargement raisonnable en données mobiles.
+		// (L'app native n'a pas de service worker : pas de limite.)
+		maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
 		// Enregistrement fait à la main (src/lib/pwa.ts), SEULEMENT dans le navigateur :
 		// jamais dans l'app native, où les fichiers sont déjà sur le téléphone.
 		injectRegister: false,

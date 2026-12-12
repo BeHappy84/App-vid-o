@@ -31,6 +31,7 @@ import {
 import { BONE_NAMES } from './skeleton.ts';
 import { CAMERA_FOV, cameraPosition, easeInOut, fitDistance, type ViewName } from './views.ts';
 import { VIEWER_COLORS, VIEWER_LIGHTS } from './style.ts';
+import { createGymFloorMaterial } from './floor.ts';
 
 export type Speed = 0.5 | 1;
 export type CameraView = ViewName | 'free';
@@ -209,12 +210,11 @@ export class ViewerEngine {
 		this.scene.environment = this.environment;
 		this.scene.environmentIntensity = VIEWER_LIGHTS.environmentIntensity;
 
-		const floorMaterial = new THREE.MeshStandardMaterial({
-			color: VIEWER_COLORS.floor,
-			roughness: 1
-		});
+		// Sol de salle de sport (dalles mouchetées), qui se fond dans le fond au loin.
+		const FLOOR_RADIUS = 8;
+		const floorMaterial = createGymFloorMaterial(this.renderer, FLOOR_RADIUS);
 		this.ownedMaterials.push(floorMaterial);
-		const floor = new THREE.Mesh(new THREE.CircleGeometry(8, 64), floorMaterial);
+		const floor = new THREE.Mesh(new THREE.CircleGeometry(FLOOR_RADIUS, 64), floorMaterial);
 		floor.rotation.x = -Math.PI / 2;
 		floor.receiveShadow = true;
 		this.scene.add(floor);
@@ -225,7 +225,8 @@ export class ViewerEngine {
 		const key = new THREE.DirectionalLight(0xffffff, VIEWER_LIGHTS.keyIntensity);
 		key.position.set(...VIEWER_LIGHTS.keyPosition);
 		key.castShadow = true;
-		key.shadow.mapSize.set(1024, 1024);
+		// 2048 : ombre plus nette sous les pieds et les mains (coût faible : une seule lumière).
+		key.shadow.mapSize.set(2048, 2048);
 		const s = key.shadow.camera;
 		s.left = s.bottom = -1.6;
 		s.right = s.top = 1.6;
@@ -257,8 +258,13 @@ export class ViewerEngine {
 				if (BONE_NAMES.includes(o.name)) bones.set(o.name, o);
 				if (o instanceof THREE.Mesh) {
 					o.castShadow = true;
-					// Le miroir retourne le modèle : les faces doivent être visibles des deux côtés.
-					for (const m of [o.material].flat()) m.side = THREE.DoubleSide;
+					for (const m of [o.material].flat()) {
+						// Le miroir retourne le modèle : les faces doivent être visibles des deux côtés.
+						m.side = THREE.DoubleSide;
+						// Cheveux, cils (découpe alpha) : bords adoucis par l'anticrénelage, sans
+						// le coût ni les erreurs d'ordre de la vraie transparence.
+						if (m.alphaTest > 0) m.alphaToCoverage = true;
+					}
 				}
 			});
 		} else {

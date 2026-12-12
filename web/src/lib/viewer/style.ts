@@ -5,8 +5,12 @@
 export const VIEWER_COLORS = {
 	/** Fond uni clair, légèrement froid : le mannequin (chaud) s'en détache mieux. */
 	background: 0xe8ebee,
-	/** Sol simple, à peine plus sombre que le fond (il s'y fond au loin). */
+	/** Teinte du sol pour la lumière d'ambiance (reflet du sol sur le dessous du corps). */
 	floor: 0xdde1e5,
+	/** Sol de salle de sport (dalles de caoutchouc gris clair mouchetées, voir floor.ts). */
+	gymFloor: 0xa7acb2,
+	/** Joints entre dalles. */
+	gymFloorSeam: 0x80858c,
 	/** Mannequin : gris clair chaud, mat. */
 	body: 0xcfc6b8,
 	/** Accent unique : matériel (chaise, élastique…) et plus tard muscles ciblés. */
