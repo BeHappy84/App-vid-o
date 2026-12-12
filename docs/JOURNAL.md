@@ -818,3 +818,15 @@ l'aspect « boudins », les mains et pieds, le tronc et le bassin.
     texture MakeHuman).
 - **À faire après validation de Nathan** : refaire les 148 vignettes avec le nouvel avatar
   (`make-thumbnails.mjs --all`).
+
+## 12/12/2026 — Repères de dosage masqués aux patients
+
+- **Avant** : un patient qui lisait un exercice de son programme recevait aussi
+  `dosage_reference` par l'API (l'interface ne l'affichait pas, mais la donnée partait).
+- **Maintenant** : hook `pb/pb_hooks/field_visibility.pb.js`. Le champ est retiré de toute
+  réponse (fiche, liste, relation dépliée par `expand`, temps réel) si l'utilisateur n'est ni
+  kiné ni admin. Un filtre ou un tri sur ce champ est refusé pour ces mêmes utilisateurs, sinon
+  on pourrait en deviner le contenu (`dosage_reference ~ "3 séries"`).
+- **Pourquoi un hook et pas une collection séparée** : aucune migration de données, le kiné
+  garde exactement le même écran. Test de règles ajouté ; il échoue bien si on retire le hook.
+

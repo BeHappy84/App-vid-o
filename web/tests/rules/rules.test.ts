@@ -169,6 +169,29 @@ describe('patient (Léo)', () => {
 		}
 	});
 
+	it('ne reçoit pas les repères de dosage (réservés au kiné), même par expand ou filtre', async () => {
+		// L'exercice 2 a des repères de dosage dans le seed : le kiné les reçoit…
+		const asKine = await camille.collection('exercises').getOne(ID.exercise(2));
+		expect(asKine.dosage_reference).toBeTruthy();
+		// …le patient non : ni en lecture directe, ni en liste, ni via une relation dépliée.
+		const one = await leo.collection('exercises').getOne(ID.exercise(2));
+		expect(one).not.toHaveProperty('dosage_reference');
+		expect(one.muscles).toBeTruthy();
+		const list = await leo.collection('exercises').getFullList();
+		expect(list.some((r) => 'dosage_reference' in r)).toBe(false);
+		const items = await leo.collection('program_items').getFullList({ expand: 'exercise' });
+		expect(items.some((i) => i.expand?.exercise && 'dosage_reference' in i.expand.exercise)).toBe(
+			false
+		);
+		// Un filtre ou un tri sur ce champ permettrait d'en deviner le contenu : refusé.
+		await expectDenied(
+			leo.collection('exercises').getList(1, 10, { filter: 'dosage_reference ~ "série"' })
+		);
+		await expectDenied(leo.collection('exercises').getList(1, 10, { sort: 'dosage_reference' }));
+		// Le kiné, lui, peut filtrer dessus.
+		await camille.collection('exercises').getList(1, 10, { filter: 'dosage_reference ~ "série"' });
+	});
+
 	it('ne peut modifier ni sa fiche, ni son programme, ni son rôle', async () => {
 		await expectDenied(leo.collection('patients').update(ID.patientLeo, { reason: 'piraté' }));
 		await expectDenied(leo.collection('programs').update(ID.programLeo, { pain_threshold: 10 }));

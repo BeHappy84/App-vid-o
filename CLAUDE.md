@@ -90,6 +90,7 @@ dosage, consignes) doit citer une source vérifiable** (champ `sources`) ; `dosa
 une info pour le kiné, jamais appliquée automatiquement.
 Patients : connexion par identifiant (choisi à l'activation, route `pb_hooks/patient_accounts.pb.js`) ;
 déroulé de séance = logique pure dans `session-flow.ts`, envoi/file hors ligne dans `session-send.ts`.
+Champs réservés au kiné (`dosage_reference`) : masqués aux autres par `pb_hooks/field_visibility.pb.js`.
 Alertes (section 7.3) : décisions pures dans `pb/pb_hooks/lib/alert-rules.js` (testées par
 `web/src/lib/alert-rules.test.ts`), accès base dans `lib/alerts.js`, branchement dans `alerts.pb.js`.
 Graphiques : Chart.js chargé à la demande (`ChartCanvas.svelte`), toujours avec résumé + tableau.

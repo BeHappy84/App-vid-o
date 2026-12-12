@@ -86,8 +86,8 @@ Effort : ★ = une soirée, ★★ = quelques jours, ★★★ = gros chantier.
    l'abduction… Un champ `default_view` choisi par le kiné (pas déduit par l'app). ★
 3. **Durée des clips** : décider si les répétitions de 4,5 à 7 s (tenues incluses) sont
    acceptables ou s'il faut séparer « mouvement » et « tenue » (minuteur à l'écran). ★
-4. **Masquer `dosage_reference` côté API patient** : soit une collection séparée lisible
-   seulement par les kinés, soit une vue PocketBase. Supprime la limite notée dans le journal. ★★
+4. ~~**Masquer `dosage_reference` côté API patient**~~ : **fait le 12/12/2026**
+   (`pb_hooks/field_visibility.pb.js`, voir le journal).
 
 ### Priorité moyenne
 

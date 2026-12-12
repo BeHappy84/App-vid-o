@@ -101,8 +101,11 @@ export interface Exercise extends RecordModel {
 	precautions: string;
 	/** Muscles principalement sollicités (montré aussi au patient). */
 	muscles: string;
-	/** Repères de dosage de la littérature : information pour le kiné, jamais appliquée. */
-	dosage_reference: string;
+	/**
+	 * Repères de dosage de la littérature : information pour le kiné, jamais appliquée.
+	 * Absent pour un patient : le serveur le retire (pb_hooks/field_visibility.pb.js).
+	 */
+	dosage_reference?: string;
 	/** Une référence par ligne, voir sources.ts. */
 	sources: string;
 	equipment: Equipment[];
