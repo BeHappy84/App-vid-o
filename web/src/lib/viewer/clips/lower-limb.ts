@@ -456,7 +456,7 @@ const pontIschioChaise: ClipSpec = {
 	frame(p): FramePose {
 		const k = upHoldDown(p, 0.28, 0.4, 0.32);
 		const lift = 0.13 * k;
-		const tilt = Math.asin(lift / 0.36) * (180 / Math.PI);
+		const tilt = Math.asin(lift / 0.38) * (180 / Math.PI);
 		const legs: Bones = {
 			thigh_l: [-40, 0, 0],
 			thigh_r: [-40, 0, 0],

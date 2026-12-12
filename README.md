@@ -212,13 +212,14 @@ web/android, web/ios   projets natifs Capacitor (générés, puis adaptés : bou
 
 ## Ressources tierces et licences
 
-| Ressource                                                               | Licence                    | Usage                          |
-| ----------------------------------------------------------------------- | -------------------------- | ------------------------------ |
-| [Archivo](https://github.com/Omnibus-Type/Archivo) (Omnibus-Type)       | OFL-1.1                    | titres, chiffres, boutons      |
-| [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont) | OFL-1.1                    | tout le texte                  |
-| Image de référence de l'avatar : [Meshy](https://www.meshy.ai)          | CC BY 4.0                  | avatar actuel (à créditer)     |
-| [TRELLIS](https://github.com/microsoft/TRELLIS) (Microsoft)             | MIT                        | image → modèle 3D de l'avatar  |
-| [Mixamo](https://www.mixamo.com) (Adobe)                                | conditions Adobe (gratuit) | squelette et poids de l'avatar |
-| Données MakeHuman (corps, squelette, poids)                             | CC0                        | ancien avatar (`make:avatar`)  |
+| Ressource                                                               | Licence                    | Usage                                                    |
+| ----------------------------------------------------------------------- | -------------------------- | -------------------------------------------------------- |
+| [Archivo](https://github.com/Omnibus-Type/Archivo) (Omnibus-Type)       | OFL-1.1                    | titres, chiffres, boutons                                |
+| [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont) | OFL-1.1                    | tout le texte                                            |
+| Données MakeHuman (corps, vêtements, squelette, poids)                  | CC0                        | avatar actuel (MPFB) et ancien mannequin (`make:avatar`) |
+| [MPFB](https://github.com/makehumancommunity/mpfb2) (module Blender)    | GPL-3.0 (outil, non livré) | fabrication de l'avatar actuel                           |
+| Image de référence : [Meshy](https://www.meshy.ai)                      | CC BY 4.0                  | avatar précédent « femme » (sources gardées)             |
+| [TRELLIS](https://github.com/microsoft/TRELLIS) (Microsoft)             | MIT                        | avatar précédent « femme »                               |
+| [Mixamo](https://www.mixamo.com) (Adobe)                                | conditions Adobe (gratuit) | avatar précédent « femme »                               |
 
 Les polices sont fournies par les paquets Fontsource et servies par l'app (aucun appel externe).

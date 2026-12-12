@@ -503,8 +503,8 @@ const postureEnfant: ClipSpec = {
 			},
 			// Les mains glissent vers l'avant : bras allongés devant soi.
 			lock: {
-				hand_l: [-0.17 * k, 0, 0],
-				hand_r: [-0.17 * k, 0, 0],
+				hand_l: [-0.14 * k, 0, 0],
+				hand_r: [-0.14 * k, 0, 0],
 				foot_l: [0, 0, 0],
 				foot_r: [0, 0, 0]
 			}

@@ -87,8 +87,8 @@ export const QUADRUPED: Bones = {
 	upperarm_l: [-83, 0, 0],
 	upperarm_r: [-83, 0, 0],
 	// Coudes à peine fléchis (jamais verrouillés) : de la marge pour suivre le dos.
-	lowerarm_l: [-10, 0, 0],
-	lowerarm_r: [-10, 0, 0],
+	lowerarm_l: [-15, 0, 0],
+	lowerarm_r: [-15, 0, 0],
 	hand_l: [-90, 0, 0],
 	hand_r: [-90, 0, 0],
 	thigh_l: [-97, 0, 0],

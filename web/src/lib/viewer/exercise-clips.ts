@@ -326,7 +326,7 @@ const dosRondDosCreux: ClipSpec = {
 		const spine = 14 * round - 11 * hollow;
 		return {
 			// Le bassin bascule pour que les épaules restent au-dessus des mains.
-			body: pitched(QUAD_BODY, -23 * round + 17 * hollow),
+			body: pitched(QUAD_BODY, -23 * round + 22 * hollow),
 			pelvis: QUAD_PELVIS,
 			bones: {
 				...QUADRUPED,
