@@ -3,7 +3,16 @@
 	import { pb } from '#lib/pocketbase.ts';
 	import type { Exercise } from '#lib/types.ts';
 
-	let { exercise, size = 64 }: { exercise: Exercise; size?: number } = $props();
+	let {
+		exercise,
+		size = 64,
+		lazy = true
+	}: {
+		exercise: Exercise;
+		size?: number;
+		/** `false` sur une page à imprimer : une image différée peut manquer sur le papier. */
+		lazy?: boolean;
+	} = $props();
 
 	const src = $derived(
 		exercise.thumbnail ? pb.files.getURL(exercise, exercise.thumbnail, { thumb: '200x200' }) : null
@@ -11,7 +20,14 @@
 </script>
 
 {#if src}
-	<img {src} alt="" width={size} height={size} loading="lazy" style:--size="{size}px" />
+	<img
+		{src}
+		alt=""
+		width={size}
+		height={size}
+		loading={lazy ? 'lazy' : 'eager'}
+		style:--size="{size}px"
+	/>
 {:else}
 	<span class="placeholder" style:--size="{size}px" aria-hidden="true">🧍</span>
 {/if}

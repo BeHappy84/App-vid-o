@@ -101,8 +101,8 @@ Effort : ★ = une soirée, ★★ = quelques jours, ★★★ = gros chantier.
    génération par le code rend mal (colonne, épaule). ★★★
 8. **Consignes audio** (synthèse vocale du téléphone, gratuite et hors ligne) pendant la
    séance : utile quand le téléphone est posé loin. ★★
-9. **Fiche imprimable / PDF** du programme pour les patients sans smartphone (impression du
-   navigateur, aucune dépendance). ★
+9. ~~**Fiche imprimable / PDF**~~ : existait déjà (« Imprimer la fiche programme », fiche
+   du patient) ; **vignettes des exercices ajoutées le 12/12/2026**.
 
 ### Plus tard
 

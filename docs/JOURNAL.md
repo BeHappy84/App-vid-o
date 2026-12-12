@@ -1005,3 +1005,11 @@ Demande de Nathan : « Passer à MPFB ». Avatar créé avec MPFB 2.0.18 dans Bl
 - **À savoir** : les vues sont fixes par rapport à la pièce, pas au corps. Pour un exercice
   allongé (pont, gainage), « Profil » regarde dans l'axe du corps et c'est « Face » qui montre
   le côté. À trancher : renommer les vues, ou les calculer d'après l'orientation du corps.
+
+## 12/12/2026 — Vignettes sur la fiche programme imprimée
+
+- Axe n° 9 : la fiche à imprimer existait déjà (`/kine/patients/[id]/imprimer/programme`),
+  mais sans image. Pour un patient sans smartphone, le papier est le seul support : chaque
+  exercice affiche maintenant sa vignette (3 cm environ) à côté du titre.
+- Image chargée tout de suite (`lazy={false}` sur `ExerciseThumb`) : une image « différée »
+  peut manquer à l'impression. Vérifié en PDF (Chromium) sur le programme de démo.
