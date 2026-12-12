@@ -258,6 +258,11 @@ export class ViewerEngine {
 				if (BONE_NAMES.includes(o.name)) bones.set(o.name, o);
 				if (o instanceof THREE.Mesh) {
 					o.castShadow = true;
+					// Un maillage skinné est masqué d'après sa sphère englobante de REPOS : assise
+					// au sol, la tête est bien plus bas que debout, et les cheveux (maillage séparé)
+					// disparaissaient quand la caméra cadre la pose basse. L'avatar est toujours à
+					// l'écran : on ne le masque jamais.
+					if ((o as THREE.SkinnedMesh).isSkinnedMesh) o.frustumCulled = false;
 					for (const m of [o.material].flat()) {
 						// Le miroir retourne le modèle : les faces doivent être visibles des deux côtés.
 						m.side = THREE.DoubleSide;

@@ -975,3 +975,16 @@ Demande de Nathan : « Passer à MPFB ». Avatar créé avec MPFB 2.0.18 dans Bl
 - Pas de carte de relief de la peau : la peau MPFB n'en fournit pas (couleur seulement).
 - **Vignettes toujours à refaire** (`make-thumbnails.mjs --all`), et le seed doit renvoyer les
   nouveaux clips à PocketBase. Pas encore vu sur téléphone.
+
+## 12/12/2026 — Vérification des 2 commits MPFB (avatar, squelette, sol)
+
+- Vérifs : types, 1 562 tests, 66 tests de règles d'accès, formatage : tout passe.
+- Seed relancé (nouveaux clips dans PocketBase) puis **148 vignettes refaites** avec l'avatar
+  MPFB et contrôlées une par une : assise sur la chaise, allongée sur le tapis, marche, mur,
+  table, élastique, quatre pattes : pas de corps qui flotte ni qui traverse le matériel.
+- **Bug corrigé** : sur les exercices assis au sol (cheville à l'élastique, quadriceps), les
+  **cheveux disparaissaient**. Three.js masque un maillage skinné d'après sa sphère englobante
+  de repos (tête debout) ; les cheveux, maillage séparé, étaient jugés hors champ quand la
+  caméra cadre une pose basse. `frustumCulled = false` sur les maillages de l'avatar.
+- Non commité, resté sur le PC de Nathan : `assets-3d/avatar/avatar-mpfb.blend` et les
+  textures recolorées `assets-3d/avatar/mpfb/` (cités par la doc ; sources Blender de l'avatar).
