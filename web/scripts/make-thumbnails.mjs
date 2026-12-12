@@ -7,22 +7,28 @@
  * Prérequis : PocketBase lancé avec le build (`npm run build`) et le seed ; Playwright
  * installé à part (`npx playwright install chromium`, ce n'est PAS une dépendance du projet).
  * Lancement : cd web && node scripts/make-thumbnails.mjs [http://127.0.0.1:8090] [--all]
- * Par défaut, seules les vignettes manquantes sont créées (--all : toutes) ; les fiches sans
- * animation (pas de .glb) sont ignorées.
+ * Par défaut, seules les vignettes manquantes (ou plus anciennes que leur clip Blender) sont
+ * créées (--all : toutes) ; les fiches sans animation (pas de .glb) sont ignorées. Un clip fait dans
+ * Blender (assets-3d/exercices-blender/) passe avant le clip généré (exercise-assets.js) : le
+ * seed doit avoir été relancé pour que l'app le montre.
  */
 import { createRequire } from 'node:module';
-import { existsSync, mkdirSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { animationFile, GENERATED_DIR } from '../../scripts/exercise-assets.js';
 import { EXERCISE_LIBRARY } from '../../scripts/exercise-library.js';
+import { prepareClip } from '../src/lib/viewer/clip.ts';
 import { buildClip } from '../src/lib/viewer/clip-builder.ts';
 import { EXERCISE_CLIPS } from '../src/lib/viewer/exercise-clips.ts';
+import { createBones } from '../src/lib/viewer/mannequin.ts';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const args = process.argv.slice(2);
 const base = args.find((a) => !a.startsWith('--')) ?? 'http://127.0.0.1:8090';
 const all = args.includes('--all');
-const outDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../assets-3d/exercices');
+const outDir = GENERATED_DIR;
 mkdirSync(outDir, { recursive: true });
 
 /**
@@ -47,7 +53,36 @@ const PEAK = {
 	'etirement-mollet-mur': 2
 };
 
-function peakTime(slug) {
+/** Image où le corps s'éloigne le plus de sa pose de départ, lue dans un fichier .glb. */
+async function peakTimeFromFile(path) {
+	const buf = readFileSync(path);
+	const gltf = await new GLTFLoader().parseAsync(
+		buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength),
+		''
+	);
+	const bones = createBones();
+	const root = bones.get('root');
+	const { clip } = prepareClip(gltf.animations, gltf.scene, bones);
+	const mixer = new THREE.AnimationMixer(root);
+	mixer.clipAction(clip).play();
+	const positions = () => {
+		root.updateMatrixWorld(true);
+		return [...bones.values()].map((b) => new THREE.Vector3().setFromMatrixPosition(b.matrixWorld));
+	};
+	mixer.setTime(0);
+	const first = positions();
+	let best = { time: clip.duration / 2, score: -1 };
+	for (let time = 0; time < clip.duration; time += 1 / 30) {
+		mixer.setTime(time);
+		const score = positions().reduce((sum, p, i) => sum + p.distanceTo(first[i]), 0);
+		if (score > best.score) best = { time, score };
+	}
+	return best.time;
+}
+
+/** Moment de la vignette : réglé à la main, sinon calculé sur le clip utilisé. */
+async function peakTime(slug, animation) {
+	if (animation.source === 'blender') return peakTimeFromFile(animation.path);
 	if (PEAK[slug] !== undefined) return PEAK[slug];
 	const spec = EXERCISE_CLIPS.find((c) => c.slug === slug);
 	if (!spec) return 1;
@@ -83,10 +118,17 @@ await page.click('button[type=submit]');
 await page.waitForURL(/kine/);
 
 for (const [i, ex] of EXERCISE_LIBRARY.entries()) {
-	if (!existsSync(resolve(outDir, `${ex.slug}.glb`))) continue;
-	if (!all && existsSync(resolve(outDir, `${ex.slug}.jpg`))) continue;
+	const animation = animationFile(ex.slug);
+	if (!animation) continue;
+	const jpg = resolve(outDir, `${ex.slug}.jpg`);
+	// Clip Blender plus récent que sa vignette : elle est refaite. (Pas pour les clips générés :
+	// make:clips les réécrit tous, même inchangés.)
+	const upToDate =
+		existsSync(jpg) &&
+		(animation.source === 'generated' || statSync(jpg).mtimeMs >= statSync(animation.path).mtimeMs);
+	if (!all && upToDate) continue;
 	// Calculé avant de charger la page : le clip démarre dès que le lecteur est prêt.
-	const peak = peakTime(ex.slug);
+	const peak = await peakTime(ex.slug, animation);
 	await page.goto(`${base}/kine/library/${sid(i + 1)}`);
 	const stage = page.locator('.stage').first();
 	// Le bouton « Mettre en pause » apparaît quand le clip est chargé et joue.

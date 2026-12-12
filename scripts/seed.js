@@ -19,8 +19,9 @@
  * en tant que superuser, ce qui contourne les règles d'accès (normal pour un seed).
  */
 
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { animationFile, thumbnailFile } from './exercise-assets.js';
 import { EXERCISE_LIBRARY, EXERCISE_LINKS } from './exercise-library.js';
 
 // ---------------------------------------------------------------------------
@@ -353,6 +354,7 @@ export async function seed({
 		patients: 0,
 		exercises: 0,
 		animations: 0,
+		blenderAnimations: 0,
 		thumbnails: 0,
 		programs: 0,
 		items: 0,
@@ -437,26 +439,38 @@ export async function seed({
 		});
 	}
 
-	// Animations 3D générées et leurs vignettes (assets-3d/exercices/<slug>.glb et .jpg, voir
-	// web/scripts/make-exercise-clips.ts et make-thumbnails.mjs)
-	const assets = [
-		{ field: 'animation', ext: 'glb', type: 'model/gltf-binary' },
-		{ field: 'thumbnail', ext: 'jpg', type: 'image/jpeg' }
-	];
+	// Animations 3D et vignettes. Clip fait dans Blender (assets-3d/exercices-blender/) s'il
+	// existe, sinon clip généré par le code (assets-3d/exercices/) : voir exercise-assets.js.
 	for (const [i, ex] of EXERCISES.entries()) {
+		const animation = animationFile(ex.slug);
+		const thumbnail = thumbnailFile(ex.slug);
+		const assets = [
+			animation && {
+				field: 'animation',
+				path: animation.path,
+				name: `${ex.slug}.glb`,
+				type: 'model/gltf-binary'
+			},
+			thumbnail && {
+				field: 'thumbnail',
+				path: thumbnail,
+				name: `${ex.slug}.jpg`,
+				type: 'image/jpeg'
+			}
+		];
 		for (const asset of assets) {
-			const file = new URL(`../assets-3d/exercices/${ex.slug}.${asset.ext}`, import.meta.url);
-			if (!existsSync(file)) continue;
+			if (!asset) continue;
 			await pb.uploadFile(
 				'exercises',
 				ids.exercise(i + 1),
 				asset.field,
-				`${ex.slug}.${asset.ext}`,
-				new Uint8Array(readFileSync(file)),
+				asset.name,
+				new Uint8Array(readFileSync(asset.path)),
 				asset.type
 			);
-			if (asset.field === 'animation') counts.animations++;
-			else counts.thumbnails++;
+			if (asset.field === 'thumbnail') counts.thumbnails++;
+			else if (animation?.source === 'blender') counts.blenderAnimations++;
+			else counts.animations++;
 		}
 	}
 

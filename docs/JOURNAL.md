@@ -1062,3 +1062,30 @@ Demande de Nathan : « Passer à MPFB ». Avatar créé avec MPFB 2.0.18 dans Bl
   Piège relevé : `npm run make:clips` réécrit tous les `.glb` de `assets-3d/exercices/` et
   effacerait les clips faits dans Blender → la session doit d'abord mettre en place une
   protection (dossier séparé prioritaire), puis prouver que l'aller-retour Blender est fidèle.
+
+### 12/12/2026 — Session « animations dans Blender » : protection des clips et aller-retour
+
+Prompt `docs/PROMPT_SESSION_BLENDER.md`, branche `animations-blender`. Le tableur
+`docs/animations-exercices.xlsx` n'est pas encore rempli (seules les 8 lignes « À créer »
+d'exemple) : Nathan le remplit pendant que la protection et l'aller-retour sont faits.
+
+- **Piège n° 1 (make:clips écrase tout)** : les clips Blender vont dans
+  `assets-3d/exercices-blender/<slug>.glb`, dossier qu'aucun script n'écrit. Choix du fichier
+  dans `scripts/exercise-assets.js` (Blender d'abord, sinon généré), utilisé par le seed,
+  `make:clips` (qui liste les exercices « remplacés par Blender ») et `make-thumbnails.mjs`
+  (moment de la vignette calculé sur le clip Blender ; vignette refaite si le clip Blender est
+  plus récent). Tests : `exercise-assets.test.ts` (choix, dossiers distincts, make:clips
+  n'écrit que dans son dossier) et `blender-clips.test.ts` (chaque clip Blender : fiche
+  existante, os, taille, boucle < 5 mm, sol ± 2,5 cm, matériel de la fiche). Le test a été
+  essayé sur le brouillon de Nathan (abduction couchée) : il relève bien la boucle (8 mm),
+  le corps qui flotte (2,6 cm) et le tapis absent.
+- **Piège n° 2 (aller-retour)** : un clip sans maillage est importé par Blender comme une
+  chaîne d'Empties, pas comme un squelette. `assets-3d/scripts/import_clip.py` recopie la
+  pose de chaque Empty sur l'os du même nom, image par image, en compensant l'orientation
+  donnée aux os par l'import (« bone heuristic ») ; rotations en angles X/Y/Z, matériel rangé
+  dans la collection `<slug>`. Vérifié avec `assets-3d/scripts/compare_clips.py` (Python
+  seul) : pont-fessier sur mannequin-reference, assis-debout-chaise et rotation externe à
+  l'élastique sur l'avatar → écart < 0,000001 (rotations), 0 mm (déplacements), matériel
+  identique. Aller-retour lancé aussi sur les 148 clips (résultat ci-dessous).
+- `.blend` sources : un par exercice (cadence commune à tout le fichier : 30 im/s pour les
+  clips générés, souvent 24 à la main). Pas encore commités (à trancher avec Nathan).

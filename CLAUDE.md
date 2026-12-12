@@ -86,7 +86,10 @@ Exercice d'un seul côté : animé à GAUCHE, miroir automatique si le kiné pre
 Clips de démo générés par le code : 15 de base dans `viewer/exercise-clips.ts`, les autres par
 région dans `viewer/clips/` (poses et aides communes : `clips/common.ts` — `legTo` jambe par IK,
 `limb`, `thenAbout`, `walkPose`) ; moteur (IK, sol, appuis fixes, `floor` pour une marche,
-`free`) `viewer/clip-builder.ts`, `npm run make:clips` → `assets-3d/exercices/`. Matériel =
+`free`) `viewer/clip-builder.ts`, `npm run make:clips` → `assets-3d/exercices/` (réécrit tout). Clips faits
+dans Blender : `assets-3d/exercices-blender/<slug>.glb`, jamais écrits par un script, prioritaires pour le
+seed et les vignettes (`scripts/exercise-assets.js`), vérifiés par `viewer/blender-clips.test.ts` ; retouche
+d'un clip : `assets-3d/scripts/import_clip.py` (aller-retour vérifié par `compare_clips.py`). Matériel =
 nœuds vides `prop_<type>` dans le .glb (chaise, tapis, élastique, marche, haltère, bâton,
 table, mur), dessinés par `viewer/props.ts`. Piège : un membre « bloqué » (lock) ne doit pas
 avoir d'écart latéral (Z), l'IK ne travaille que dans le plan sagittal. Vignettes :

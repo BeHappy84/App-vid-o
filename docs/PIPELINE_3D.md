@@ -56,6 +56,19 @@ C'est le plus simple et souvent le plus propre pour des mouvements de rééducat
 
 ### 3.1 Préparer le fichier
 
+**Raccourci** : `assets-3d/exercices/mes-animations.blend` est déjà prêt (non versionné). Il
+contient le **vrai avatar** (`web/static/3d/avatar.glb` importé : mêmes os, mêmes
+proportions que dans l'app, vérifié le 12/12/2026 : un clip exporté de ce fichier place la
+main à 2 mm près au même endroit dans le lecteur). Os en angles X/Y/Z, positions bloquées
+sauf `root` et `pelvis` (les seules exportées), sol gris non exporté, 24 im/s, images 1 à 73.
+
+Repères dans Blender : le personnage regarde vers **−Y** ; son côté **gauche** est vers
+**+X**. Avec `R` puis un axe (axes du monde par défaut) : flexion de hanche gauche
+`thigh_l` → `R X -90` ; flexion du genou `calf_l` → `R X 90` ; abduction de l'épaule gauche
+`upperarm_l` → `R Y -90`.
+
+Pour repartir de zéro :
+
 1. Ouvre Blender → _File › New › General_. Supprime le cube, la caméra et la lumière :
    `A` (tout sélectionner) puis `X` › _Delete_.
 2. _File › Import › glTF 2.0 (.glb/.gltf)_ → choisis
@@ -129,6 +142,55 @@ Variante en ligne de commande (PowerShell), utile pour tout réexporter d'un cou
    suite**, avant l'enregistrement : vérifie le mouvement, le côté (bouton _Miroir_) et les
    3 vues.
 3. **Enregistrer**. La fiche de l'exercice joue maintenant l'animation.
+
+### 3.6 Exercices de démo : où ranger un clip fait dans Blender
+
+Les clips des exercices de démo sont **générés par le code** dans `assets-3d/exercices/`, et
+`npm run make:clips` réécrit **tous** ces fichiers. Un clip fait ou retouché dans Blender va
+donc ailleurs, dans un dossier qu'aucun script n'écrit :
+
+```text
+assets-3d/exercices-blender/<slug>.glb        ← clip exporté par export_clips.py
+assets-3d/exercices-blender/sources/<slug>.blend   ← (optionnel) fichier Blender source
+```
+
+- Le seed (`scripts/seed.js`) et les vignettes (`make-thumbnails.mjs`) prennent la version
+  Blender quand elle existe, sinon la version générée (`scripts/exercise-assets.js`).
+- `make:clips` continue de générer la version de secours et affiche les exercices
+  « remplacés par Blender ».
+- `npm test` vérifie chaque clip de ce dossier, comme les clips générés
+  (`web/src/lib/viewer/blender-clips.test.ts`) : fiche existante, tous les os, < 3 Mo,
+  boucle sans saut (< 5 mm), ni sous le sol ni en l'air (2,5 cm, mesuré sur le mannequin),
+  matériel de la fiche présent (chaise, tapis, élastique, marche, haltère).
+- Vignette : `node scripts/make-thumbnails.mjs` refait celle d'un clip Blender plus récent
+  qu'elle (PocketBase + seed relancé avant).
+- **Un .blend par exercice** : la cadence (images/s) est commune à tout le fichier ; les
+  clips générés sont à 30 im/s, un clip fait à la main souvent à 24.
+
+### 3.7 Retoucher un clip existant (import_clip.py)
+
+Pour partir d'un clip existant au lieu de repartir de zéro :
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" assets-3d\exercices-blender\sources\pont-fessier.blend `
+  --background --python assets-3d\scripts\import_clip.py -- --save assets-3d\exercices\pont-fessier.glb
+```
+
+(ou dans Blender : onglet _Scripting_ › ouvrir `import_clip.py` › ▶, une fenêtre demande les
+`.glb`). Le clip devient une action `<slug>` (bouclier activé) sur le squelette de la scène ;
+s'il n'y en a pas, l'avatar de l'app est importé d'abord. Le matériel va dans une collection
+`<slug>`. Les rotations sont en angles X/Y/Z, avec une clé par image (clips générés à
+30 im/s) : pour retoucher plus facilement, _Graph Editor_ › _Key_ › _Decimate_ réduit le
+nombre de clés.
+
+Pourquoi un script : un clip n'a pas de maillage, et l'import glTF de Blender en fait une
+chaîne d'Empties (un par os), pas un squelette. Le script recopie la pose de chaque Empty
+sur l'os du même nom, image par image, en tenant compte de l'orientation que Blender donne
+aux os à l'import.
+
+**Aller-retour vérifié** (12/12/2026) : import puis `export_clips.py` redonne le même clip,
+écart < 0,000001 sur les rotations et 0 mm sur les déplacements, matériel identique
+(`assets-3d/scripts/compare_clips.py original.glb retour.glb`, Python seul, sans Blender).
 
 ---
 
