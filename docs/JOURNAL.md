@@ -1048,3 +1048,17 @@ Demande de Nathan : « Passer à MPFB ». Avatar créé avec MPFB 2.0.18 dans Bl
     de la semaine réduits à l'initiale (L M M J V S D) quand ils ne tiennent plus — par une
     requête de conteneur, qui suit la vraie taille du texte.
 - À tester sur un vrai téléphone (Android : Paramètres → Affichage → Taille de police).
+
+## 12/12/2026 — Tableur de suivi des animations et prompt pour une session Blender
+
+- `docs/animations-exercices.xlsx` : les 156 exercices (identifiant = nom du .glb, zones, type,
+  niveau, matériel, position de départ, déroulé), l'état actuel de leur animation (148 clips,
+  durée lue dans le .glb, fichier de code qui les génère) et des colonnes à remplir par Nathan
+  (vue de départ, état, priorité, remarques) avec listes déroulantes. Onglet « Synthèse » en
+  formules. 97 clips sur 148 dépassent la charte de 2 à 4 s (tenues incluses).
+- 8 exercices sans animation : 6 de doigts (le squelette n'a pas d'os de doigts) et
+  marche-en-huit / se-relever-du-sol.
+- `docs/PROMPT_SESSION_BLENDER.md` : prompt pour une session Claude Code sur le PC de Nathan.
+  Piège relevé : `npm run make:clips` réécrit tous les `.glb` de `assets-3d/exercices/` et
+  effacerait les clips faits dans Blender → la session doit d'abord mettre en place une
+  protection (dossier séparé prioritaire), puis prouver que l'aller-retour Blender est fidèle.
