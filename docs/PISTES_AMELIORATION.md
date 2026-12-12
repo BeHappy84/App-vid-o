@@ -82,8 +82,9 @@ Effort : ★ = une soirée, ★★ = quelques jours, ★★★ = gros chantier.
 
 1. **Relecture clinique des fiches** (156 depuis le 11/12, Nathan) : valider/passer en « validé », corriger les
    dosages et les consignes. Sans ça, rien ne doit sortir du prototype. ★
-2. **Vue par défaut par exercice** : profil pour l'étirement du mollet ou le pont, face pour
-   l'abduction… Un champ `default_view` choisi par le kiné (pas déduit par l'app). ★
+2. ~~**Vue par défaut par exercice**~~ : **fait le 12/12/2026** (champ `default_view`
+   choisi par le kiné dans le formulaire, vide = trois-quarts). Reste : les boutons de vue
+   sont fixes par rapport à la pièce, pas au corps (allongé, « Face » montre le côté).
 3. **Durée des clips** : décider si les répétitions de 4,5 à 7 s (tenues incluses) sont
    acceptables ou s'il faut séparer « mouvement » et « tenue » (minuteur à l'écran). ★
 4. ~~**Masquer `dosage_reference` côté API patient**~~ : **fait le 12/12/2026**

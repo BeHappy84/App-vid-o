@@ -26,6 +26,8 @@
 		showMirror?: boolean;
 		/** Mention « mannequin provisoire » (utile au kiné, inutile au patient). */
 		showAvatarNote?: boolean;
+		/** Vue de départ choisie par le kiné pour cet exercice (vide = trois-quarts). */
+		initialView?: ViewName | '';
 	}
 
 	let {
@@ -34,7 +36,8 @@
 		showDiagnostics = false,
 		initialMirrored = false,
 		showMirror = true,
-		showAvatarNote = true
+		showAvatarNote = true,
+		initialView = ''
 	}: Props = $props();
 
 	// L'avatar définitif n'existe pas encore : `asset()` ne connaît que les fichiers présents,
@@ -61,7 +64,15 @@
 	let result = $state<LoadResult | null>(null);
 	let playing = $state(false);
 	let speed = $state<Speed>(1);
-	let view = $state<CameraView>('three_quarter');
+	let view = $state<CameraView>(untrack(() => initialView || 'three_quarter'));
+	// Le kiné change la vue de départ dans le formulaire : l'aperçu suit.
+	$effect(() => {
+		const next = initialView || 'three_quarter';
+		untrack(() => {
+			view = next;
+			engine?.setView(next);
+		});
+	});
 	let mirrored = $state(untrack(() => initialMirrored));
 	let reloadCount = $state(0);
 

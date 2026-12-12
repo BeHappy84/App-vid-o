@@ -71,7 +71,8 @@ SvelteKit 3 : alias `#lib/...` (pas `$lib`) avec l'extension `.ts` ; variables d
 PocketBase : toute règle d'accès passe par `requireAuth()` (migration initiale) — sans connexion,
 `@request.auth.id` vaut "" et égale les relations vides. Toute nouvelle règle = un test dans
 `web/tests/rules/`. Dates de séance : `performed_at` (fixé par le serveur), pas `created`.
-3D : moteur dans `web/src/lib/viewer/` (Three.js chargé à la demande), composant `Viewer3D.svelte`.
+3D : moteur dans `web/src/lib/viewer/` (Three.js chargé à la demande), composant `Viewer3D.svelte`
+(vue de départ = champ `default_view` de l'exercice, choisi par le kiné, vide = trois-quarts).
 Avatar `web/static/3d/avatar.glb` = femme MPFB (MakeHuman, CC0) : `web/scripts/import-mpfb.ts` sur
 `assets-3d/sources/mpfb/` (JSON + 2 planches, tenue peinte sur la peau ; Blender : `assets-3d/avatar/avatar-mpfb.blend`),
 os aux longueurs de ce corps (`skeleton.ts`) ; orientations de repos (os alignés, bras le long du corps) à ne

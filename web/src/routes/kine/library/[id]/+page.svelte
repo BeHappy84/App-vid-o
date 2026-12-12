@@ -59,7 +59,12 @@
 	<div class="stack">
 		<section class="card stack">
 			<h2>Animation 3D</h2>
-			<Viewer3D clipUrl={animationUrl} label={ex.title} showDiagnostics />
+			<Viewer3D
+				clipUrl={animationUrl}
+				label={ex.title}
+				initialView={ex.default_view}
+				showDiagnostics
+			/>
 			{#if animationUrl}
 				<p class="small"><a href={animationUrl} download>Télécharger le fichier .glb</a></p>
 			{:else}

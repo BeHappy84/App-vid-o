@@ -110,6 +110,7 @@
 		{clipUrl}
 		label={exercise?.title ?? 'Exercice'}
 		initialMirrored={mirrorForSide(item.side)}
+		initialView={exercise?.default_view ?? ''}
 		showMirror={false}
 		showAvatarNote={false}
 	/>

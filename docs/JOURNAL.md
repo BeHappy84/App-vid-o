@@ -988,3 +988,20 @@ Demande de Nathan : « Passer à MPFB ». Avatar créé avec MPFB 2.0.18 dans Bl
   caméra cadre une pose basse. `frustumCulled = false` sur les maillages de l'avatar.
 - Non commité, resté sur le PC de Nathan : `assets-3d/avatar/avatar-mpfb.blend` et les
   textures recolorées `assets-3d/avatar/mpfb/` (cités par la doc ; sources Blender de l'avatar).
+
+## 12/12/2026 — Vue 3D de départ choisie par le kiné (`default_view`)
+
+- Axe d'amélioration n° 2. Nouveau champ `default_view` sur les exercices (migration
+  `1796960000_exercise_default_view.js`) : Face, Profil ou Trois-quarts ; **vide = trois-quarts**
+  (comportement d'avant, aucun exercice existant ne change).
+- **Le kiné décide** : réglé dans le formulaire de l'exercice (section « Fichiers »), jamais
+  déduit par l'app. Le patient garde les boutons pour changer de vue.
+- Lecteur : prop `initialView` (fiche bibliothèque, aperçu du formulaire qui suit le choix en
+  direct, séance patient). Le miroir côté droit s'applique comme avant.
+- Règles d'accès inchangées ; tests ajoutés quand même : un kiné règle la vue, une valeur hors
+  liste est refusée, un patient ne peut pas la changer. Vérifié dans le vrai lecteur (pont
+  fessier réglé sur « Profil » → bouton « Profil » actif à l'ouverture).
+- Le seed ne remplit pas ce champ : c'est à Nathan de choisir, exercice par exercice.
+- **À savoir** : les vues sont fixes par rapport à la pièce, pas au corps. Pour un exercice
+  allongé (pont, gainage), « Profil » regarde dans l'axe du corps et c'est « Face » qui montre
+  le côté. À trancher : renommer les vues, ou les calculer d'après l'orientation du corps.

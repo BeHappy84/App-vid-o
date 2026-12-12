@@ -25,6 +25,7 @@
 	import { htmlToText, textToHtml } from '#lib/rich-text.ts';
 	import { slugify } from '#lib/slug.ts';
 	import type { BodyArea, Equipment, Exercise, ExerciseStatus, ExerciseType } from '#lib/types.ts';
+	import { VIEW_LABELS, type ViewName } from '#lib/viewer/views.ts';
 
 	let {
 		exercise,
@@ -63,6 +64,8 @@
 	let status = $state<ExerciseStatus>(init?.status ?? 'brouillon');
 	let validatedBy = $state(init?.validated_by ?? '');
 
+	const VIEW_CHOICES: ViewName[] = ['front', 'side', 'three_quarter'];
+	let defaultView = $state<Exercise['default_view']>(init?.default_view ?? '');
 	let animationFile = $state<File | null>(null);
 	let removeAnimation = $state(false);
 	let thumbnailFile = $state<File | null>(null);
@@ -147,7 +150,8 @@
 			easier,
 			harder,
 			status,
-			validated_by: validatedBy.trim()
+			validated_by: validatedBy.trim(),
+			default_view: defaultView
 		};
 		if (animationFile) data.animation = animationFile;
 		else if (removeAnimation) data.animation = null;
@@ -327,6 +331,16 @@
 
 	<section class="card stack">
 		<h2>Fichiers</h2>
+		<div>
+			<label for="default_view">Vue 3D de départ</label>
+			<select id="default_view" bind:value={defaultView} aria-describedby="default_view-help">
+				<option value="">Par défaut (trois-quarts)</option>
+				{#each VIEW_CHOICES as v (v)}<option value={v}>{VIEW_LABELS[v]}</option>{/each}
+			</select>
+			<p id="default_view-help" class="small muted">
+				Angle sous lequel le patient découvre l'animation (il peut toujours en changer).
+			</p>
+		</div>
 		<div class="form-grid">
 			<div>
 				<label for="animation">Animation 3D (.glb, 3 Mo max)</label>
@@ -370,7 +384,12 @@
 		{#if previewUrl}
 			<div class="stack preview">
 				<h3>Aperçu de l'animation choisie</h3>
-				<Viewer3D clipUrl={previewUrl} label={title || 'Nouvel exercice'} showDiagnostics />
+				<Viewer3D
+					clipUrl={previewUrl}
+					label={title || 'Nouvel exercice'}
+					initialView={defaultView}
+					showDiagnostics
+				/>
 			</div>
 		{/if}
 	</section>
