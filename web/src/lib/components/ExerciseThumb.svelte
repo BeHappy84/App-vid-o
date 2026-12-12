@@ -21,20 +21,20 @@
 	.placeholder {
 		width: var(--size);
 		height: var(--size);
-		border-radius: 8px;
+		border-radius: var(--radius);
 		flex-shrink: 0;
 	}
 
 	img {
 		object-fit: cover;
-		background: #eef0f2;
+		background: var(--color-stage); /* vignette prise sur le fond 3D clair */
 	}
 
 	.placeholder {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		background: #eef0f2;
+		background: var(--color-stage); /* vignette prise sur le fond 3D clair */
 		font-size: calc(var(--size) * 0.5);
 	}
 </style>

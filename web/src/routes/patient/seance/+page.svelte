@@ -336,8 +336,8 @@
 	}
 
 	.feeling-grid button.selected {
-		border: 3px solid var(--color-primary-dark);
-		background: #e3eff3;
+		border: 3px solid var(--color-primary);
+		background: var(--color-surface-alt);
 	}
 
 	.icon {

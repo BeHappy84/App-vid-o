@@ -64,14 +64,39 @@ export function weeklyCounts(
 	return result;
 }
 
-/** Couleurs de l'app (contraste suffisant sur fond blanc). */
+/**
+ * Couleurs des graphiques : des NOMS de variables CSS (définies dans app.css), pas des valeurs.
+ * Le même graphique est dessiné sur l'écran sombre (charte « Club ») et sur le papier (rapport
+ * imprimé, fond blanc) : ChartCanvas lit la valeur `--chart-x` à l'écran et `--chart-x-print`
+ * à l'impression, grâce à `resolveThemeColors`.
+ */
 const COLORS = {
-	after: '#154e63',
-	before: '#6b7682',
-	threshold: '#b3261e',
-	bars: '#1f6f8b',
-	target: '#9a5b00'
+	after: '--chart-after',
+	before: '--chart-before',
+	threshold: '--chart-threshold',
+	bars: '--chart-bars',
+	target: '--chart-target'
 };
+
+/** Un nom de variable CSS servant de couleur (« --chart-after »). */
+const isToken = (value: unknown): value is string =>
+	typeof value === 'string' && /^--[a-z0-9-]+$/.test(value);
+
+/**
+ * Copie d'une configuration où chaque nom de variable CSS est remplacé par sa valeur, lue par
+ * `read` (fonction pure : testée sans navigateur). Les fonctions et objets non simples
+ * (dates…) sont gardés tels quels.
+ */
+export function resolveThemeColors<T>(value: T, read: (token: string) => string): T {
+	if (isToken(value)) return read(value) as T;
+	if (Array.isArray(value)) return value.map((v) => resolveThemeColors(v, read)) as T;
+	if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
+		const out: Record<string, unknown> = {};
+		for (const [k, v] of Object.entries(value)) out[k] = resolveThemeColors(v, read);
+		return out as T;
+	}
+	return value;
+}
 
 const BASE_OPTIONS = {
 	responsive: true,

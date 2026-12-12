@@ -248,8 +248,9 @@
 		max-height: min(70vh, 560px);
 		border-radius: var(--radius);
 		overflow: hidden;
-		background: #f2f0ec;
+		background: var(--color-stage); /* zone 3D claire, imposée par la charte */
 		border: 1px solid var(--color-border);
+		color: var(--color-on-primary); /* texte posé sur le fond clair */
 	}
 
 	.overlay {
@@ -263,7 +264,7 @@
 		margin: 0;
 		padding: 1rem;
 		text-align: center;
-		color: var(--color-text);
+		color: var(--color-on-primary);
 	}
 
 	.overlay p {
@@ -277,8 +278,9 @@
 		transform: translateX(-50%);
 		margin: 0;
 		padding: 0.35rem 0.9rem;
-		border-radius: 999px;
+		border-radius: var(--radius);
 		background: var(--color-surface);
+		color: var(--color-text);
 		border: 1px solid var(--color-border);
 		font-weight: 600;
 		white-space: nowrap;
@@ -335,10 +337,10 @@
 
 	.toggle {
 		padding: 0 0.85rem;
-		border: 2px solid var(--color-primary);
-		border-radius: 10px;
+		border: var(--border-width) solid var(--color-border-input);
+		border-radius: var(--radius);
 		background: var(--color-surface);
-		color: var(--color-primary-dark);
+		color: var(--color-text);
 		font: inherit;
 		font-weight: 600;
 		cursor: pointer;
@@ -347,7 +349,8 @@
 	/* État actif : couleur ET contour épais + coche, jamais la couleur seule. */
 	.toggle[aria-pressed='true'] {
 		background: var(--color-primary);
-		color: #fff;
+		border-color: var(--color-primary);
+		color: var(--color-on-primary);
 	}
 
 	.toggle[aria-pressed='true']::before {
@@ -360,7 +363,7 @@
 	}
 
 	.toggle:focus-visible {
-		outline: 3px solid var(--color-primary-dark);
+		outline: 3px solid var(--color-focus);
 		outline-offset: 2px;
 	}
 

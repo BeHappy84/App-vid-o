@@ -6,6 +6,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Chart, ChartConfiguration } from 'chart.js';
+	import { resolveThemeColors } from '#lib/charts.ts';
 
 	interface Props {
 		config: ChartConfiguration;
@@ -26,6 +27,30 @@
 		const cfg = config;
 		let chart: Chart | null = null;
 		let cancelled = false;
+		/**
+		 * (Re)dessine avec les couleurs de l'écran (thème sombre) ou du papier (fond blanc).
+		 * Les couleurs viennent des variables CSS `--chart-*` (et `--chart-*-print`).
+		 */
+		let lib: typeof import('chart.js') | null = null;
+		function draw(printing: boolean) {
+			if (!lib || cancelled) return;
+			const style = getComputedStyle(document.documentElement);
+			const read = (token: string) =>
+				(printing && style.getPropertyValue(`${token}-print`).trim()) ||
+				style.getPropertyValue(token).trim() ||
+				'#777';
+			lib.Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+			lib.Chart.defaults.color = read('--chart-text');
+			lib.Chart.defaults.borderColor = read('--chart-grid');
+			chart?.destroy();
+			chart = new lib.Chart(
+				canvas,
+				resolveThemeColors($state.snapshot(cfg), read) as ChartConfiguration
+			);
+			// La page change de largeur à l'impression : taille recalculée tout de suite.
+			chart.resize();
+		}
+
 		(async () => {
 			try {
 				const c = await import('chart.js');
@@ -41,22 +66,23 @@
 					c.Tooltip
 				);
 				if (cancelled) return;
-				c.Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-				chart = new c.Chart(canvas, $state.snapshot(cfg) as ChartConfiguration);
+				lib = c;
+				draw(false);
 			} catch (err) {
 				console.error('Graphique impossible à dessiner', err);
 				failed = true;
 			}
 		})();
 
-		// À l'impression, la page change de largeur : on redessine à la bonne taille.
-		const resize = () => chart?.resize();
-		window.addEventListener('beforeprint', resize);
-		window.addEventListener('afterprint', resize);
+		// À l'impression : couleurs du papier et largeur de la page ; puis retour à l'écran.
+		const toPrint = () => draw(true);
+		const toScreen = () => draw(false);
+		window.addEventListener('beforeprint', toPrint);
+		window.addEventListener('afterprint', toScreen);
 		return () => {
 			cancelled = true;
-			window.removeEventListener('beforeprint', resize);
-			window.removeEventListener('afterprint', resize);
+			window.removeEventListener('beforeprint', toPrint);
+			window.removeEventListener('afterprint', toScreen);
 			chart?.destroy();
 		};
 	});

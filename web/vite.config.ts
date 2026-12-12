@@ -97,8 +97,8 @@ function pwaOptions(): Parameters<typeof withPwa>[1] {
 			scope: '/',
 			display: 'standalone',
 			orientation: 'portrait',
-			background_color: '#f7f8f9',
-			theme_color: '#1f6f8b',
+			background_color: '#1b1c1f',
+			theme_color: '#121315',
 			icons: [
 				{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
 				{ src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },

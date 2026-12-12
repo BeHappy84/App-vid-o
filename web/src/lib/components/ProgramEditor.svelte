@@ -614,7 +614,7 @@
 		height: 2rem;
 		border-radius: 50%;
 		background: var(--color-primary);
-		color: #fff;
+		color: var(--color-on-primary);
 		font-weight: 700;
 	}
 

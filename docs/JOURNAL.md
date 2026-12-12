@@ -830,3 +830,30 @@ l'aspect « boudins », les mains et pieds, le tronc et le bassin.
 - **Pourquoi un hook et pas une collection séparée** : aucune migration de données, le kiné
   garde exactement le même écran. Test de règles ajouté ; il échoue bien si on retire le hook.
 
+## 12/12/2026 — Charte graphique « Club » (anthracite et orange)
+
+Choix de Nathan : direction « Club » du canevas « KinéSuivi — directions artistiques »
+(page « Club — direction retenue » : fiche de direction et design tokens).
+
+- **Écart assumé avec le cahier des charges** (section 10, « thème clair par défaut ») :
+  thème **sombre** anthracite. Les contrastes de la charte sont calculés (texte ≥ 7:1 côté
+  patient, orange sur fond 6,75:1, texte anthracite sur bouton orange 7:1 ; jamais de blanc
+  sur l'orange : 2,5:1 seulement).
+- **Appliqué** : variables de `web/src/app.css` (anciens noms gardés comme alias), boutons en
+  capitales condensées, rayons 4 px, pas d'ombre, contours de champ 2 px, anneau de focus
+  clair, barres de navigation `--color-nav`, pastilles succès / attention / danger sur fond
+  sombre (toujours avec texte ou symbole), échelle de douleur sombre, espace kiné plus dense
+  (`.espace-kine`), fond anthracite dès `app.html` (pas d'éclair blanc au démarrage), manifeste
+  PWA et fond natif Capacitor.
+- **Zone 3D** : reste claire (`--color-stage`, imposé par la charte). Les couleurs de la scène
+  Three.js ne changent pas (Nathan travaille le rendu 3D de son côté).
+- **Impression** : repasse en thème clair (lisible, économe en encre). Les graphiques Chart.js
+  lisent leurs couleurs dans des variables CSS : `--chart-*` à l'écran, `--chart-*-print` sur
+  papier (`resolveThemeColors`, testée).
+- **Pas encore fait** :
+  - **polices** Archivo et Atkinson Hyperlegible Next (licence OFL) : nouvelle dépendance
+    à valider par Nathan. En attendant, l'app utilise les polices de repli de la charte
+    (Arial Narrow, puis les polices du système) ;
+  - **icône et écran de démarrage** de la charte : les icônes actuelles restent bleues ;
+  - les ton des messages patient (« coach bref ») : textes inchangés pour l'instant.
+

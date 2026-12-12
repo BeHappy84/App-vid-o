@@ -181,8 +181,8 @@
 
 	.bar {
 		height: 14px;
-		border-radius: 7px;
-		background: #e6eaed;
+		border-radius: var(--radius);
+		background: var(--color-surface-alt);
 		overflow: hidden;
 		border: 1px solid var(--color-border);
 	}

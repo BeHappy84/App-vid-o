@@ -71,7 +71,7 @@
 		gap: 0.75rem;
 		flex-wrap: wrap;
 		padding: 0.5rem calc(1rem + var(--safe-right)) 0.5rem calc(1rem + var(--safe-left));
-		background: var(--color-surface);
+		background: var(--color-nav);
 		border-bottom: 1px solid var(--color-border);
 	}
 
@@ -92,7 +92,7 @@
 		align-items: center;
 		min-height: var(--tap-min);
 		padding: 0 0.9rem;
-		border-radius: 10px;
+		border-radius: var(--radius);
 		font-weight: 600;
 		color: var(--color-text);
 		text-decoration: none;
@@ -100,7 +100,7 @@
 
 	/* Page en cours : souligné épais + fond, pas seulement la couleur. */
 	nav a[aria-current='page'] {
-		background: #e3eff3;
+		background: var(--color-surface-alt);
 		box-shadow: inset 0 -3px 0 var(--color-primary);
 		color: var(--color-primary-dark);
 	}

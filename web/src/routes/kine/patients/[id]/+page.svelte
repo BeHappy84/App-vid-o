@@ -422,7 +422,7 @@
 	}
 
 	.items li.paused {
-		background: #fffaf0;
+		background: var(--color-warning-surface);
 	}
 
 	.item-main {

@@ -26,7 +26,7 @@
 		align-items: center;
 		gap: 0.3rem;
 		padding: 0.1rem 0.6rem;
-		border-radius: 999px;
+		border-radius: var(--radius);
 		font-weight: 700;
 		font-variant-numeric: tabular-nums;
 		border: 1px solid;
@@ -34,20 +34,20 @@
 	}
 
 	.good {
-		background: #e6f4ea;
-		color: #14622f;
-		border-color: #9fd1af;
+		background: var(--color-success-surface);
+		color: var(--color-success);
+		border-color: var(--color-success);
 	}
 
 	.medium {
-		background: #fff1d6;
-		color: #774600;
-		border-color: #e9c27a;
+		background: var(--color-warning-surface);
+		color: var(--color-warning);
+		border-color: var(--color-warning);
 	}
 
 	.low {
-		background: #fbeceb;
-		color: #8c1d16;
-		border-color: #eba7a2;
+		background: var(--color-danger-surface);
+		color: var(--color-danger);
+		border-color: var(--color-danger);
 	}
 </style>

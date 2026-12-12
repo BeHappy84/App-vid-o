@@ -8,7 +8,19 @@
 		<meta name="text-scale" content="scale" />
 		<!-- Prototype : pas d'indexation par les moteurs de recherche. -->
 		<meta name="robots" content="noindex, nofollow" />
-		<meta name="theme-color" content="#1f6f8b" />
+		<meta name="theme-color" content="#121315" />
+		<meta name="color-scheme" content="dark light" />
+		<!-- Fond anthracite (charte « Club ») avant le chargement du JavaScript : pas d'éclair blanc. -->
+		<style>
+			html {
+				background: #1b1c1f;
+			}
+			@media print {
+				html {
+					background: #fff;
+				}
+			}
+		</style>
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
 		<!-- PWA : manifeste (généré au build) et icône pour l'écran d'accueil iOS. -->
 		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />

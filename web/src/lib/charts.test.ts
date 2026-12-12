@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { painChartConfig, painSeries, weeklyChartConfig, weeklyCounts } from './charts.ts';
+import {
+	painChartConfig,
+	painSeries,
+	resolveThemeColors,
+	weeklyChartConfig,
+	weeklyCounts
+} from './charts.ts';
 import type { Session } from './types.ts';
 
 const session = (iso: string, before: number, after: number) =>
@@ -57,5 +63,34 @@ describe('réglages des graphiques', () => {
 	it('séances par semaine : objectif du programme', () => {
 		const cfg = weeklyChartConfig([{ start: new Date(), label: 'x', count: 2 }], 3);
 		expect(cfg.data.datasets[1].data).toEqual([3]);
+	});
+});
+
+describe('resolveThemeColors', () => {
+	it('remplace les noms de variables CSS par leur valeur, sans toucher au reste', () => {
+		const read = (t: string) => ({ '--chart-after': '#ff7f27', '--chart-grid': '#333' })[t] ?? '?';
+		const cfg = {
+			type: 'line',
+			data: {
+				datasets: [{ label: '--pas-une-couleur ici', borderColor: '--chart-after', data: [1, 2] }]
+			},
+			options: { scales: { x: { grid: { color: '--chart-grid' } } } }
+		};
+		const out = resolveThemeColors(cfg, read);
+		expect(out.data.datasets[0].borderColor).toBe('#ff7f27');
+		expect(out.data.datasets[0].label).toBe('--pas-une-couleur ici');
+		expect(out.data.datasets[0].data).toEqual([1, 2]);
+		expect(out.options.scales.x.grid.color).toBe('#333');
+		// L'original n'est pas modifié.
+		expect(cfg.data.datasets[0].borderColor).toBe('--chart-after');
+	});
+
+	it('toutes les couleurs des graphiques sont des variables de la charte', () => {
+		const seen: string[] = [];
+		const read = (t: string) => (seen.push(t), '#000');
+		resolveThemeColors(painChartConfig([{ label: 'l', before: 2, after: 3 }] as never, 6), read);
+		resolveThemeColors(weeklyChartConfig([], 3), read);
+		expect(seen.length).toBeGreaterThan(0);
+		expect(seen.every((t) => t.startsWith('--chart-'))).toBe(true);
 	});
 });

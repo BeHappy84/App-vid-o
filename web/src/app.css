@@ -1,22 +1,83 @@
-/* Styles globaux de KinéSuivi. Une seule couleur principale, thème clair, contraste élevé. */
+/*
+ * Styles globaux de KinéSuivi — charte « Club » (anthracite et orange), choisie par Nathan le
+ * 12/12/2026 (canevas « KinéSuivi — directions artistiques », page « Club »).
+ * - fond anthracite, orange franc RÉSERVÉ aux actions et à l'élément actif ;
+ * - texte sur orange en anthracite, jamais en blanc (2,5:1 seulement) ;
+ * - contrastes calculés dans la charte : texte ≥ 7:1 pour le patient ;
+ * - rayons 4 px, pas d'ombre, contours de champ 2 px ;
+ * - la zone 3D garde un fond clair (--color-stage) ; l'impression repasse en clair.
+ * Les anciens noms (--color-primary-dark, --color-ok…) restent des alias.
+ */
 
 :root {
-	--color-primary: #1f6f8b;
-	--color-primary-dark: #154e63;
-	--color-text: #1a1d21;
-	--color-text-muted: #4a525c;
-	--color-bg: #f7f8f9;
-	--color-surface: #ffffff;
-	--color-border: #d5dade;
-	--color-ok: #1b7a3d;
-	--color-warn: #9a5b00;
-	--color-danger: #b3261e;
-	--color-banner-bg: #fff4d6;
-	--color-banner-text: #5c3d00;
+	/* Couleurs (charte Club) */
+	--color-bg: #1b1c1f;
+	--color-surface: #26282c;
+	--color-surface-alt: #303237;
+	--color-nav: #121315;
+	--color-border: #3a3d43;
+	--color-border-input: #7a7e86;
+	--color-text: #f4f4f2;
+	--color-text-muted: #b9bcc2;
+	--color-primary: #ff7f27;
+	--color-primary-hover: #ff9447;
+	--color-on-primary: #17181b;
+	--color-success: #5ccb8a;
+	--color-success-surface: #1e3528;
+	--color-warning: #f2c14e;
+	--color-warning-surface: #3a3016;
+	--color-danger: #ff8c87;
+	--color-danger-fill: #c9302c;
+	--color-danger-surface: #3a1a1c;
+	--color-prototype-bg: #fff4d6;
+	--color-prototype-text: #5c3d00;
+	--color-focus: #f4f4f2;
+	--color-stage: #efece8;
+	--color-equipment: #e8761e;
 
-	--radius: 12px;
+	/* Graphiques (Chart.js) : écran sombre, puis papier (-print, fond blanc) */
+	--chart-after: var(--color-primary);
+	--chart-after-print: #8a3b00;
+	--chart-before: var(--color-text-muted);
+	--chart-before-print: #5d6670;
+	--chart-threshold: var(--color-danger);
+	--chart-threshold-print: #b3261e;
+	--chart-bars: var(--color-primary);
+	--chart-bars-print: #8a3b00;
+	--chart-target: var(--color-warning);
+	--chart-target-print: #7a4a00;
+	--chart-text: var(--color-text-muted);
+	--chart-text-print: #3a4148;
+	--chart-grid: var(--color-border);
+	--chart-grid-print: #d5dade;
+
+	/* Alias des noms historiques (utilisés par les composants) */
+	--color-primary-dark: var(--color-primary); /* texte d'accent, élément actif */
+	--color-ok: var(--color-success);
+	--color-warn: var(--color-warning);
+	--color-banner-bg: var(--color-prototype-bg);
+	--color-banner-text: var(--color-prototype-text);
+
+	/* Typographie : polices libres (OFL), repli sur les polices du système si absentes */
+	--font-display: 'Archivo', 'Arial Narrow', 'Roboto Condensed', system-ui, sans-serif;
+	--font-display-stretch: 75%;
+	--font-body:
+		'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI',
+		Roboto, Ubuntu, sans-serif;
+	--font-base: 18px; /* texte patient ; l'espace kiné se resserre (.espace-kine) */
+	--font-size-sm: 15px;
+	--font-size-lg: 22px;
+	--font-size-title: 26px;
+	--font-size-display: 48px;
+	--letter-spacing-caps: 0.04em;
+
+	/* Forme */
+	--radius: 4px;
+	--border-width: 2px;
+	--focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 5px var(--color-focus);
+	--accent-bar: 6px;
 	--tap-min: 48px; /* taille minimale des zones tactiles (patients âgés) */
-	--font-base: 1.0625rem;
+	--tap-primary: 64px; /* action principale patient */
 
 	/* Zones sûres (encoche, barre de geste) : 0 sur ordinateur, valeur réelle sur téléphone. */
 	--safe-top: env(safe-area-inset-top, 0px);
@@ -24,7 +85,17 @@
 	--safe-bottom: env(safe-area-inset-bottom, 0px);
 	--safe-left: env(safe-area-inset-left, 0px);
 
-	color-scheme: light;
+	color-scheme: dark;
+}
+
+/* Espace kiné : mêmes couleurs, texte plus dense (outil de travail). */
+.espace-kine {
+	--font-base: 15px;
+	--font-size-sm: 13px;
+	--font-size-lg: 17px;
+	--font-size-title: 22px;
+	--font-size-display: 40px;
+	font-size: var(--font-base);
 }
 
 *,
@@ -40,15 +111,9 @@ html {
 body {
 	margin: 0;
 	min-height: 100dvh;
-	font-family:
-		system-ui,
-		-apple-system,
-		'Segoe UI',
-		Roboto,
-		Ubuntu,
-		sans-serif;
+	font-family: var(--font-body);
 	font-size: var(--font-base);
-	line-height: 1.5;
+	line-height: 1.45;
 	color: var(--color-text);
 	background: var(--color-bg);
 }
@@ -59,8 +124,27 @@ h3 {
 	line-height: 1.2;
 }
 
+/* Titres : capitales condensées (énergie « club »), seulement sur des libellés courts. */
+h1,
+h2 {
+	font-family: var(--font-display);
+	font-stretch: var(--font-display-stretch);
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+	line-height: 1;
+}
+
+h1 {
+	font-size: var(--font-size-display);
+}
+
+h2 {
+	font-size: var(--font-size-title);
+}
+
 a {
-	color: var(--color-primary-dark);
+	color: var(--color-primary);
 }
 
 button {
@@ -69,9 +153,9 @@ button {
 	min-width: var(--tap-min);
 }
 
-/* Contour de focus bien visible pour la navigation au clavier. */
+/* Focus bien visible pour la navigation au clavier : anneau clair détaché du fond. */
 :focus-visible {
-	outline: 3px solid var(--color-primary);
+	outline: 3px solid var(--color-focus);
 	outline-offset: 2px;
 }
 
@@ -164,18 +248,22 @@ button {
 	gap: 0.4rem;
 	min-height: var(--tap-min);
 	padding: 0 1.1rem;
-	border: 2px solid transparent;
+	border: var(--border-width) solid transparent;
 	border-radius: var(--radius);
 	font: inherit;
-	font-weight: 600;
+	font-family: var(--font-display);
+	font-stretch: var(--font-display-stretch);
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: var(--letter-spacing-caps);
 	text-decoration: none;
 	cursor: pointer;
 	background: var(--color-primary);
-	color: #fff;
+	color: var(--color-on-primary); /* jamais de blanc sur l'orange */
 }
 
 .btn:hover:not(:disabled) {
-	background: var(--color-primary-dark);
+	background: var(--color-primary-hover);
 }
 
 .btn:disabled {
@@ -184,23 +272,24 @@ button {
 }
 
 .btn-secondary {
-	background: var(--color-surface);
-	color: var(--color-primary-dark);
-	border-color: var(--color-primary);
+	background: transparent;
+	color: var(--color-text);
+	border-color: var(--color-border-input);
 }
 
 .btn-secondary:hover:not(:disabled) {
-	background: #e8f2f5;
+	background: var(--color-surface-alt);
+	border-color: var(--color-text);
 }
 
 .btn-danger {
-	background: var(--color-surface);
+	background: transparent;
 	color: var(--color-danger);
 	border-color: var(--color-danger);
 }
 
 .btn-danger:hover:not(:disabled) {
-	background: #fbeceb;
+	background: var(--color-danger-surface);
 }
 
 /* Boutons compacts de l'espace kiné (tablette / ordinateur) : 40 px minimum. */
@@ -227,9 +316,9 @@ textarea {
 	padding: 0.5rem 0.75rem;
 	font: inherit;
 	color: inherit;
-	background: var(--color-surface);
-	border: 1px solid #9aa3ab;
-	border-radius: 8px;
+	background: var(--color-surface-alt);
+	border: var(--border-width) solid var(--color-border-input);
+	border-radius: var(--radius);
 }
 
 textarea {
@@ -248,7 +337,6 @@ input[aria-invalid='true'],
 select[aria-invalid='true'],
 textarea[aria-invalid='true'] {
 	border-color: var(--color-danger);
-	border-width: 2px;
 }
 
 fieldset {
@@ -288,26 +376,26 @@ fieldset {
 /* Message d'erreur ou d'information (toujours avec une icône + du texte, jamais la couleur seule). */
 .notice {
 	padding: 0.75rem 1rem;
-	border-radius: 8px;
-	border-left: 5px solid;
+	border-radius: var(--radius);
+	border: var(--border-width) solid;
 }
 
 .notice-error {
-	background: #fbeceb;
+	background: var(--color-danger-surface);
 	border-color: var(--color-danger);
-	color: #7a1a14;
+	color: var(--color-text);
 }
 
 .notice-info {
-	background: #e8f2f5;
-	border-color: var(--color-primary);
-	color: var(--color-primary-dark);
+	background: var(--color-surface);
+	border-color: var(--color-border-input);
+	color: var(--color-text);
 }
 
 .notice-warn {
-	background: var(--color-banner-bg);
-	border-color: #c98a00;
-	color: var(--color-banner-text);
+	background: var(--color-warning-surface);
+	border-color: var(--color-warning);
+	color: var(--color-text);
 }
 
 /* ---------- Tableaux ---------- */
@@ -336,7 +424,7 @@ th {
 }
 
 tbody tr:hover {
-	background: #f1f4f6;
+	background: var(--color-surface-alt);
 }
 
 /* ---------- Impression (fiche programme, rapport de suivi) ---------- */
@@ -344,6 +432,25 @@ tbody tr:hover {
 @media print {
 	@page {
 		margin: 14mm 12mm;
+	}
+
+	/* Papier : thème clair (lisible, économe en encre). */
+	:root {
+		--color-bg: #fff;
+		--color-surface: #fff;
+		--color-surface-alt: #f1f2f3;
+		--color-border: #bbb;
+		--color-border-input: #777;
+		--color-text: #1a1d21;
+		--color-text-muted: #4a525c;
+		--color-primary: #8a3b00;
+		--color-success: #1b7a3d;
+		--color-warning: #7a4a00;
+		--color-danger: #b3261e;
+		--color-success-surface: #e6f4ea;
+		--color-warning-surface: #fff1d6;
+		--color-danger-surface: #fbeceb;
+		color-scheme: light;
 	}
 
 	body {

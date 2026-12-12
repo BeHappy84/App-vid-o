@@ -300,8 +300,8 @@
 		margin-top: 0.75rem;
 		padding: 0.5rem 0.75rem;
 		border-left: 4px solid var(--color-primary);
-		background: #e8f2f5;
-		border-radius: 6px;
+		background: var(--color-surface-alt);
+		border-radius: var(--radius);
 	}
 
 	.kine-note p {
@@ -334,7 +334,7 @@
 		padding: 0.75rem;
 		border: 2px solid var(--color-primary);
 		border-radius: var(--radius);
-		background: #e8f2f5;
+		background: var(--color-surface);
 	}
 
 	.timer p {

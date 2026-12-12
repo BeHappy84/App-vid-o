@@ -190,8 +190,8 @@
 		gap: 0.5rem;
 		min-height: var(--tap-min);
 		padding: 0 0.75rem;
-		border: 1px solid #9aa3ab;
-		border-radius: 10px;
+		border: var(--border-width) solid var(--color-border-input);
+		border-radius: var(--radius);
 		background: var(--color-surface);
 		font-weight: 600;
 	}
@@ -210,18 +210,18 @@
 		place-items: center;
 		width: 1.5rem;
 		height: 1.5rem;
-		border: 2px solid #5b6670;
-		border-radius: 6px;
+		border: 2px solid var(--color-text-muted);
+		border-radius: var(--radius);
 		font-weight: 800;
 	}
 
 	.day:has(input:checked) {
 		border: 3px solid var(--color-primary);
-		background: #e3eff3;
+		background: var(--color-surface-alt);
 	}
 
 	.day:has(input:focus-visible) {
-		outline: 3px solid var(--color-primary-dark);
+		outline: 3px solid var(--color-focus);
 		outline-offset: 2px;
 	}
 

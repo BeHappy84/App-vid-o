@@ -71,10 +71,10 @@
 
 	button {
 		min-height: 56px;
-		border-radius: 12px;
-		border: 2px solid hsl(var(--hue) 45% 38%);
-		background: hsl(var(--hue) 60% 94%);
-		color: #1a1d21;
+		border-radius: var(--radius);
+		border: 2px solid hsl(var(--hue) 60% 55%);
+		background: hsl(var(--hue) 30% 18%);
+		color: var(--color-text);
 		font: inherit;
 		font-size: 1.35rem;
 		font-weight: 700;
@@ -83,10 +83,10 @@
 
 	/* Choisi : fond plein + contour épais + coche, pas seulement la couleur. */
 	button.selected {
-		background: hsl(var(--hue) 50% 32%);
-		border-color: #1a1d21;
+		background: hsl(var(--hue) 65% 62%);
+		border-color: var(--color-text);
 		border-width: 3px;
-		color: #fff;
+		color: var(--color-on-primary);
 	}
 
 	button.selected::after {
@@ -95,7 +95,7 @@
 	}
 
 	button:focus-visible {
-		outline: 3px solid var(--color-primary-dark);
+		outline: 3px solid var(--color-focus);
 		outline-offset: 2px;
 	}
 
