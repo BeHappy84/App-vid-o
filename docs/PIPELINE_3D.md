@@ -174,7 +174,43 @@ pas tourné a donc son dossier derrière lui.
 
 ## 5. L'avatar définitif
 
-`web/static/3d/avatar.glb` est fabriqué **par un script**, à partir des données libres de
+### 5.1 Avatar actuel : la femme « cartoon » (depuis le 12/12/2026)
+
+`web/static/3d/avatar.glb` vient d'un personnage riggé par Mixamo, recalé sur notre squelette
+par `web/scripts/import-mixamo.ts`. Sources commitées dans `assets-3d/sources/femme/` :
+
+- `femme-mixamo.fbx` : maillage riggé par Mixamo (version « v3 » de Nathan) ;
+- `femme-texture.jpg` : texture finale (2048 × 2048, même dépliage UV que le FBX).
+
+```bash
+cd web && node scripts/import-mixamo.ts ../assets-3d/sources/femme/femme-mixamo.fbx \
+  ../assets-3d/sources/femme/femme-texture.jpg static/3d/avatar.glb
+```
+
+Chaîne de fabrication (une fois, à la main) :
+
+1. image de référence générée avec **Meshy** (plan gratuit, licence **CC BY 4.0** : citer Meshy) ;
+2. modèle 3D texturé par **TRELLIS** (Microsoft, code sous licence MIT) ;
+3. nettoyage : visage reprojeté depuis l'image, mains et chevilles repeintes, lissage ;
+4. squelette et poids de peau posés par **Mixamo** (Adobe, gratuit) ;
+5. retouches de texture de Nathan (v3), puis corrections par calcul sur la texture : mèches
+   près de la mâchoire et plaques claires repassées en couleur cheveux, oreilles (simples
+   moignons sur ce maillage) passées sous les cheveux, liserés aux coutures UV comblés. Ces
+   scripts de retouche (Python, hors dépôt) dépendaient de fichiers intermédiaires ; la source
+   qui fait foi est donc la texture finale commitée ;
+6. `import-mixamo.ts` : chaque os Mixamo est amené sur le nôtre (pose de repos inchangée, les
+   clips restent justes), texture intégrée au .glb (~1 Mo).
+
+Pour une nouvelle version : retoucher dans Blender **sans toucher au squelette ni aux UV**,
+exporter le FBX et la texture, relancer la commande ci-dessus, puis refaire les vignettes
+(`web/scripts/make-thumbnails.mjs --all`).
+
+Défauts connus de la texture (à reprendre au pinceau dans Blender) : petite dent foncée sur
+l'encolure de la brassière, à gauche ; trait clair vertical derrière la nuque.
+
+### 5.2 Ancien avatar : mannequin MakeHuman (toujours disponible)
+
+Ce .glb peut aussi être fabriqué **par un script**, à partir des données libres de
 **MakeHuman** (corps de base, morphologies, squelette et poids de peau, licence **CC0** :
 aucune obligation, pas même de citer ; le logiciel MakeHuman, sous AGPL, n'est ni utilisé ni
 livré). Version des données : commit `a8bc2d54ff0ac92e78ff71431b1023eda42bf482` du dépôt
@@ -209,6 +245,8 @@ Sans `avatar.glb`, le lecteur reprend le **mannequin provisoire** (formes simple
 > squelette. L'avatar garde la pose de repos et les orientations d'os du mannequin de
 > référence : c'est ce qui permet de garder les clips. Si tu changes de squelette (autre
 > pose de repos, os réorientés), il faudra refaire ou recibler les clips.
+
+### 5.3 Avatar fait à la main
 
 Pour un avatar fait à la main dans Blender (autre option) : garde exactement les noms d'os de
 la section 2 et la même pose de repos, puis exporte avec `export_clips.py -- --avatar`.

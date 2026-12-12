@@ -86,7 +86,7 @@ depuis 9 jours : de quoi tester les alertes de la phase 5.
 | `npm run dev`              | serveur de développement (rechargement automatique)                                        |
 | `npm run dev:lan`          | idem, accessible depuis ton téléphone en Wi-Fi (voir plus bas)                             |
 | `npm run make:test-assets` | refait le clip 3D de test et le mannequin de référence (Node ≥ 22.18)                      |
-| `npm run make:avatar`      | refait l'avatar 3D depuis les données MakeHuman (CC0), voir docs/PIPELINE_3D.md            |
+| `npm run make:avatar`      | refait l'ancien avatar MakeHuman (CC0) ; avatar actuel : docs/PIPELINE_3D.md section 5.1   |
 | `npm run make:clips`       | refait les animations des 15 exercices de démo dans `assets-3d/exercices/` (Node ≥ 22.18)  |
 | `npm run check`            | vérification TypeScript / Svelte                                                           |
 | `npm test`                 | tests unitaires Vitest                                                                     |
@@ -212,10 +212,13 @@ web/android, web/ios   projets natifs Capacitor (générés, puis adaptés : bou
 
 ## Ressources tierces et licences
 
-| Ressource                                                               | Licence | Usage                         |
-| ----------------------------------------------------------------------- | ------- | ----------------------------- |
-| [Archivo](https://github.com/Omnibus-Type/Archivo) (Omnibus-Type)       | OFL-1.1 | titres, chiffres, boutons     |
-| [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont) | OFL-1.1 | tout le texte                 |
-| Données MakeHuman (corps, squelette, poids)                             | CC0     | avatar actuel (`make:avatar`) |
+| Ressource                                                               | Licence                    | Usage                          |
+| ----------------------------------------------------------------------- | -------------------------- | ------------------------------ |
+| [Archivo](https://github.com/Omnibus-Type/Archivo) (Omnibus-Type)       | OFL-1.1                    | titres, chiffres, boutons      |
+| [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont) | OFL-1.1                    | tout le texte                  |
+| Image de référence de l'avatar : [Meshy](https://www.meshy.ai)          | CC BY 4.0                  | avatar actuel (à créditer)     |
+| [TRELLIS](https://github.com/microsoft/TRELLIS) (Microsoft)             | MIT                        | image → modèle 3D de l'avatar  |
+| [Mixamo](https://www.mixamo.com) (Adobe)                                | conditions Adobe (gratuit) | squelette et poids de l'avatar |
+| Données MakeHuman (corps, squelette, poids)                             | CC0                        | ancien avatar (`make:avatar`)  |
 
 Les polices sont fournies par les paquets Fontsource et servies par l'app (aucun appel externe).

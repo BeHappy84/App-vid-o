@@ -858,3 +858,23 @@ Choix de Nathan : direction « Club » du canevas « KinéSuivi — directions a
   **OFL-1.1**, versions épinglées. Fichiers servis par l'app (256 Ko, mis en cache hors ligne) :
   aucun appel à Google Fonts, rien ne sort du téléphone, et ça marche en natif.
 
+## 12/12/2026 — Nouvel avatar : la femme « cartoon » (pour tout le monde)
+
+Choix de Nathan : l'avatar femme remplace le mannequin MakeHuman **pour tous les patients**
+(pas de choix par patient : pas de champ en base, pas de nouvelle règle d'accès).
+
+- **Source** : FBX riggé par Mixamo, version « v3 » retouchée par Nathan, et sa texture
+  corrigée par calcul (mèches et plaques claires → cheveux, oreilles sous les cheveux,
+  coutures UV comblées). Commités dans `assets-3d/sources/femme/`.
+- **Import** : `web/scripts/import-mixamo.ts` recale les os Mixamo sur notre squelette ; pose de
+  repos inchangée, donc les 148 clips marchent sans retouche. `.glb` d'environ 1 Mo (limite 2 Mo
+  du cache hors ligne respectée). Vérifié dans le vrai lecteur (séance patient) et sur 7 clips.
+- **Vignettes** des exercices refaites avec le nouvel avatar.
+- **Crédits** (README) : image de référence Meshy (CC BY 4.0 : attribution obligatoire),
+  TRELLIS (MIT), Mixamo (Adobe).
+- **Défauts connus**, laissés à Nathan (pinceau dans Blender) : petite dent foncée sur
+  l'encolure à gauche, trait clair derrière la nuque. Les corrections par calcul y laissaient
+  un défaut plus visible que l'original.
+- **Non retenu** : blender-model-optimizer (add-on Blender, MIT). L'avatar est déjà sous la
+  limite de taille ; la compression Draco demanderait un décodeur en plus dans l'app ; réduire
+  le maillage d'un modèle riggé risque d'abîmer les déformations ; il ne corrige pas la texture.
