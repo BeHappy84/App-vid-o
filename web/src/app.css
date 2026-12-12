@@ -64,11 +64,16 @@
 	--font-body:
 		'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI',
 		Roboto, Ubuntu, sans-serif;
-	--font-base: 18px; /* texte patient ; l'espace kiné se resserre (.espace-kine) */
-	--font-size-sm: 15px;
-	--font-size-lg: 22px;
-	--font-size-title: 26px;
-	--font-size-display: 48px;
+	/*
+	 * Tailles en rem (1rem = 16 px par défaut) et non en px : elles suivent la taille du texte
+	 * choisie par l'utilisateur (réglage du navigateur, ou du téléphone grâce à la balise
+	 * `text-scale` d'app.html). Grande police respectée sans réglage propre à l'app.
+	 */
+	--font-base: 1.125rem; /* 18 px : texte patient ; l'espace kiné se resserre (.espace-kine) */
+	--font-size-sm: 0.9375rem; /* 15 px */
+	--font-size-lg: 1.375rem; /* 22 px */
+	--font-size-title: 1.625rem; /* 26 px */
+	--font-size-display: 3rem; /* 48 px */
 	--letter-spacing-caps: 0.04em;
 
 	/* Forme */
@@ -90,11 +95,11 @@
 
 /* Espace kiné : mêmes couleurs, texte plus dense (outil de travail). */
 .espace-kine {
-	--font-base: 15px;
-	--font-size-sm: 13px;
-	--font-size-lg: 17px;
-	--font-size-title: 22px;
-	--font-size-display: 40px;
+	--font-base: 0.9375rem; /* 15 px */
+	--font-size-sm: 0.8125rem; /* 13 px */
+	--font-size-lg: 1.0625rem; /* 17 px */
+	--font-size-title: 1.375rem; /* 22 px */
+	--font-size-display: 2.5rem; /* 40 px */
 	font-size: var(--font-base);
 }
 
@@ -136,7 +141,14 @@ h2 {
 }
 
 h1 {
-	font-size: var(--font-size-display);
+	/* Plafond sur téléphone : en grande police, un mot en capitales (« RAPPELS ») ne tient
+	   plus dans la largeur. 12vw ≈ 49 px sur un téléphone : sans effet à la taille normale. */
+	font-size: min(var(--font-size-display), 12vw);
+}
+
+h1,
+h2 {
+	overflow-wrap: break-word; /* dernier recours : couper un mot plutôt que déborder */
 }
 
 h2 {

@@ -327,6 +327,7 @@
 
 	.group {
 		display: flex;
+		flex-wrap: wrap; /* grande police : les boutons passent à la ligne au lieu de déborder */
 		align-items: center;
 		gap: 0.25rem;
 	}

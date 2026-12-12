@@ -84,6 +84,7 @@
 
 	nav {
 		display: flex;
+		flex-wrap: wrap; /* grande police (ou 3 liens dans l'app) : à la ligne, pas de débordement */
 		gap: 0.25rem;
 	}
 

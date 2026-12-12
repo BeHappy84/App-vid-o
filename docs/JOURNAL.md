@@ -1031,3 +1031,20 @@ Demande de Nathan : « Passer à MPFB ». Avatar créé avec MPFB 2.0.18 dans Bl
   dépendance ; le kiné travaille sur ordinateur ou tablette). Vérifié dans Chromium : fichier
   `seances-fictif-leo.csv`, 18 lignes de démo.
 - Aucune nouvelle dépendance, aucune règle d'accès changée (le kiné lit déjà ces données).
+
+## 12/12/2026 — Grande police : la taille du texte de l'utilisateur est respectée
+
+- Axe n° 10 (le mode sombre était déjà fait par la charte « Club »). Les tailles de texte
+  étaient en **px** : le réglage « taille du texte » du navigateur ou du téléphone était
+  ignoré. Passées en **rem** (mêmes tailles à 100 %) : elles suivent ce réglage. La balise
+  `text-scale` d'app.html (déjà là) transmet celui du téléphone à Chrome ; dans l'app
+  Android, la webview applique déjà la taille système.
+- Mise en page vérifiée à 100, 130 et 200 % sur un écran de téléphone (accueil, séance,
+  historique, rappels, connexion) et sur tablette côté kiné. Corrigé :
+  - boutons du lecteur 3D (vitesse, vues) et menu patient : passent à la ligne ;
+  - grands titres plafonnés à la largeur de l'écran (« RAPPELS » débordait), coupure de mot
+    en dernier recours ;
+  - historique : flèches du mois plus compactes (toujours 48 px), calendrier plafonné, jours
+    de la semaine réduits à l'initiale (L M M J V S D) quand ils ne tiennent plus — par une
+    requête de conteneur, qui suit la vraie taille du texte.
+- À tester sur un vrai téléphone (Android : Paramètres → Affichage → Taille de police).

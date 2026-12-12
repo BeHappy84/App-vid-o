@@ -106,7 +106,8 @@ Effort : ★ = une soirée, ★★ = quelques jours, ★★★ = gros chantier.
 
 ### Plus tard
 
-10. **Mode sombre** et **grande police** (préférences système respectées). ★★
+10. ~~**Mode sombre** et **grande police**~~ : mode sombre = charte « Club » ; **grande police
+    faite le 12/12/2026** (tailles en rem, mise en page vérifiée jusqu'à 200 %).
 11. **Traductions** (patients non francophones) : toutes les chaînes déjà en un seul endroit
     faciliteraient le travail. ★★★
 12. ~~**Statistiques d'assiduité exportables**~~ : **fait le 12/12/2026** (bouton « Exporter
