@@ -58,8 +58,8 @@
 	--color-banner-bg: var(--color-prototype-bg);
 	--color-banner-text: var(--color-prototype-text);
 
-	/* Typographie : polices libres (OFL), repli sur les polices du système si absentes */
-	--font-display: 'Archivo', 'Arial Narrow', 'Roboto Condensed', system-ui, sans-serif;
+	/* Typographie : polices libres (OFL) fournies par l'app (+layout.svelte), repli système */
+	--font-display: 'Archivo Variable', 'Archivo', 'Arial Narrow', system-ui, sans-serif;
 	--font-display-stretch: 75%;
 	--font-body:
 		'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI',

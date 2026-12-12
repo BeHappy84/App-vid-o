@@ -851,9 +851,10 @@ Choix de Nathan : direction « Club » du canevas « KinéSuivi — directions a
   lisent leurs couleurs dans des variables CSS : `--chart-*` à l'écran, `--chart-*-print` sur
   papier (`resolveThemeColors`, testée).
 - **Pas encore fait** :
-  - **polices** Archivo et Atkinson Hyperlegible Next (licence OFL) : nouvelle dépendance
-    à valider par Nathan. En attendant, l'app utilise les polices de repli de la charte
-    (Arial Narrow, puis les polices du système) ;
   - **icône et écran de démarrage** de la charte : les icônes actuelles restent bleues ;
   - les ton des messages patient (« coach bref ») : textes inchangés pour l'instant.
+- **Polices ajoutées** (accord de Nathan le 12/12) : `@fontsource-variable/archivo` (axe de
+  largeur, titres condensés) et `@fontsource/atkinson-hyperlegible-next` (400 et 700), licence
+  **OFL-1.1**, versions épinglées. Fichiers servis par l'app (256 Ko, mis en cache hors ligne) :
+  aucun appel à Google Fonts, rien ne sort du téléphone, et ça marche en natif.
 

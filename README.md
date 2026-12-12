@@ -209,3 +209,13 @@ scripts/     téléchargement de PocketBase, seed, pilotage du VPS (vps.sh)
 deploy/      scripts d'installation et de déploiement exécutés sur le VPS
 web/android, web/ios   projets natifs Capacitor (générés, puis adaptés : bouton retour, icônes…)
 ```
+
+## Ressources tierces et licences
+
+| Ressource                                                               | Licence | Usage                         |
+| ----------------------------------------------------------------------- | ------- | ----------------------------- |
+| [Archivo](https://github.com/Omnibus-Type/Archivo) (Omnibus-Type)       | OFL-1.1 | titres, chiffres, boutons     |
+| [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont) | OFL-1.1 | tout le texte                 |
+| Données MakeHuman (corps, squelette, poids)                             | CC0     | avatar actuel (`make:avatar`) |
+
+Les polices sont fournies par les paquets Fontsource et servies par l'app (aucun appel externe).
