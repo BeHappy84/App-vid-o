@@ -878,3 +878,16 @@ Choix de Nathan : l'avatar femme remplace le mannequin MakeHuman **pour tous les
 - **Non retenu** : blender-model-optimizer (add-on Blender, MIT). L'avatar est déjà sous la
   limite de taille ; la compression Draco demanderait un décodeur en plus dans l'app ; réduire
   le maillage d'un modèle riggé risque d'abîmer les déformations ; il ne corrige pas la texture.
+
+## 12/12/2026 — Cadrage de la 3D et des vignettes
+
+- **Bug du lecteur corrigé** : Three.js garde en cache la boîte englobante d'un maillage skinné
+  (calculée sur la première image). Le cadrage par clip (`frameContent`) ne voyait donc que la
+  pose de départ : avec le nouvel avatar, une fente ou un exercice à genoux était coupé en bas.
+  La boîte est maintenant recalculée pour chaque image échantillonnée.
+- **Vignettes** : la zone 3D est carrée pendant la capture (au lieu d'un carré découpé au
+  milieu de la zone 4:5) et le bandeau collant est masqué sur l'image. Les 148 vignettes ont
+  été refaites.
+- **Crédit Meshy** : Nathan ne souhaite pas de mention dans l'app (avatar très retouché). La
+  ligne du README est gardée : la licence CC BY 4.0 demande de citer l'auteur même pour une
+  œuvre modifiée, et elle ne coûte rien.

@@ -408,6 +408,12 @@ export class ViewerEngine {
 			this.action.time = (duration * i) / steps;
 			this.mixer.update(0);
 			model.updateMatrixWorld(true);
+			// Un maillage skinné garde en cache sa boîte englobante, calculée une seule fois
+			// (première image) : on la recalcule pour la pose courante, sinon une fente ou un
+			// exercice à genoux serait cadré sur la pose de départ et coupé en bas.
+			model.traverse((o) => {
+				if ((o as THREE.SkinnedMesh).isSkinnedMesh) (o as THREE.SkinnedMesh).computeBoundingBox();
+			});
 			box.expandByObject(model);
 		}
 		this.action.time = 0;

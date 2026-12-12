@@ -65,6 +65,17 @@ function peakTime(slug) {
 const sid = (n) => ('seedexer' + String(n).padStart(7, '0')).slice(0, 15);
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 560, height: 900 }, deviceScaleFactor: 1 });
+// Zone 3D carrée pendant la capture (4:5 dans l'app) : la caméra cadre alors le corps entier
+// dans le carré de la vignette, au lieu d'un carré découpé au milieu (pieds et tête coupés).
+// Le bandeau « Prototype » (collant en haut de page) est masqué : il recouvrirait l'image.
+await page.addInitScript(() => {
+	document.addEventListener('DOMContentLoaded', () => {
+		const style = document.createElement('style');
+		style.textContent =
+			'.stage { aspect-ratio: 1 / 1 !important; max-height: none !important; } .banner { display: none !important; }';
+		document.head.append(style);
+	});
+});
 await page.goto(`${base}/login`);
 await page.fill('#email', 'camille.kine@exemple.test');
 await page.fill('#password', process.env.SEED_PASSWORD ?? 'demo-kinesuivi');
