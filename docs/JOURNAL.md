@@ -891,3 +891,24 @@ Choix de Nathan : l'avatar femme remplace le mannequin MakeHuman **pour tous les
 - **Crédit Meshy** : Nathan ne souhaite pas de mention dans l'app (avatar très retouché). La
   ligne du README est gardée : la licence CC BY 4.0 demande de citer l'auteur même pour une
   œuvre modifiée, et elle ne coûte rien.
+
+## 12/12/2026 — Avatar « femme » (Mixamo) et outil de texture
+
+_(Entrée écrite par la session Blender de Nathan, sur son PC ; reprise ici telle quelle.)_
+
+- **Avatar** `assets-3d/avatar/femme.blend` : personnage importé de Mixamo, os renommés selon
+  `viewer/skeleton.ts` (doigts : `thumb_01_l`…, bouts d'os : `head_end`, `ball_end_l/r`), os
+  `root` ajouté au sol (Mixamo n'en a pas). Groupes de sommets et action suivent les noms.
+- **Texture** : l'originale (`femme-texture.jpg`) est gardée ; `femme-texture-propre.png` en
+  est une version nettoyée par script (tissus gris/bordeaux aux couleurs de l'image de
+  référence, peau lissée, ourlets nets). Visage, cheveux et baskets non modifiés.
+- **StableGen** (module Blender GPL-3.0 + ComfyUI, en local) retenu pour retravailler le
+  visage : seule option réaliste avec la carte de Nathan (RTX 3060 Ti 8 Go, SDXL ≈ 8 Go).
+  Hunyuan3D-Paint (16 Go, licence douteuse en UE) et Paint3D (mémoire inconnue) écartés.
+  Outil de fabrication de la texture, **pas une dépendance de l'app**. Guide :
+  `docs/STABLEGEN.md`. Licence de chaque modèle SDXL à lire avant usage.
+- Pas encore fait : export de cet avatar en `.glb` pour l'app (il remplacerait le mannequin) ;
+  à décider par Nathan.
+- _Note ajoutée ensuite : l'avatar femme est intégré à l'app depuis (voir « Nouvel avatar : la
+  femme « cartoon » » plus haut) ; `femme.blend` et `docs/STABLEGEN.md` sont restés sur le PC
+  de Nathan, à commiter s'il veut les garder dans le dépôt._
