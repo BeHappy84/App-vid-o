@@ -1086,6 +1086,10 @@ d'exemple) : Nathan le remplit pendant que la protection et l'aller-retour sont 
   dans la collection `<slug>`. Vérifié avec `assets-3d/scripts/compare_clips.py` (Python
   seul) : pont-fessier sur mannequin-reference, assis-debout-chaise et rotation externe à
   l'élastique sur l'avatar → écart < 0,000001 (rotations), 0 mm (déplacements), matériel
-  identique. Aller-retour lancé aussi sur les 148 clips (résultat ci-dessous).
+  identique. **Les 148 clips** passés dans un seul .blend puis réexportés : 148/148
+  identiques (rotations < 0,000001, déplacements 0 mm, matériel au même endroit). Un premier
+  passage en signalait 15 à tort : `compare_clips.py` exigeait aussi une orientation de repos
+  nulle pour le matériel (chaises, tapis tournés) ; le matériel est maintenant comparé à part
+  (type, réglages, position, orientation).
 - `.blend` sources : un par exercice (cadence commune à tout le fichier : 30 im/s pour les
   clips générés, souvent 24 à la main). Pas encore commités (à trancher avec Nathan).

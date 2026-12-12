@@ -14,7 +14,8 @@ linéaire entre les clés, comme le lecteur) :
   - la translation de root et pelvis, RELATIVE à leur position de repos (c'est ainsi que le
     lecteur l'applique), en mètres.
 Les os de nos squelettes ont une rotation de repos nulle : les quaternions des deux fichiers
-sont donc directement comparables.
+sont donc directement comparables. Le matériel (nœuds prop_*) est comparé à part : type,
+réglages (kinesuivi_prop), position et orientation.
 Code de sortie 0 si tout est sous la tolérance, 1 sinon.
 """
 
@@ -47,12 +48,22 @@ def accessor_values(gltf, binary, index):
     return [struct.unpack_from(f"<{n}f", binary, offset + i * stride) for i in range(acc["count"])]
 
 
+def is_prop(node):
+    """Matériel (prop_chair, prop_mat.003…) : orienté librement, comparé à part."""
+    return node.get("name", "").startswith("prop_")
+
+
 def load(path):
     """{(os, 'rotation'|'translation'): (temps, valeurs)}, repos des nœuds, durée."""
     gltf, binary = read_glb(path)
     nodes = gltf["nodes"]
-    rest = {n.get("name"): tuple(n.get("translation", (0, 0, 0))) for n in nodes}
-    rest_rot = {n.get("name"): tuple(n.get("rotation", (0, 0, 0, 1))) for n in nodes}
+    bones = [n for n in nodes if not is_prop(n)]
+    rest = {n.get("name"): tuple(n.get("translation", (0, 0, 0))) for n in bones}
+    rest_rot = {n.get("name"): tuple(n.get("rotation", (0, 0, 0, 1))) for n in bones}
+    props = sorted(
+        (n["name"].split(".")[0], json.dumps(n.get("extras", {}).get("kinesuivi_prop"), sort_keys=True),
+         tuple(n.get("translation", (0, 0, 0))), tuple(n.get("rotation", (0, 0, 0, 1))))
+        for n in nodes if is_prop(n))
     anim = gltf["animations"][0]
     tracks, duration = {}, 0.0
     for ch in anim["channels"]:
@@ -65,7 +76,7 @@ def load(path):
         values = accessor_values(gltf, binary, sampler["output"])
         tracks[(name, path_)] = (times, values)
         duration = max(duration, times[-1])
-    return tracks, rest, rest_rot, duration
+    return tracks, rest, rest_rot, duration, props
 
 
 def value_at(track, t, default):
@@ -107,13 +118,19 @@ def main():
     a_path, b_path = args[0], args[1]
     if "--tol" in sys.argv:
         args = [x for x in args if x != str(tol)]
-    a_tracks, a_rest, a_rest_rot, a_dur = load(a_path)
-    b_tracks, b_rest, b_rest_rot, b_dur = load(b_path)
+    a_tracks, a_rest, a_rest_rot, a_dur, a_props = load(a_path)
+    b_tracks, b_rest, b_rest_rot, b_dur, b_props = load(b_path)
 
     problems = []
     for name, rot in list(a_rest_rot.items()) + list(b_rest_rot.items()):
         if name and quat_gap(rot, (0, 0, 0, 1)) > 1e-6:
             problems.append(f"{name} : rotation de repos non nulle {rot}")
+    if [(k, e) for k, e, _, _ in a_props] != [(k, e) for k, e, _, _ in b_props]:
+        problems.append(f"matériel différent : {[p[:2] for p in a_props]} / {[p[:2] for p in b_props]}")
+    else:
+        for pa, pb in zip(a_props, b_props):
+            if max(abs(x - y) for x, y in zip(pa[2], pb[2])) > tol or quat_gap(pa[3], pb[3]) > tol:
+                problems.append(f"{pa[0]} : placé autrement ({pa[2]}, {pa[3]} / {pb[2]}, {pb[3]})")
     if abs(a_dur - b_dur) > 1e-3:
         problems.append(f"durées différentes : {a_dur:.3f} s / {b_dur:.3f} s")
 
@@ -137,7 +154,8 @@ def main():
                 if gap > worst_pos[0]:
                     worst_pos = (gap, bone, t)
 
-    print(f"{len(times)} instants, {len(bones)} os comparés ({a_dur:.2f} s)")
+    print(f"{len(times)} instants, {len(bones)} os comparés ({a_dur:.2f} s), "
+          f"matériel : {len(a_props)} objet(s)")
     print(f"  rotation : écart max {worst_rot[0]:.6f} ({worst_rot[1]} à {worst_rot[2]:.3f} s)")
     print(f"  déplacement root/pelvis : écart max {worst_pos[0] * 1000:.3f} mm "
           f"({worst_pos[1]} à {worst_pos[2]:.3f} s)")
