@@ -30,8 +30,9 @@ import {
 } from './props.ts';
 import { BONE_NAMES } from './skeleton.ts';
 import { CAMERA_FOV, cameraPosition, easeInOut, fitDistance, type ViewName } from './views.ts';
-import { VIEWER_COLORS, VIEWER_LIGHTS } from './style.ts';
-import { createGymFloorMaterial } from './floor.ts';
+import { GYM_ROOM_COLORS, VIEWER_COLORS, VIEWER_LIGHTS, VIEWER_SCENE } from './style.ts';
+import { createGymFloorMaterial, DARK_FLOOR, STUDIO_FLOOR } from './floor.ts';
+import { createGymRoom, updateGymRoom, type GymRoom } from './gym-room.ts';
 
 export type Speed = 0.5 | 1;
 export type CameraView = ViewName | 'free';
@@ -118,6 +119,8 @@ export class ViewerEngine {
 	private readonly pivot = new THREE.Group();
 	private readonly ownedMaterials: THREE.Material[] = [];
 	private environment: THREE.Texture | null = null;
+	/** Salle de sport (style `salle`), murs cachés selon la caméra. */
+	private gymRoom: GymRoom | null = null;
 
 	private mixer: THREE.AnimationMixer | null = null;
 	/** Accessoires du clip (chaise, tapis…) et brins d'élastique à suivre. */
@@ -199,8 +202,10 @@ export class ViewerEngine {
 	 * une lumière principale avec ombre douce et un contre-jour qui détache la silhouette.
 	 */
 	private buildStage(): void {
-		this.scene.background = new THREE.Color(VIEWER_COLORS.background);
-		this.scene.fog = new THREE.Fog(VIEWER_COLORS.background, 4, 9);
+		const salle = VIEWER_SCENE === 'salle';
+		const background = salle ? GYM_ROOM_COLORS.background : VIEWER_COLORS.background;
+		this.scene.background = new THREE.Color(background);
+		this.scene.fog = new THREE.Fog(background, 4, 9);
 
 		const pmrem = new THREE.PMREMGenerator(this.renderer);
 		const room = new RoomEnvironment();
@@ -212,12 +217,20 @@ export class ViewerEngine {
 
 		// Sol de salle de sport (dalles mouchetées), qui se fond dans le fond au loin.
 		const FLOOR_RADIUS = 8;
-		const floorMaterial = createGymFloorMaterial(this.renderer, FLOOR_RADIUS);
+		const floorMaterial = createGymFloorMaterial(
+			this.renderer,
+			FLOOR_RADIUS,
+			salle ? DARK_FLOOR : STUDIO_FLOOR
+		);
 		this.ownedMaterials.push(floorMaterial);
 		const floor = new THREE.Mesh(new THREE.CircleGeometry(FLOOR_RADIUS, 64), floorMaterial);
 		floor.rotation.x = -Math.PI / 2;
 		floor.receiveShadow = true;
 		this.scene.add(floor);
+		if (salle) {
+			this.gymRoom = createGymRoom();
+			this.scene.add(this.gymRoom.object);
+		}
 
 		this.scene.add(
 			new THREE.HemisphereLight(0xffffff, VIEWER_COLORS.floor, VIEWER_LIGHTS.ambientIntensity)
@@ -556,6 +569,7 @@ export class ViewerEngine {
 
 	private render(): void {
 		this.dirty = false;
+		if (this.gymRoom) updateGymRoom(this.gymRoom, this.camera);
 		this.renderer.render(this.scene, this.camera);
 	}
 

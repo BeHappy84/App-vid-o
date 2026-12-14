@@ -8,7 +8,28 @@
  * aucune autre couleur que des gris ; il se fond dans le fond au loin (brouillard du lecteur).
  */
 import * as THREE from 'three';
-import { VIEWER_COLORS } from './style.ts';
+import { GYM_ROOM_COLORS, VIEWER_COLORS } from './style.ts';
+
+/** Couleurs d'un sol : fond, joints, granulés (clairs, moyens, sombres). */
+export interface FloorPalette {
+	base: number;
+	seam: number;
+	flecks: readonly [string, string, string];
+}
+
+/** Sol gris clair (style `studio`). */
+export const STUDIO_FLOOR: FloorPalette = {
+	base: VIEWER_COLORS.gymFloor,
+	seam: VIEWER_COLORS.gymFloorSeam,
+	flecks: ['#e9ebee', '#8b9096', '#55595f']
+};
+
+/** Sol de caoutchouc foncé (style `salle`). */
+export const DARK_FLOOR: FloorPalette = {
+	base: GYM_ROOM_COLORS.floor,
+	seam: GYM_ROOM_COLORS.floorSeam,
+	flecks: GYM_ROOM_COLORS.floorFlecks
+};
 
 /** Taille d'une dalle (mètres) et résolution de son dessin (pixels). */
 export const FLOOR_TILE_METERS = 1;
@@ -29,16 +50,16 @@ function seeded(seed: number): () => number {
 const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
 
 /** Dessine une dalle (bords = joints) ; répétée par la texture. */
-function drawTile(ctx: CanvasRenderingContext2D): void {
+function drawTile(ctx: CanvasRenderingContext2D, palette: FloorPalette): void {
 	const n = TILE_PIXELS;
-	ctx.fillStyle = hex(VIEWER_COLORS.gymFloor);
+	ctx.fillStyle = hex(palette.base);
 	ctx.fillRect(0, 0, n, n);
 	const rand = seeded(20261212);
 	// Granulés : clairs, moyens, sombres (proportions d'un sol EPDM gris).
 	const flecks: [string, number][] = [
-		['#e9ebee', 0.45],
-		['#8b9096', 0.3],
-		['#55595f', 0.25]
+		[palette.flecks[0], 0.45],
+		[palette.flecks[1], 0.3],
+		[palette.flecks[2], 0.25]
 	];
 	const count = 14000;
 	for (let i = 0; i < count; i++) {
@@ -60,7 +81,7 @@ function drawTile(ctx: CanvasRenderingContext2D): void {
 	ctx.globalAlpha = 1;
 	// Joint entre dalles : une ligne fine, un peu plus sombre, sur deux bords (la répétition
 	// complète le carré).
-	ctx.fillStyle = hex(VIEWER_COLORS.gymFloorSeam);
+	ctx.fillStyle = hex(palette.seam);
 	ctx.fillRect(0, 0, n, 4);
 	ctx.fillRect(0, 0, 4, n);
 }
@@ -71,7 +92,8 @@ function drawTile(ctx: CanvasRenderingContext2D): void {
  */
 export function createGymFloorMaterial(
 	renderer: THREE.WebGLRenderer,
-	radius: number
+	radius: number,
+	palette: FloorPalette = STUDIO_FLOOR
 ): THREE.MeshStandardMaterial {
 	const canvas = document.createElement('canvas');
 	canvas.width = canvas.height = TILE_PIXELS;
@@ -79,10 +101,10 @@ export function createGymFloorMaterial(
 	const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92 });
 	if (!ctx) {
 		// Canvas 2D indisponible (très rare) : sol uni, comme avant.
-		material.color.setHex(VIEWER_COLORS.gymFloor);
+		material.color.setHex(palette.base);
 		return material;
 	}
-	drawTile(ctx);
+	drawTile(ctx, palette);
 	const texture = new THREE.CanvasTexture(canvas);
 	texture.colorSpace = THREE.SRGBColorSpace;
 	texture.wrapS = texture.wrapT = THREE.RepeatWrapping;

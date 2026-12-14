@@ -1093,3 +1093,26 @@ d'exemple) : Nathan le remplit pendant que la protection et l'aller-retour sont 
   (type, réglages, position, orientation).
 - `.blend` sources : un par exercice (cadence commune à tout le fichier : 30 im/s pour les
   clips générés, souvent 24 à la main). Pas encore commités (à trancher avec Nathan).
+
+### 13/12/2026 — Pont fessier refait dans Blender, style « salle de sport » adopté
+
+- **Pont fessier** (`assets-3d/exercices-blender/pont-fessier.glb`, source
+  `sources/pont-fessier.blend`) : le corps flottait (sacrum 2,6 cm, omoplates 4,8 cm, tête
+  6,6 cm au-dessus du tapis de 1,2 cm ; seuls les pieds touchaient). Corps descendu et basculé
+  (≤ 3°) image par image pour poser omoplates, tête et sacrum (au repos) sur le tapis ; jambes
+  recalculées (IK à deux os faite par script, genou vers le haut) : chevilles immobiles
+  (0 mm). Mains et avant-bras ramenés sur le tapis (épaule ≈ 15°, coude ≈ 14° de flexion) ;
+  la main glisse encore d'environ 1,6 cm pendant la montée. Mouvement inchangé (genou 81° au
+  lieu de 80°). Premier essai avec l'IK de Blender abandonné : genoux pliés à l'envers, et
+  les « queues » des os de ce squelette ne sont pas les articulations (il faut viser les têtes).
+- **Style « salle de sport »** (décidé par Nathan après essai dans Blender puis dans l'app) :
+  personnage gris sans cheveux, bracelets orange aux poignets (pas d'orange sur les jambes :
+  refusé par Nathan), murs gris anthracite, sol de caoutchouc foncé. Avatar dérivée par script
+  de l'avatar MPFB (`make-grey-avatar.ts`) plutôt qu'exportée de Blender : un export Blender
+  changerait les orientations de repos des os (interdit, les clips seraient faussés). Décor
+  dessiné par le code plutôt qu'un .glb : rien à télécharger, hors ligne, léger. Murs « maison
+  de poupée » (cachés quand la caméra passe derrière) car on peut tourner autour du patient.
+  Ancien style gardé derrière `VIEWER_SCENE = 'studio'`. Sur un exercice allongé, la caméra
+  plongeante montre surtout le sol : le décor se voit surtout debout et assis.
+- Vignettes : à refaire au nouveau style (`make-thumbnails.mjs`, Playwright à réinstaller).
+

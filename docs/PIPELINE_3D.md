@@ -236,6 +236,15 @@ pas tourné a donc son dossier derrière lui.
 
 ## 5. L'avatar définitif
 
+> **Depuis le 13/12/2026, l'app affiche le personnage gris** (`web/static/3d/avatar-gris.glb`) dans
+> une salle de sport sombre (style `salle`, `VIEWER_SCENE` dans `web/src/lib/viewer/style.ts`).
+> Il est **fabriqué à partir de l'avatar MPFB ci-dessous** par `npm run make:grey-avatar` : mêmes
+> os, mêmes orientations de repos, mêmes matrices de liaison (test `gym-room.test.ts`) ; cheveux,
+> yeux, cils retirés, peau gris mat, bracelet orange au-dessus de chaque poignet (couleur par
+> sommet). Après tout réimport de l'avatar MPFB, relancer `npm run make:grey-avatar`. Le décor
+> (murs anthracite, bande orange, espalier, râtelier d'haltères, kettlebells, tableau, ballon)
+> est dessiné par le code (`gym-room.ts`) : aucun fichier. Revenir à l'ancien style : `studio`.
+
 ### 5.1 Avatar actuel : femme MPFB / MakeHuman (depuis le 12/12/2026)
 
 `web/static/3d/avatar.glb` vient d'une femme créée dans Blender avec **MPFB 2.0.18** (module

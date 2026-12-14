@@ -13,6 +13,7 @@
 	import { asset } from '$app/paths';
 	import type { CameraView, LoadResult, Speed, ViewerEngine } from '#lib/viewer/engine.ts';
 	import { VIEW_LABELS, type ViewName } from '#lib/viewer/views.ts';
+	import { AVATAR_FILES, VIEWER_SCENE } from '#lib/viewer/style.ts';
 
 	interface Props {
 		clipUrl: string | null;
@@ -42,7 +43,7 @@
 
 	// L'avatar définitif n'existe pas encore : `asset()` ne connaît que les fichiers présents,
 	// d'où la conversion de type. Absent → mannequin provisoire (géré par le moteur).
-	const AVATAR_URL = asset('3d/avatar.glb' as Parameters<typeof asset>[0]);
+	const AVATAR_URL = asset(AVATAR_FILES[VIEWER_SCENE] as Parameters<typeof asset>[0]);
 	const VIEWS: ViewName[] = ['front', 'side', 'three_quarter'];
 	const SPEEDS: { value: Speed; label: string }[] = [
 		{ value: 0.5, label: '×0,5' },

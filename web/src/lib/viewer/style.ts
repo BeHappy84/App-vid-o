@@ -36,3 +36,39 @@ export const VIEWER_LIGHTS = {
 	/** Contre-jour : en haut, derrière, légèrement à droite. */
 	rimPosition: [-1.5, 2.8, -3] as const
 } as const;
+
+/**
+ * Style du lecteur (essai du 13/12/2026, voir docs/JOURNAL.md) :
+ * - `studio` : avatar MPFB habillé, fond clair, sol gris clair (style validé jusqu'ici) ;
+ * - `salle` : personnage gris (`avatar-gris.glb`, `npm run make:grey-avatar`), petite salle de
+ *   sport sombre dessinée par le code (`gym-room.ts`).
+ * Revenir en arrière = remettre `studio` ici.
+ */
+export type ViewerScene = 'studio' | 'salle';
+export const VIEWER_SCENE: ViewerScene = 'salle';
+
+/** Fichier d'avatar de chaque style (dans `static/3d/`). */
+export const AVATAR_FILES: Record<ViewerScene, string> = {
+	studio: '3d/avatar.glb',
+	salle: '3d/avatar-gris.glb'
+};
+
+/** Couleurs de la salle de sport (style `salle`), mêmes teintes que l'essai dans Blender. */
+export const GYM_ROOM_COLORS = {
+	/** Fond et brouillard : la salle se perd dans la pénombre au loin. */
+	background: 0x2b2e31,
+	/** Murs gris anthracite. */
+	wall: 0x383d40,
+	accent: VIEWER_COLORS.accent,
+	baseboard: 0x1f2023,
+	/** Métal noir (râtelier, cadre, kettlebells). */
+	metal: 0x1c1d20,
+	board: 0xcfd0d2,
+	dumbbell: 0xb9bcc0,
+	wood: 0xc8a27a,
+	ball: 0x5b8fd0,
+	/** Sol : caoutchouc foncé moucheté. */
+	floor: 0x4a4d50,
+	floorSeam: 0x2f3134,
+	floorFlecks: ['#8d9196', '#6a6e73', '#3a3d40'] as const
+} as const;

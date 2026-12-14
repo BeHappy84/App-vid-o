@@ -78,8 +78,11 @@ Avatar `web/static/3d/avatar.glb` = femme MPFB (MakeHuman, CC0) : `web/scripts/i
 os aux longueurs de ce corps (`skeleton.ts`) ; orientations de repos (os alignés, bras le long du corps) à ne
 jamais changer ; changer une longueur d'os = `npm run make:clips` + `make:test-assets` + réimport de l'avatar
 (positions de bassin/appuis des clips écrites pour un bassin à 0,95 m, mises à l'échelle par `bodyScale`) ;
-.glb < 5 Mo sinon le build PWA échoue (`maximumFileSizeToCacheInBytes`, vite.config.ts). Sol « salle de sport »
-dessiné par le code (`viewer/floor.ts`). Avatar
+.glb < 5 Mo sinon le build PWA échoue (`maximumFileSizeToCacheInBytes`, vite.config.ts). Style du lecteur
+(`VIEWER_SCENE`, `viewer/style.ts`) : `salle` (adopté le 13/12/2026) = personnage gris `static/3d/avatar-gris.glb`
+dérivé d'avatar.glb (mêmes os ; `npm run make:grey-avatar` après tout réimport de l'avatar) dans une petite salle
+de sport sombre dessinée par le code (`viewer/gym-room.ts`, murs cachés quand la caméra passe derrière, décor hors du
+miroir) ; `studio` = ancien style (avatar habillé, fond clair). Sol dessiné par le code (`viewer/floor.ts`). Avatar
 précédent (femme Mixamo) : `import-mixamo.ts`, sources `assets-3d/sources/femme/`. Ancien
 mannequin MakeHuman : `npm run make:avatar -- <clone makehuman>`. Noms d'os = `viewer/skeleton.ts` (style « Game engine ») ; guide Blender : docs/PIPELINE_3D.md.
 Exercice d'un seul côté : animé à GAUCHE, miroir automatique si le kiné prescrit le côté droit.
