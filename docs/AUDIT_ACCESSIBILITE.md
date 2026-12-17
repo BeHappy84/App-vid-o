@@ -63,7 +63,8 @@ Contrôles manuels (Playwright) :
 | Sujet | État | Suite |
 | ----- | ---- | ----- |
 | Vrais lecteurs d'écran (TalkBack, VoiceOver, NVDA) | Non testé : pas d'appareil dans la session | À faire par Nathan sur son téléphone ; scénario dans N9 |
-| Texte agrandi à 200 % par le téléphone, mode sombre | Non traité ici | Tâche B1 |
+| Texte agrandi à 200 % par le téléphone | Corrigé le 17/12 (tâche B1a) : aucun débordement à 150 % et 200 % | En natif Android, à vérifier sur un vrai téléphone |
+| Mode sombre | Non traité ici | Tâche B1b |
 | Lecture difficile (faible littératie, FALC) | Non traité ici | Tâche B8 |
 | Graphiques Chart.js (kiné) | Toujours accompagnés d'un résumé écrit et d'un tableau (règle du projet) ; le canevas lui-même n'est pas lisible par un lecteur d'écran | Rien de plus à faire tant que la règle est tenue |
 | Contraste des contours (non-texte, WCAG 1.4.11) | axe ne le mesure pas ; relu à l'œil : contours des boutons et champs foncés sur fond clair | Vérifier par calcul avec B1 (mode sombre) |

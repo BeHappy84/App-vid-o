@@ -163,7 +163,12 @@ button {
 	justify-content: center;
 	gap: 0.4rem;
 	min-height: var(--tap-min);
-	padding: 0 1.1rem;
+	/* Texte agrandi par le téléphone : le libellé passe à la ligne au lieu de déborder. */
+	max-width: 100%;
+	text-align: center;
+	overflow-wrap: anywhere;
+	/* Marge intérieure réduite sur écran étroit (texte agrandi) pour garder le mot entier. */
+	padding: 0 min(1.1rem, 4vw);
 	border: 2px solid transparent;
 	border-radius: var(--radius);
 	font: inherit;

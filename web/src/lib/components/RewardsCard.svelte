@@ -116,6 +116,7 @@
 		padding: 0.5rem 0.75rem;
 		border: 2px dashed var(--color-border);
 		border-radius: 12px;
+		min-width: 0;
 	}
 
 	.badge.earned {
@@ -126,6 +127,9 @@
 	.badge > span:last-child {
 		display: flex;
 		flex-direction: column;
+		/* Texte agrandi : les mots longs passent à la ligne au lieu de déborder. */
+		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 
 	.icon {

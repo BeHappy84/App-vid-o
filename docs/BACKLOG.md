@@ -48,7 +48,8 @@ Une tâche n'est « fait » que si son **critère de fin** est rempli et vérifi
 
 | ID  | Tâche | Effort | Statut | Critère de fin |
 | --- | ----- | ------ | ------ | -------------- |
-| B1 | **Mode sombre** et respect de la taille de texte du téléphone (préférences système), contraste élevé conservé | ★★ | à faire | Toutes les pages relues en clair et en sombre (captures) ; contraste ≥ 4,5:1 vérifié par calcul |
+| B1a | **Texte agrandi** (taille de police du téléphone jusqu'à 200 %) : rien ne déborde, aucun mot coupé sur les boutons principaux — découpé de B1 le 17/12 | ★ | **fait** (17/12) | Pages patient mesurées à 150 % et 200 % sur 390 px : aucun débordement (captures) |
+| B1b | **Mode sombre** (préférence système), contraste élevé conservé ; impression toujours en clair ; couleurs des graphiques et du lecteur 3D adaptées — découpé de B1 le 17/12 | ★★ | à faire | Toutes les pages relues en clair et en sombre (captures) ; contraste ≥ 4,5:1 vérifié par calcul (axe) |
 | B2 | **Finitions du rendu 3D** : ombre de contact sous le corps, sol et fond plus travaillés, sans fichier à télécharger | ★ | à faire | Captures avant/après de 5 exercices ; même fluidité sur téléphone |
 | B3 | **Consignes lues à voix haute** pendant la séance (synthèse vocale du navigateur, gratuite et hors ligne), bouton pour couper | ★★ | à faire | Marche en PWA ; en natif, si la synthèse du navigateur ne marche pas, la tâche passe en 🔴 (plugin = dépendance à demander) |
 | B5 | **Effort perçu (échelle de Borg CR10) et durée en fin de séance**, pour le réentraînement à l'effort : le patient indique l'effort ressenti (0 à 10, avec les libellés de l'échelle et un repère visuel non porté par la couleur) et la durée ; le kiné voit l'évolution et la « charge de séance » (effort × durée) ; une alerte seulement si le kiné a fixé un seuil — *inspiration : Borg 1982 (échelle CR10), Foster 2001 (méthode session-RPE), HAS 2022 « Consultation et prescription médicale d'activité physique », programmes de réadaptation cardiaque et respiratoire* | ★★ | **à relire** (17/12) | Migration + tests de règles ; logique pure testée (charge, seuil) ; écran patient relu sur téléphone (capture) ; sources dans le code et le journal |
@@ -78,9 +79,10 @@ Une tâche n'est « fait » que si son **critère de fin** est rempli et vérifi
 
 ## Prochaine tâche
 
-**B1 — Texte agrandi et mode sombre.** Pourquoi : l'audit A4 l'a laissé ouvert ; beaucoup de
-patients âgés agrandissent le texte de leur téléphone, et l'app doit rester lisible et sans
-débordement à 200 %. Ensuite : A3 (vue par défaut), B8 (lecture facile).
+**A3 — Vue par défaut de l'animation, choisie par le kiné.** Pourquoi : certains mouvements
+se comprennent de profil (flexion de hanche), d'autres de face (abduction) ; aujourd'hui le
+patient doit tourner la vue lui-même, ce qui est difficile pour une personne âgée. Petit,
+utile, sans risque. Ensuite : B1b (mode sombre), B8 (lecture facile).
 
 ## Historique du pilotage
 
@@ -99,3 +101,4 @@ Une ligne par passage de l'agent : date, tâche, résultat, commit.
 | 17/12/2026 | B10 Pause de programme datée | À relire par Nathan : le kiné fixe premier et dernier jour + message ; le patient voit « en pause jusqu'au … », plus de bouton « Commencer » pendant la pause ; aucune alerte d'inactivité pendant, décompte repris au lendemain ; série gelée sur les jours de pause ; check, tests (1668), tests de règles (122), lint, build OK |
 | 17/12/2026 | A6 Robustesse hors ligne | Fait : 2 défauts corrigés qui pouvaient PERDRE une séance (serveur momentanément indisponible 502/503 et session expirée étaient pris pour des refus définitifs) ; séance rangée dans la file avant l'envoi (app fermée pendant l'envoi) ; renvois concurrents sans écrasement (séances et activité) ; 23 tests, dont 13 échouent sur l'ancien code ; essai réel 503 → gardée → renvoyée ; check, tests, tests de règles, lint, build OK |
 | 17/12/2026 | A4 Audit d'accessibilité | Fait : 21 écrans (axe-core + cibles + 320 px + clavier) ; 7 défauts corrigés (bandeau hors zone, `<main>` manquant, nom vocal ≠ texte visible, champs et boutons patient < 48 px, échelle de douleur qui débordait à 320 px, groupes radio sans flèches) ; rapport `docs/AUDIT_ACCESSIBILITE.md`, outil rejouable `web/scripts/a11y-audit.mjs` ; reste : vrais lecteurs d'écran (Nathan), B1, B8 ; check, tests, tests de règles, lint, build OK |
+| 17/12/2026 | B1a Texte agrandi | Fait : à 200 % de texte sur 390 px, 5 écrans patient débordaient (menu, boutons d'activité, commandes du lecteur 3D, en-tête du calendrier, badges) ; tout passe maintenant à la ligne, « Commencer » reste entier ; 0 débordement à 150 % et 200 % ; audit A4 rejoué : 21 écrans sans défaut ; B1 découpé en B1a / B1b ; check, tests, tests de règles, lint, build OK |
