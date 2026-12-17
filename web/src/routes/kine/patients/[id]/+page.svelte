@@ -24,6 +24,9 @@
 	import { pb } from '#lib/pocketbase.ts';
 	import { formatDosage, formatRest } from '#lib/program-items.ts';
 	import { formatEffortDuration } from '#lib/effort.ts';
+	import { weeklyCounts } from '#lib/charts.ts';
+	import { csvFileName, sessionsCsv, weeklyCsv } from '#lib/csv-export.ts';
+	import { platform } from '#lib/platform.ts';
 	import type { ProgramItem } from '#lib/types.ts';
 	import type { PageProps } from './$types';
 
@@ -70,6 +73,33 @@
 		const items = itemsOf(sessionId);
 		if (items.length === 0) return '—';
 		return `${items.filter((i) => i.done).length} / ${items.length}`;
+	}
+
+	// ---------- Export CSV (tâche A2) ----------
+	const CSV = 'text/csv;charset=utf-8';
+
+	function exportSessions() {
+		platform.download(
+			csvFileName(fullName, 'seances', new Date()),
+			sessionsCsv(data.sessions, data.sessionItems, data.programs),
+			CSV
+		);
+	}
+
+	function exportWeeks() {
+		if (!program) return;
+		const start = parsePbDate(program.start_date);
+		// Toutes les semaines depuis le début du programme (10 ans au plus).
+		const weeks = weeklyCounts(programDates, start, new Date(), 520).map((w) => ({
+			start: w.start,
+			count: w.count,
+			target: program.sessions_per_week
+		}));
+		platform.download(
+			csvFileName(fullName, 'assiduite', new Date()),
+			weeklyCsv(program.title, weeks),
+			CSV
+		);
 	}
 
 	// ---------- Actions ----------
@@ -299,7 +329,31 @@
 
 		<!-- Historique -->
 		<section class="card" aria-labelledby="history-title">
-			<h2 id="history-title">Historique des séances ({data.sessions.length})</h2>
+			<header class="row">
+				<h2 id="history-title">Historique des séances ({data.sessions.length})</h2>
+				<span class="spacer"></span>
+				{#if platform.canDownload}
+					<button
+						class="btn btn-secondary btn-small"
+						type="button"
+						disabled={data.sessions.length === 0}
+						onclick={exportSessions}
+					>
+						<span aria-hidden="true">⬇</span>&nbsp;Séances (CSV)
+					</button>
+					{#if program}
+						<button class="btn btn-secondary btn-small" type="button" onclick={exportWeeks}>
+							<span aria-hidden="true">⬇</span>&nbsp;Assiduité par semaine (CSV)
+						</button>
+					{/if}
+				{/if}
+			</header>
+			{#if !platform.canDownload}
+				<p class="muted small">
+					Export CSV : disponible depuis le navigateur (ordinateur ou tablette), pas dans l’app
+					installée.
+				</p>
+			{/if}
 			{#if data.sessions.length === 0}
 				<p class="empty">Aucune séance enregistrée.</p>
 			{:else}

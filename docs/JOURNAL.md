@@ -1050,3 +1050,32 @@ voit les minutes par semaine.
   hors ligne → « gardé sur ton téléphone », 1 saisie en attente ; retour du réseau et
   rechargement → saisie envoyée (95 min) ; fiche kiné : graphique et objectif. Aucune erreur JS.
 - **Comment tester** : seed, `leo` → carte « Mon activité » ; Camille → fiche de Léo.
+
+## 17/12/2026 — Tâche A2 : export CSV pour le kiné (pilote)
+
+Pourquoi : le kiné veut pouvoir reprendre les données dans un tableur (bilan, mémoire, réunion
+d'équipe) sans recopier à la main.
+
+- **Deux fichiers** depuis la fiche patient (section Historique), écrits sans dépendance
+  (`web/src/lib/csv-export.ts`, testé) :
+  - « Séances (CSV) » : date et heure, programme, douleurs avant / après / max., effort (CR10),
+    durée, charge, ressenti, exercices faits / proposés, commentaire ;
+  - « Assiduité par semaine (CSV) » : pour chaque programme, semaine (lundi), séances faites,
+    prévues, pourcentage — même calcul que le graphique de la fiche (`weeklyCounts`).
+- **Format** : séparateur `;`, virgule décimale, BOM UTF-8 et fins de ligne CRLF, pour qu'Excel
+  en français l'ouvre directement avec les accents. Nom :
+  `kinesuivi_<patient>_<seances|assiduite>_<AAAA-MM-JJ>.csv`.
+- **Décision — dates** : toujours en heure de Paris (`Intl`, fuseau explicite), quel que soit le
+  fuseau de l'ordinateur du kiné ; testé avec un fuseau de New York.
+- **Décision — sécurité** : un commentaire de patient qui commence par `=`, `+`, `-`, `@`
+  est préfixé d'une apostrophe, pour qu'un tableur ne l'exécute pas comme une formule
+  (recommandation OWASP « CSV Injection »).
+- **Décision — natif** : télécharger un fichier n'existe pas dans une WebView Capacitor sans
+  plugin (`@capacitor/filesystem` + `@capacitor/share`, MIT). Je n'ajoute pas ces plugins sans
+  pouvoir les essayer sur un vrai téléphone : `platform.canDownload` vaut `false` en natif et la
+  fiche affiche « Export CSV : disponible depuis le navigateur ». Suite notée en A10.
+- **Vérifié** (Playwright, tablette 1024 px) : les deux téléchargements arrivent, BOM présent,
+  en-têtes et lignes corrects pour Léo (ex. « 08/12/2026;19:00;Genou droit — phase 2;3;3;3;5;20;100 »).
+  Aucune erreur JS.
+- **Comment tester** : seed, Camille → fiche de Léo → Historique → les deux boutons, ouvrir dans
+  Excel ou LibreOffice.

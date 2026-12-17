@@ -152,6 +152,23 @@ describe('vibration et écran allumé', () => {
 	});
 });
 
+describe('export de fichiers (CSV)', () => {
+	it('dans le navigateur oui, dans l’app native non', () => {
+		const files: string[] = [];
+		const download = (name: string) => void files.push(name);
+		const web = createPlatform({ download });
+		expect(web.canDownload).toBe(true);
+		web.download('a.csv', 'x', 'text/csv');
+		const native = createPlatform({
+			download,
+			capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' }
+		});
+		expect(native.canDownload).toBe(false);
+		native.download('b.csv', 'x', 'text/csv');
+		expect(files).toEqual(['a.csv']);
+	});
+});
+
 describe('cache des fichiers d’exercices', () => {
 	const caches = { open: vi.fn() };
 

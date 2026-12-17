@@ -97,6 +97,7 @@ déroulé de séance = logique pure dans `session-flow.ts`, envoi/file hors lign
 Alertes (section 7.3) : décisions pures dans `pb/pb_hooks/lib/alert-rules.js` (testées par
 `web/src/lib/alert-rules.test.ts`), accès base dans `lib/alerts.js`, branchement dans `alerts.pb.js`.
 Graphiques : Chart.js chargé à la demande (`ChartCanvas.svelte`), toujours avec résumé + tableau.
+Export CSV (kiné) : `csv-export.ts` (`;`, BOM, heure de Paris, anti-injection), fichier via `platform.download()` (navigateur seulement pour l'instant).
 Effort perçu (CR10 de Borg, version séance de Foster) et durée : logique pure `effort.ts` ;
 `sessions.effort_rpe` est un `select` "0"…"10" (vide = non renseigné, car un `number` PocketBase
 vaut 0 par défaut) ; seuil d'alerte `programs.effort_threshold` fixé par le kiné (0 = aucun).
