@@ -1318,3 +1318,33 @@ en réentraînement à l'effort. Le kiné les notait sur papier ; il voit mainte
   sur le champ, ajout, modification, suppression ; vue patient de Léo ; aucune erreur JS ;
   audit A4 rejoué : 21 écrans, 0 défaut.
 - **Comment tester** : seed ; Camille → Léo → « Mesures de suivi » ; puis `leo` → Historique.
+
+## 17/12/2026 — Tâche A11 : rappels muets pendant une pause datée (pilote)
+
+Pourquoi : pendant une pause décidée par le kiné (B10, après une poussée douloureuse ou une
+chirurgie), le téléphone continuait de sonner « C'est l'heure de ta séance ». Le rappel
+contredisait la consigne du kiné et pouvait pousser le patient à reprendre trop tôt.
+
+- **Difficulté** : une notification hebdomadaire répétée (`schedule.on`) ne sait pas sauter
+  des dates, et le plugin n'offre pas de « répéter à partir du … » fiable sur Android.
+- **Décision** : pendant une pause en cours ou à venir (dans les 8 semaines), les rappels
+  hebdomadaires sont remplacés par des **rappels datés** (`schedule.at`), un par jour choisi
+  par le patient, **sans les jours de pause**, jusqu'à 8 semaines après la fin de la pause,
+  **au plus 60** (iOS garde au plus 64 notifications en attente). Identifiants fixes 7100 à
+  7159, annulés à chaque reprogrammation comme les autres. Le patient n'a rien à faire : les
+  rappels reprennent le lendemain de la pause même s'il ne rouvre pas l'app ; à chaque
+  ouverture le plan est recalculé et redevient hebdomadaire une fois la pause finie.
+- **Comment le téléphone connaît la pause** : l'accueil transmet la pause du programme
+  (`reminderSync.setPause`), retenue sur le téléphone (`reminders-pause`) pour la
+  reprogrammation au démarrage ; reprogrammation seulement si elle a changé ; effacée à la
+  déconnexion. Écran « Rappels » : « Ton kiné a mis ton programme en pause du … au … : tes
+  rappels se taisent pendant ces jours et reprennent le … ».
+- **Tests** : `reminders.test.ts` (+8 : sans pause / pause finie / lointaine, rappels
+  désactivés, silence pendant et reprise le lendemain, rappel déjà passé aujourd'hui, jours
+  choisis, plafond 60, changement d'heure du 28/03/2027, message) ; `reminder-sync.test.ts`
+  (+5 avec un faux plugin : bascule hebdomadaire → daté, même pause = rien de reprogrammé,
+  pause retirée = retour à l'hebdomadaire, pause retenue au redémarrage, rappels désactivés).
+- **Non vérifié** : sur un vrai téléphone (les rappels n'existent qu'en app native). À tester
+  par Nathan : régler des rappels, poser une pause de 2 jours qui commence demain sur son
+  patient de test, rouvrir l'accueil, puis vérifier dans Paramètres › Applications ›
+  KinéSuivi › Notifications (ou attendre) qu'aucun rappel ne sonne ces jours-là.

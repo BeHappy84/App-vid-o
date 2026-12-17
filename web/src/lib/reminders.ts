@@ -9,6 +9,8 @@
  * l'écran verrouillé, visible par d'autres personnes).
  */
 
+import { formatPauseDay, nextDay } from './program-pause.ts';
+
 /** Jour de la semaine, norme ISO : 1 = lundi … 7 = dimanche. */
 export type IsoWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
@@ -148,4 +150,108 @@ export function describeReminders(settings: ReminderSettings): string {
 		names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} et ${names.at(-1)}`;
 	const sentence = `${list} ${at}`;
 	return sentence.charAt(0).toUpperCase() + sentence.slice(1);
+}
+
+// ---------------------------------------------------------------------------
+// Pause datée décidée par le kiné (tâche A11)
+// ---------------------------------------------------------------------------
+
+/**
+ * Pendant une pause datée (B10), un rappel « c'est l'heure de ta séance » contredirait la
+ * consigne du kiné. Or une notification hebdomadaire répétée ne sait pas « sauter » des dates.
+ * Pendant (ou juste avant) une pause, on programme donc à la place des rappels DATÉS, un par
+ * jour choisi, en sautant les jours de pause et en reprenant au lendemain de la pause : le
+ * patient n'a rien à faire, même s'il ne rouvre pas l'app.
+ *
+ * Limites voulues : iOS garde au plus 64 notifications en attente, d'où un plafond de 60 ; et
+ * la fenêtre s'arrête 8 semaines après la fin de la pause. À chaque ouverture de l'app, le plan
+ * est recalculé (et redevient hebdomadaire une fois la pause finie).
+ */
+export interface PauseDays {
+	/** Premier jour de pause, « AAAA-MM-JJ » (inclus). */
+	start: string;
+	/** Dernier jour de pause (inclus). */
+	end: string;
+}
+
+export interface DatedReminder {
+	id: number;
+	at: Date;
+}
+
+export type ReminderPlan =
+	| { mode: 'weekly'; weekly: WeeklyReminder[] }
+	| { mode: 'dated'; dated: DatedReminder[]; pause: PauseDays };
+
+const DATED_BASE_ID = 7100;
+export const MAX_DATED_REMINDERS = 60;
+/** Identifiants des rappels datés : 7100 à 7159 (toujours les mêmes, pour tout annuler). */
+export const DATED_REMINDER_IDS: readonly number[] = Array.from(
+	{ length: MAX_DATED_REMINDERS },
+	(_, i) => DATED_BASE_ID + i
+);
+/** Une pause qui commence plus loin que ça : rappels hebdomadaires pour l'instant. */
+const LOOKAHEAD_DAYS = 56;
+/** Fenêtre après la fin de la pause couverte par les rappels datés. */
+const AFTER_PAUSE_DAYS = 56;
+
+/** Jour local « AAAA-MM-JJ » d'une date. */
+function dayOf(date: Date): string {
+	return [
+		date.getFullYear(),
+		String(date.getMonth() + 1).padStart(2, '0'),
+		String(date.getDate()).padStart(2, '0')
+	].join('-');
+}
+
+/** Jour ISO (1 = lundi … 7 = dimanche) d'une date locale. */
+function isoWeekday(date: Date): IsoWeekday {
+	const d = date.getDay();
+	return (d === 0 ? 7 : d) as IsoWeekday;
+}
+
+/**
+ * Plan des rappels pour ces réglages, la pause éventuelle du programme et l'instant présent
+ * (heure du téléphone). Les dates sont construites en heure locale, jour par jour : le passage
+ * à l'heure d'été ou d'hiver ne décale pas l'heure du rappel.
+ */
+export function planReminders(
+	settings: ReminderSettings,
+	pause: PauseDays | null,
+	now: Date
+): ReminderPlan {
+	const weekly: ReminderPlan = { mode: 'weekly', weekly: weeklyReminders(settings) };
+	if (!settings.enabled || !isValidTime(settings.time) || !pause) return weekly;
+	const today = dayOf(now);
+	const horizon = dayOf(
+		new Date(now.getFullYear(), now.getMonth(), now.getDate() + LOOKAHEAD_DAYS)
+	);
+	if (pause.end < today || pause.start > horizon || pause.end < pause.start) return weekly;
+
+	const [hour, minute] = settings.time.split(':').map(Number) as [number, number];
+	const days = new Set(normalizeDays(settings.days));
+	const dated: DatedReminder[] = [];
+	for (let i = 0; dated.length < MAX_DATED_REMINDERS; i++) {
+		const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, hour, minute);
+		const day = dayOf(at);
+		const [y, m, d] = pause.end.split('-').map(Number) as [number, number, number];
+		if (day > dayOf(new Date(y, m - 1, d + AFTER_PAUSE_DAYS))) break;
+		if (!days.has(isoWeekday(at))) continue;
+		if (day >= pause.start && day <= pause.end) continue;
+		if (at.getTime() <= now.getTime()) continue;
+		dated.push({ id: DATED_BASE_ID + dated.length, at });
+	}
+	return { mode: 'dated', dated, pause };
+}
+
+/**
+ * Phrase pour l'écran des rappels quand une pause est en cours ou à venir (sinon null) : le
+ * patient comprend pourquoi son téléphone ne sonne pas, et quand il recommencera.
+ */
+export function pauseReminderNote(pause: PauseDays | null, now: Date): string | null {
+	if (!pause || pause.end < dayOf(now)) return null;
+	const from = formatPauseDay(pause.start, false);
+	const to = formatPauseDay(pause.end, false);
+	const resume = formatPauseDay(nextDay(pause.end));
+	return `Ton kiné a mis ton programme en pause du ${from} au ${to} : tes rappels se taisent pendant ces jours et reprennent le ${resume}.`;
 }
