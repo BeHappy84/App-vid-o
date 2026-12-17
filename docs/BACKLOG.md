@@ -33,13 +33,14 @@ Une tâche n'est « fait » que si son **critère de fin** est rempli et vérifi
 | ID  | Tâche | Effort | Statut | Critère de fin |
 | --- | ----- | ------ | ------ | -------------- |
 | A1 | **Masquer `dosage_reference` aux patients** : déplacer le champ dans une collection lisible seulement par les kinés (migration + reprise des données + seed), l'API patient ne le renvoie plus | ★★ | **fait** (17/12) | Test de règle : un patient qui lit un exercice de son programme ne reçoit pas le repère de dosage ; un kiné le lit et le modifie ; limite retirée du journal |
-| A2 | **Export CSV de l'assiduité** pour le kiné (par patient et par programme), sans dépendance (CSV écrit à la main, séparateur `;` pour Excel français, BOM UTF-8) | ★ | à faire | Logique pure testée (échappement, dates en heure de Paris) ; bouton dans la fiche patient ; marche en natif (partage du fichier via `platform.ts`) |
+| A2 | **Export CSV de l'assiduité** pour le kiné (par patient et par programme), sans dépendance (CSV écrit à la main, séparateur `;` pour Excel français, BOM UTF-8) | ★ | **fait** (17/12), sauf natif | Logique pure testée (échappement, dates en heure de Paris) ; bouton dans la fiche patient ; marche en natif (partage du fichier via `platform.ts`) — en natif, le bouton est remplacé par une note : partager un fichier demande deux plugins Capacitor (voir A10) |
 | A3 | **Vue par défaut par exercice** : champ `default_view` (face, profil, 3/4) **choisi par le kiné** dans la fiche, utilisé par le lecteur ; rien n'est déduit par l'app | ★ | à faire | Migration + test de règle ; le lecteur s'ouvre sur la vue choisie ; vue actuelle si le champ est vide |
 | A4 | **Audit d'accessibilité** des écrans patient et kiné (contraste, focus visible, cibles ≥ 48 px, libellés, ordre de lecture, rien porté par la seule couleur), puis corrections | ★★ | à faire | Rapport dans `docs/` écran par écran ; défauts corrigés ou listés avec la raison |
 | A5 | **Performance sur téléphone modeste** : mesurer le temps d'ouverture d'une séance et du lecteur 3D (processeur ralenti, réseau 3G simulé), réduire ce qui pèse (taille des bundles, chargements) | ★★ | à faire | Mesures avant/après dans le journal ; aucun test cassé |
 | A6 | **Robustesse hors ligne** : cas limites de la file d'envoi des séances (deux séances hors ligne, application fermée pendant l'envoi, jeton expiré) | ★ | à faire | Tests Vitest pour chaque cas ; comportement documenté |
 | A7 | **Tests des règles d'accès : revue de couverture** — chaque règle de chaque collection a un test « autorisé » et un test « refusé » | ★ | **fait** (17/12) | Tableau collection × action dans le journal, aucune case vide |
 | A8 | **Mesures de suivi saisies par le kiné** (tests fonctionnels répétés : lever de chaise 30 s, Timed Up and Go, test de marche de 6 min) avec date, valeur et courbe dans la fiche patient ; l'app n'interprète pas (pas de « normal / anormal ») — *inspiration : Jones 1999 (déjà cité dans la bibliothèque), recommandations ATS 2002 sur le test de marche de 6 min, bilans de la HAS* | ★★ | à faire | Migration + tests de règles (patient : lecture seule des siennes, ou rien — à trancher au moment de la tâche) ; graphique avec résumé + tableau (règle du projet) ; sources citées pour chaque test |
+| A10 | **Export CSV dans l'app native** : écrire le fichier puis ouvrir la feuille de partage du téléphone (plugins `@capacitor/filesystem` et `@capacitor/share`, licence MIT), branchés derrière `platform.download()` | ★ | à faire | Essai sur un vrai Android (Nathan) : le fichier s'ouvre dans un tableur ; rien ne change en PWA |
 | A9 | **Description textuelle du mouvement à côté de l'animation 3D** pour les lecteurs d'écran (le lecteur 3D est une image animée muette) : texte alternatif construit à partir de la position de départ et des consignes déjà saisies, et commande « mettre en pause l'animation » accessible au clavier — *inspiration : WCAG 2.2 critères 1.1.1 et 2.2.2 (« Pause, Stop, Hide »), RGAA 4.1 thèmes 1 et 13* | ★ | **fait** (17/12) | Test Vitest de la construction du texte ; vérification clavier + lecteur d'écran (arbre d'accessibilité Playwright) |
 
 ## 🟡 Autonome, puis relecture par Nathan
@@ -76,13 +77,11 @@ Une tâche n'est « fait » que si son **critère de fin** est rempli et vérifi
 
 ## Prochaine tâche
 
-**B5 — Effort perçu (Borg CR10) et durée de séance.** Pourquoi : c'est le maillon qui manque
-pour le réentraînement à l'effort (aujourd'hui la séance ne garde que la douleur et un ressenti
-« facile / adapté / difficile ») ; l'effort perçu est l'outil de dosage le plus utilisé en
-réadaptation quand on n'a pas de cardiofréquencemètre, et il se saisit en un geste. Avant de
-commencer : relire les sources (Borg 1982, Foster 2001) et choisir CR10 plutôt que 6-20 (plus
-simple pour un patient âgé). Ensuite : A7 (couverture des règles), puis A9 (accessibilité du
-lecteur 3D).
+**B10 — Pause de programme datée, décidée par le kiné.** Pourquoi : après une poussée
+douloureuse ou une chirurgie, le kiné met souvent le patient au repos quelques jours ;
+aujourd'hui l'app continue d'alerter pour inactivité et la série de régularité ne connaît que la
+semaine en cours. Une date de fin de pause, fixée par le kiné, règle les deux d'un coup.
+Ensuite : A6 (robustesse hors ligne), A3 (vue par défaut), A4 (audit d'accessibilité).
 
 ## Historique du pilotage
 
@@ -97,3 +96,4 @@ Une ligne par passage de l'agent : date, tâche, résultat, commit.
 | 17/12/2026 | A9 Description textuelle du lecteur 3D | Fait : description construite depuis la fiche (départ, mouvement, respiration, matériel, côté), reliée par aria-describedby (vérifiée dans l'arbre d'accessibilité de Chromium) ; nom accessible du bouton lecture/pause aligné sur le texte visible (WCAG 2.5.3) ; check, tests, tests de règles, lint, build OK |
 | 17/12/2026 | A7 Couverture des règles d'accès | Fait : grille `tests/rules/coverage.test.ts` (11 collections × 5 actions, cas autorisé + cas refusé, base laissée intacte), tableau dans le journal ; ordre des fichiers mélangé 3 fois : vert ; check, tests, tests de règles (107), lint, build OK |
 | 17/12/2026 | B6 Activité au quotidien | À relire par Nathan : carnet `daily_activities` (marche, vélo, autre ; aujourd'hui ou hier ; +10 / +30 / −10), objectif hebdomadaire facultatif du kiné, saisie hors ligne, graphique et tableau côté kiné ; check, tests, tests de règles (114), lint, build OK |
+| 17/12/2026 | A2 Export CSV pour le kiné | Fait (navigateur) : deux fichiers depuis la fiche patient (séances détaillées ; assiduité par semaine et par programme), `;` + virgule décimale + BOM pour Excel, dates en heure de Paris, protection contre l'injection de formules ; en natif : note à la place du bouton, suite en A10 ; check, tests, tests de règles, lint, build OK |
