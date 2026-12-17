@@ -32,7 +32,15 @@
 		type SessionDraft,
 		type Step
 	} from '#lib/session-flow.ts';
-	import { draftKey, sendSession, type SendResult } from '#lib/session-send.ts';
+	import { rewardsHidden } from '#lib/reward-prefs.ts';
+	import { newlyEarned, summarizeApp, type Badge } from '#lib/rewards.ts';
+	import {
+		draftKey,
+		localDoneDates,
+		pendingSessions,
+		sendSession,
+		type SendResult
+	} from '#lib/session-send.ts';
 	import { FEELINGS, type Feeling } from '#lib/types.ts';
 	import type { PageProps } from './$types';
 
@@ -40,7 +48,14 @@
 
 	// Données figées pour toute la séance (pas de rechargement en cours de route).
 	// `untrack` : on lit volontairement la valeur au chargement, une seule fois.
-	const { user, patient, program, items: rawItems, sessions } = untrack(() => data);
+	const {
+		user,
+		patient,
+		program,
+		items: rawItems,
+		sessions,
+		sessionItems: doneItems
+	} = untrack(() => data);
 	const items = sessionItems(rawItems);
 	const threshold = program.pain_threshold;
 	const storageKey = draftKey(user.id);
@@ -112,12 +127,49 @@
 		new Date()
 	);
 
+	// Badges obtenus grâce à cette séance (affichés après l'envoi, sauf si le patient les masque).
+	let newBadges = $state<Badge[]>([]);
+
+	function rewardsWith(extra: ReturnType<typeof buildPayload>[]) {
+		return summarizeApp({
+			program,
+			items: rawItems,
+			sessions,
+			sessionItems: doneItems,
+			pending: [...pendingSessions(user.id), ...extra],
+			localDoneAt: localDoneDates(user.id),
+			now: new Date()
+		});
+	}
+
 	async function submit() {
 		if (!canSubmit(draft) || sending) return;
 		sending = true;
 		try {
-			const sent = await sendSession(user.id, buildPayload(draft));
+			const payload = buildPayload(draft);
+			const before = rewardsWith([]);
+			const sent = await sendSession(user.id, payload);
 			result = sent;
+			if (sent.kind !== 'refused' && before && !rewardsHidden(user.id)) {
+				// La séance n'est pas encore dans `sessions` : on la compte « en attente », datée
+				// de maintenant (même calcul que l'accueil après rechargement).
+				const after = summarizeApp({
+					program,
+					items: rawItems,
+					sessions,
+					sessionItems: doneItems,
+					pending: [
+						...pendingSessions(user.id).filter((p) => p.session.id !== payload.session.id),
+						payload
+					],
+					localDoneAt: {
+						...localDoneDates(user.id),
+						[payload.session.id]: new Date().toISOString()
+					},
+					now: new Date()
+				});
+				newBadges = after ? newlyEarned(before.badges, after.badges) : [];
+			}
 			if (sent.kind === 'sent') {
 				message = encouragement(doneBefore + 1, program.sessions_per_week);
 			}
@@ -157,6 +209,19 @@
 				<span aria-hidden="true">⚠️</span>
 				{result.message}
 			</p>
+		{/if}
+		{#if newBadges.length > 0}
+			<div class="new-badges notice notice-info" role="status">
+				<p><strong>Nouveau badge{newBadges.length > 1 ? 's' : ''} !</strong></p>
+				<ul>
+					{#each newBadges as badge (badge.id)}
+						<li>
+							<span aria-hidden="true">{badge.icon}</span>
+							<strong>{badge.title}</strong>
+						</li>
+					{/each}
+				</ul>
+			</div>
 		{/if}
 		{#if alerting && result.kind === 'sent'}
 			<p class="notice notice-warn" role="status">
@@ -362,5 +427,24 @@
 
 	textarea {
 		width: 100%;
+	}
+
+	.new-badges {
+		text-align: left;
+	}
+
+	.new-badges p {
+		margin: 0;
+	}
+
+	.new-badges ul {
+		list-style: none;
+		margin: 0.5rem 0 0;
+		padding: 0;
+	}
+
+	.new-badges li {
+		padding: 0.25rem 0;
+		font-size: 1.1rem;
 	}
 </style>

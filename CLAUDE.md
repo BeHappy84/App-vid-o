@@ -100,6 +100,9 @@ Graphiques : Chart.js chargé à la demande (`ChartCanvas.svelte`), toujours ave
 Effort perçu (CR10 de Borg, version séance de Foster) et durée : logique pure `effort.ts` ;
 `sessions.effort_rpe` est un `select` "0"…"10" (vide = non renseigné, car un `number` PocketBase
 vaut 0 par défaut) ; seuil d'alerte `programs.effort_threshold` fixé par le kiné (0 = aucun).
+Récompenses patient (B9) : logique pure `rewards.ts` (semaines tenues, badges, rien sur le
+serveur), règles de kiné non négociables : jamais de récompense pour en faire plus que prescrit,
+douleur et pause ne cassent jamais la série, aucun score côté kiné ; masquables (`reward-prefs.ts`).
 VPS (guide : docs/DEPLOIEMENT.md) : Claude n'a pas accès au VPS ; Nathan lance `scripts/vps.sh`
 depuis Git Bash. Scripts serveur dans `deploy/server/` (bash, `set -euo pipefail`, shellcheck propre,
 toute action passe par `step` = accord de Nathan, rien d'existant modifié). Installation dans

@@ -72,10 +72,44 @@ async function sendOnce(payload: SessionPayload): Promise<SendResult> {
 	}
 }
 
+// ---------------------------------------------------------------------------------------------
+// Date réelle des séances envoyées plus tard (pour les récompenses, rewards.ts)
+// ---------------------------------------------------------------------------------------------
+
+const doneAtKey = (userId: string) => `session-done-at:${userId}`;
+/** On oublie les dates de plus de 60 jours (plus utiles pour la série en cours). */
+const DONE_AT_KEEP_MS = 60 * 24 * 60 * 60 * 1000;
+
+/**
+ * Dates « faite le » des séances mises en attente sur ce téléphone (identifiant → ISO). Le
+ * serveur, lui, date la séance à son arrivée (on ne peut pas antidater) ; ces dates servent
+ * seulement à compter la séance dans la bonne semaine pour les récompenses du patient.
+ */
+export function localDoneDates(userId: string): Record<string, string> {
+	try {
+		const map = JSON.parse(platform.storage.get(doneAtKey(userId)) ?? '{}') as unknown;
+		return map && typeof map === 'object' && !Array.isArray(map)
+			? (map as Record<string, string>)
+			: {};
+	} catch {
+		return {};
+	}
+}
+
+function rememberDoneAt(userId: string, sessionId: string, now: Date): void {
+	const map = localDoneDates(userId);
+	map[sessionId] = now.toISOString();
+	for (const [id, iso] of Object.entries(map)) {
+		if (now.getTime() - new Date(iso).getTime() > DONE_AT_KEEP_MS) delete map[id];
+	}
+	platform.storage.set(doneAtKey(userId), JSON.stringify(map));
+}
+
 /** Envoie une séance ; sans réseau, la met en attente. */
 export async function sendSession(userId: string, payload: SessionPayload): Promise<SendResult> {
 	const result = await sendOnce(payload);
 	if (result.kind === 'queued') {
+		rememberDoneAt(userId, payload.session.id, new Date());
 		const list = pendingSessions(userId).filter((p) => p.session.id !== payload.session.id);
 		savePending(userId, [...list, payload]);
 	}

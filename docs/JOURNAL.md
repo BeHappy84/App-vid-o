@@ -915,3 +915,56 @@ quand le patient n'a pas de cardiofréquencemètre, et il se saisit en un geste.
   historique). Aucune erreur JS.
 - **Comment tester** : seed, se connecter avec `leo`, faire une séance jusqu'au bout ; puis en
   kiné (Camille) ouvrir la fiche de Léo, section Assiduité.
+
+## 17/12/2026 — Tâche B9 : récompenses de régularité « à la Duolingo » (pilote)
+
+Idée de Nathan : un côté ludique qui récompense l'assiduité. Pensé en kiné : on récompense le
+fait de **suivre le programme prescrit**, pas la performance ni le volume.
+
+- **Inspiration et sources** : Duolingo (série, « gel de série », badges — mécanique reprise,
+  pas l'identité visuelle) ; Mazeas A, Duclos M, Pereira B, Chalabaev A. *Evaluating the
+  Effectiveness of Gamification on Physical Activity: Systematic Review and Meta-analysis of
+  Randomized Controlled Trials.* J Med Internet Res 2022;24(1):e26779 (effet petit à moyen,
+  g = 0,42, qui persiste au suivi) ; Argent R, Daly A, Caulfield B. *Patient Involvement With
+  Home-Based Exercise Programs: Can Connected Health Interventions Influence Adherence?* JMIR
+  Mhealth Uhealth 2018;6(3):e47 (non-adhésion jusqu'à 50 % ; auto-suivi et retour d'information
+  comme leviers).
+- **Règles décidées** (logique pure `web/src/lib/rewards.ts`, 31 tests) :
+  - série comptée en **semaines tenues** (objectif `sessions_per_week` du kiné atteint), du
+    lundi au dimanche en heure du téléphone : les jours de repos ne comptent pas ;
+  - **en faire plus ne rapporte rien** : séances comptées plafonnées à l'objectif de chaque
+    semaine ; message « Pas besoin d'en faire plus : le repos fait partie du programme » (le
+    message après envoi a été revu dans le même sens) ;
+  - **douleur** (au seuil du kiné, pendant un exercice ou après la séance) : la semaine est
+    « gardée », et **la suivante aussi** (se reposer après une douleur est raisonnable) —
+    décision du pilote, à rediscuter ;
+  - **pause** : si aucun exercice n'est actif (pause du kiné ou automatique), la semaine en cours
+    est gelée. L'historique des pauses n'existe pas : idée B10 ajoutée (pause datée) ;
+  - première et dernière semaines incomplètes : objectif au **prorata** des jours (au moins 1) ;
+  - semaine en cours non terminée : neutre (rien n'est joué avant dimanche soir) ;
+  - **badges** (par programme actif) : Premier pas, Semaine tenue, 10 séances, Un mois régulier
+    (4 semaines, pas forcément d'affilée), 25 séances, Jusqu'au bout (programme avec date de
+    fin). Recalculés à chaque fois depuis les séances : **rien n'est stocké sur le serveur**,
+    donc pas de nouvelle collection ni de règle d'accès, et un badge ne peut pas se perdre.
+- **Séance faite hors ligne** : le serveur la date à son arrivée (on ne peut pas antidater). Pour
+  qu'une séance du dimanche soir envoyée le lundi compte dans SA semaine, le téléphone garde la
+  date réelle des séances mises en attente (`localDoneDates`, `session-send.ts`, 60 jours) ; les
+  séances encore en attente comptent aussi. Limite : sur un autre téléphone, la date d'arrivée
+  est utilisée.
+- **Fuseau** : le test `rewards.test.ts` force `TZ=Europe/Paris` et vérifie l'heure d'été (29/03)
+  et d'hiver (25/10), une séance à 23 h 30 UTC (lundi 0 h 30 à Paris). Les dates de début/fin de
+  programme sont lues comme des jours du calendrier (`pbCalendarDay`).
+- **Écrans** : accueil patient — jauge « Cette semaine » (une case par séance prévue, coche +
+  fond plein, nombre écrit), carte « Ma régularité » (série, badges obtenus « Obtenu ✓ »,
+  prochains badges « 6 sur 10 », « Comment ça marche ? »), bouton **Masquer** (réglage gardé sur
+  le téléphone, `reward-prefs.ts`) et bouton pour réafficher ; fin de séance — « Nouveau
+  badge ! » si la séance en apporte un. Animation légère coupée avec « réduire les animations ».
+  Emoji 📅 remplacé par 💪 (il affichait « July 17 », trompeur).
+- **Côté kiné : rien de nouveau**, volontairement : il voit l'assiduité (déjà là), pas un score.
+  Aucun classement entre patients.
+- **Vérifié à l'écran** (Playwright, téléphone 390 px, Europe/Paris, animations réduites) :
+  accueil de Léo, séance envoyée, masquer → rechargement → toujours masqué → réafficher ;
+  « Nouveau badge ! Premier pas » pour Hugo après suppression de ses séances de démo. Aucune
+  erreur JS.
+- **Comment tester** : seed, se connecter avec `leo` : carte « Ma régularité » sous la séance du
+  jour ; faire une séance, revenir à l'accueil (la jauge avance).
