@@ -14,6 +14,7 @@
 	import { platform } from '#lib/platform.ts';
 	import { pb } from '#lib/pocketbase.ts';
 	import { formatDosage, formatRest } from '#lib/program-items.ts';
+	import { describeMovement } from '#lib/movement-description.ts';
 	import { htmlToParagraphs } from '#lib/rich-text.ts';
 	import {
 		countSet,
@@ -112,6 +113,9 @@
 		initialMirrored={mirrorForSide(item.side)}
 		showMirror={false}
 		showAvatarNote={false}
+		description={exercise
+			? describeMovement({ exercise, side: item.side, animated: clipUrl !== null })
+			: []}
 	/>
 
 	<section class="card dosage" aria-label="Ce que tu dois faire">

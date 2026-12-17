@@ -26,6 +26,11 @@
 		showMirror?: boolean;
 		/** Mention « mannequin provisoire » (utile au kiné, inutile au patient). */
 		showAvatarNote?: boolean;
+		/**
+		 * Description textuelle du mouvement (movement-description.ts), reliée à l'image par
+		 * aria-describedby : lue par les lecteurs d'écran (WCAG 1.1.1, RGAA thème 1).
+		 */
+		description?: string[];
 	}
 
 	let {
@@ -34,8 +39,11 @@
 		showDiagnostics = false,
 		initialMirrored = false,
 		showMirror = true,
-		showAvatarNote = true
+		showAvatarNote = true,
+		description = []
 	}: Props = $props();
+	const uid = $props.id();
+	const descriptionId = `viewer-desc-${uid}`;
 
 	// L'avatar définitif n'existe pas encore : `asset()` ne connaît que les fichiers présents,
 	// d'où la conversion de type. Absent → mannequin provisoire (géré par le moteur).
@@ -135,7 +143,13 @@
 </script>
 
 <div class="viewer">
-	<div class="stage" bind:this={host} role="img" aria-label={`Animation 3D : ${label}`}>
+	<div
+		class="stage"
+		bind:this={host}
+		role="img"
+		aria-label={`Animation 3D : ${label}`}
+		aria-describedby={description.length > 0 ? descriptionId : undefined}
+	>
 		{#if status === 'loading'}
 			<p class="overlay" aria-live="polite">
 				<span class="spinner" aria-hidden="true"></span> Chargement de la 3D…
@@ -153,6 +167,12 @@
 			<p class="tag">Animation à venir</p>
 		{/if}
 	</div>
+	{#if description.length > 0}
+		<!-- Caché à l’écran et dans la lecture linéaire : lu une fois, comme description de l’image. -->
+		<div id={descriptionId} hidden>
+			{#each description as line, i (i)}<p>{line}</p>{/each}
+		</div>
+	{/if}
 
 	{#if status === 'ready' && result}
 		{#if result.clip.kind === 'error'}
@@ -176,7 +196,7 @@
 				type="button"
 				onclick={togglePlay}
 				disabled={!clipReady}
-				aria-label={playing ? 'Mettre en pause' : 'Lancer l’animation'}
+				aria-label={playing ? 'Pause de l’animation' : 'Lecture de l’animation'}
 			>
 				<span aria-hidden="true">{playing ? '❚❚' : '▶'}</span>
 				{playing ? 'Pause' : 'Lecture'}
