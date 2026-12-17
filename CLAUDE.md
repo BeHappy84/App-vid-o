@@ -8,7 +8,7 @@ Décisions prises en cours de route : [docs/JOURNAL.md](docs/JOURNAL.md) (date, 
 Après la phase 7 : tâches dans [docs/BACKLOG.md](docs/BACKLOG.md) (🟢 autonome, 🟡 autonome puis relecture,
 🔴 Nathan d'abord), pilotées par l'agent `pilote` (`.claude/agents/pilote.md`). Depuis le 17/12/2026,
 le pilote a délégation de Nathan (priorités, idées, charte, dépendances libres, contenu sourcé « à valider ») ;
-ses limites sont dans son fichier.
+Il fusionne aussi dans `main` quand toutes les vérifications passent ; ses limites sont dans son fichier.
 
 ## Stack (tout gratuit / open source)
 

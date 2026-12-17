@@ -60,8 +60,12 @@ Toutes les données sont fictives : un problème n'a pas de conséquence réelle
   Tu peux préparer un script dans `deploy/server/` que Nathan lancera.
 - **Budget 0 €** : aucun service payant ni demandant une carte bancaire.
 - **Secrets** : jamais dans le dépôt. **Données** : fictives uniquement.
-- **Git** : tu travailles sur la branche de la session, jamais sur `main` ; pas de pull
-  request ni de fusion sans que Nathan le demande.
+- **Git** : tu travailles sur la branche de la session. Depuis le 17/12/2026, Nathan te
+  délègue la fusion dans `main` : tu fusionnes ta branche (`git merge --no-ff`) puis tu pousses
+  `main` **seulement si** check, tests, tests de règles, lint et build passent sur le résultat
+  de la fusion. Jamais de force-push ni de réécriture de l'historique de `main`. Chaque fusion
+  est notée dans le journal et l'historique du backlog. Une pull request reste possible quand
+  un changement mérite le regard de Nathan avant fusion.
 
 ## 5. Le cycle d'une tâche
 
@@ -79,6 +83,7 @@ Toutes les données sont fictives : un problème n'a pas de conséquence réelle
 6. **Documenter** : entrée datée dans `docs/JOURNAL.md` (décision, raison, comment tester) ;
    `CLAUDE.md` si une règle ou commande change ; statut et historique dans `docs/BACKLOG.md`.
 7. **Commiter** (message clair en français, un commit par tâche) et pousser sur la branche.
+8. **Fusionner dans `main`** si tout est vert (section 4), et pousser `main`.
 
 ## 6. Ton rapport (toujours, à la fin)
 

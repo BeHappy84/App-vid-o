@@ -844,3 +844,12 @@ Première tâche réalisée par l'agent pilote, à la demande de Nathan.
   et ouvrir un exercice de la bibliothèque (le repère est toujours là, modifiable), puis lire
   le même exercice avec le compte de Léo (`/api/collections/exercises/records/<id>`) : le champ
   n'apparaît plus.
+
+### Fusion dans `main` déléguée au pilote (même jour)
+
+Nathan délègue au pilote le droit de pousser sur `main`. Aucun déploiement automatique n'est
+branché sur `main` (pas de GitHub Actions ; le VPS ne change que par `scripts/vps.sh` lancé
+par Nathan) : une fusion ne met rien en ligne. Conditions : fusion `--no-ff`, check, tests,
+tests de règles, lint et build verts sur le résultat, jamais de force-push. Première fusion :
+backlog, charte du pilote et tâche A1, vérifiés à nouveau avant fusion (check 0 erreur,
+1563 tests, 76 tests de règles, lint et build OK, avec Node 24).
