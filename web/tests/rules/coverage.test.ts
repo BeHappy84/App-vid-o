@@ -1,0 +1,388 @@
+/**
+ * Couverture des règles d'accès (tâche A7) : pour CHAQUE collection et CHAQUE action (liste,
+ * lecture, création, modification, suppression), au moins un cas autorisé et un cas refusé.
+ * Quand la règle est `null` (action réservée à l'admin ou au serveur), le cas « autorisé » est
+ * celui de l'admin (superuser) : il vérifie que la règle n'est pas ouverte par erreur aux autres.
+ *
+ * Les tests détaillés (champs protégés, expand, filtres…) restent dans rules.test.ts ; ici, une
+ * grille systématique, lisible d'un coup d'œil, qui laisse la base comme elle l'a trouvée.
+ * Tableau récapitulatif : docs/JOURNAL.md (17/12/2026, tâche A7).
+ */
+import PocketBase, { ClientResponseError } from 'pocketbase';
+import { beforeAll, describe, expect, inject, it } from 'vitest';
+import { DEMO_PASSWORD, EMAIL, ID, SUPERUSER } from './fixtures.ts';
+
+const url = inject('pbUrl');
+
+function client(): PocketBase {
+	const pb = new PocketBase(url);
+	pb.autoCancellation(false);
+	return pb;
+}
+
+async function login(email: string): Promise<PocketBase> {
+	const pb = client();
+	await pb.collection('users').authWithPassword(email, DEMO_PASSWORD);
+	return pb;
+}
+
+async function expectDenied(promise: Promise<unknown>): Promise<void> {
+	const err = await promise.then(
+		() => null,
+		(e: unknown) => e
+	);
+	expect(err, 'la requête aurait dû être refusée').toBeInstanceOf(ClientResponseError);
+	expect([400, 403, 404]).toContain((err as ClientResponseError).status);
+}
+
+/** Liste : l'enregistrement est-il visible ? (une règle de liste filtre, elle ne refuse pas) */
+async function listed(pb: PocketBase, collection: string, id: string): Promise<boolean> {
+	const found = await pb.collection(collection).getList(1, 1, { filter: `id = "${id}"` });
+	return found.items.length === 1;
+}
+
+let admin: PocketBase;
+let camille: PocketBase; // kiné de Léo et Rose
+let dominique: PocketBase; // kiné de Hugo et Jade
+let leo: PocketBase;
+let hugo: PocketBase;
+
+beforeAll(async () => {
+	admin = client();
+	await admin.collection('_superusers').authWithPassword(SUPERUSER.email, SUPERUSER.password);
+	[camille, dominique, leo, hugo] = await Promise.all([
+		login(EMAIL.kine1),
+		login(EMAIL.kine2),
+		login(EMAIL.leo),
+		login(EMAIL.hugo)
+	]);
+});
+
+describe('users', () => {
+	it('liste / lecture : son compte et celui de son kiné ; pas un autre kiné', async () => {
+		expect(await listed(leo, 'users', ID.kine1)).toBe(true);
+		expect(await listed(leo, 'users', ID.kine2)).toBe(false);
+		expect((await leo.collection('users').getOne(ID.kine1)).id).toBe(ID.kine1);
+		await expectDenied(leo.collection('users').getOne(ID.kine2));
+	});
+
+	it('création : personne (route d’activation seulement), sauf l’admin', async () => {
+		const data = {
+			email: 'cree.par.test@exemple.test',
+			name: 'Compte de la grille',
+			password: 'mot-de-passe-123',
+			passwordConfirm: 'mot-de-passe-123',
+			role: 'patient'
+		};
+		await expectDenied(client().collection('users').create(data));
+		await expectDenied(camille.collection('users').create(data));
+		const created = await admin.collection('users').create(data);
+		await admin.collection('users').delete(created.id);
+	});
+
+	it('modification : son propre compte seulement', async () => {
+		const me = await leo.collection('users').getOne(ID.userLeo);
+		await leo.collection('users').update(ID.userLeo, { name: me.name });
+		await expectDenied(leo.collection('users').update(ID.kine1, { name: 'x' }));
+	});
+
+	it('suppression : personne, sauf l’admin', async () => {
+		await expectDenied(leo.collection('users').delete(ID.userLeo));
+		await expectDenied(camille.collection('users').delete(ID.userLeo));
+		const temp = await admin.collection('users').create({
+			email: 'a.supprimer@exemple.test',
+			name: 'Compte à supprimer',
+			password: 'mot-de-passe-123',
+			passwordConfirm: 'mot-de-passe-123',
+			role: 'patient'
+		});
+		await admin.collection('users').delete(temp.id);
+	});
+});
+
+describe('patients', () => {
+	it('liste / lecture : son kiné et lui-même ; pas un autre kiné', async () => {
+		expect(await listed(camille, 'patients', ID.patientLeo)).toBe(true);
+		expect(await listed(dominique, 'patients', ID.patientLeo)).toBe(false);
+		await leo.collection('patients').getOne(ID.patientLeo);
+		await expectDenied(dominique.collection('patients').getOne(ID.patientLeo));
+	});
+
+	it('création, modification, suppression : le kiné pour ses patients seulement', async () => {
+		const p = await camille
+			.collection('patients')
+			.create({ kine: ID.kine1, first_name: 'Grille', last_name: 'Test' });
+		await expectDenied(
+			dominique.collection('patients').create({ kine: ID.kine1, first_name: 'X', last_name: 'Y' })
+		);
+		await camille.collection('patients').update(p.id, { reason: 'motif' });
+		await expectDenied(dominique.collection('patients').update(p.id, { reason: 'x' }));
+		await expectDenied(leo.collection('patients').update(ID.patientLeo, { reason: 'x' }));
+		await expectDenied(dominique.collection('patients').delete(p.id));
+		await expectDenied(leo.collection('patients').delete(ID.patientLeo));
+		await camille.collection('patients').delete(p.id);
+	});
+});
+
+describe('patient_notes', () => {
+	it('liste / lecture : le kiné auteur seulement (ni le patient, ni un autre kiné)', async () => {
+		expect(await listed(camille, 'patient_notes', ID.noteLeo)).toBe(true);
+		expect(await listed(dominique, 'patient_notes', ID.noteLeo)).toBe(false);
+		await camille.collection('patient_notes').getOne(ID.noteLeo);
+		await expectDenied(leo.collection('patient_notes').getOne(ID.noteLeo));
+	});
+
+	it('création, modification, suppression : le kiné, sur ses patients', async () => {
+		const note = await camille
+			.collection('patient_notes')
+			.create({ patient: ID.patientLeo, kine: ID.kine1, text: 'note de grille' });
+		await expectDenied(
+			dominique
+				.collection('patient_notes')
+				.create({ patient: ID.patientLeo, kine: ID.kine2, text: 'x' })
+		);
+		await camille.collection('patient_notes').update(note.id, { text: 'modifiée' });
+		await expectDenied(dominique.collection('patient_notes').update(note.id, { text: 'x' }));
+		await expectDenied(dominique.collection('patient_notes').delete(note.id));
+		await camille.collection('patient_notes').delete(note.id);
+	});
+});
+
+describe('invitations', () => {
+	it('liste / lecture : le kiné de la patiente seulement', async () => {
+		expect(await listed(dominique, 'invitations', ID.invitationJade)).toBe(true);
+		expect(await listed(camille, 'invitations', ID.invitationJade)).toBe(false);
+		await dominique.collection('invitations').getOne(ID.invitationJade);
+		await expectDenied(hugo.collection('invitations').getOne(ID.invitationJade));
+	});
+
+	it('création et suppression : le kiné ; modification : personne (sauf l’admin)', async () => {
+		const inv = await dominique
+			.collection('invitations')
+			.create({ patient: ID.patientJade, expires_at: '2099-01-01 00:00:00.000Z' });
+		await expectDenied(
+			camille
+				.collection('invitations')
+				.create({ patient: ID.patientJade, expires_at: '2099-01-01 00:00:00.000Z' })
+		);
+		await expectDenied(
+			dominique.collection('invitations').update(inv.id, { expires_at: '2099-02-01' })
+		);
+		await admin
+			.collection('invitations')
+			.update(inv.id, { expires_at: '2099-02-01 00:00:00.000Z' });
+		await expectDenied(camille.collection('invitations').delete(inv.id));
+		await dominique.collection('invitations').delete(inv.id);
+	});
+});
+
+describe('exercises', () => {
+	it('liste / lecture : exercices validés ou du programme pour le patient, tout pour le kiné', async () => {
+		expect(await listed(leo, 'exercises', ID.exercise(2))).toBe(true); // de son programme
+		expect(await listed(leo, 'exercises', ID.exercise(5))).toBe(false); // à valider, hors programme
+		await camille.collection('exercises').getOne(ID.exercise(5));
+		await expectDenied(leo.collection('exercises').getOne(ID.exercise(5)));
+	});
+
+	it('création et modification : les kinés ; suppression : l’admin seulement', async () => {
+		const ex = await camille.collection('exercises').create({
+			slug: 'grille-de-couverture',
+			title: 'Exercice de la grille',
+			body_areas: ['genou'],
+			type: 'mobilite',
+			level: 1,
+			status: 'brouillon',
+			author: ID.kine1
+		});
+		await expectDenied(
+			leo.collection('exercises').create({
+				slug: 'grille-patient',
+				title: 'x',
+				body_areas: ['genou'],
+				type: 'mobilite',
+				level: 1,
+				status: 'brouillon',
+				author: ID.userLeo
+			})
+		);
+		await dominique.collection('exercises').update(ex.id, { title: 'Exercice de la grille (bis)' });
+		await expectDenied(leo.collection('exercises').update(ex.id, { title: 'x' }));
+		await expectDenied(camille.collection('exercises').delete(ex.id));
+		await admin.collection('exercises').delete(ex.id);
+	});
+});
+
+describe('exercise_dosages', () => {
+	it('liste / lecture / création / modification : kinés seulement ; suppression : admin', async () => {
+		expect(await listed(camille, 'exercise_dosages', ID.dosage(1))).toBe(true);
+		expect(await listed(leo, 'exercise_dosages', ID.dosage(2))).toBe(false);
+		await camille.collection('exercise_dosages').getOne(ID.dosage(1));
+		await expectDenied(leo.collection('exercise_dosages').getOne(ID.dosage(2)));
+
+		const ex = await camille.collection('exercises').create({
+			slug: 'grille-dosage',
+			title: 'Exercice pour repère',
+			body_areas: ['genou'],
+			type: 'mobilite',
+			level: 1,
+			status: 'brouillon',
+			author: ID.kine1
+		});
+		await expectDenied(
+			leo.collection('exercise_dosages').create({ exercise: ex.id, dosage_reference: 'x' })
+		);
+		const dosage = await camille
+			.collection('exercise_dosages')
+			.create({ exercise: ex.id, dosage_reference: '2 × 10' });
+		await camille.collection('exercise_dosages').update(dosage.id, { dosage_reference: '3 × 10' });
+		await expectDenied(
+			leo.collection('exercise_dosages').update(dosage.id, { dosage_reference: 'x' })
+		);
+		await expectDenied(camille.collection('exercise_dosages').delete(dosage.id));
+		await admin.collection('exercise_dosages').delete(dosage.id);
+		await admin.collection('exercises').delete(ex.id);
+	});
+});
+
+describe('programs', () => {
+	it('liste / lecture : le patient et son kiné ; pas un autre patient', async () => {
+		expect(await listed(leo, 'programs', ID.programLeo)).toBe(true);
+		expect(await listed(hugo, 'programs', ID.programLeo)).toBe(false);
+		await camille.collection('programs').getOne(ID.programLeo);
+		await expectDenied(hugo.collection('programs').getOne(ID.programLeo));
+	});
+
+	it('création, modification, suppression : le kiné du patient seulement', async () => {
+		const data = {
+			patient: ID.patientLeo,
+			kine: ID.kine1,
+			title: 'Programme de la grille',
+			start_date: '2026-12-01 00:00:00.000Z',
+			sessions_per_week: 2,
+			active: false
+		};
+		const prog = await camille.collection('programs').create(data);
+		await expectDenied(dominique.collection('programs').create({ ...data, kine: ID.kine2 }));
+		await camille.collection('programs').update(prog.id, { sessions_per_week: 3 });
+		await expectDenied(leo.collection('programs').update(prog.id, { sessions_per_week: 1 }));
+		await expectDenied(dominique.collection('programs').delete(prog.id));
+		await expectDenied(leo.collection('programs').delete(prog.id));
+		await camille.collection('programs').delete(prog.id);
+	});
+});
+
+describe('program_items', () => {
+	it('liste / lecture : le patient et son kiné ; pas un autre patient', async () => {
+		expect(await listed(leo, 'program_items', ID.itemLeo1)).toBe(true);
+		expect(await listed(hugo, 'program_items', ID.itemLeo1)).toBe(false);
+		await camille.collection('program_items').getOne(ID.itemLeo1);
+		await expectDenied(dominique.collection('program_items').getOne(ID.itemLeo1));
+	});
+
+	it('création, modification, suppression : le kiné du programme seulement', async () => {
+		const data = {
+			program: ID.programLeo,
+			exercise: ID.exercise(2),
+			order: 99,
+			sets: 1,
+			reps: 5,
+			side: 'les_deux',
+			status: 'en_pause',
+			pause_reason: 'grille de test'
+		};
+		const item = await camille.collection('program_items').create(data);
+		await expectDenied(dominique.collection('program_items').create(data));
+		await expectDenied(leo.collection('program_items').create(data));
+		await camille.collection('program_items').update(item.id, { sets: 2 });
+		await expectDenied(leo.collection('program_items').update(item.id, { sets: 3 }));
+		await expectDenied(dominique.collection('program_items').delete(item.id));
+		await camille.collection('program_items').delete(item.id);
+	});
+});
+
+describe('sessions et session_items', () => {
+	let sessionId = '';
+
+	it('création : le patient, pour lui-même ; pas pour un autre', async () => {
+		const s = await leo.collection('sessions').create({
+			patient: ID.patientLeo,
+			program: ID.programLeo,
+			pain_before: 1,
+			pain_after: 1
+		});
+		sessionId = s.id;
+		await expectDenied(
+			hugo.collection('sessions').create({ patient: ID.patientLeo, program: ID.programLeo })
+		);
+		await expectDenied(
+			camille.collection('sessions').create({ patient: ID.patientLeo, program: ID.programLeo })
+		);
+		await leo
+			.collection('session_items')
+			.create({ session: sessionId, program_item: ID.itemLeo1, done: true, sets_done: 1 });
+		await expectDenied(
+			hugo
+				.collection('session_items')
+				.create({ session: sessionId, program_item: ID.itemLeo1, done: true })
+		);
+	});
+
+	it('liste / lecture : le patient et son kiné ; pas un autre kiné', async () => {
+		expect(await listed(camille, 'sessions', sessionId)).toBe(true);
+		expect(await listed(dominique, 'sessions', sessionId)).toBe(false);
+		await leo.collection('sessions').getOne(sessionId);
+		await expectDenied(dominique.collection('sessions').getOne(sessionId));
+		const [item] = await camille
+			.collection('session_items')
+			.getFullList({ filter: `session = "${sessionId}"` });
+		expect(item).toBeDefined();
+		expect(await listed(dominique, 'session_items', item.id)).toBe(false);
+		await leo.collection('session_items').getOne(item.id);
+		await expectDenied(hugo.collection('session_items').getOne(item.id));
+	});
+
+	it('modification et suppression : personne, sauf l’admin (une séance ne se réécrit pas)', async () => {
+		const [item] = await admin
+			.collection('session_items')
+			.getFullList({ filter: `session = "${sessionId}"` });
+		for (const pb of [leo, camille]) {
+			await expectDenied(pb.collection('sessions').update(sessionId, { comment: 'x' }));
+			await expectDenied(pb.collection('sessions').delete(sessionId));
+			await expectDenied(pb.collection('session_items').update(item.id, { sets_done: 0 }));
+			await expectDenied(pb.collection('session_items').delete(item.id));
+		}
+		await admin.collection('session_items').update(item.id, { sets_done: 2 });
+		await admin.collection('sessions').delete(sessionId); // supprime aussi ses exercices
+	});
+});
+
+describe('alerts', () => {
+	let alertId = '';
+
+	it('création : le serveur seulement (hooks ; l’admin ici), jamais un kiné ou un patient', async () => {
+		const data = {
+			patient: ID.patientLeo,
+			kine: ID.kine1,
+			type: 'inactivite',
+			message: 'Alerte de la grille'
+		};
+		await expectDenied(camille.collection('alerts').create(data));
+		await expectDenied(leo.collection('alerts').create(data));
+		alertId = (await admin.collection('alerts').create(data)).id;
+	});
+
+	it('liste / lecture : le kiné destinataire seulement (jamais le patient)', async () => {
+		expect(await listed(camille, 'alerts', alertId)).toBe(true);
+		expect(await listed(leo, 'alerts', alertId)).toBe(false);
+		await camille.collection('alerts').getOne(alertId);
+		await expectDenied(dominique.collection('alerts').getOne(alertId));
+	});
+
+	it('modification : le kiné, champ « lu » seulement ; suppression : l’admin seulement', async () => {
+		await camille.collection('alerts').update(alertId, { read: true });
+		await expectDenied(camille.collection('alerts').update(alertId, { message: 'x' }));
+		await expectDenied(leo.collection('alerts').update(alertId, { read: false }));
+		await expectDenied(camille.collection('alerts').delete(alertId));
+		await admin.collection('alerts').delete(alertId);
+	});
+});
