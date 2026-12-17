@@ -25,7 +25,8 @@ export const ID = {
 	itemHugo1: sid('seeditem', 7),
 	noteLeo: sid('seednote', 1),
 	invitationJade: sid('seedinvi', 1),
-	exercise: (n: number) => sid('seedexer', n) // 1 pont fessier … 15 étirement mollet, puis 16 et suivants (scripts/exercise-library.js)
+	exercise: (n: number) => sid('seedexer', n), // 1 pont fessier … 15 étirement mollet, puis 16 et suivants (scripts/exercise-library.js)
+	dosage: (n: number) => sid('seeddosa', n) // repère de dosage de l'exercice n (kinés seulement)
 };
 
 export const EMAIL = {

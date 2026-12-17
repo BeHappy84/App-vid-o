@@ -5,6 +5,10 @@ prête à devenir une app Android/iOS via Capacitor. Prototype étudiant (Nathan
 
 **Référence complète : [docs/CAHIER_DES_CHARGES.md](docs/CAHIER_DES_CHARGES.md)** — en cas de doute, il fait foi.
 Décisions prises en cours de route : [docs/JOURNAL.md](docs/JOURNAL.md) (date, décision, raison).
+Après la phase 7 : tâches dans [docs/BACKLOG.md](docs/BACKLOG.md) (🟢 autonome, 🟡 autonome puis relecture,
+🔴 Nathan d'abord), pilotées par l'agent `pilote` (`.claude/agents/pilote.md`). Depuis le 17/12/2026,
+le pilote a délégation de Nathan (priorités, idées, charte, dépendances libres, contenu sourcé « à valider ») ;
+Il fusionne aussi dans `main` quand toutes les vérifications passent ; ses limites sont dans son fichier.
 
 ## Stack (tout gratuit / open source)
 
@@ -85,7 +89,9 @@ avoir d'écart latéral (Z), l'IK ne travaille que dans le plan sagittal. Vignet
 Contenu des exercices de démo : `scripts/exercise-library.js` (15 fiches animées) + `scripts/exercises/`
 (fiches par région, références vérifiées dans `refs.js`, cohérence testée par `web/src/lib/exercise-library.test.ts`) — **toute info clinique (muscles,
 dosage, consignes) doit citer une source vérifiable** (champ `sources`) ; `dosage_reference` est
-une info pour le kiné, jamais appliquée automatiquement.
+une info pour le kiné, jamais appliquée automatiquement, rangée dans la collection
+`exercise_dosages` (lien 1-1 avec l'exercice, **lisible par les kinés seulement** ; enregistrée
+avec l'exercice dans une même transaction : `exercise-dosage.ts`).
 Patients : connexion par identifiant (choisi à l'activation, route `pb_hooks/patient_accounts.pb.js`) ;
 déroulé de séance = logique pure dans `session-flow.ts`, envoi/file hors ligne dans `session-send.ts`.
 Alertes (section 7.3) : décisions pures dans `pb/pb_hooks/lib/alert-rules.js` (testées par

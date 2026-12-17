@@ -1,17 +1,27 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import ExerciseForm from '#lib/components/ExerciseForm.svelte';
-	import { pb } from '#lib/pocketbase.ts';
-	import type { Exercise } from '#lib/types.ts';
+	import { runInTransaction } from '#lib/batch.ts';
+	import { dosageSaveOp } from '#lib/exercise-dosage.ts';
+	import { newRecordId } from '#lib/ids.ts';
+	import type { SaveOp } from '#lib/program-draft.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	async function create(fields: Record<string, unknown>) {
-		const ex = await pb
-			.collection('exercises')
-			.create<Exercise>({ ...fields, author: data.user.id });
-		await goto(`/kine/library/${ex.id}`);
+	/**
+	 * L'exercice et son repère de dosage sont créés dans la même transaction : l'identifiant
+	 * de l'exercice est donc choisi ici, avant l'envoi.
+	 */
+	async function create(fields: Record<string, unknown>, dosageReference: string) {
+		const id = newRecordId();
+		const ops: SaveOp[] = [
+			{ kind: 'create', collection: 'exercises', data: { ...fields, id, author: data.user.id } }
+		];
+		const dosageOp = dosageSaveOp(id, null, dosageReference);
+		if (dosageOp) ops.push(dosageOp);
+		await runInTransaction(ops);
+		await goto(`/kine/library/${id}`);
 	}
 </script>
 

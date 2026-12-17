@@ -16,6 +16,7 @@ const COLLECTIONS = [
 	'patient_notes',
 	'invitations',
 	'exercises',
+	'exercise_dosages',
 	'programs',
 	'program_items',
 	'sessions',
@@ -101,6 +102,18 @@ describe('visiteur non connecté', () => {
 		await expectDenied(client().collection('programs').getOne(ID.programJade));
 	});
 
+	it('ne lit ni ne modifie un repère de dosage', async () => {
+		await expectDenied(client().collection('exercise_dosages').getOne(ID.dosage(1)));
+		await expectDenied(
+			client().collection('exercise_dosages').update(ID.dosage(1), { dosage_reference: 'x' })
+		);
+		await expectDenied(
+			client()
+				.collection('exercise_dosages')
+				.create({ exercise: ID.exercise(1), dosage_reference: 'x' })
+		);
+	});
+
 	it('ne peut pas créer de compte (pas d’inscription publique)', async () => {
 		await expectDenied(
 			client().collection('users').create({
@@ -173,9 +186,7 @@ describe('patient (Léo)', () => {
 		await expectDenied(leo.collection('patients').update(ID.patientLeo, { reason: 'piraté' }));
 		await expectDenied(leo.collection('programs').update(ID.programLeo, { pain_threshold: 10 }));
 		await expectDenied(leo.collection('program_items').update(ID.itemLeo1, { sets: 1 }));
-		await expectDenied(
-			leo.collection('exercises').update(ID.exercise(2), { dosage_reference: 'piraté' })
-		);
+		await expectDenied(leo.collection('exercises').update(ID.exercise(2), { muscles: 'piraté' }));
 		await expectDenied(leo.collection('users').update(ID.userLeo, { role: 'kine' }));
 		// …mais peut changer son propre nom.
 		const me = await leo.collection('users').update(ID.userLeo, { name: 'Léo Fictif' });
@@ -490,20 +501,19 @@ describe('kiné (Camille)', () => {
 			expect(await visibleIds(camille, 'exercises')).toHaveLength(EXERCISE_LIBRARY.length);
 		});
 
-		it('modifie les champs sourcés (muscles, repères de dosage, sources)', async () => {
+		it('modifie les champs sourcés (muscles, sources)', async () => {
 			const before = await admin.collection('exercises').getOne(ID.exercise(1));
 			try {
 				await camille.collection('exercises').update(ID.exercise(1), {
 					muscles: 'Grand fessier (modifié)',
-					dosage_reference: 'Repère modifié',
 					sources: 'Référence modifiée'
 				});
 				const after = await admin.collection('exercises').getOne(ID.exercise(1));
 				expect(after.muscles).toBe('Grand fessier (modifié)');
+				expect(after.sources).toBe('Référence modifiée');
 			} finally {
 				await admin.collection('exercises').update(ID.exercise(1), {
 					muscles: before.muscles,
-					dosage_reference: before.dosage_reference,
 					sources: before.sources
 				});
 			}
@@ -609,6 +619,144 @@ describe('autre kiné (Dominique)', () => {
 
 	it('voit l’invitation en attente de sa patiente', async () => {
 		expect(await visibleIds(dominique, 'invitations')).toEqual([ID.invitationJade]);
+	});
+});
+
+// ---------------------------------------------------------------------------------------------
+// Repères de dosage (collection `exercise_dosages`, tâche A1) : information pour le kiné, que le
+// patient ne doit obtenir par AUCUNE requête (lecture, liste, expand, filtre).
+// ---------------------------------------------------------------------------------------------
+
+describe('repères de dosage (kinés seulement)', () => {
+	const DOSAGE_VIA = 'exercise_dosages_via_exercise';
+
+	describe('patient (Léo)', () => {
+		it('ne liste ni ne lit aucun repère, même pour un exercice de son programme', async () => {
+			expect(await visibleIds(leo, 'exercise_dosages')).toEqual([]);
+			// Exercice 2 : dans le programme de Léo.
+			await expectDenied(leo.collection('exercise_dosages').getOne(ID.dosage(2)));
+			await expectDenied(leo.collection('exercise_dosages').getOne(ID.dosage(1)));
+		});
+
+		it('ne le reçoit pas avec l’exercice, ni par expand depuis l’exercice', async () => {
+			const ex = await leo.collection('exercises').getOne(ID.exercise(2), { expand: DOSAGE_VIA });
+			expect(ex).not.toHaveProperty('dosage_reference');
+			expect(ex.expand?.[DOSAGE_VIA]).toBeUndefined();
+		});
+
+		it('ne le reçoit pas par expand depuis son programme', async () => {
+			const items = await leo
+				.collection('program_items')
+				.getFullList({ expand: `exercise.${DOSAGE_VIA}` });
+			expect(items).toHaveLength(3);
+			for (const item of items) {
+				const exercise = item.expand?.exercise;
+				expect(exercise, 'l’exercice lui-même reste visible').toBeTruthy();
+				expect(exercise).not.toHaveProperty('dosage_reference');
+				expect(exercise.expand?.[DOSAGE_VIA]).toBeUndefined();
+			}
+		});
+
+		it('ne peut pas deviner le repère par un filtre', async () => {
+			// Un filtre qui « réussit » trahirait le contenu, lettre par lettre.
+			const filter = `${DOSAGE_VIA}.dosage_reference != ""`;
+			expect(await leo.collection('exercises').getFullList({ filter, fields: 'id' })).toEqual([]);
+			expect(
+				await leo
+					.collection('program_items')
+					.getFullList({ filter: `exercise.${filter}`, fields: 'id' })
+			).toEqual([]);
+			// Témoin : le même filtre trouve bien l’exercice pour un kiné.
+			expect(
+				await camille.collection('exercises').getFullList({ filter, fields: 'id' })
+			).not.toHaveLength(0);
+		});
+
+		it('ne peut ni créer, ni modifier, ni supprimer un repère', async () => {
+			await expectDenied(
+				leo.collection('exercise_dosages').update(ID.dosage(2), { dosage_reference: 'piraté' })
+			);
+			await expectDenied(
+				leo
+					.collection('exercise_dosages')
+					.create({ exercise: ID.exercise(2), dosage_reference: 'piraté' })
+			);
+			await expectDenied(leo.collection('exercise_dosages').delete(ID.dosage(2)));
+			const unchanged = await admin.collection('exercise_dosages').getOne(ID.dosage(2));
+			expect(unchanged.dosage_reference).toBe(EXERCISE_LIBRARY[1].dosage_reference);
+		});
+	});
+
+	describe('kiné', () => {
+		it('lit les repères de toute la bibliothèque, et par expand depuis l’exercice', async () => {
+			expect(await visibleIds(camille, 'exercise_dosages')).toHaveLength(EXERCISE_LIBRARY.length);
+			expect(await visibleIds(dominique, 'exercise_dosages')).toHaveLength(EXERCISE_LIBRARY.length);
+			const dosage = await camille.collection('exercise_dosages').getOne(ID.dosage(1));
+			expect(dosage.exercise).toBe(ID.exercise(1));
+			expect(dosage.dosage_reference).toBe(EXERCISE_LIBRARY[0].dosage_reference);
+			const ex = await camille
+				.collection('exercises')
+				.getOne(ID.exercise(1), { expand: DOSAGE_VIA });
+			// Index unique sur `exercise` : PocketBase renvoie un seul enregistrement (pas une liste).
+			expect(ex.expand?.[DOSAGE_VIA]?.id).toBe(ID.dosage(1));
+		});
+
+		it('modifie un repère, sans pouvoir le rattacher à un autre exercice', async () => {
+			try {
+				await camille
+					.collection('exercise_dosages')
+					.update(ID.dosage(1), { dosage_reference: 'Repère modifié' });
+				const after = await admin.collection('exercise_dosages').getOne(ID.dosage(1));
+				expect(after.dosage_reference).toBe('Repère modifié');
+				await expectDenied(
+					camille.collection('exercise_dosages').update(ID.dosage(1), { exercise: ID.exercise(3) })
+				);
+			} finally {
+				await admin
+					.collection('exercise_dosages')
+					.update(ID.dosage(1), { dosage_reference: EXERCISE_LIBRARY[0].dosage_reference });
+			}
+		});
+
+		it('crée le repère d’un nouvel exercice (un seul par exercice), sans le supprimer', async () => {
+			const ex = await camille.collection('exercises').create({
+				slug: 'exercice-repere-test',
+				title: 'Exercice repère test',
+				body_areas: ['genou'],
+				type: 'mobilite',
+				level: 1,
+				status: 'brouillon',
+				author: ID.kine1
+			});
+			try {
+				const dosage = await camille
+					.collection('exercise_dosages')
+					.create({ exercise: ex.id, dosage_reference: '2 × 10' });
+				// Un deuxième repère pour le même exercice est refusé (lien 1-1).
+				await expectDenied(
+					dominique
+						.collection('exercise_dosages')
+						.create({ exercise: ex.id, dosage_reference: 'doublon' })
+				);
+				await expectDenied(camille.collection('exercise_dosages').delete(dosage.id));
+			} finally {
+				// Supprimer l'exercice supprime son repère (cascade).
+				await admin.collection('exercises').delete(ex.id);
+			}
+			expect(
+				await admin.collection('exercise_dosages').getFullList({ filter: `exercise = "${ex.id}"` })
+			).toEqual([]);
+		});
+
+		it('enregistre l’exercice et son repère dans la même transaction (formulaire)', async () => {
+			const batch = camille.createBatch();
+			batch.collection('exercises').update(ID.exercise(1), { title: 'Titre modifié' });
+			batch.collection('exercise_dosages').update(ID.dosage(1), { exercise: ID.exercise(3) });
+			await expectDenied(batch.send());
+			// Le repère refusé annule aussi la modification de l'exercice.
+			const ex = await admin.collection('exercises').getOne(ID.exercise(1));
+			expect(ex.title).toBe(EXERCISE_LIBRARY[0].title);
+		});
 	});
 });
 

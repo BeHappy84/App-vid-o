@@ -95,7 +95,7 @@
 				<span aria-hidden="true">ℹ️</span> Information pour toi, kiné : ces repères ne sont jamais appliqués
 				automatiquement ni montrés au patient. Tu fixes la dose dans le programme.
 			</p>
-			<p class="pre">{ex.dosage_reference || 'Non renseigné.'}</p>
+			<p class="pre">{data.dosage?.dosage_reference || 'Non renseigné.'}</p>
 			<h3>Sources</h3>
 			{#if sources.length}
 				<ol class="sources">

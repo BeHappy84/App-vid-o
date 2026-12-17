@@ -13,7 +13,7 @@
 	import FieldError from './FieldError.svelte';
 	import FormNotice from './FormNotice.svelte';
 	import ExerciseThumb from './ExerciseThumb.svelte';
-	import { toFormError, type FormError } from '#lib/errors.ts';
+	import { toBatchError, toFormError, type FormError } from '#lib/errors.ts';
 	import {
 		BODY_AREA_LABELS,
 		EQUIPMENT_LABELS,
@@ -28,16 +28,22 @@
 
 	let {
 		exercise,
+		dosageReference: initialDosage = '',
 		allExercises,
 		submitLabel,
 		onsubmit,
 		cancelHref
 	}: {
 		exercise?: Exercise;
+		/** Repère de dosage actuel (collection séparée, kinés seulement). */
+		dosageReference?: string;
 		allExercises: Exercise[];
 		submitLabel: string;
-		/** Reçoit les champs à envoyer (fichiers compris) ; null = supprimer le fichier. */
-		onsubmit: (data: Record<string, unknown>) => Promise<void>;
+		/**
+		 * Reçoit les champs de l'exercice (fichiers compris ; null = supprimer le fichier) et,
+		 * à part, le repère de dosage (enregistré dans une collection réservée aux kinés).
+		 */
+		onsubmit: (data: Record<string, unknown>, dosageReference: string) => Promise<void>;
 		cancelHref: string;
 	} = $props();
 
@@ -56,7 +62,7 @@
 	let commonErrors = $state(init?.common_errors ?? '');
 	let precautions = $state(init?.precautions ?? '');
 	let muscles = $state(init?.muscles ?? '');
-	let dosageReference = $state(init?.dosage_reference ?? '');
+	let dosageReference = $state((() => initialDosage)());
 	let sources = $state(init?.sources ?? '');
 	let easier = $state(init?.easier ?? '');
 	let harder = $state(init?.harder ?? '');
@@ -142,7 +148,6 @@
 			common_errors: commonErrors.trim(),
 			precautions: precautions.trim(),
 			muscles: muscles.trim(),
-			dosage_reference: dosageReference.trim(),
 			sources: sources.trim(),
 			easier,
 			harder,
@@ -156,9 +161,11 @@
 
 		busy = true;
 		try {
-			await onsubmit(data);
+			await onsubmit(data, dosageReference.trim());
 		} catch (err) {
-			error = toFormError(err);
+			// Enregistrement en transaction (exercice + repère de dosage) : on retrouve l'erreur
+			// de l'opération fautive pour l'afficher sous le bon champ.
+			error = toBatchError(err)?.error ?? toFormError(err);
 		} finally {
 			busy = false;
 		}

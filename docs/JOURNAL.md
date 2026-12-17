@@ -776,3 +776,80 @@ Demande de Nathan : « Tu peux déjà travailler les animations ».
   1,5 cm, boucle sans saut ; contrôle visuel de chaque clip (figurines face/profil puis
   vignettes du lecteur réel). Tous les clips sont à relire par Nathan dans l'app.
 
+
+## 17/12/2026 — Backlog et agent « pilote »
+
+Demande de Nathan : des propositions d'amélioration sur lesquelles Claude peut avancer seul,
+et un agent capable de piloter le projet.
+
+- **`docs/BACKLOG.md`** : les tâches d'après la phase 7, classées par niveau d'autonomie
+  (🟢 autonome, 🟡 autonome puis relecture par Nathan, 🔴 Nathan d'abord), avec un effort, un
+  statut et un **critère de fin vérifiable**. Reprend les pistes encore ouvertes de
+  `PISTES_AMELIORATION.md` (la fiche imprimable, déjà faite, n'y est plus) et ajoute celles du
+  jour (audit d'accessibilité, performance, hors ligne, couverture des règles, capture de
+  mouvement, avatar, mascotte).
+- **`.claude/agents/pilote.md`** : un sous-agent Claude Code « chef de projet ». Il lit
+  CLAUDE.md, le backlog et le journal, choisit la prochaine tâche autorisée, la réalise, la
+  vérifie (check, tests, règles, lint, build), la documente, commite et rend un rapport. Trois
+  modes : point, une tâche, session longue (4 tâches maximum, un commit par tâche).
+- **Garde-fous** repris des règles du projet : jamais de tâche 🔴, de contenu clinique validé
+  par lui-même, de nouvelle dépendance, de VPS, de pull request ou de fusion sans Nathan ; un
+  test qui échoue ne se désactive jamais.
+- **Utilisation** : dans une session Claude Code sur ce dépôt, demander « utilise l'agent
+  pilote pour faire le point » ou « … pour avancer d'une tâche ». Aucune tâche du backlog n'a
+  encore été lancée.
+
+### Délégation au pilote (même jour)
+
+Nathan donne au pilote « tous les droits » : décider des priorités et des nouvelles idées,
+modifier la charte, en pensant comme un kiné qui veut mieux gérer la rééducation et le
+réentraînement à l'effort ; cap sur les fonctionnalités et l'accessibilité. Tout est fictif.
+Limites gardées, et pourquoi : honnêteté des vérifications ; l'app ne décide pas à la place du
+kiné (statut hors dispositif médical) ; pas de VPS (services existants de Nathan) ; budget 0 € ;
+secrets et données réelles ; pas de fusion sur `main` sans Nathan. Les dépendances open source
+et le contenu clinique sourcé (« à valider ») ne demandent plus d'accord préalable : ils sont
+notés au journal.
+
+## 17/12/2026 — Tâche A1 : repères de dosage masqués aux patients (pilote)
+
+Première tâche réalisée par l'agent pilote, à la demande de Nathan.
+
+- **Limite levée** : celle notée le 10/12 (« Exercices sourcés ») — un patient qui lisait un
+  exercice de son programme recevait aussi `dosage_reference` par l'API. Ce n'est plus le cas.
+  L'entrée du 10/12 est laissée telle quelle (historique).
+- **Décision** : une collection séparée `exercise_dosages` (migration
+  `1796960000_exercise_dosages.js`), liée 1-1 à l'exercice (index unique, suppression en
+  cascade avec l'exercice), lisible, créable et modifiable **par les kinés seulement** (règles
+  passées par `requireAuth()`), suppression réservée à l'admin. Pourquoi pas une « vue »
+  PocketBase : une vue est en lecture seule (le kiné doit pouvoir modifier), et une collection
+  à part garde une règle d'accès simple et testable.
+- **Reprise des données** : la migration copie les repères existants dans la nouvelle
+  collection puis retire l'ancien champ ; le retour arrière remet le champ et ses données.
+  Vérifié sur une base à l'ancien schéma (aller, retour, aller).
+- **Interface kiné inchangée** : la fiche bibliothèque et le formulaire lisent et écrivent le
+  repère dans la nouvelle collection. L'exercice et son repère sont enregistrés **dans une même
+  transaction** (`exercise-dosage.ts`, logique pure testée ; envoi par `batch.ts`) : jamais l'un
+  sans l'autre. Les erreurs de champ d'une transaction (ex. « identifiant déjà pris ») sont
+  remontées sous le bon champ (`toBatchError`).
+- **Seed** : les repères des 156 fiches sont envoyés dans `exercise_dosages` (identifiants fixes
+  `seeddosa…`) ; le contenu source (`scripts/exercise-library.js`, `scripts/exercises/`) ne
+  change pas.
+- **Tests de règles** (`web/tests/rules/`, groupe « repères de dosage ») : patient refusé en
+  liste, lecture, `expand` depuis l'exercice et depuis le programme, filtre sur le repère (qui
+  trahirait le contenu lettre par lettre), création, modification, suppression ; kiné autorisé
+  en lecture (y compris `expand`) et modification, sans pouvoir rattacher le repère à un autre
+  exercice ni en créer un second ; non connecté refusé.
+- **Documentation** : cahier des charges (section 6, nouvelle collection), CLAUDE.md, README.
+- **Comment tester** : `npm run test:rules` ; ou, PocketBase + seed lancés, se connecter en kiné
+  et ouvrir un exercice de la bibliothèque (le repère est toujours là, modifiable), puis lire
+  le même exercice avec le compte de Léo (`/api/collections/exercises/records/<id>`) : le champ
+  n'apparaît plus.
+
+### Fusion dans `main` déléguée au pilote (même jour)
+
+Nathan délègue au pilote le droit de pousser sur `main`. Aucun déploiement automatique n'est
+branché sur `main` (pas de GitHub Actions ; le VPS ne change que par `scripts/vps.sh` lancé
+par Nathan) : une fusion ne met rien en ligne. Conditions : fusion `--no-ff`, check, tests,
+tests de règles, lint et build verts sur le résultat, jamais de force-push. Première fusion :
+backlog, charte du pilote et tâche A1, vérifiés à nouveau avant fusion (check 0 erreur,
+1563 tests, 76 tests de règles, lint et build OK, avec Node 24).
