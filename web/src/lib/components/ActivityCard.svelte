@@ -196,7 +196,8 @@
 
 	.steps {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
+		/* 3 colonnes ; avec un texte très agrandi, les boutons passent les uns sous les autres. */
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
 		gap: 0.5rem;
 	}
 
@@ -204,6 +205,5 @@
 		min-height: 56px;
 		padding-inline: 0.25rem;
 		font-size: 1.1rem;
-		white-space: nowrap;
 	}
 </style>

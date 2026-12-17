@@ -249,7 +249,7 @@
 	.btn-big {
 		width: 100%;
 		min-height: 64px;
-		font-size: 1.3rem;
+		font-size: min(1.3rem, 9vw); /* texte agrandi : le mot reste entier */
 	}
 
 	.paused {

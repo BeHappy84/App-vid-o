@@ -1184,3 +1184,25 @@ Rapport complet, écran par écran : [AUDIT_ACCESSIBILITE.md](AUDIT_ACCESSIBILIT
   débordement à 320 px.
 - **Non vérifié** : vrais lecteurs d'écran (TalkBack, VoiceOver, NVDA) — à faire par Nathan ;
   texte agrandi et mode sombre (B1) ; lecture facile (B8).
+
+## 17/12/2026 — Tâche B1a : texte agrandi (pilote)
+
+Pourquoi : beaucoup de patients âgés règlent leur téléphone en « grand texte ». L'app utilise
+des `rem` (elle suit déjà la taille de police du navigateur), mais personne n'avait regardé ce
+que ça donnait. **Décision** : B1 est découpé en B1a (texte agrandi, le plus utile) et B1b
+(mode sombre, plus long : ~50 couleurs écrites en dur, graphiques, lecteur 3D).
+
+- **Mesure** (Playwright, 390 px, police racine à 150 % puis 200 %) : à 200 %, débordements
+  sur l'accueil (menu, boutons « + 10 min », badges), l'historique (en-tête du calendrier),
+  les rappels (menu) et la séance (commandes du lecteur 3D, 173 px de trop) ; « Commencer »
+  coupé au milieu du mot.
+- **Corrections** : menu patient, commandes du lecteur et en-tête du calendrier passent à la
+  ligne (`flex-wrap`) ; boutons d'activité en grille qui s'empile ; badges : le texte peut
+  se couper (`min-width: 0`) ; boutons : largeur bornée, marge intérieure réduite sur écran
+  étroit (`min(1.1rem, 4vw)`), coupure de mot seulement en dernier recours ; « Commencer » :
+  `min(1.3rem, 9vw)` (même taille qu'avant en temps normal, mot entier à 200 %).
+- **Vérifié** : 0 débordement sur 7 écrans patient à 150 % et 200 % ; audit A4 rejoué
+  (21 écrans, 0 défaut) ; captures relues.
+- **Non vérifié** : en app Android, la WebView suit-elle le réglage « taille de police » du
+  téléphone ? À essayer par Nathan (Paramètres → Affichage → Taille de police, puis ouvrir
+  l'app). Si non, un plugin Capacitor existe pour ça : à décider (dépendance).
