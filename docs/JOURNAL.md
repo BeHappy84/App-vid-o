@@ -1206,3 +1206,31 @@ que ça donnait. **Décision** : B1 est découpé en B1a (texte agrandi, le plus
 - **Non vérifié** : en app Android, la WebView suit-elle le réglage « taille de police » du
   téléphone ? À essayer par Nathan (Paramètres → Affichage → Taille de police, puis ouvrir
   l'app). Si non, un plugin Capacitor existe pour ça : à décider (dépendance).
+
+## 17/12/2026 — Tâche A3 : vue de départ de l'animation, choisie par le kiné (pilote)
+
+- **Modèle** (migration `1797000000_exercise_default_view.js`, aller-retour vérifié) :
+  `exercises.default_view` = face, profil ou trois-quarts ; vide = trois-quarts (comme avant).
+  Règles inchangées (kiné : écriture ; patient : lecture) ; testé (patient refusé, valeur
+  inconnue refusée).
+- **Kiné** : liste « Vue de départ de l'animation » dans la fiche exercice (avec l'aperçu qui
+  suit le choix) ; ligne « Vue de départ » dans les caractéristiques. **Patient** : le lecteur
+  s'ouvre sur cette vue ; il peut toujours en changer.
+- **Démo** : élévation de jambe tendue, flexion-extension de genou et assis-debout en profil,
+  abduction couchée en face (choix d'affichage, pas de contenu clinique).
+- **Deux défauts du lecteur trouvés en vérifiant à l'écran, corrigés** :
+  1. Exercice prescrit côté droit (mannequin en miroir) : la caméra restait du côté gauche,
+     donc en profil la jambe qui travaille était derrière l'autre. Désormais la vue est
+     elle aussi en miroir (`cameraPosition(..., mirrored)`).
+  2. Exercices au sol : les vues étaient pensées pour un mannequin debout ; pour un exercice
+     allongé, « Profil » regardait par le sommet du crâne, et à quatre pattes par derrière.
+     `bodyYaw` (testé) mesure l'orientation du tronc à la pose de départ : tronc horizontal →
+     « Profil » sur le côté du corps, « Face » côté pieds (allongé) ou côté tête (quatre
+     pattes). Debout et assis : rien ne change.
+- **Effet de bord connu** : les vignettes déjà générées des exercices au sol ont été prises
+  avec l'ancien trois-quarts ; elles restent justes mais ne correspondent plus exactement à
+  l'angle d'ouverture. À régénérer à l'occasion (`web/scripts/make-thumbnails.mjs --all`).
+- **Vérifié** (Playwright, rendu logiciel) : Léo, élévation jambe tendue côté droit → s'ouvre
+  en « Profil », jambe droite au premier plan ; captures face / profil / miroir d'un exercice
+  allongé et d'un exercice à quatre pattes ; fiche kiné « Vue de départ : Face ». Aucune
+  erreur JS.

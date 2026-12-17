@@ -99,6 +99,7 @@ Alertes (section 7.3) : décisions pures dans `pb/pb_hooks/lib/alert-rules.js` (
 Graphiques : Chart.js chargé à la demande (`ChartCanvas.svelte`), toujours avec résumé + tableau.
 Export CSV (kiné) : `csv-export.ts` (`;`, BOM, heure de Paris, anti-injection), fichier via `platform.download()` (navigateur seulement pour l'instant).
 Accessibilité : groupes de choix faits main (`role="radiogroup"`) → `use:radioGroup` (`radio-group.ts`, flèches + un seul arrêt de tabulation) ; audit rejouable `web/scripts/a11y-audit.mjs` (rapport : docs/AUDIT_ACCESSIBILITE.md).
+Vues du lecteur 3D (`viewer/views.ts`) : vue de départ = `exercises.default_view` choisie par le kiné ; en miroir la caméra passe de l'autre côté ; tronc horizontal (allongé, quatre pattes) : vues tournées par `bodyYaw` pour que « Profil » reste sur le côté du corps.
 Effort perçu (CR10 de Borg, version séance de Foster) et durée : logique pure `effort.ts` ;
 `sessions.effort_rpe` est un `select` "0"…"10" (vide = non renseigné, car un `number` PocketBase
 vaut 0 par défaut) ; seuil d'alerte `programs.effort_threshold` fixé par le kiné (0 = aucun).

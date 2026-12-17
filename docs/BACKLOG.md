@@ -34,7 +34,7 @@ Une tâche n'est « fait » que si son **critère de fin** est rempli et vérifi
 | --- | ----- | ------ | ------ | -------------- |
 | A1 | **Masquer `dosage_reference` aux patients** : déplacer le champ dans une collection lisible seulement par les kinés (migration + reprise des données + seed), l'API patient ne le renvoie plus | ★★ | **fait** (17/12) | Test de règle : un patient qui lit un exercice de son programme ne reçoit pas le repère de dosage ; un kiné le lit et le modifie ; limite retirée du journal |
 | A2 | **Export CSV de l'assiduité** pour le kiné (par patient et par programme), sans dépendance (CSV écrit à la main, séparateur `;` pour Excel français, BOM UTF-8) | ★ | **fait** (17/12), sauf natif | Logique pure testée (échappement, dates en heure de Paris) ; bouton dans la fiche patient ; marche en natif (partage du fichier via `platform.ts`) — en natif, le bouton est remplacé par une note : partager un fichier demande deux plugins Capacitor (voir A10) |
-| A3 | **Vue par défaut par exercice** : champ `default_view` (face, profil, 3/4) **choisi par le kiné** dans la fiche, utilisé par le lecteur ; rien n'est déduit par l'app | ★ | à faire | Migration + test de règle ; le lecteur s'ouvre sur la vue choisie ; vue actuelle si le champ est vide |
+| A3 | **Vue par défaut par exercice** : champ `default_view` (face, profil, 3/4) **choisi par le kiné** dans la fiche, utilisé par le lecteur ; rien n'est déduit par l'app | ★ | **fait** (17/12) | Migration + test de règle ; le lecteur s'ouvre sur la vue choisie ; vue actuelle si le champ est vide |
 | A4 | **Audit d'accessibilité** des écrans patient et kiné (contraste, focus visible, cibles ≥ 48 px, libellés, ordre de lecture, rien porté par la seule couleur), puis corrections | ★★ | **fait** (17/12) | Rapport dans `docs/` écran par écran ; défauts corrigés ou listés avec la raison |
 | A5 | **Performance sur téléphone modeste** : mesurer le temps d'ouverture d'une séance et du lecteur 3D (processeur ralenti, réseau 3G simulé), réduire ce qui pèse (taille des bundles, chargements) | ★★ | à faire | Mesures avant/après dans le journal ; aucun test cassé |
 | A6 | **Robustesse hors ligne** : cas limites de la file d'envoi des séances (deux séances hors ligne, application fermée pendant l'envoi, jeton expiré) | ★ | **fait** (17/12) | Tests Vitest pour chaque cas ; comportement documenté |
@@ -79,10 +79,10 @@ Une tâche n'est « fait » que si son **critère de fin** est rempli et vérifi
 
 ## Prochaine tâche
 
-**A3 — Vue par défaut de l'animation, choisie par le kiné.** Pourquoi : certains mouvements
-se comprennent de profil (flexion de hanche), d'autres de face (abduction) ; aujourd'hui le
-patient doit tourner la vue lui-même, ce qui est difficile pour une personne âgée. Petit,
-utile, sans risque. Ensuite : B1b (mode sombre), B8 (lecture facile).
+**B8 — Mode « lecture facile » côté patient.** Pourquoi : après l'accessibilité technique
+(A4, B1a), le prochain obstacle est la compréhension : patients qui lisent mal le français ou
+fatigués. Texte plus grand, phrases courtes, pictogrammes, bouton « relire ». Le contenu
+simplifié reste « à valider » par Nathan. Ensuite : B1b (mode sombre), A8 (mesures de suivi).
 
 ## Historique du pilotage
 
@@ -102,3 +102,4 @@ Une ligne par passage de l'agent : date, tâche, résultat, commit.
 | 17/12/2026 | A6 Robustesse hors ligne | Fait : 2 défauts corrigés qui pouvaient PERDRE une séance (serveur momentanément indisponible 502/503 et session expirée étaient pris pour des refus définitifs) ; séance rangée dans la file avant l'envoi (app fermée pendant l'envoi) ; renvois concurrents sans écrasement (séances et activité) ; 23 tests, dont 13 échouent sur l'ancien code ; essai réel 503 → gardée → renvoyée ; check, tests, tests de règles, lint, build OK |
 | 17/12/2026 | A4 Audit d'accessibilité | Fait : 21 écrans (axe-core + cibles + 320 px + clavier) ; 7 défauts corrigés (bandeau hors zone, `<main>` manquant, nom vocal ≠ texte visible, champs et boutons patient < 48 px, échelle de douleur qui débordait à 320 px, groupes radio sans flèches) ; rapport `docs/AUDIT_ACCESSIBILITE.md`, outil rejouable `web/scripts/a11y-audit.mjs` ; reste : vrais lecteurs d'écran (Nathan), B1, B8 ; check, tests, tests de règles, lint, build OK |
 | 17/12/2026 | B1a Texte agrandi | Fait : à 200 % de texte sur 390 px, 5 écrans patient débordaient (menu, boutons d'activité, commandes du lecteur 3D, en-tête du calendrier, badges) ; tout passe maintenant à la ligne, « Commencer » reste entier ; 0 débordement à 150 % et 200 % ; audit A4 rejoué : 21 écrans sans défaut ; B1 découpé en B1a / B1b ; check, tests, tests de règles, lint, build OK |
+| 17/12/2026 | A3 Vue de départ de l'animation | Fait : champ `default_view` choisi par le kiné (face, profil, trois-quarts par défaut), lecteur patient et kiné ; **2 défauts du lecteur corrigés** : en miroir (côté droit) la caméra reste du même côté (jambe qui travaille cachée) → vue miroir ; exercices allongés et à quatre pattes : « Profil » regardait par la tête ou par derrière → vues relatives au corps ; check, tests, tests de règles (125), lint, build OK |

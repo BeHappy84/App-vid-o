@@ -29,7 +29,14 @@ import {
 	type PropMaterials
 } from './props.ts';
 import { BONE_NAMES } from './skeleton.ts';
-import { CAMERA_FOV, cameraPosition, easeInOut, fitDistance, type ViewName } from './views.ts';
+import {
+	bodyYaw,
+	CAMERA_FOV,
+	cameraPosition,
+	easeInOut,
+	fitDistance,
+	type ViewName
+} from './views.ts';
 import { VIEWER_COLORS, VIEWER_LIGHTS } from './style.ts';
 
 export type Speed = 0.5 | 1;
@@ -130,6 +137,8 @@ export class ViewerEngine {
 	private bodySize = { height: 1.75, width: 0.8 };
 	/** Exercice près du sol : vue un peu plus plongeante pour bien voir le corps. */
 	private lowPose = false;
+	/** Orientation du corps au début du clip (allongé : vues tournées, voir bodyYaw). */
+	private yaw = 0;
 	private tween: { from: THREE.Vector3; to: THREE.Vector3; start: number } | null = null;
 	private dirty = true;
 	private visible = true;
@@ -412,6 +421,15 @@ export class ViewerEngine {
 		}
 		this.action.time = 0;
 		this.mixer.update(0);
+		model.updateMatrixWorld(true);
+		// Orientation du corps à la pose de départ, dans le repère du pivot (avant miroir).
+		const pelvis = model.getObjectByName('pelvis');
+		const head = model.getObjectByName('head');
+		if (pelvis && head) {
+			const p = this.pivot.worldToLocal(pelvis.getWorldPosition(new THREE.Vector3()));
+			const h = this.pivot.worldToLocal(head.getWorldPosition(new THREE.Vector3()));
+			this.yaw = bodyYaw(p.toArray(), h.toArray());
+		}
 		this.props.updateMatrixWorld(true);
 		for (const child of this.props.children) {
 			// Le mur est immense et translucide : il ne compte pas pour le cadrage.
@@ -469,6 +487,8 @@ export class ViewerEngine {
 	setMirror(mirrored: boolean): void {
 		this.pivot.scale.x = mirrored ? -1 : 1;
 		this.dirty = true;
+		// La vue suit le miroir (voir cameraPosition) ; une vue libre reste où l'utilisateur l'a mise.
+		if (this.view !== 'free') this.setView(this.view, false);
 	}
 
 	setView(view: ViewName, animate = true): void {
@@ -479,7 +499,14 @@ export class ViewerEngine {
 			this.scene.fog.far = d + 5;
 		}
 		const to = new THREE.Vector3(
-			...cameraPosition(view, this.target.toArray(), this.distance(), this.lowPose ? 18 : 0)
+			...cameraPosition(
+				view,
+				this.target.toArray(),
+				this.distance(),
+				this.lowPose ? 18 : 0,
+				this.pivot.scale.x < 0,
+				this.yaw
+			)
 		);
 		this.view = view;
 		this.controls.target.copy(this.target);

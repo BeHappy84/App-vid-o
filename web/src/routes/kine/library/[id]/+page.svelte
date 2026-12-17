@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { startView, VIEW_LABELS } from '#lib/viewer/views.ts';
 	import { describeMovement } from '#lib/movement-description.ts';
 	import Badge from '#lib/components/Badge.svelte';
 	import ExerciseThumb from '#lib/components/ExerciseThumb.svelte';
@@ -64,6 +65,7 @@
 				clipUrl={animationUrl}
 				label={ex.title}
 				showDiagnostics
+				initialView={startView(ex.default_view)}
 				description={describeMovement({ exercise: ex, animated: animationUrl !== null })}
 			/>
 			{#if animationUrl}
@@ -149,6 +151,8 @@
 				<dd>
 					{ex.equipment.length ? ex.equipment.map((e) => EQUIPMENT_LABELS[e]).join(', ') : '—'}
 				</dd>
+				<dt>Vue de départ</dt>
+				<dd>{VIEW_LABELS[startView(ex.default_view)]}{ex.default_view ? '' : ' (par défaut)'}</dd>
 				<dt>Plus facile</dt>
 				<dd>
 					{#if ex.expand?.easier}<a href="/kine/library/{ex.easier}">

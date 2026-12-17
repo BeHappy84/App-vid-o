@@ -24,6 +24,7 @@
 	} from '#lib/labels.ts';
 	import { htmlToText, textToHtml } from '#lib/rich-text.ts';
 	import { slugify } from '#lib/slug.ts';
+	import { startView } from '#lib/viewer/views.ts';
 	import type { BodyArea, Equipment, Exercise, ExerciseStatus, ExerciseType } from '#lib/types.ts';
 
 	let {
@@ -68,6 +69,8 @@
 	let harder = $state(init?.harder ?? '');
 	let status = $state<ExerciseStatus>(init?.status ?? 'brouillon');
 	let validatedBy = $state(init?.validated_by ?? '');
+	// Vue de départ de l'animation (A3) : choisie par le kiné, vide = trois-quarts.
+	let defaultView = $state<Exercise['default_view']>(init?.default_view ?? '');
 
 	let animationFile = $state<File | null>(null);
 	let removeAnimation = $state(false);
@@ -152,7 +155,8 @@
 			easier,
 			harder,
 			status,
-			validated_by: validatedBy.trim()
+			validated_by: validatedBy.trim(),
+			default_view: defaultView
 		};
 		if (animationFile) data.animation = animationFile;
 		else if (removeAnimation) data.animation = null;
@@ -374,10 +378,30 @@
 				{/if}
 			</div>
 		</div>
+		<div>
+			<label for="default_view">Vue de départ de l'animation</label>
+			<select id="default_view" bind:value={defaultView} aria-describedby="default-view-hint">
+				<option value="">Trois-quarts (par défaut)</option>
+				<option value="front">Face</option>
+				<option value="side">Profil</option>
+			</select>
+			<span id="default-view-hint" class="muted small">
+				Ce que le patient voit en premier : profil pour un mouvement d'avant en arrière (flexion de
+				hanche, squat), face pour un mouvement sur le côté (abduction). Il peut toujours changer de
+				vue.
+			</span>
+		</div>
 		{#if previewUrl}
 			<div class="stack preview">
 				<h3>Aperçu de l'animation choisie</h3>
-				<Viewer3D clipUrl={previewUrl} label={title || 'Nouvel exercice'} showDiagnostics />
+				{#key defaultView}
+					<Viewer3D
+						clipUrl={previewUrl}
+						label={title || 'Nouvel exercice'}
+						showDiagnostics
+						initialView={startView(defaultView)}
+					/>
+				{/key}
 			</div>
 		{/if}
 	</section>

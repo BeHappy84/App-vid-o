@@ -6,6 +6,7 @@
 	patient fait (via `onchange`). Au seuil de douleur du kiné, il affiche le message d'arrêt.
 -->
 <script lang="ts">
+	import { startView } from '#lib/viewer/views.ts';
 	import { onDestroy } from 'svelte';
 	import Viewer3D from '#lib/components/Viewer3D.svelte';
 	import PainScale from '#lib/components/PainScale.svelte';
@@ -111,6 +112,7 @@
 		{clipUrl}
 		label={exercise?.title ?? 'Exercice'}
 		initialMirrored={mirrorForSide(item.side)}
+		initialView={startView(exercise?.default_view)}
 		showMirror={false}
 		showAvatarNote={false}
 		description={exercise

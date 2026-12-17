@@ -110,6 +110,8 @@ export interface Exercise extends RecordModel {
 	sources: string;
 	equipment: Equipment[];
 	animation: string; // nom du fichier .glb, "" si absent
+	/** Vue de départ de l'animation choisie par le kiné ; "" = trois-quarts. */
+	default_view: '' | 'front' | 'side' | 'three_quarter';
 	thumbnail: string;
 	easier: string;
 	harder: string;
