@@ -9,11 +9,14 @@
 		ALL_DAYS,
 		DAY_LABELS,
 		describeReminders,
+		pauseReminderNote,
 		type IsoWeekday,
 		type ReminderSettings
 	} from '#lib/reminders.ts';
 
 	const initial = reminderSync.load();
+	// Pause datée du kiné connue du téléphone (A11) : expliquer le silence des rappels.
+	const pauseNote = pauseReminderNote(reminderSync.pause(), new Date());
 	let enabled = $state(initial.enabled);
 	let time = $state(initial.time);
 	let days = $state<IsoWeekday[]>([...initial.days]);
@@ -95,6 +98,13 @@
 		<span aria-hidden="true">{saved.enabled ? '🔔' : '🔕'}</span>
 		<strong>{describeReminders(saved)}</strong>
 	</p>
+
+	{#if pauseNote}
+		<p class="notice notice-info">
+			<span aria-hidden="true">⏸️</span>
+			{pauseNote}
+		</p>
+	{/if}
 
 	<form onsubmit={save} novalidate>
 		<label class="switch">

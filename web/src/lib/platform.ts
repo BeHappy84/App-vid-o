@@ -145,6 +145,8 @@ export interface Platform {
 	reminderPermission(ask: boolean): Promise<ReminderPermission>;
 	/** Programme des rappels hebdomadaires (sans annuler les précédents : voir `cancelReminders`). */
 	scheduleWeeklyReminders(reminders: WeeklyReminder[], text: ReminderText): Promise<void>;
+	/** Notifications à date fixe (pause du programme, tâche A11). */
+	scheduleDatedReminders(reminders: { id: number; at: Date }[], text: ReminderText): Promise<void>;
 	/** Une notification unique dans `delayMs` millisecondes (bouton « Tester »). */
 	scheduleTestReminder(id: number, delayMs: number, text: ReminderText): Promise<void>;
 	cancelReminders(ids: readonly number[]): Promise<void>;
@@ -302,6 +304,18 @@ export function createPlatform(env: PlatformEnv = {}): Platform {
 						on: { weekday: r.weekday, hour: r.hour, minute: r.minute },
 						allowWhileIdle: true
 					}
+				}))
+			});
+		},
+		async scheduleDatedReminders(list, text) {
+			if (list.length === 0) return;
+			const plugin = await reminders();
+			await plugin.schedule({
+				notifications: list.map((r) => ({
+					id: r.id,
+					...text,
+					...channel,
+					schedule: { at: r.at, allowWhileIdle: true }
 				}))
 			});
 		},

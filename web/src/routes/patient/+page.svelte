@@ -10,6 +10,7 @@
 	import WeekGauge from '#lib/components/WeekGauge.svelte';
 	import { SIDE_LABELS } from '#lib/labels.ts';
 	import { platform } from '#lib/platform.ts';
+	import { reminderSync } from '#lib/reminder-sync.ts';
 	import { formatDosage } from '#lib/program-items.ts';
 	import { isPausedOn, patientPauseMessage, programPause } from '#lib/program-pause.ts';
 	import { rewardsHidden, setRewardsHidden } from '#lib/reward-prefs.ts';
@@ -94,6 +95,10 @@
 	}
 
 	onMount(() => {
+		// Rappels du téléphone (A11) : silence pendant la pause datée décidée par le kiné.
+		if (reminderSync.available) {
+			void reminderSync.setPause(pause ? { start: pause.start, end: pause.end } : null);
+		}
 		void retryPending();
 		const onOnline = () => void retryPending();
 		window.addEventListener('online', onOnline);

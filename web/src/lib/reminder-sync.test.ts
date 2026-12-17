@@ -6,7 +6,12 @@ import {
 	type ReminderBackend
 } from './platform.ts';
 import { REMINDER_STORAGE_KEY, TEST_DELAY_MS, createReminderSync } from './reminder-sync.ts';
-import { ALL_REMINDER_IDS, TEST_REMINDER_ID, type ReminderSettings } from './reminders.ts';
+import {
+	ALL_REMINDER_IDS,
+	DATED_REMINDER_IDS,
+	TEST_REMINDER_ID,
+	type ReminderSettings
+} from './reminders.ts';
 
 function fakeStorage() {
 	const data = new Map<string, string>();
@@ -171,7 +176,9 @@ describe('rappels : démarrage, test et déconnexion', () => {
 		expect(backend.scheduled.size).toBe(0);
 		expect(storage.data.size).toBe(0);
 		expect(backend.cancel).toHaveBeenLastCalledWith({
-			notifications: [...ALL_REMINDER_IDS, TEST_REMINDER_ID].map((id) => ({ id }))
+			notifications: [...ALL_REMINDER_IDS, ...DATED_REMINDER_IDS, TEST_REMINDER_ID].map((id) => ({
+				id
+			}))
 		});
 	});
 
@@ -182,6 +189,68 @@ describe('rappels : démarrage, test et déconnexion', () => {
 		await vi.waitFor(() => expect(backend.listeners).toHaveLength(1));
 		backend.listeners[0]?.();
 		expect(opened).toHaveBeenCalledOnce();
+	});
+});
+
+describe('rappels et pause datée du kiné (A11)', () => {
+	// Jeudi 17 décembre 2026, 10 h.
+	const NOW = new Date(2026, 11, 17, 10, 0);
+	const DAILY: ReminderSettings = { enabled: true, time: '18:00', days: [1, 2, 3, 4, 5, 6, 7] };
+
+	function setupAt(now: Date) {
+		const base = setup('android', { now: 'granted', afterAsk: 'granted' });
+		return { ...base, sync: createReminderSync(base.platform, () => now) };
+	}
+
+	const scheduledDays = (scheduled: Map<number, unknown>) =>
+		[...scheduled.values()]
+			.map((n) => (n as { schedule: { at?: Date } }).schedule.at)
+			.filter((at): at is Date => at instanceof Date)
+			.map((at) => `${at.getMonth() + 1}/${at.getDate()}`);
+
+	it('une pause posée par le kiné remplace les rappels hebdomadaires par des rappels datés', async () => {
+		const { sync, backend } = setupAt(NOW);
+		await sync.save(DAILY);
+		expect(backend.scheduled.has(7001)).toBe(true);
+		await sync.setPause({ start: '2026-12-20', end: '2026-12-27' });
+		expect(backend.scheduled.has(7001)).toBe(false);
+		const days = scheduledDays(backend.scheduled);
+		expect(days.slice(0, 4)).toEqual(['12/17', '12/18', '12/19', '12/28']);
+		expect(days).not.toContain('12/24');
+	});
+
+	it('même pause transmise deux fois : rien n’est reprogrammé', async () => {
+		const { sync, backend } = setupAt(NOW);
+		await sync.save(DAILY);
+		await sync.setPause({ start: '2026-12-20', end: '2026-12-27' });
+		const calls = backend.schedule.mock.calls.length;
+		await sync.setPause({ start: '2026-12-20', end: '2026-12-27' });
+		expect(backend.schedule.mock.calls.length).toBe(calls);
+	});
+
+	it('pause retirée : retour aux rappels hebdomadaires, plus aucun rappel daté', async () => {
+		const { sync, backend } = setupAt(NOW);
+		await sync.save(DAILY);
+		await sync.setPause({ start: '2026-12-20', end: '2026-12-27' });
+		await sync.setPause(null);
+		expect(backend.scheduled.has(7001)).toBe(true);
+		expect(DATED_REMINDER_IDS.some((id) => backend.scheduled.has(id))).toBe(false);
+	});
+
+	it('la pause est retenue sur le téléphone : la reprogrammation au démarrage la respecte', async () => {
+		const { sync, backend, platform } = setupAt(NOW);
+		await sync.save(DAILY);
+		await sync.setPause({ start: '2026-12-20', end: '2026-12-27' });
+		const again = createReminderSync(platform, () => NOW);
+		await again.resync();
+		expect(backend.scheduled.has(7001)).toBe(false);
+		expect(scheduledDays(backend.scheduled)).not.toContain('12/24');
+	});
+
+	it('rappels désactivés par le patient : une pause ne programme rien', async () => {
+		const { sync, backend } = setupAt(NOW);
+		await sync.setPause({ start: '2026-12-20', end: '2026-12-27' });
+		expect(backend.scheduled.size).toBe(0);
 	});
 });
 
