@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { loadPatientContext, loadSessions } from '#lib/patient-data.ts';
+import { loadPatientContext, loadSessionItems, loadSessions } from '#lib/patient-data.ts';
 import { sessionItems } from '#lib/session-flow.ts';
 import type { PageLoad } from './$types';
 
@@ -9,6 +9,15 @@ export const load: PageLoad = async ({ parent }) => {
 	if (!context.patient || !context.program || sessionItems(context.items).length === 0) {
 		redirect(307, '/patient');
 	}
-	const sessions = await loadSessions(context.patient.id);
-	return { patient: context.patient, program: context.program, items: context.items, sessions };
+	const [sessions, doneItems] = await Promise.all([
+		loadSessions(context.patient.id),
+		loadSessionItems(context.patient.id)
+	]);
+	return {
+		patient: context.patient,
+		program: context.program,
+		items: context.items,
+		sessions,
+		sessionItems: doneItems
+	};
 };

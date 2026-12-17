@@ -314,7 +314,8 @@ export function monthGrid(year: number, month: number): CalendarDay[][] {
  */
 export function encouragement(doneThisWeek: number, target: number): string {
 	if (target > 0 && doneThisWeek >= target) {
-		return `Objectif de la semaine atteint : ${doneThisWeek} séance${doneThisWeek > 1 ? 's' : ''} sur ${target}. Bravo !`;
+		// Jamais d'incitation à dépasser la prescription (tâche B9) : le repos fait partie du programme.
+		return `Objectif de la semaine atteint (${target} séance${target > 1 ? 's' : ''} prévue${target > 1 ? 's' : ''}). Bravo ! Le repos fait aussi partie du programme.`;
 	}
 	if (doneThisWeek <= 1) return 'Première séance de la semaine : c’est parti, bravo !';
 	return `Bravo ! Ça fait ${doneThisWeek} séances sur ${target} cette semaine.`;

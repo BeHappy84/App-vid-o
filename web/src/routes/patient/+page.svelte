@@ -1,15 +1,19 @@
 <!--
-	Accueil patient : la séance du jour, le compteur de la semaine, un gros bouton « Commencer ».
+	Accueil patient : la séance du jour, le compteur de la semaine, un gros bouton « Commencer »,
+	puis « Ma régularité » (série de semaines et badges, masquable — tâche B9).
 -->
 <script lang="ts">
 	import { invalidate } from '$app/navigation';
-	import { onMount } from 'svelte';
-	import { parsePbDate } from '#lib/dates.ts';
+	import { onMount, untrack } from 'svelte';
+	import RewardsCard from '#lib/components/RewardsCard.svelte';
+	import WeekGauge from '#lib/components/WeekGauge.svelte';
 	import { SIDE_LABELS } from '#lib/labels.ts';
 	import { platform } from '#lib/platform.ts';
 	import { formatDosage } from '#lib/program-items.ts';
-	import { restoreDraft, sessionItems, sessionsThisWeek } from '#lib/session-flow.ts';
-	import { draftKey, flushPending, pendingSessions } from '#lib/session-send.ts';
+	import { rewardsHidden, setRewardsHidden } from '#lib/reward-prefs.ts';
+	import { summarizeApp } from '#lib/rewards.ts';
+	import { restoreDraft, sessionItems } from '#lib/session-flow.ts';
+	import { draftKey, flushPending, localDoneDates, pendingSessions } from '#lib/session-send.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -17,13 +21,30 @@
 	const firstName = $derived(data.patient?.first_name || data.user.name);
 	const activeItems = $derived(sessionItems(data.items));
 	const pausedItems = $derived(data.items.filter((i) => i.status === 'en_pause'));
-	const target = $derived(data.program?.sessions_per_week ?? 0);
-	const doneThisWeek = $derived(
-		sessionsThisWeek(
-			data.sessions.map((s) => parsePbDate(s.performed_at)).filter((d): d is Date => d !== null),
-			new Date()
-		)
-	);
+	let pending = $state(0);
+	let hideRewards = $state(untrack(() => rewardsHidden(data.user.id)));
+
+	// Séances du programme actif (serveur + gardées sur le téléphone) → semaine, série, badges.
+	// `pending` est lu pour recalculer après un renvoi.
+	const rewards = $derived.by(() => {
+		void pending;
+		return data.program
+			? summarizeApp({
+					program: data.program,
+					items: data.items,
+					sessions: data.sessions,
+					sessionItems: data.sessionItems,
+					pending: pendingSessions(data.user.id),
+					localDoneAt: localDoneDates(data.user.id),
+					now: new Date()
+				})
+			: null;
+	});
+
+	function toggleRewards(hidden: boolean) {
+		hideRewards = hidden;
+		setRewardsHidden(data.user.id, hidden);
+	}
 	const hasDraft = $derived(
 		data.program !== null &&
 			restoreDraft(platform.storage.get(draftKey(data.user.id)), {
@@ -34,7 +55,6 @@
 			}) !== null
 	);
 
-	let pending = $state(0);
 	let flushNotice = $state<string | null>(null);
 
 	async function retryPending() {
@@ -102,22 +122,7 @@
 			</p>
 		</div>
 	{:else}
-		<section class="card week" aria-labelledby="week-title">
-			<h2 id="week-title">Cette semaine</h2>
-			<p class="count">
-				<strong>{doneThisWeek}</strong> / {target} séance{target > 1 ? 's' : ''}
-			</p>
-			<div
-				class="bar"
-				role="progressbar"
-				aria-valuemin={0}
-				aria-valuemax={target}
-				aria-valuenow={Math.min(doneThisWeek, target)}
-				aria-label="Séances faites cette semaine"
-			>
-				<span style:width={`${target ? Math.min(100, (doneThisWeek / target) * 100) : 0}%`}></span>
-			</div>
-		</section>
+		<WeekGauge week={rewards?.thisWeek ?? null} />
 
 		<section class="card stack" aria-labelledby="today-title">
 			<h2 id="today-title">Ma séance du jour</h2>
@@ -162,35 +167,20 @@
 				</div>
 			{/if}
 		</section>
+
+		{#if rewards && !hideRewards}
+			<RewardsCard summary={rewards} onhide={() => toggleRewards(true)} />
+		{:else if rewards}
+			<button class="btn btn-secondary" type="button" onclick={() => toggleRewards(false)}>
+				Afficher ma régularité et mes badges
+			</button>
+		{/if}
 	{/if}
 </div>
 
 <style>
 	.home h1 {
 		font-size: 1.6rem;
-	}
-
-	.count {
-		font-size: 1.3rem;
-		margin: 0.25rem 0 0.5rem;
-	}
-
-	.count strong {
-		font-size: 2rem;
-	}
-
-	.bar {
-		height: 14px;
-		border-radius: 7px;
-		background: #e6eaed;
-		overflow: hidden;
-		border: 1px solid var(--color-border);
-	}
-
-	.bar span {
-		display: block;
-		height: 100%;
-		background: var(--color-ok);
 	}
 
 	.exercises {
