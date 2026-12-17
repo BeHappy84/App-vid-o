@@ -19,6 +19,8 @@
 	} from '#lib/assessments.ts';
 	import { auth } from '#lib/auth.svelte.ts';
 	import { assessmentChartConfig } from '#lib/charts.ts';
+	import { assessmentsCsv, csvFileName } from '#lib/csv-export.ts';
+	import { platform } from '#lib/platform.ts';
 	import { toFormError } from '#lib/errors.ts';
 	import { pb } from '#lib/pocketbase.ts';
 	import { localDay } from '#lib/session-flow.ts';
@@ -102,6 +104,15 @@
 		editingId = null;
 		fieldError = null;
 		draft = emptyDraft();
+	}
+
+	// Export CSV (A12), même format que les autres exports (A2).
+	function exportCsv() {
+		platform.download(
+			csvFileName(`${patient.first_name} ${patient.last_name}`, 'mesures', new Date()),
+			assessmentsCsv(assessments),
+			'text/csv;charset=utf-8'
+		);
 	}
 
 	async function remove(a: Assessment) {
@@ -217,6 +228,12 @@
 
 	{#if series.length === 0}
 		<p class="muted">Aucune mesure pour l’instant.</p>
+	{:else if platform.canDownload}
+		<p>
+			<button class="btn btn-secondary btn-small" type="button" onclick={exportCsv}>
+				Exporter les mesures (CSV)
+			</button>
+		</p>
 	{/if}
 
 	{#each series as s (s.test)}

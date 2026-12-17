@@ -1,6 +1,14 @@
 import { error } from '@sveltejs/kit';
 import { pb } from '#lib/pocketbase.ts';
-import type { Alert, Patient, Program, ProgramItem, Session, SessionItem } from '#lib/types.ts';
+import type {
+	Alert,
+	Assessment,
+	Patient,
+	Program,
+	ProgramItem,
+	Session,
+	SessionItem
+} from '#lib/types.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ params }) => {
@@ -14,7 +22,7 @@ export const load: PageLoad = async ({ params }) => {
 	if (!program) error(404, 'Ce patient n’a pas de programme actif.');
 
 	const byProgram = { p: program.id };
-	const [items, sessions, sessionItems, alerts] = await Promise.all([
+	const [items, sessions, sessionItems, alerts, assessments] = await Promise.all([
 		pb.collection('program_items').getFullList<ProgramItem>({
 			filter: pb.filter('program = {:p}', byProgram),
 			sort: 'order',
@@ -34,7 +42,12 @@ export const load: PageLoad = async ({ params }) => {
 				start: program.start_date || program.created
 			}),
 			sort: '-created'
+		}),
+		// Mesures de suivi (A8) : toutes, pour voir l'évolution depuis le bilan initial.
+		pb.collection('assessments').getFullList<Assessment>({
+			filter: pb.filter('patient = {:id}', { id: params.id }),
+			sort: 'day'
 		})
 	]);
-	return { patient, program, items, sessions, sessionItems, alerts };
+	return { patient, program, items, sessions, sessionItems, alerts, assessments };
 };

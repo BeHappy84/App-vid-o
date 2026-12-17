@@ -1348,3 +1348,18 @@ contredisait la consigne du kiné et pouvait pousser le patient à reprendre tro
   par Nathan : régler des rappels, poser une pause de 2 jours qui commence demain sur son
   patient de test, rouvrir l'accueil, puis vérifier dans Paramètres › Applications ›
   KinéSuivi › Notifications (ou attendre) qu'aucun rappel ne sonne ces jours-là.
+
+## 17/12/2026 — Tâche A12 : mesures de suivi dans le rapport et l'export CSV (pilote)
+
+Pourquoi : le kiné joint ses tests au courrier au médecin ou au dossier, sans les recopier.
+
+- **Rapport imprimable** : section « Mesures de suivi » (toutes les mesures du patient, pas
+  seulement depuis le début du programme : on veut voir l'évolution depuis le bilan initial),
+  un tableau par test précédé du résumé neutre (première, dernière valeur, écart chiffré).
+- **Export CSV** : bouton « Exporter les mesures (CSV) » dans la fiche patient, même format
+  que A2 (`;`, virgule décimale, BOM, protection contre les formules) ; FC et effort non
+  mesurés laissés vides (un 0 serait lu comme une valeur). En natif : bouton masqué, comme
+  les autres exports (voir A10).
+- **Tests** : `csv-export.test.ts` (+1 : ordre, unités, vides, injection de formule) ;
+  essai réel (Playwright) : fichier `kinesuivi_rose-imaginaire_mesures_<date>.csv` téléchargé
+  et relu, rapport de Léo avec ses deux tests ; aucune erreur JS.

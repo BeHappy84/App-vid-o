@@ -12,6 +12,13 @@
 	import AdherenceBadge from '#lib/components/AdherenceBadge.svelte';
 	import PrintBar from '#lib/components/PrintBar.svelte';
 	import ProgressCharts from '#lib/components/ProgressCharts.svelte';
+	import {
+		ASSESSMENT_TESTS,
+		formatAssessmentValue,
+		formatDay as formatTestDay,
+		seriesByTest,
+		seriesSummary
+	} from '#lib/assessments.ts';
 	import { formatEffortDuration } from '#lib/effort.ts';
 	import { formatDate, formatDateTime, formatDay, parsePbDate } from '#lib/dates.ts';
 	import { ALERT_TYPE_LABELS, FEELING_LABELS, ITEM_STATUS_LABELS } from '#lib/labels.ts';
@@ -103,6 +110,38 @@
 		<h2>Évolution</h2>
 		<ProgressCharts {program} sessions={data.sessions} {now} />
 	</section>
+
+	{#if data.assessments.length > 0}
+		<section class="card">
+			<h2>Mesures de suivi</h2>
+			{#each seriesByTest(data.assessments) as s (s.test)}
+				<h3>{ASSESSMENT_TESTS[s.test].label}</h3>
+				<p>{seriesSummary(s)}</p>
+				<table>
+					<thead>
+						<tr>
+							<th scope="col">Date</th>
+							<th scope="col">Résultat</th>
+							<th scope="col">FC fin</th>
+							<th scope="col">Effort</th>
+							<th scope="col">Conditions</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each s.points as a (a.id)}
+							<tr>
+								<td>{formatTestDay(a.day)}</td>
+								<td>{formatAssessmentValue(a.test, a.value)}</td>
+								<td>{a.heart_rate ? `${a.heart_rate} bpm` : '—'}</td>
+								<td>{a.effort ? `${a.effort}/10` : '—'}</td>
+								<td>{a.note || '—'}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			{/each}
+		</section>
+	{/if}
 
 	<section class="card">
 		<h2>Alertes ({data.alerts.length})</h2>
