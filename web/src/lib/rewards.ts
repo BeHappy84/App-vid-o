@@ -11,7 +11,8 @@
  * - une semaine où le patient a dû s'arrêter à cause de la douleur (douleur au seuil du kiné,
  *   pendant un exercice ou après la séance), et la semaine qui suit, ne cassent JAMAIS la
  *   série : elles sont « gardées » ;
- * - pendant une pause décidée par le kiné (aucun exercice actif), la série est gelée ;
+ * - pendant une pause décidée par le kiné (aucun exercice actif, ou pause datée B10), la série
+ *   est gelée ; les jours de pause datée ne comptent pas dans l’objectif de la semaine ;
  * - première et dernière semaines incomplètes du programme : objectif au prorata des jours ;
  * - aucun classement entre patients, aucun score montré au kiné (il voit l'assiduité).
  *
@@ -19,6 +20,7 @@
  * patients) ; les dates sont construites jour par jour, ce qui résiste aux changements d'heure.
  */
 import { parsePbDate } from './dates.ts';
+import { isPausedOn, programPause } from './program-pause.ts';
 import { startOfWeek, type SessionPayload } from './session-flow.ts';
 import type { Program, ProgramItem, Session, SessionItem } from './types.ts';
 
@@ -37,6 +39,11 @@ export interface RewardProgram {
 	sessionsPerWeek: number;
 	/** Aucun exercice actif en ce moment (pause décidée par le kiné, ou automatique). */
 	pausedNow: boolean;
+	/**
+	 * Pause datée décidée par le kiné (B10) : premier et dernier jour, à 0 h heure locale.
+	 * Ces jours ne comptent pas dans l'objectif ; une semaine entièrement en pause est gelée.
+	 */
+	pause?: { start: Date; end: Date } | null;
 }
 
 export type WeekState =
@@ -78,6 +85,9 @@ export function programWeeks(
 	const firstDay = dayStart(program.start);
 	const lastDay = program.end ? dayStart(program.end) : null;
 	const currentWeek = startOfWeek(now);
+	const pause = program.pause
+		? { start: dayStart(program.pause.start), end: dayStart(program.pause.end) }
+		: null;
 	const lastWeek =
 		lastDay && startOfWeek(lastDay).getTime() < currentWeek.getTime()
 			? startOfWeek(lastDay)
@@ -90,15 +100,21 @@ export function programWeeks(
 		start = addDays(start, 7)
 	) {
 		const end = addDays(start, 7);
-		// Jours de la semaine où le programme court (prorata de l'objectif).
+		// Jours de la semaine où le programme court, et parmi eux ceux hors pause du kiné
+		// (prorata de l'objectif).
+		let programDays = 0;
 		let activeDays = 0;
 		for (let k = 0; k < 7; k++) {
 			const day = addDays(start, k);
 			if (day < firstDay) continue;
 			if (lastDay && day > lastDay) continue;
+			programDays++;
+			if (pause && day >= pause.start && day <= pause.end) continue;
 			activeDays++;
 		}
-		const weekTarget = activeDays >= 7 ? target : Math.max(1, Math.ceil((target * activeDays) / 7));
+		const fullyPaused = programDays > 0 && activeDays === 0;
+		const counted = fullyPaused ? programDays : activeDays;
+		const weekTarget = counted >= 7 ? target : Math.max(1, Math.ceil((target * counted) / 7));
 		const inWeek = sessions.filter(
 			(s) => s.date.getTime() >= start.getTime() && s.date.getTime() < end.getTime()
 		);
@@ -111,7 +127,10 @@ export function programWeeks(
 		const painBefore = weeks.length > 0 && weeks[weeks.length - 1].painStop;
 
 		let state: WeekState;
-		if (done >= weekTarget) state = 'kept';
+		// Semaine entièrement en pause : gelée, même si le patient a fait des séances (on ne
+		// récompense pas ce que le kiné a mis au repos, on ne le reproche pas non plus).
+		if (fullyPaused) state = 'paused';
+		else if (done >= weekTarget) state = 'kept';
 		else if (isCurrent) state = program.pausedNow ? 'paused' : 'current';
 		else if (painStop || painBefore) state = 'protected';
 		else state = 'missed';
@@ -264,7 +283,7 @@ export function weekMessage(week: RewardWeek | null): string {
 	if (!week) return 'Ton programme n’a pas de semaine en cours.';
 	const left = week.target - week.done;
 	if (week.state === 'paused') {
-		return 'Ton programme est en pause : ta série est gardée. Ton kiné te dira quand reprendre.';
+		return 'Ton programme est en pause : ta série est gardée. Repose-toi, c’est ton kiné qui l’a prévu.';
 	}
 	if (left <= 0) {
 		return 'Semaine tenue, bravo ! Pas besoin d’en faire plus : le repos fait partie du programme.';
@@ -327,7 +346,11 @@ export function toRewardSessions(
 
 /** Données de l'app nécessaires au calcul (séances du serveur et séances en attente). */
 export interface AppRewardInput {
-	program: Pick<Program, 'id' | 'start_date' | 'end_date' | 'sessions_per_week' | 'pain_threshold'>;
+	program: Pick<
+		Program,
+		'id' | 'start_date' | 'end_date' | 'sessions_per_week' | 'pain_threshold'
+	> &
+		Partial<Pick<Program, 'pause_start' | 'pause_end'>>;
 	/** Exercices du programme (pour savoir s'il est en pause). */
 	items: readonly Pick<ProgramItem, 'status'>[];
 	sessions: readonly Pick<Session, 'id' | 'program' | 'performed_at' | 'pain_after'>[];
@@ -376,13 +399,20 @@ export function summarizeApp(input: AppRewardInput): RewardSummary | null {
 			}))
 	];
 	const sessions = toRewardSessions(like, input.program.pain_threshold, input.localDoneAt);
+	const pause = programPause(input.program);
+	const pauseDates = pause
+		? { start: pbCalendarDay(pause.start)!, end: pbCalendarDay(pause.end)! }
+		: null;
 	return summarize(
 		sessions,
 		{
 			start,
 			end: pbCalendarDay(input.program.end_date),
 			sessionsPerWeek: input.program.sessions_per_week,
-			pausedNow: input.items.length > 0 && !input.items.some((i) => i.status === 'actif')
+			pausedNow:
+				isPausedOn(pause, input.now) ||
+				(input.items.length > 0 && !input.items.some((i) => i.status === 'actif')),
+			pause: pauseDates
 		},
 		input.now
 	);

@@ -336,4 +336,81 @@ describe('à partir des données de l’app', () => {
 		const r = summarizeApp({ ...base, items: [{ status: 'en_pause' as const }], sessions: [] });
 		expect(r?.thisWeek?.state).toBe('paused');
 	});
+
+	it('pause datée du kiné en cours : semaine gelée, même avec des exercices actifs', () => {
+		const r = summarizeApp({
+			...base,
+			sessions: [],
+			program: {
+				...prog,
+				pause_start: '2026-12-02 00:00:00.000Z',
+				pause_end: '2026-12-09 00:00:00.000Z'
+			}
+		});
+		expect(r?.thisWeek?.state).toBe('paused');
+	});
+
+	it('pause datée finie : retour au fonctionnement normal', () => {
+		const r = summarizeApp({
+			...base,
+			sessions: [],
+			program: {
+				...prog,
+				pause_start: '2026-11-30 00:00:00.000Z',
+				pause_end: '2026-12-01 00:00:00.000Z'
+			}
+		});
+		expect(r?.thisWeek?.state).toBe('current');
+		// 5 jours hors pause sur 7 : objectif au prorata, ceil(2 × 5 / 7) = 2.
+		expect(r?.thisWeek?.target).toBe(2);
+	});
+});
+
+describe('pause datée du kiné (B10)', () => {
+	const pause = (a: Date, b: Date) => ({ pause: { start: a, end: b } });
+
+	it('semaine entièrement en pause : gelée, la série continue avant et après', () => {
+		// Semaine du 7/12 en pause ; semaines du 30/11 et du 14/12 tenues.
+		const sessions = [...three(2026, 11, 30), ...three(2026, 12, 14)];
+		const weeks = programWeeks(
+			sessions,
+			program(pause(d(2026, 12, 7, 0), d(2026, 12, 13, 0))),
+			d(2026, 12, 21)
+		);
+		expect(weeks.map((w) => w.state)).toEqual(['kept', 'paused', 'kept', 'current']);
+		expect(weekStreak(weeks)).toBe(2);
+		// Sans la pause, la même semaine casserait la série.
+		const without = programWeeks(sessions, program(), d(2026, 12, 21));
+		expect(weekStreak(without)).toBe(1);
+	});
+
+	it('séances faites pendant une semaine en pause : ni récompensées ni reprochées', () => {
+		const weeks = programWeeks(
+			three(2026, 12, 7),
+			program(pause(d(2026, 12, 7, 0), d(2026, 12, 13, 0))),
+			d(2026, 12, 15)
+		);
+		expect(weeks[1]).toMatchObject({ state: 'paused', done: 3 });
+	});
+
+	it('semaine en partie en pause : objectif au prorata des jours hors pause', () => {
+		// Pause du jeudi 10 au dimanche 13 : 3 jours actifs → ceil(3 × 3 / 7) = 2 séances.
+		const sessions = [...three(2026, 11, 30), s(d(2026, 12, 7)), s(d(2026, 12, 8))];
+		const weeks = programWeeks(
+			sessions,
+			program(pause(d(2026, 12, 10, 0), d(2026, 12, 13, 0))),
+			d(2026, 12, 15)
+		);
+		expect(weeks[1]).toMatchObject({ target: 2, done: 2, state: 'kept' });
+		expect(weekStreak(weeks)).toBe(2);
+	});
+
+	it('pause à cheval sur le changement d’heure (dimanche 28 mars 2027)', () => {
+		const p = program({
+			start: d(2027, 3, 15, 0),
+			...pause(d(2027, 3, 22, 0), d(2027, 3, 28, 0))
+		});
+		const weeks = programWeeks([...three(2027, 3, 15), ...three(2027, 3, 29)], p, d(2027, 4, 5));
+		expect(weeks.map((w) => w.state)).toEqual(['kept', 'paused', 'kept', 'current']);
+	});
 });

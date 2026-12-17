@@ -6,6 +6,8 @@
  * liste exacte des opérations à envoyer en UNE transaction (API batch de PocketBase) :
  * tout est enregistré, ou rien. Fonctions pures, testées dans program-draft.test.ts.
  */
+import { validatePause } from './program-pause.ts';
+import { pbToDay } from './dates.ts';
 import type { Exercise, ItemStatus, Program, ProgramItem, Side } from './types.ts';
 
 export type ProgramFields = Pick<
@@ -21,6 +23,9 @@ export type ProgramFields = Pick<
 	| 'inactivity_days_alert'
 	| 'effort_threshold'
 	| 'activity_goal_minutes'
+	| 'pause_start'
+	| 'pause_end'
+	| 'pause_note'
 >;
 
 export interface DraftItem {
@@ -107,6 +112,10 @@ export function validateDraft(fields: ProgramFields, items: DraftItem[]): DraftE
 		program.effort_threshold = 'Entre 1 et 10, ou vide pour aucune alerte.';
 	if (!isInt(fields.activity_goal_minutes, 0, 3000))
 		program.activity_goal_minutes = 'Entre 1 et 3000 minutes, ou vide pour aucun objectif.';
+	Object.assign(
+		program,
+		validatePause(pbToDay(fields.pause_start), pbToDay(fields.pause_end), fields.pause_note)
+	);
 
 	const itemErrors: DraftErrors['items'] = {};
 	for (const item of items) {

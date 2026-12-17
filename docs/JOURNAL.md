@@ -1079,3 +1079,45 @@ d'équipe) sans recopier à la main.
   Aucune erreur JS.
 - **Comment tester** : seed, Camille → fiche de Léo → Historique → les deux boutons, ouvrir dans
   Excel ou LibreOffice.
+
+## 17/12/2026 — Tâche B10 : pause de programme datée, décidée par le kiné (pilote)
+
+Pourquoi : après une poussée douloureuse, une infiltration ou une chirurgie, le kiné met le
+patient au repos quelques jours. Avant, l'app continuait de lui envoyer des alertes
+d'inactivité et la série de régularité du patient pouvait se casser.
+
+- **Modèle** (migration `1796990000_program_pause.js`, aller-retour vérifié) :
+  `programs.pause_start`, `pause_end` (jours inclus, comme les dates du programme) et
+  `pause_note` (200 caractères, mot du kiné au patient). Les règles d'accès ne changent pas :
+  seul le kiné du programme modifie un programme (testé : patient et autre kiné refusés).
+- **Kiné** : section « Pause du programme » dans l'éditeur (deux dates, message, bouton
+  « Retirer la pause ») ; fiche patient : « Pause du 17 décembre au 23 décembre (en cours) —
+  message au patient : … ».
+- **Patient** : carte « Programme en pause » en haut de l'accueil, « jusqu'au mercredi 23
+  décembre inclus. Reprise le jeudi 24 décembre. », le mot du kiné ; une pause à venir est
+  annoncée. **Décision** : pendant la pause, le bouton « Commencer » est remplacé par « Pas de
+  séance pendant la pause. Tes exercices t'attendent pour la reprise. » — le kiné a prescrit du
+  repos ; s'il veut que certains exercices continuent, il met en pause des exercices précis
+  (fonction déjà existante) plutôt que le programme. La page de séance reste joignable (rien
+  n'est bloqué côté serveur).
+- **Inactivité** (`pb_hooks/lib/alert-rules.js`, testé) : aucune alerte pendant la pause ;
+  ensuite le décompte repart du lendemain de la fin (message « Aucune séance depuis la fin de
+  la pause, il y a 5 jours »). Le jour est calculé dans le fuseau du serveur (TZ=Europe/Paris
+  en production). Une pause incohérente (une seule date, fin avant début) est ignorée : dans le
+  doute, l'app se comporte comme sans pause (et l'éditeur refuse de l'enregistrer).
+- **Série de régularité** (`rewards.ts`) : les jours de pause sortent de l'objectif de la
+  semaine (prorata) ; une semaine entièrement en pause est « gelée » : elle ne compte pas et ne
+  casse rien, même si le patient a fait des séances (on ne récompense pas ce que le kiné a mis
+  au repos). Testé, y compris au changement d'heure de mars.
+- **Limite notée (A11)** : les rappels de séance du téléphone continuent de sonner pendant la
+  pause (ce sont des rappels hebdomadaires répétés) ; les suspendre proprement demande des
+  rappels ponctuels qui reprennent seuls, à faire et à essayer sur Android.
+- **Démo** : la kiné a mis Rose (douleur en hausse) en pause du jour même à J+6.
+- **Tests de règles** : le scénario d'inactivité utilise Jade (aucune séance) et vérifie d'abord
+  ce point de départ ; un premier essai sur Hugo passait sans rien prouver, car d'autres tests
+  du fichier lui créent des séances — corrigé avant de commiter.
+- **Vérifié** (Playwright, téléphone 390 px et tablette, Europe/Paris) : carte de pause et
+  absence du bouton chez Rose ; fiche kiné ; erreur « La fin de la pause doit être après son
+  début » ; « Retirer la pause » puis Enregistrer → la carte disparaît chez Rose et
+  « Commencer » revient. Aucune erreur JS.
+- **Comment tester** : seed, `rose` → accueil ; Camille → fiche de Rose → Modifier le programme.

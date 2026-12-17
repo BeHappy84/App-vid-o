@@ -144,6 +144,11 @@ export interface Program extends RecordModel {
 	effort_threshold: number;
 	/** Objectif d'activité hebdomadaire en minutes, fixé par le kiné ; 0 = pas d'objectif. */
 	activity_goal_minutes: number;
+	/** Pause datée décidée par le kiné : premier et dernier jour (inclus) ; vides = pas de pause. */
+	pause_start: PbDate;
+	pause_end: PbDate;
+	/** Mot du kiné affiché au patient pendant la pause. */
+	pause_note: string;
 }
 
 export interface ProgramItem extends RecordModel {

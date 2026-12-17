@@ -154,6 +154,17 @@ function daysAgo(/** @type {Date} */ now, /** @type {number} */ days, hour = 18)
 	return d.toISOString().replace('T', ' ');
 }
 
+/** Jour du calendrier local (aujourd'hui + `offset` jours), au format date PocketBase. */
+function localDayPb(/** @type {Date} */ now, /** @type {number} */ offset) {
+	const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+	const day = [
+		d.getFullYear(),
+		String(d.getMonth() + 1).padStart(2, '0'),
+		String(d.getDate()).padStart(2, '0')
+	].join('-');
+	return `${day} 00:00:00.000Z`;
+}
+
 /** Identifiant PocketBase fixe : 15 caractères [a-z0-9]. */
 const sid = (/** @type {string} */ prefix, /** @type {number} */ n) =>
 	(prefix + String(n).padStart(15 - prefix.length, '0')).slice(0, 15);
@@ -223,7 +234,7 @@ const PATIENTS = [
  * @typedef {{ sets: number, reps?: number, hold_seconds?: number, rest_seconds: number,
  *   side: string, load?: string, custom_instructions?: string }} ItemSettings
  * @typedef {{ patient: number, title: string, goal: string, sessions_per_week: number,
- *   effort_threshold?: number, activity_goal_minutes?: number,
+ *   effort_threshold?: number, activity_goal_minutes?: number, pause?: [number, number, string],
  *   walks?: Array<[number, number]>, items: Array<[number, ItemSettings]>,
  *   sessions: Array<[number, number, number, number?, number?]> }} ProgramSeed
  */
@@ -287,6 +298,8 @@ const PROGRAMS = [
 				}
 			]
 		],
+		// Douleur en hausse : la kiné a mis le programme en pause (B10), du jour même à J+6.
+		pause: [0, 6, 'Repos jusqu’à notre consultation de contrôle (démo).'],
 		// Douleur après en hausse : utile pour tester les alertes de la phase 5.
 		sessions: [
 			[12, 3, 2, 3, 20],
@@ -509,7 +522,10 @@ export async function seed({
 			auto_pause_on_pain: true,
 			inactivity_days_alert: 4,
 			effort_threshold: prog.effort_threshold ?? 0,
-			activity_goal_minutes: prog.activity_goal_minutes ?? 0
+			activity_goal_minutes: prog.activity_goal_minutes ?? 0,
+			pause_start: prog.pause ? localDayPb(now, prog.pause[0]) : '',
+			pause_end: prog.pause ? localDayPb(now, prog.pause[1]) : '',
+			pause_note: prog.pause ? prog.pause[2] : ''
 		});
 		counts.programs++;
 

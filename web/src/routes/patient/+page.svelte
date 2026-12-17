@@ -11,6 +11,7 @@
 	import { SIDE_LABELS } from '#lib/labels.ts';
 	import { platform } from '#lib/platform.ts';
 	import { formatDosage } from '#lib/program-items.ts';
+	import { isPausedOn, patientPauseMessage, programPause } from '#lib/program-pause.ts';
 	import { rewardsHidden, setRewardsHidden } from '#lib/reward-prefs.ts';
 	import { summarizeApp } from '#lib/rewards.ts';
 	import { restoreDraft, sessionItems } from '#lib/session-flow.ts';
@@ -22,6 +23,10 @@
 	const firstName = $derived(data.patient?.first_name || data.user.name);
 	const activeItems = $derived(sessionItems(data.items));
 	const pausedItems = $derived(data.items.filter((i) => i.status === 'en_pause'));
+	// Pause datée décidée par le kiné (B10) : message, et pas de bouton « Commencer » pendant.
+	const pause = $derived(data.program ? programPause(data.program) : null);
+	const pauseMessage = $derived(patientPauseMessage(pause, new Date()));
+	const pausedNow = $derived(isPausedOn(pause, new Date()));
 	let pending = $state(0);
 	let hideRewards = $state(untrack(() => rewardsHidden(data.user.id)));
 
@@ -123,6 +128,22 @@
 			</p>
 		</div>
 	{:else}
+		{#if pauseMessage}
+			<section class="card pause-card" aria-labelledby="pause-title">
+				<h2 id="pause-title"><span aria-hidden="true">⏸</span> Programme en pause</h2>
+				<p>{pauseMessage}</p>
+				{#if pause?.note}
+					<p class="pause-note"><strong>Le mot de ton kiné :</strong> {pause.note}</p>
+				{/if}
+				{#if pausedNow}
+					<p class="muted">
+						Ta série de régularité est gardée pendant la pause. Si tu as un doute, demande à ton
+						kiné.
+					</p>
+				{/if}
+			</section>
+		{/if}
+
 		<WeekGauge week={rewards?.thisWeek ?? null} />
 
 		<section class="card stack" aria-labelledby="today-title">
@@ -131,6 +152,8 @@
 
 			{#if activeItems.length === 0}
 				<p>Aucun exercice à faire pour le moment.</p>
+			{:else if pausedNow}
+				<p>Pas de séance pendant la pause. Tes exercices t’attendent pour la reprise.</p>
 			{:else}
 				<ol class="exercises">
 					{#each activeItems as item (item.id)}
@@ -189,6 +212,18 @@
 </div>
 
 <style>
+	.pause-card {
+		border-left: 6px solid var(--color-warn, #8a5a00);
+	}
+
+	.pause-card h2 {
+		margin-top: 0;
+	}
+
+	.pause-note {
+		margin-bottom: 0;
+	}
+
 	.home h1 {
 		font-size: 1.6rem;
 	}

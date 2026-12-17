@@ -74,6 +74,10 @@
 	let effortThreshold = $state<number | null>(init.program?.effort_threshold || null);
 	// 0 = pas d'objectif d'activité : champ vide (l'app ne propose aucun chiffre).
 	let activityGoal = $state<number | null>(init.program?.activity_goal_minutes || null);
+	// Pause datée (B10) : vide = pas de pause ; seul le kiné la pose.
+	let pauseStart = $state(init.program ? pbToDay(init.program.pause_start ?? '') : '');
+	let pauseEnd = $state(init.program ? pbToDay(init.program.pause_end ?? '') : '');
+	let pauseNote = $state(init.program?.pause_note ?? '');
 	let items = $state<DraftItem[]>(init.originalItems.map(draftFromItem));
 
 	let filters = $state({ ...EMPTY_FILTERS });
@@ -105,7 +109,11 @@
 			auto_pause_on_pain: autoPause,
 			inactivity_days_alert: num(inactivityDays),
 			effort_threshold: num(effortThreshold),
-			activity_goal_minutes: num(activityGoal)
+			activity_goal_minutes: num(activityGoal),
+			// Dates vides : message effacé aussi (validatePause signale un message sans dates).
+			pause_start: dayToPb(pauseStart),
+			pause_end: dayToPb(pauseEnd),
+			pause_note: pauseNote.trim()
 		};
 	}
 
@@ -386,6 +394,70 @@
 				</span>
 				<FieldError id="activity-goal-error" message={errors.program.activity_goal_minutes} />
 			</div>
+		</section>
+
+		<!-- Pause datée (B10) -->
+		<section class="card stack" aria-labelledby="pause-title">
+			<h2 id="pause-title">Pause du programme</h2>
+			<p id="pause-hint" class="muted small">
+				Facultatif. Pendant la pause, le patient voit « programme en pause jusqu'au … » et ton
+				message ; aucune alerte d'inactivité n'est envoyée, et sa série de régularité est gardée. Le
+				décompte d'inactivité repart le lendemain de la fin. Efface les deux dates pour retirer la
+				pause.
+			</p>
+			<div class="form-grid">
+				<div>
+					<label for="pause_start">Premier jour de pause</label>
+					<input
+						id="pause_start"
+						type="date"
+						bind:value={pauseStart}
+						aria-invalid={!!errors.program.pause_start}
+						aria-describedby="pause-hint pause-start-error"
+					/>
+					<FieldError id="pause-start-error" message={errors.program.pause_start} />
+				</div>
+				<div>
+					<label for="pause_end">Dernier jour de pause (inclus)</label>
+					<input
+						id="pause_end"
+						type="date"
+						min={pauseStart || undefined}
+						bind:value={pauseEnd}
+						aria-invalid={!!errors.program.pause_end}
+						aria-describedby="pause-hint pause-end-error"
+					/>
+					<FieldError id="pause-end-error" message={errors.program.pause_end} />
+				</div>
+			</div>
+			<div>
+				<label for="pause_note">
+					Message pour le patient <span class="muted">(facultatif)</span>
+				</label>
+				<input
+					id="pause_note"
+					type="text"
+					maxlength="200"
+					placeholder="ex. Repos jusqu'à la consultation de contrôle"
+					bind:value={pauseNote}
+					aria-invalid={!!errors.program.pause_note}
+					aria-describedby="pause-note-error"
+				/>
+				<FieldError id="pause-note-error" message={errors.program.pause_note} />
+			</div>
+			{#if pauseStart || pauseEnd}
+				<button
+					type="button"
+					class="btn btn-secondary"
+					onclick={() => {
+						pauseStart = '';
+						pauseEnd = '';
+						pauseNote = '';
+					}}
+				>
+					Retirer la pause
+				</button>
+			{/if}
 		</section>
 
 		<!-- Exercices -->
