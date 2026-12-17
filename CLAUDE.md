@@ -121,6 +121,9 @@ appId `fr.kinesuivi.prototype`. Build natif = `vite build --mode native` → `we
 Rappels de séance : logique pure `reminders.ts`, orchestration `reminder-sync.ts`, plugin via
 `platform.ts`. Piège : ne JAMAIS résoudre une promesse avec un plugin Capacitor (Proxy qui répond
 à `then`) → passer par `plainBackend()`. Bouton retour Android : `MainActivity.java`.
+Lecture facile (B8) : réglage par appareil `display-prefs.svelte.ts` (classe `easy-read` sur
+`<html>`), découpage pur `easy-read.ts` (le texte de la fiche est réorganisé, jamais réécrit),
+voix via `platform.speak` (navigateur seulement).
 Animations en natif : cache-first dans `viewer/file-cache.ts` (le service worker le fait en PWA).
 
 ## Phases (détail : section 13 du cahier des charges)

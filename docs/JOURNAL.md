@@ -628,10 +628,10 @@ animations 3D, rendu 3D amélioré, finitions. Dépendances libres (licence ouve
     avec un avertissement. Ils ne sont **jamais** pré-remplis ni appliqués au programme : le kiné
     décide (règle 3) ;
   - `sources` : une référence par ligne, le lien s'ouvre hors de l'app.
-  Les règles d'accès ne changent pas ; tests ajoutés (un kiné modifie ces champs, un patient
-  non). Limite connue : un patient qui lit un exercice de son programme reçoit aussi
-  `dosage_reference` par l'API (PocketBase ne masque pas un champ selon le rôle). Ce sont des
-  données publiques de la littérature, sans risque ; l'interface patient ne les affiche pas.
+    Les règles d'accès ne changent pas ; tests ajoutés (un kiné modifie ces champs, un patient
+    non). Limite connue : un patient qui lit un exercice de son programme reçoit aussi
+    `dosage_reference` par l'API (PocketBase ne masque pas un champ selon le rôle). Ce sont des
+    données publiques de la littérature, sans risque ; l'interface patient ne les affiche pas.
 - **15 fiches** dans `scripts/exercise-library.js` (les 5 de la section 16, revues, et 10
   nouvelles : contraction statique du quadriceps, glissement du talon, montée sur pointe,
   équilibre unipodal, abduction de hanche couché sur le côté, quadrupédie bras/jambe opposés,
@@ -775,7 +775,6 @@ Demande de Nathan : « Tu peux déjà travailler les animations ».
 - Vérifié : chaque clip touche le sol sans le traverser (± 2,5 cm), appuis bloqués tenus à
   1,5 cm, boucle sans saut ; contrôle visuel de chaque clip (figurines face/profil puis
   vignettes du lecteur réel). Tous les clips sont à relire par Nathan dans l'app.
-
 
 ## 17/12/2026 — Backlog et agent « pilote »
 
@@ -922,11 +921,11 @@ Idée de Nathan : un côté ludique qui récompense l'assiduité. Pensé en kin�
 fait de **suivre le programme prescrit**, pas la performance ni le volume.
 
 - **Inspiration et sources** : Duolingo (série, « gel de série », badges — mécanique reprise,
-  pas l'identité visuelle) ; Mazeas A, Duclos M, Pereira B, Chalabaev A. *Evaluating the
+  pas l'identité visuelle) ; Mazeas A, Duclos M, Pereira B, Chalabaev A. _Evaluating the
   Effectiveness of Gamification on Physical Activity: Systematic Review and Meta-analysis of
-  Randomized Controlled Trials.* J Med Internet Res 2022;24(1):e26779 (effet petit à moyen,
-  g = 0,42, qui persiste au suivi) ; Argent R, Daly A, Caulfield B. *Patient Involvement With
-  Home-Based Exercise Programs: Can Connected Health Interventions Influence Adherence?* JMIR
+  Randomized Controlled Trials._ J Med Internet Res 2022;24(1):e26779 (effet petit à moyen,
+  g = 0,42, qui persiste au suivi) ; Argent R, Daly A, Caulfield B. _Patient Involvement With
+  Home-Based Exercise Programs: Can Connected Health Interventions Influence Adherence?_ JMIR
   Mhealth Uhealth 2018;6(3):e47 (non-adhésion jusqu'à 50 % ; auto-suivi et retour d'information
   comme leviers).
 - **Règles décidées** (logique pure `web/src/lib/rewards.ts`, 31 tests) :
@@ -1001,19 +1000,19 @@ fait de **suivre le programme prescrit**, pas la performance ni le volume.
 - Les tests détaillés existants (`rules.test.ts` : champs protégés, `expand`, filtres, hooks)
   sont gardés.
 
-| Collection | Liste | Lecture | Création | Modification | Suppression |
-| --- | --- | --- | --- | --- | --- |
-| users | ✓ patient voit son kiné / ✗ pas l'autre kiné | ✓ / ✗ idem | ✓ admin / ✗ anonyme, kiné | ✓ soi-même / ✗ autre compte, rôle | ✓ admin / ✗ patient, kiné |
-| patients | ✓ son kiné / ✗ autre kiné | ✓ patient lui-même / ✗ autre kiné | ✓ kiné pour lui / ✗ pour un autre kiné, patient | ✓ son kiné / ✗ autre kiné, patient | ✓ son kiné / ✗ autre kiné, patient |
-| patient_notes | ✓ kiné auteur / ✗ autre kiné | ✓ kiné / ✗ patient | ✓ kiné sur son patient / ✗ autre kiné | ✓ auteur / ✗ autre kiné | ✓ auteur / ✗ autre kiné |
-| invitations | ✓ kiné de la patiente / ✗ autre kiné | ✓ kiné / ✗ patient | ✓ kiné / ✗ autre kiné | ✓ admin / ✗ kiné (null) | ✓ kiné / ✗ autre kiné |
-| exercises | ✓ patient : son programme / ✗ hors programme non validé | ✓ kiné / ✗ patient | ✓ kiné / ✗ patient | ✓ kiné / ✗ patient | ✓ admin / ✗ kiné (null) |
-| exercise_dosages | ✓ kiné / ✗ patient | ✓ kiné / ✗ patient | ✓ kiné / ✗ patient | ✓ kiné / ✗ patient | ✓ admin / ✗ kiné (null) |
-| programs | ✓ patient / ✗ autre patient | ✓ kiné / ✗ autre patient | ✓ son kiné / ✗ autre kiné | ✓ son kiné / ✗ patient | ✓ son kiné / ✗ autre kiné, patient |
-| program_items | ✓ patient / ✗ autre patient | ✓ kiné / ✗ autre kiné | ✓ kiné du programme / ✗ autre kiné, patient | ✓ kiné / ✗ patient | ✓ kiné / ✗ autre kiné |
-| sessions | ✓ son kiné / ✗ autre kiné | ✓ patient / ✗ autre kiné | ✓ patient pour lui / ✗ autre patient, kiné | ✓ admin / ✗ patient, kiné (null) | ✓ admin / ✗ patient, kiné (null) |
-| session_items | ✓ kiné / ✗ autre kiné | ✓ patient / ✗ autre patient | ✓ patient / ✗ autre patient | ✓ admin / ✗ patient, kiné (null) | ✓ admin (cascade) / ✗ patient, kiné |
-| alerts | ✓ kiné destinataire / ✗ patient | ✓ kiné / ✗ autre kiné | ✓ admin (hooks) / ✗ kiné, patient (null) | ✓ kiné, « lu » seul / ✗ message, patient | ✓ admin / ✗ kiné (null) |
+| Collection       | Liste                                                   | Lecture                           | Création                                        | Modification                             | Suppression                         |
+| ---------------- | ------------------------------------------------------- | --------------------------------- | ----------------------------------------------- | ---------------------------------------- | ----------------------------------- |
+| users            | ✓ patient voit son kiné / ✗ pas l'autre kiné            | ✓ / ✗ idem                        | ✓ admin / ✗ anonyme, kiné                       | ✓ soi-même / ✗ autre compte, rôle        | ✓ admin / ✗ patient, kiné           |
+| patients         | ✓ son kiné / ✗ autre kiné                               | ✓ patient lui-même / ✗ autre kiné | ✓ kiné pour lui / ✗ pour un autre kiné, patient | ✓ son kiné / ✗ autre kiné, patient       | ✓ son kiné / ✗ autre kiné, patient  |
+| patient_notes    | ✓ kiné auteur / ✗ autre kiné                            | ✓ kiné / ✗ patient                | ✓ kiné sur son patient / ✗ autre kiné           | ✓ auteur / ✗ autre kiné                  | ✓ auteur / ✗ autre kiné             |
+| invitations      | ✓ kiné de la patiente / ✗ autre kiné                    | ✓ kiné / ✗ patient                | ✓ kiné / ✗ autre kiné                           | ✓ admin / ✗ kiné (null)                  | ✓ kiné / ✗ autre kiné               |
+| exercises        | ✓ patient : son programme / ✗ hors programme non validé | ✓ kiné / ✗ patient                | ✓ kiné / ✗ patient                              | ✓ kiné / ✗ patient                       | ✓ admin / ✗ kiné (null)             |
+| exercise_dosages | ✓ kiné / ✗ patient                                      | ✓ kiné / ✗ patient                | ✓ kiné / ✗ patient                              | ✓ kiné / ✗ patient                       | ✓ admin / ✗ kiné (null)             |
+| programs         | ✓ patient / ✗ autre patient                             | ✓ kiné / ✗ autre patient          | ✓ son kiné / ✗ autre kiné                       | ✓ son kiné / ✗ patient                   | ✓ son kiné / ✗ autre kiné, patient  |
+| program_items    | ✓ patient / ✗ autre patient                             | ✓ kiné / ✗ autre kiné             | ✓ kiné du programme / ✗ autre kiné, patient     | ✓ kiné / ✗ patient                       | ✓ kiné / ✗ autre kiné               |
+| sessions         | ✓ son kiné / ✗ autre kiné                               | ✓ patient / ✗ autre kiné          | ✓ patient pour lui / ✗ autre patient, kiné      | ✓ admin / ✗ patient, kiné (null)         | ✓ admin / ✗ patient, kiné (null)    |
+| session_items    | ✓ kiné / ✗ autre kiné                                   | ✓ patient / ✗ autre patient       | ✓ patient / ✗ autre patient                     | ✓ admin / ✗ patient, kiné (null)         | ✓ admin (cascade) / ✗ patient, kiné |
+| alerts           | ✓ kiné destinataire / ✗ patient                         | ✓ kiné / ✗ autre kiné             | ✓ admin (hooks) / ✗ kiné, patient (null)        | ✓ kiné, « lu » seul / ✗ message, patient | ✓ admin / ✗ kiné (null)             |
 
 Aucune case vide. Les règles du serveur hors collections (route d'activation, contrôle
 d'inactivité réservé à l'admin) restent couvertes par `rules.test.ts`.
@@ -1234,3 +1233,48 @@ que ça donnait. **Décision** : B1 est découpé en B1a (texte agrandi, le plus
   en « Profil », jambe droite au premier plan ; captures face / profil / miroir d'un exercice
   allongé et d'un exercice à quatre pattes ; fiche kiné « Vue de départ : Face ». Aucune
   erreur JS.
+
+## 17/12/2026 — Tâche B8 : mode « lecture facile » côté patient (pilote)
+
+Pourquoi : après l'accessibilité technique (A4, B1a), le prochain obstacle est la
+**compréhension** : patients qui lisent mal le français, âgés, fatigués, malvoyants.
+Inspiration : règles européennes FALC (Inclusion Europe, « L'information pour tous », 2009 :
+une idée par phrase, images à côté du texte), NHS digital service manual (contenu pour faible
+littératie), DSFR.
+
+- **Interrupteur « Aa Lecture facile — activée / désactivée »** dans l'en-tête patient
+  (`aria-pressed`, état écrit en toutes lettres, pas seulement la couleur). Réglage gardé sur le
+  téléphone, par patient (`display-prefs.svelte.ts`), comme « masquer mes récompenses ».
+- **Effet** : tout le texte de l'espace patient 25 % plus grand (classe `easy-read` sur
+  `<html>`, les tailles sont en rem), interligne plus aéré ; en séance, les consignes
+  deviennent quatre rubriques avec pictogramme : « Mets-toi en place », « Fais le mouvement »
+  (étapes numérotées), « Respire », « Attention » ; dosage en mots simples (« Fais 3 fois :
+  10 mouvements. Repose-toi 45 secondes entre deux fois. Côté droit. ») ; muscles et erreurs
+  fréquentes rangés dans « Plus d'infos » (rien n'est retiré).
+- **Décision (contenu clinique)** : on ne RÉÉCRIT pas les consignes. Une version simplifiée
+  rédigée serait du contenu clinique à faire valider pour 156 fiches ; à la place, le texte
+  sourcé de la fiche est **réorganisé** (une phrase par ligne, longue position de départ coupée
+  aux virgules hors parenthèses, point-virgule d'énumération = nouvelle ligne). Un test vérifie
+  que le texte affiché est exactement celui de la fiche. Il n'y a donc rien de nouveau « à
+  valider » ; si Nathan veut de vraies consignes FALC rédigées, ce sera un champ de la fiche
+  écrit par le kiné (idée notée au backlog, B8b).
+- **Bouton « Écouter les consignes »** (le « relire » du critère) : synthèse vocale du
+  navigateur, gratuite et hors ligne, en français, un peu ralentie (0,9) ; coupée en changeant
+  d'exercice. Branchée dans `platform.ts` (`canSpeak`, `speak`, `stopSpeaking`) : **absente en
+  app native** (la webview Android n'a pas de synthèse vocale fiable ; un plugin serait une
+  dépendance → B3).
+- **Pictogrammes** : SVG faits main (`EasyIcon.svelte`), traits épais d'une seule couleur,
+  décoratifs (`aria-hidden`), toujours à côté du titre écrit.
+- **Tests** : `easy-read.test.ts` (12 cas : découpage, abréviations « env. 20 cm », nombres,
+  minuscule après un point, énumérations, position en liste, ordre des rubriques, texte non
+  modifié, dosage en mots, texte à écouter) ; `platform.test.ts` (+3 : lecture en français,
+  absente en natif, voix qui plante).
+- **Vérifié** (Playwright, Chromium, PocketBase de démo) : 390 px et 320 px, accueil et séance
+  de Léo en lecture facile : 0 débordement ; avec en plus le texte du téléphone à 150 % : 0 à
+  390 px, 1 élément à 320 px (cas extrême, 300 % de la taille normale) ; réglage retrouvé après
+  rechargement ; axe-core sur accueil et séance en lecture facile : 0 défaut, aucune cible sous
+  48 px ; audit A4 complet rejoué : 21 écrans, 0 défaut. Aucune erreur JS.
+- **Non vérifié** : la voix réelle (pas de haut-parleur ici : seul l'appel est testé) ; le
+  rendu sur un vrai téléphone (Nathan).
+- **Comment tester** : seed, se connecter `leo` → bouton « Aa Lecture facile » en haut →
+  Commencer → les consignes en étapes avec pictogrammes, « Écouter les consignes ».

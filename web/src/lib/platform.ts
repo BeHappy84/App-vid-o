@@ -93,8 +93,16 @@ export interface PlatformEnv {
 	download?: (fileName: string, content: string, mimeType: string) => void;
 	/** Cache Storage de la webview (`window.caches`), quand il existe. */
 	caches?: CacheBackend;
+	/** Synthèse vocale du navigateur (`speechSynthesis`), gratuite et sans réseau. */
+	speech?: SpeechBackend;
 	/** Chargement du plugin de notifications locales (natif seulement). */
 	loadReminderBackend?: () => Promise<ReminderBackend>;
+}
+
+/** Ce dont on a besoin de `window.speechSynthesis` (lecture à voix haute, tâche B8). */
+export interface SpeechBackend {
+	speak(text: string, lang: string, onend: () => void): void;
+	cancel(): void;
 }
 
 export interface Platform {
@@ -142,6 +150,14 @@ export interface Platform {
 	cancelReminders(ids: readonly number[]): Promise<void>;
 	/** Appelé quand le patient touche une notification de rappel. */
 	onReminderOpened(listener: () => void): void;
+	/**
+	 * Lecture à voix haute des consignes (bouton « Écouter »). Seulement dans le navigateur :
+	 * la webview Android n'a pas de synthèse vocale fiable (il faudrait un plugin, voir B3).
+	 */
+	readonly canSpeak: boolean;
+	/** Lit le texte en français (coupe d'abord une lecture en cours) ; `onend` à la fin ou en cas d'échec. */
+	speak(text: string, onend?: () => void): void;
+	stopSpeaking(): void;
 }
 
 /** Préfixe de toutes nos clés de stockage, pour ne pas se mélanger avec d'autres données. */
@@ -321,6 +337,24 @@ export function createPlatform(env: PlatformEnv = {}): Platform {
 		download(fileName, content, mimeType) {
 			if (!isNative) env.download?.(fileName, content, mimeType);
 		},
+		canSpeak: !isNative && env.speech !== undefined,
+		speak(text, onend = () => undefined) {
+			if (isNative || !env.speech) return onend();
+			try {
+				env.speech.cancel();
+				env.speech.speak(text, 'fr-FR', onend);
+			} catch {
+				// voix absente ou refusée : simple confort, rien ne casse
+				onend();
+			}
+		},
+		stopSpeaking() {
+			try {
+				env.speech?.cancel();
+			} catch {
+				// ignoré
+			}
+		},
 		async keepScreenOn() {
 			// Phase 7 : en natif, plugin de maintien de l'écran allumé si besoin.
 			try {
@@ -383,6 +417,20 @@ function readBrowserEnv(): PlatformEnv {
 			setTimeout(() => URL.revokeObjectURL(url), 10_000);
 		},
 		caches: 'caches' in window ? window.caches : undefined,
+		speech:
+			'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'
+				? {
+						speak(text, lang, onend) {
+							const utterance = new SpeechSynthesisUtterance(text);
+							utterance.lang = lang;
+							utterance.onend = onend;
+							utterance.onerror = onend;
+							utterance.rate = 0.9; // un peu plus lent : patients âgés, français mal compris
+							window.speechSynthesis.speak(utterance);
+						},
+						cancel: () => window.speechSynthesis.cancel()
+					}
+				: undefined,
 		// Import dynamique : le code du plugin n'est chargé que dans l'app native.
 		loadReminderBackend: capacitor?.isNativePlatform?.()
 			? () =>
