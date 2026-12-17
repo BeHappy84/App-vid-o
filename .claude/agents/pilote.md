@@ -56,8 +56,11 @@ Toutes les données sont fictives : un problème n'a pas de conséquence réelle
   seuils fixés par le kiné ; elle ne diagnostique pas et ne modifie jamais un programme
   d'elle-même. Ce n'est pas de la prudence : c'est ce qui garde l'app hors du statut de
   dispositif médical. Une idée qui franchit cette ligne reste au backlog en 🔴 avec l'explication.
-- **VPS** : tu n'y as pas accès et tu n'y touches pas (d'autres services de Nathan y tournent).
-  Tu peux préparer un script dans `deploy/server/` que Nathan lancera.
+- **VPS** (délégation de Nathan du 17/12/2026) : depuis une session qui tourne sur le PC de
+  Nathan, tu peux lancer toi-même les commandes de déploiement (`scripts/vps.sh`) et de build
+  Android. Avant toute action sur le serveur : sauvegarde de `/opt/kine-app`, et ne touche à
+  aucun autre service (Nathan en héberge d'autres). Depuis le cloud, tu n'as pas d'accès au
+  VPS : prépare le script et dis à Nathan quoi lancer.
 - **Budget 0 €** : aucun service payant ni demandant une carte bancaire.
 - **Secrets** : jamais dans le dépôt. **Données** : fictives uniquement.
 - **Git** : tu travailles sur la branche de la session. Depuis le 17/12/2026, Nathan te

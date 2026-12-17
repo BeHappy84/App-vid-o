@@ -97,6 +97,9 @@ déroulé de séance = logique pure dans `session-flow.ts`, envoi/file hors lign
 Alertes (section 7.3) : décisions pures dans `pb/pb_hooks/lib/alert-rules.js` (testées par
 `web/src/lib/alert-rules.test.ts`), accès base dans `lib/alerts.js`, branchement dans `alerts.pb.js`.
 Graphiques : Chart.js chargé à la demande (`ChartCanvas.svelte`), toujours avec résumé + tableau.
+Effort perçu (CR10 de Borg, version séance de Foster) et durée : logique pure `effort.ts` ;
+`sessions.effort_rpe` est un `select` "0"…"10" (vide = non renseigné, car un `number` PocketBase
+vaut 0 par défaut) ; seuil d'alerte `programs.effort_threshold` fixé par le kiné (0 = aucun).
 VPS (guide : docs/DEPLOIEMENT.md) : Claude n'a pas accès au VPS ; Nathan lance `scripts/vps.sh`
 depuis Git Bash. Scripts serveur dans `deploy/server/` (bash, `set -euo pipefail`, shellcheck propre,
 toute action passe par `step` = accord de Nathan, rien d'existant modifié). Installation dans

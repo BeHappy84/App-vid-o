@@ -18,7 +18,8 @@ const fields: ProgramFields = {
 	sessions_per_week: 3,
 	pain_threshold: 6,
 	auto_pause_on_pain: true,
-	inactivity_days_alert: 4
+	inactivity_days_alert: 4,
+	effort_threshold: 0
 };
 
 const exercise = (id: string) => ({ id, title: id, status: 'valide' as const });
@@ -175,12 +176,28 @@ describe('validation du brouillon', () => {
 				start_date: '',
 				sessions_per_week: 0,
 				pain_threshold: 11,
-				inactivity_days_alert: 0
+				inactivity_days_alert: 0,
+				effort_threshold: 11
 			},
 			[]
 		);
 		expect(Object.keys(e.program).sort()).toEqual(
-			['inactivity_days_alert', 'pain_threshold', 'sessions_per_week', 'start_date', 'title'].sort()
+			[
+				'effort_threshold',
+				'inactivity_days_alert',
+				'pain_threshold',
+				'sessions_per_week',
+				'start_date',
+				'title'
+			].sort()
+		);
+	});
+
+	it('seuil d’effort : facultatif (0 = pas d’alerte), sinon de 1 à 10', () => {
+		expect(validateDraft({ ...fields, effort_threshold: 0 }, []).program).toEqual({});
+		expect(validateDraft({ ...fields, effort_threshold: 7 }, []).program).toEqual({});
+		expect(validateDraft({ ...fields, effort_threshold: 2.5 }, []).program.effort_threshold).toBe(
+			'Entre 1 et 10, ou vide pour aucune alerte.'
 		);
 	});
 

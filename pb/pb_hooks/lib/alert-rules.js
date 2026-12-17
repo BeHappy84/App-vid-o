@@ -36,7 +36,10 @@ function isRising(painAfterChrono) {
  *   date: Date,
  *   items: Array<{ programItem: string, title: string, pain: number, itemStatus: string }>,
  *   painAfterHistory: number[],   // douleurs « après » du programme, chronologiques, séance comprise
- *   hasUnreadRisingAlert: boolean
+ *   hasUnreadRisingAlert: boolean,
+ *   effort?: number | null,       // effort perçu CR10 (0-10), null = non renseigné
+ *   effortThreshold?: number,     // seuil du kiné, 0 = pas d'alerte d'effort
+ *   durationMinutes?: number      // 0 = non renseignée
  * }} input
  * @returns {{
  *   alerts: Array<{ type: string, programItem: string, message: string }>,
@@ -82,7 +85,37 @@ function evaluateSession(input) {
 		});
 	}
 
+	// 3. Effort ressenti au seuil fixé par le kiné ou au-dessus : information seulement (le
+	// kiné ajuste lui-même s'il le juge utile), aucune pause. Seuil 0 = pas d'alerte d'effort.
+	if (effortAtThreshold(input.effort, input.effortThreshold)) {
+		const duration = input.durationMinutes > 0 ? `, durée ${input.durationMinutes} min` : '';
+		alerts.push({
+			type: 'effort_eleve',
+			programItem: '',
+			message:
+				`Effort ressenti ${input.effort}/10 lors de la séance du ${day}${duration} ` +
+				`(seuil fixé : ${input.effortThreshold}/10).`
+		});
+	}
+
 	return { alerts, pauses };
+}
+
+/** Effort perçu au seuil du kiné ou au-dessus ; seuil absent ou 0 = jamais. */
+function effortAtThreshold(effort, threshold) {
+	return (
+		typeof threshold === 'number' &&
+		threshold > 0 &&
+		typeof effort === 'number' &&
+		effort >= threshold
+	);
+}
+
+/** Valeur du champ `effort_rpe` ("0" … "10", "" = non renseigné) → nombre ou null. */
+function parseEffort(value) {
+	if (value === null || value === undefined || value === '') return null;
+	const n = Number(value);
+	return Number.isInteger(n) && n >= 0 && n <= 10 ? n : null;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -117,6 +150,8 @@ module.exports = {
 	atThreshold,
 	dayMonth,
 	isRising,
+	effortAtThreshold,
+	parseEffort,
 	evaluateSession,
 	inactivityCheck,
 	inactivityMessage

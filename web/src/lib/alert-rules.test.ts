@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 interface Rules {
 	isRising(values: number[]): boolean;
 	dayMonth(date: Date): string;
+	parseEffort(value: string): number | null;
 	evaluateSession(input: {
 		painAfter: number;
 		threshold: number;
@@ -16,6 +17,9 @@ interface Rules {
 		items: { programItem: string; title: string; pain: number; itemStatus: string }[];
 		painAfterHistory: number[];
 		hasUnreadRisingAlert: boolean;
+		effort?: number | null;
+		effortThreshold?: number;
+		durationMinutes?: number;
 	}): {
 		alerts: { type: string; programItem: string; message: string }[];
 		pauses: { programItem: string; reason: string }[];
@@ -129,6 +133,49 @@ describe('douleur en hausse', () => {
 	it('hausse ET seuil atteint : les deux alertes', () => {
 		const r = rules.evaluateSession({ ...base, painAfter: 6, painAfterHistory: [4, 5, 6] });
 		expect(r.alerts.map((a) => a.type)).toEqual(['douleur_elevee', 'douleur_en_hausse']);
+	});
+});
+
+describe('effort ressenti (seuil fixé par le kiné)', () => {
+	it('pas de seuil (0 ou absent) : jamais d’alerte, même à 10/10', () => {
+		expect(rules.evaluateSession({ ...base, effort: 10 }).alerts).toEqual([]);
+		expect(rules.evaluateSession({ ...base, effort: 10, effortThreshold: 0 }).alerts).toEqual([]);
+	});
+
+	it('au seuil (≥) : alerte d’information, sans pause ni changement', () => {
+		const r = rules.evaluateSession({
+			...base,
+			effort: 7,
+			effortThreshold: 7,
+			durationMinutes: 35
+		});
+		expect(r.pauses).toEqual([]);
+		expect(r.alerts).toEqual([
+			{
+				type: 'effort_eleve',
+				programItem: '',
+				message:
+					'Effort ressenti 7/10 lors de la séance du 10/12, durée 35 min (seuil fixé : 7/10).'
+			}
+		]);
+	});
+
+	it('sous le seuil, ou effort non renseigné : rien', () => {
+		expect(rules.evaluateSession({ ...base, effort: 6, effortThreshold: 7 }).alerts).toEqual([]);
+		expect(rules.evaluateSession({ ...base, effort: null, effortThreshold: 1 }).alerts).toEqual([]);
+	});
+
+	it('durée inconnue : message sans durée', () => {
+		const r = rules.evaluateSession({ ...base, effort: 9, effortThreshold: 8, durationMinutes: 0 });
+		expect(r.alerts[0].message).toBe(
+			'Effort ressenti 9/10 lors de la séance du 10/12 (seuil fixé : 8/10).'
+		);
+	});
+
+	it('lecture du champ (select "0" … "10")', () => {
+		expect(rules.parseEffort('0')).toBe(0);
+		expect(rules.parseEffort('')).toBeNull();
+		expect(rules.parseEffort('12')).toBeNull();
 	});
 });
 

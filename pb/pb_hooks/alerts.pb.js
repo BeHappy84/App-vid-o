@@ -3,7 +3,7 @@
  * Alertes pour le kiné (cahier des charges, section 7.3). Règles dans lib/alert-rules.js.
  *
  * - Après chaque séance enregistrée : douleur élevée (+ pause automatique si activée),
- *   douleur en hausse.
+ *   douleur en hausse, effort ressenti au seuil du kiné (s'il en a fixé un).
  * - Inactivité : chaque jour à 6 h (heure du serveur), et au démarrage de PocketBase (un PC
  *   n'est pas forcément allumé à 6 h). Une seule alerte tant qu'il n'y a pas de nouvelle séance.
  *

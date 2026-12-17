@@ -853,3 +853,65 @@ par Nathan) : une fusion ne met rien en ligne. Conditions : fusion `--no-ff`, ch
 tests de règles, lint et build verts sur le résultat, jamais de force-push. Première fusion :
 backlog, charte du pilote et tâche A1, vérifiés à nouveau avant fusion (check 0 erreur,
 1563 tests, 76 tests de règles, lint et build OK, avec Node 24).
+
+### Commandes lancées par le pilote (même jour)
+
+Nathan souhaite ne plus lancer les commandes lui-même, VPS compris (« rien de grave si une
+erreur arrive »). Le pilote lance déjà toutes les vérifications dans le cloud. Pour le VPS et le
+build Android, il faut une session Claude Code qui tourne sur le PC de Nathan (le cloud n'a ni
+clé SSH ni Android Studio) : la charte l'autorise alors à lancer `scripts/vps.sh`, avec une
+sauvegarde de `/opt/kine-app` avant et sans toucher aux autres services du serveur.
+
+## 17/12/2026 — Tâche B5 : effort perçu (Borg CR10) et durée de séance (pilote)
+
+Pourquoi : pour le réentraînement à l'effort, la séance ne gardait que la douleur et un
+ressenti « facile / adapté / difficile ». L'effort perçu est l'outil de dosage le plus simple
+quand le patient n'a pas de cardiofréquencemètre, et il se saisit en un geste.
+
+- **Échelle choisie : CR10 de Borg** (0 à 10) plutôt que 6-20 : plus simple pour un patient
+  âgé, chiffres déjà connus grâce à l'échelle de douleur. **Libellés de Foster 2001** (version
+  « séance » : 0 Repos, 1 Très, très facile, 2 Facile, 3 Modéré, 4 Un peu difficile,
+  5 Difficile, 7 Très difficile, 10 Maximal ; 6, 8, 9 sans libellé, comme dans l'échelle).
+  Question posée : « L'effort de ta séance, dans l'ensemble » (méthode session-RPE).
+  Sources : Borg 1982 (Med Sci Sports Exerc 14(5):377-381) ; Foster et al. 2001 (J Strength
+  Cond Res 15(1):109-115) ; HAS, guide « Consultation et prescription médicale d'activité
+  physique à des fins de santé chez l'adulte » (2022, annexe sur la mesure de l'intensité) et
+  référentiel BPCO 2018 (échelle de Borg sur 10). Libellés français = traduction du pilote,
+  **à valider par Nathan**.
+- **Modèle de données** (migration `1796970000_session_effort.js`, aller-retour vérifié) :
+  `sessions.effort_rpe` en `select` "0"…"10" et non en nombre — un nombre PocketBase vaut 0 par
+  défaut, on aurait confondu « effort 0 » et « non renseigné » (anciennes séances, séances en
+  attente envoyées par une ancienne version) ; `sessions.duration_minutes` (0 = non
+  renseignée, max 600) ; `programs.effort_threshold` (0 = pas d'alerte, **aucun seuil par
+  défaut** : c'est au kiné de le fixer) ; type d'alerte `effort_eleve`. Aucune règle d'accès
+  ne change (séance non modifiable après coup, programme modifié par son kiné seulement).
+- **Écran patient** (fin de séance) : échelle en 11 gros boutons, chacun avec chiffre, libellé
+  et une **barre dont la hauteur grandit** avec l'effort (repère non porté par la couleur) ;
+  lecteur d'écran : « 6 sur 10, entre difficile et très difficile ». **Durée mesurée**
+  automatiquement (début du brouillon → arrivée en fin de séance), proposée et corrigeable
+  par − / + (pas de 5 min) ou au clavier ; pas de proposition si la mesure dépasse 3 h (app
+  laissée ouverte). Effort et durée deviennent nécessaires pour envoyer (un geste chacun, la
+  durée est préremplie). Un brouillon commencé avant la mise à jour est repris et complété.
+- **Ressenti « facile / adapté / difficile » gardé** : il dit si le programme convient, l'effort
+  dit à quelle intensité ; à rediscuter avec Nathan si l'écran paraît trop long.
+- **Kiné** : champ « Seuil d'effort ressenti » (facultatif) dans la section Sécurité du
+  programme ; colonne « Effort · durée » dans l'historique (fiche et rapport imprimable) ;
+  courbe de l'effort (seuil en pointillé seulement s'il existe, trous pour les séances non
+  renseignées) et **charge hebdomadaire** (effort × minutes, UA, Foster 2001), chacune avec
+  résumé et tableau. Mention « l'app n'en tire aucune conclusion ».
+- **Alerte** (`alert-rules.js`) : effort ≥ seuil du kiné → alerte d'information, jamais de
+  pause ni de modification. Pas de message « ton kiné a été prévenu » côté patient : ce n'est
+  pas un signal de danger.
+- **Seed** : efforts et durées pour Léo (les 2 premières séances sans, pour montrer le cas),
+  Rose et Hugo ; seuil 7 sur le programme de Léo.
+- **Tests** : `effort.test.ts` (échelle, lecture du champ, durée mesurée, pas de 5 min, charge,
+  séries hebdomadaires), `session-flow`, `charts`, `program-draft`, `alert-rules` ; règles :
+  groupe « effort perçu et durée » (effort 0 accepté, séance sans effort acceptée, hors échelle
+  refusé, pas de correction après coup, seuil fixé par le seul kiné du patient) et alertes
+  d'effort réelles sur PocketBase (pas de seuil = pas d'alerte, alerte sans pause, invisible
+  du patient).
+- **Vérifié à l'écran** (Playwright, téléphone 390 px et tablette 1024 px) : séance de Léo
+  jusqu'à l'envoi, effort 6 et durée ajustée, puis fiche patient côté kiné (courbes et
+  historique). Aucune erreur JS.
+- **Comment tester** : seed, se connecter avec `leo`, faire une séance jusqu'au bout ; puis en
+  kiné (Camille) ouvrir la fiche de Léo, section Assiduité.

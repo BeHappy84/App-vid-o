@@ -79,7 +79,10 @@ function processSession(app, sessionId) {
 		date: toDate(session.getString('performed_at')) || new Date(),
 		items,
 		painAfterHistory,
-		hasUnreadRisingAlert
+		hasUnreadRisingAlert,
+		effort: rules.parseEffort(session.getString('effort_rpe')),
+		effortThreshold: program.getInt('effort_threshold'),
+		durationMinutes: session.getInt('duration_minutes')
 	});
 
 	app.runInTransaction((txApp) => {

@@ -11,6 +11,7 @@ import {
 	mirrorForSide,
 	monthGrid,
 	newDraft,
+	withMeasuredDuration,
 	nextStep,
 	reportPain,
 	restoreDraft,
@@ -51,6 +52,16 @@ describe('brouillon', () => {
 	it('reprend un brouillon du jour', () => {
 		const d = draft();
 		expect(restoreDraft(JSON.stringify(d), expected)).toEqual(d);
+	});
+
+	it('reprend un brouillon d’avant l’effort et la durée, en les complétant', () => {
+		const { startedAt: _s, effort: _e, durationMinutes: _d, ...old } = draft();
+		expect(restoreDraft(JSON.stringify(old), expected)).toEqual({
+			...old,
+			startedAt: null,
+			effort: null,
+			durationMinutes: null
+		});
 	});
 
 	it('abandonne un brouillon d’un autre jour, d’un autre patient ou d’un autre programme', () => {
@@ -126,11 +137,33 @@ describe('enchaînement des étapes', () => {
 });
 
 describe('envoi', () => {
-	it('exige douleur avant, douleur après et ressenti', () => {
+	it('exige douleur avant, douleur après, effort, durée et ressenti', () => {
 		const d = draft();
 		expect(canSubmit(d)).toBe(false);
 		expect(() => buildPayload(d)).toThrow();
-		expect(canSubmit({ ...d, painBefore: 0, painAfter: 0, feeling: 'adapte' })).toBe(true);
+		const full = {
+			...d,
+			painBefore: 0,
+			painAfter: 0,
+			feeling: 'adapte' as const,
+			effort: 0,
+			durationMinutes: 20
+		};
+		expect(canSubmit(full)).toBe(true);
+		expect(canSubmit({ ...full, effort: null })).toBe(false);
+		expect(canSubmit({ ...full, durationMinutes: null })).toBe(false);
+		expect(canSubmit({ ...full, durationMinutes: 0 })).toBe(false);
+	});
+
+	it('propose la durée mesurée depuis le début, sans écraser celle choisie', () => {
+		const d = draft(); // commencée à NOW
+		const later = new Date(NOW.getTime() + 27 * 60_000 + 20_000);
+		expect(withMeasuredDuration(d, later).durationMinutes).toBe(27);
+		expect(withMeasuredDuration({ ...d, durationMinutes: 40 }, later).durationMinutes).toBe(40);
+		// App restée ouverte des heures : pas de proposition, le patient choisit.
+		const hoursLater = new Date(NOW.getTime() + 5 * 3600_000);
+		expect(withMeasuredDuration(d, hoursLater).durationMinutes).toBeNull();
+		expect(withMeasuredDuration({ ...d, startedAt: null }, later).durationMinutes).toBeNull();
 	});
 
 	it('une séance + une ligne par exercice proposé', () => {
@@ -140,6 +173,8 @@ describe('envoi', () => {
 			painBefore: 2,
 			painAfter: 3,
 			feeling: 'adapte' as const,
+			effort: 4,
+			durationMinutes: 25,
 			comment: '  RAS  ',
 			items: [markDone(d.items[0], 3), reportPain(d.items[1], 7, 6)]
 		};
@@ -151,7 +186,9 @@ describe('envoi', () => {
 			pain_before: 2,
 			pain_after: 3,
 			feeling: 'adapte',
-			comment: 'RAS'
+			comment: 'RAS',
+			effort_rpe: '4',
+			duration_minutes: 25
 		});
 		expect(payload.items).toEqual([
 			{ session: 'sess00000000001', program_item: 'a', done: true, sets_done: 3, pain: null },
@@ -211,7 +248,10 @@ describe('kineWillBeAlerted (message « ton kiné a été prévenu »)', () => {
 		})),
 		painAfter,
 		feeling: 'adapte',
-		comment: ''
+		comment: '',
+		startedAt: null,
+		effort: null,
+		durationMinutes: null
 	});
 
 	it('suit la règle du serveur (≥ seuil, pendant un exercice ou après)', () => {

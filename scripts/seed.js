@@ -223,12 +223,15 @@ const PATIENTS = [
  * @typedef {{ sets: number, reps?: number, hold_seconds?: number, rest_seconds: number,
  *   side: string, load?: string, custom_instructions?: string }} ItemSettings
  * @typedef {{ patient: number, title: string, goal: string, sessions_per_week: number,
- *   items: Array<[number, ItemSettings]>, sessions: Array<[number, number, number]> }} ProgramSeed
+ *   effort_threshold?: number, items: Array<[number, ItemSettings]>,
+ *   sessions: Array<[number, number, number, number?, number?]> }} ProgramSeed
  */
 
 /**
  * Programmes : un par patient. `items` = [index de l'exercice (0-4), réglages].
- * `sessions` = jours écoulés depuis chaque séance, avec douleur avant/après.
+ * `sessions` = jours écoulés depuis chaque séance, avec douleur avant/après, puis effort
+ * ressenti (CR10) et durée en minutes (absents = séance d'avant l'effort perçu).
+ * `effort_threshold` = seuil d'effort fixé par le kiné (absent = pas d'alerte d'effort).
  */
 /** @type {ProgramSeed[]} */
 const PROGRAMS = [
@@ -242,13 +245,15 @@ const PROGRAMS = [
 			[3, { sets: 2, reps: 15, rest_seconds: 30, side: 'droite' }],
 			[1, { sets: 3, reps: 8, rest_seconds: 60, side: 'les_deux' }]
 		],
+		effort_threshold: 7,
+		// Les deux premières séances datent d'avant l'effort perçu (rien de renseigné).
 		sessions: [
 			[13, 4, 3],
 			[11, 4, 3],
-			[9, 3, 3],
-			[6, 3, 2],
-			[4, 3, 2],
-			[2, 2, 2]
+			[9, 3, 3, 5, 20],
+			[6, 3, 2, 5, 25],
+			[4, 3, 2, 4, 25],
+			[2, 2, 2, 4, 30]
 		]
 	},
 	{
@@ -272,11 +277,11 @@ const PROGRAMS = [
 		],
 		// Douleur après en hausse : utile pour tester les alertes de la phase 5.
 		sessions: [
-			[12, 3, 2],
-			[8, 3, 3],
-			[5, 3, 4],
-			[3, 4, 5],
-			[1, 4, 6]
+			[12, 3, 2, 3, 20],
+			[8, 3, 3, 4, 20],
+			[5, 3, 4, 5, 25],
+			[3, 4, 5, 6, 25],
+			[1, 4, 6, 6, 15]
 		]
 	},
 	{
@@ -299,8 +304,8 @@ const PROGRAMS = [
 		],
 		// Plus de séance depuis 9 jours : utile pour tester l'alerte d'inactivité.
 		sessions: [
-			[10, 2, 2],
-			[9, 2, 1]
+			[10, 2, 2, 3, 15],
+			[9, 2, 1, 3, 15]
 		]
 	},
 	{
@@ -489,7 +494,8 @@ export async function seed({
 			sessions_per_week: prog.sessions_per_week,
 			pain_threshold: 6,
 			auto_pause_on_pain: true,
-			inactivity_days_alert: 4
+			inactivity_days_alert: 4,
+			effort_threshold: prog.effort_threshold ?? 0
 		});
 		counts.programs++;
 
@@ -512,7 +518,7 @@ export async function seed({
 			counts.items++;
 		}
 
-		for (const [s, [days, painBefore, painAfter]] of prog.sessions.entries()) {
+		for (const [s, [days, painBefore, painAfter, effort, minutes]] of prog.sessions.entries()) {
 			const sessionId = ids.session(++sessionN);
 			await pb.upsert('sessions', sessionId, {
 				patient: ids.patient(patient.n),
@@ -521,7 +527,9 @@ export async function seed({
 				pain_before: painBefore,
 				pain_after: painAfter,
 				feeling: painAfter >= 5 ? 'difficile' : s % 3 === 0 ? 'facile' : 'adapte',
-				comment: s === 0 ? 'Première séance à la maison (démo).' : ''
+				comment: s === 0 ? 'Première séance à la maison (démo).' : '',
+				effort_rpe: effort === undefined ? '' : String(effort),
+				duration_minutes: minutes ?? 0
 			});
 			counts.sessions++;
 			for (const [k, itemId] of itemIds.entries()) {

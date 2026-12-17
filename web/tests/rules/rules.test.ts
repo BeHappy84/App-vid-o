@@ -914,7 +914,11 @@ describe('activation de compte patient (code d’invitation)', () => {
 
 describe('alertes automatiques (hooks serveur, section 7.3)', () => {
 	/** Séance envoyée par Hugo comme le fait l'app : séance + exercices en un seul lot. */
-	async function hugoSession(painAfter: number, itemPain: number): Promise<string> {
+	async function hugoSession(
+		painAfter: number,
+		itemPain: number,
+		extra: Record<string, unknown> = {}
+	): Promise<string> {
 		const id = `test${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`
 			.slice(0, 15)
 			.padEnd(15, '0');
@@ -925,7 +929,8 @@ describe('alertes automatiques (hooks serveur, section 7.3)', () => {
 			program: ID.programHugo,
 			pain_before: 2,
 			pain_after: painAfter,
-			feeling: 'difficile'
+			feeling: 'difficile',
+			...extra
 		});
 		batch.collection('session_items').create({
 			session: id,
@@ -1028,5 +1033,92 @@ describe('alertes automatiques (hooks serveur, section 7.3)', () => {
 		const count = (await hugoAlerts()).length;
 		await hugoSession(1, 1);
 		expect(await hugoAlerts()).toHaveLength(count);
+	});
+
+	it('effort ressenti : aucune alerte tant que le kiné n’a pas fixé de seuil', async () => {
+		const count = (await hugoAlerts()).length;
+		await hugoSession(1, 1, { effort_rpe: '10', duration_minutes: 40 });
+		expect(await hugoAlerts()).toHaveLength(count);
+	});
+
+	it('effort au seuil fixé par le kiné : alerte d’information, sans pause', async () => {
+		await dominique.collection('programs').update(ID.programHugo, { effort_threshold: 7 });
+		try {
+			const count = (await hugoAlerts()).length;
+			await hugoSession(1, 1, { effort_rpe: '6', duration_minutes: 30 });
+			expect(await hugoAlerts()).toHaveLength(count);
+			await hugoSession(1, 1, { effort_rpe: '8', duration_minutes: 30 });
+			const [alert] = await hugoAlerts();
+			expect(alert.type).toBe('effort_eleve');
+			expect(alert.message).toMatch(
+				/^Effort ressenti 8\/10 lors de la séance du \d{2}\/\d{2}, durée 30 min \(seuil fixé : 7\/10\)\.$/
+			);
+			expect((await admin.collection('program_items').getOne(ID.itemHugo1)).status).toBe('actif');
+			expect(await visibleIds(hugo, 'alerts')).toEqual([]);
+		} finally {
+			await dominique.collection('programs').update(ID.programHugo, { effort_threshold: 0 });
+		}
+	});
+});
+
+describe('effort perçu et durée de séance (B5)', () => {
+	const base = { patient: ID.patientLeo, program: ID.programLeo, pain_before: 2, pain_after: 2 };
+
+	it('le patient enregistre son effort (0 compris) et la durée de sa séance', async () => {
+		const s = await leo
+			.collection('sessions')
+			.create({ ...base, effort_rpe: '0', duration_minutes: 25 });
+		expect(s.effort_rpe).toBe('0');
+		expect(s.duration_minutes).toBe(25);
+		const kineView = await camille.collection('sessions').getOne(s.id);
+		expect(kineView.effort_rpe).toBe('0');
+	});
+
+	it('une séance sans effort ni durée (ancienne version de l’app) reste acceptée', async () => {
+		const s = await leo.collection('sessions').create(base);
+		expect(s.effort_rpe).toBe('');
+		expect(s.duration_minutes).toBe(0);
+	});
+
+	it('refuse un effort hors échelle ou une durée impossible', async () => {
+		for (const bad of [
+			{ effort_rpe: '11' },
+			{ effort_rpe: '5.5' },
+			{ duration_minutes: 601 },
+			{ duration_minutes: -5 },
+			{ duration_minutes: 12.5 }
+		]) {
+			await expectDenied(leo.collection('sessions').create({ ...base, ...bad }));
+		}
+	});
+
+	it('ne peut pas corriger son effort après coup', async () => {
+		const s = await leo.collection('sessions').create({ ...base, effort_rpe: '9' });
+		await expectDenied(leo.collection('sessions').update(s.id, { effort_rpe: '3' }));
+	});
+
+	it('seul le kiné du patient fixe le seuil d’effort (0 à 10)', async () => {
+		await expectDenied(leo.collection('programs').update(ID.programLeo, { effort_threshold: 1 }));
+		await expectDenied(
+			dominique.collection('programs').update(ID.programLeo, { effort_threshold: 1 })
+		);
+		await expectDenied(
+			camille.collection('programs').update(ID.programLeo, { effort_threshold: 11 })
+		);
+		const before = (await camille.collection('programs').getOne(ID.programLeo)).effort_threshold;
+		const updated = await camille
+			.collection('programs')
+			.update(ID.programLeo, { effort_threshold: 8 });
+		expect(updated.effort_threshold).toBe(8);
+		await camille.collection('programs').update(ID.programLeo, { effort_threshold: before });
+	});
+
+	it('le seed a renseigné l’effort et fixé un seuil pour Léo', async () => {
+		const program = await camille.collection('programs').getOne(ID.programLeo);
+		expect(program.effort_threshold).toBe(7);
+		const withEffort = await camille.collection('sessions').getFullList({
+			filter: `program = "${ID.programLeo}" && effort_rpe != ""`
+		});
+		expect(withEffort.length).toBeGreaterThanOrEqual(4);
 	});
 });
