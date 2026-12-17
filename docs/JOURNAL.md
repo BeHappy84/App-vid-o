@@ -988,3 +988,32 @@ fait de **suivre le programme prescrit**, pas la performance ni le volume.
   (Entrée) : « Pause » → « Lecture ». Pas vérifié avec un vrai lecteur d'écran (NVDA, TalkBack) :
   à faire par Nathan sur son téléphone (TalkBack).
 - Références : WCAG 2.2 (1.1.1, 2.2.2, 2.5.3), RGAA 4.1 thème 1.
+
+## 17/12/2026 — Tâche A7 : couverture des tests de règles d'accès (pilote)
+
+- **Fait** : `web/tests/rules/coverage.test.ts`, une grille systématique : pour chaque
+  collection et chaque action, un cas **autorisé** et un cas **refusé**, avec les mêmes données
+  (le refus vient donc bien de la règle, pas d'une erreur de validation — piège trouvé en
+  écrivant la grille : une création de compte refusée l'était d'abord pour un champ `name`
+  manquant). Quand la règle est `null`, le cas autorisé est l'admin (superuser), ce qui prouve
+  que l'action n'est ouverte à personne d'autre. La grille remet la base dans son état (tout
+  ce qu'elle crée est supprimé) ; vérifié en mélangeant l'ordre des fichiers (3 graines) : vert.
+- Les tests détaillés existants (`rules.test.ts` : champs protégés, `expand`, filtres, hooks)
+  sont gardés.
+
+| Collection | Liste | Lecture | Création | Modification | Suppression |
+| --- | --- | --- | --- | --- | --- |
+| users | ✓ patient voit son kiné / ✗ pas l'autre kiné | ✓ / ✗ idem | ✓ admin / ✗ anonyme, kiné | ✓ soi-même / ✗ autre compte, rôle | ✓ admin / ✗ patient, kiné |
+| patients | ✓ son kiné / ✗ autre kiné | ✓ patient lui-même / ✗ autre kiné | ✓ kiné pour lui / ✗ pour un autre kiné, patient | ✓ son kiné / ✗ autre kiné, patient | ✓ son kiné / ✗ autre kiné, patient |
+| patient_notes | ✓ kiné auteur / ✗ autre kiné | ✓ kiné / ✗ patient | ✓ kiné sur son patient / ✗ autre kiné | ✓ auteur / ✗ autre kiné | ✓ auteur / ✗ autre kiné |
+| invitations | ✓ kiné de la patiente / ✗ autre kiné | ✓ kiné / ✗ patient | ✓ kiné / ✗ autre kiné | ✓ admin / ✗ kiné (null) | ✓ kiné / ✗ autre kiné |
+| exercises | ✓ patient : son programme / ✗ hors programme non validé | ✓ kiné / ✗ patient | ✓ kiné / ✗ patient | ✓ kiné / ✗ patient | ✓ admin / ✗ kiné (null) |
+| exercise_dosages | ✓ kiné / ✗ patient | ✓ kiné / ✗ patient | ✓ kiné / ✗ patient | ✓ kiné / ✗ patient | ✓ admin / ✗ kiné (null) |
+| programs | ✓ patient / ✗ autre patient | ✓ kiné / ✗ autre patient | ✓ son kiné / ✗ autre kiné | ✓ son kiné / ✗ patient | ✓ son kiné / ✗ autre kiné, patient |
+| program_items | ✓ patient / ✗ autre patient | ✓ kiné / ✗ autre kiné | ✓ kiné du programme / ✗ autre kiné, patient | ✓ kiné / ✗ patient | ✓ kiné / ✗ autre kiné |
+| sessions | ✓ son kiné / ✗ autre kiné | ✓ patient / ✗ autre kiné | ✓ patient pour lui / ✗ autre patient, kiné | ✓ admin / ✗ patient, kiné (null) | ✓ admin / ✗ patient, kiné (null) |
+| session_items | ✓ kiné / ✗ autre kiné | ✓ patient / ✗ autre patient | ✓ patient / ✗ autre patient | ✓ admin / ✗ patient, kiné (null) | ✓ admin (cascade) / ✗ patient, kiné |
+| alerts | ✓ kiné destinataire / ✗ patient | ✓ kiné / ✗ autre kiné | ✓ admin (hooks) / ✗ kiné, patient (null) | ✓ kiné, « lu » seul / ✗ message, patient | ✓ admin / ✗ kiné (null) |
+
+Aucune case vide. Les règles du serveur hors collections (route d'activation, contrôle
+d'inactivité réservé à l'admin) restent couvertes par `rules.test.ts`.
