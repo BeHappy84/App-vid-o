@@ -9,7 +9,8 @@
  * pour une formule par le tableur (« injection CSV », OWASP) : on la préfixe d'une apostrophe.
  */
 import { parseEffort, sessionLoad } from './effort.ts';
-import type { Program, Session, SessionItem } from './types.ts';
+import { ASSESSMENT_TESTS, formatDay, seriesByTest } from './assessments.ts';
+import type { Assessment, Program, Session, SessionItem } from './types.ts';
 
 export type Cell = string | number | null;
 
@@ -136,6 +137,34 @@ export function weeklyCsv(programTitle: string, weeks: readonly WeekRow[]): stri
 		w.target,
 		w.target > 0 ? Math.round(Math.min(1, w.count / w.target) * 100) : null
 	]);
+	return toCsv([header, ...rows]);
+}
+
+/**
+ * Mesures de suivi (A8) : une ligne par mesure, rangées par test puis par date. FC et effort
+ * non mesurés (0) restent vides : un 0 serait lu comme une vraie valeur.
+ */
+export function assessmentsCsv(list: readonly Assessment[]): string {
+	const header: Cell[] = [
+		'Test',
+		'Date',
+		'Résultat',
+		'Unité',
+		'FC en fin de test (bpm)',
+		'Effort en fin de test (/10)',
+		'Conditions'
+	];
+	const rows = seriesByTest(list).flatMap((s) =>
+		s.points.map((a): Cell[] => [
+			ASSESSMENT_TESTS[a.test].label,
+			formatDay(a.day),
+			a.value,
+			ASSESSMENT_TESTS[a.test].unitLong,
+			a.heart_rate > 0 ? a.heart_rate : null,
+			a.effort > 0 ? a.effort : null,
+			a.note
+		])
+	);
 	return toCsv([header, ...rows]);
 }
 

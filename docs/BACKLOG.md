@@ -81,9 +81,10 @@ Une tâche n'est « fait » que si son **critère de fin** est rempli et vérifi
 
 ## Prochaine tâche
 
-**A12 — Mesures de suivi dans le rapport imprimable et l'export CSV.** Pourquoi : petit effort,
-et le kiné joint enfin ses tests au courrier au médecin. Ensuite : B1b (mode sombre), B3
-(consignes lues à voix haute pendant la séance, la base existe depuis B8).
+**B3 — Consignes lues à voix haute pendant la séance.** Pourquoi : la base existe (bouton
+« Écouter » de la lecture facile) ; l'étendre à tous les patients, avec annonce des étapes
+clés (début d'exercice, fin du repos), aide ceux qui ne regardent pas l'écran pendant
+l'exercice. Ensuite : B1b (mode sombre).
 
 ## Historique du pilotage
 
@@ -107,3 +108,4 @@ Une ligne par passage de l'agent : date, tâche, résultat, commit.
 | 17/12/2026 | B8 Lecture facile                         | À relire par Nathan : interrupteur « Aa Lecture facile » (mémorisé sur le téléphone), texte +25 %, consignes en rubriques avec pictogrammes et étapes courtes (texte de la fiche réorganisé, pas réécrit), dosage en mots simples, bouton « Écouter » (navigateur seulement) ; 0 débordement à 390 et 320 px, axe 0 défaut ; check, tests, tests de règles, lint, build OK                                                                       |
 | 17/12/2026 | A8 Mesures de suivi                       | Fait : collection `assessments` (lever de chaise 30 s, TUG, marche 6 min ; FC et Borg de fin facultatifs), saisie/correction par le kiné, lecture seule par le patient, courbes à axe du temps proportionnel + résumé + tableau, aucune interprétation ; 2 références à vérifier par Nathan (PubMed inaccessible ici) ; check, tests, tests de règles, lint, build OK                                                                            |
 | 17/12/2026 | A11 Rappels muets pendant une pause       | À essayer sur Android : pendant une pause en cours ou à venir, rappels datés (sans les jours de pause, reprise le lendemain, 60 au plus) à la place des hebdomadaires ; pause retenue sur le téléphone ; message sur l'écran Rappels ; check, tests, tests de règles, lint, build OK                                                                                                                                                             |
+| 17/12/2026 | A12 Mesures dans le rapport et le CSV     | Fait : section du rapport imprimable (résumé + tableau par test), export CSV « mesures » ; check, tests, tests de règles, lint, build OK                                                                                                                                                                                                                                                                                                         |

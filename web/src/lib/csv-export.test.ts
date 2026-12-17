@@ -3,6 +3,7 @@ process.env.TZ = 'America/New_York';
 
 import { describe, expect, it } from 'vitest';
 import {
+	assessmentsCsv,
 	cell,
 	csvFileName,
 	parisDateTime,
@@ -11,7 +12,7 @@ import {
 	toCsv,
 	weeklyCsv
 } from './csv-export.ts';
-import type { Session } from './types.ts';
+import type { Assessment, Session } from './types.ts';
 
 describe('cellules', () => {
 	it('texte simple tel quel ; séparateur, guillemets et retours à la ligne entre guillemets', () => {
@@ -115,5 +116,35 @@ describe('assiduité par semaine', () => {
 		expect(lines[0]).toBe('Programme;Semaine du;Séances faites;Séances prévues;Assiduité (%)');
 		expect(lines[1]).toBe('Genou;07/12/2026;2;3;67');
 		expect(lines[2]).toBe('Genou;14/12/2026;4;3;100');
+	});
+});
+
+describe('mesures de suivi (A8)', () => {
+	const rec = (over: Partial<Assessment>) =>
+		({
+			id: 'x',
+			test: 'tug',
+			day: '2026-12-01',
+			value: 12.5,
+			heart_rate: 0,
+			effort: 0,
+			note: '',
+			created: '2026-12-01 10:00:00.000Z',
+			...over
+		}) as Assessment;
+
+	it('une ligne par mesure, rangées par test et par date, valeurs non mesurées vides', () => {
+		const csv = assessmentsCsv([
+			rec({ id: 'b', day: '2026-12-10', value: 11.2, note: '=canne' }),
+			rec({ id: 'a', test: 'marche_6min', value: 400, heart_rate: 112, effort: 4 }),
+			rec({ id: 'c', day: '2026-11-20', value: 13 })
+		]);
+		const lines = csv.slice(1).split('\r\n');
+		expect(lines[0]).toBe(
+			'Test;Date;Résultat;Unité;FC en fin de test (bpm);Effort en fin de test (/10);Conditions'
+		);
+		expect(lines[1]).toBe('Timed Up and Go;20/11/2026;13;secondes;;;');
+		expect(lines[2]).toBe("Timed Up and Go;10/12/2026;11,2;secondes;;;'=canne");
+		expect(lines[3]).toBe('Test de marche de 6 minutes;01/12/2026;400;mètres;112;4;');
 	});
 });
