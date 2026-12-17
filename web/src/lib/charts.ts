@@ -264,3 +264,67 @@ export function activityChartConfig(
 		}
 	};
 }
+
+/** « AAAA-MM-JJ » → numéro de jour (jours depuis 1970, en UTC : pas d'effet de fuseau). */
+export function dayNumber(day: string): number {
+	const [y, m, d] = day.split('-').map(Number);
+	return Math.round(Date.UTC(y, m - 1, d) / 86_400_000);
+}
+
+/** Numéro de jour → « JJ/MM ». */
+export function dayNumberLabel(n: number): string {
+	const d = new Date(n * 86_400_000);
+	return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+/**
+ * Mesures d'un test fonctionnel (A8) : une courbe par test, valeurs telles que saisies. Pas de
+ * zone « normale » ni de couleur de jugement : le kiné interprète. Axe horizontal proportionnel
+ * au temps (deux tests à 3 jours d'écart ne sont pas espacés comme deux tests à 3 semaines) ;
+ * axe vertical à partir de 0 pour ne pas grossir visuellement de petits écarts.
+ */
+export function assessmentChartConfig(
+	points: readonly { day: string; value: number }[],
+	label: string,
+	unit: string
+): ChartConfiguration {
+	const xs = points.map((p) => dayNumber(p.day));
+	// Une seule mesure : on élargit l'axe d'une semaine de part et d'autre.
+	const pad = xs.length > 1 ? 2 : 7;
+	return {
+		type: 'line',
+		data: {
+			datasets: [
+				{
+					label,
+					data: points.map((p, i) => ({ x: xs[i], y: p.value })),
+					borderColor: COLORS.after,
+					backgroundColor: COLORS.after,
+					borderWidth: 3,
+					pointStyle: 'rectRot',
+					pointRadius: 6
+				}
+			]
+		},
+		options: {
+			...BASE_OPTIONS,
+			scales: {
+				x: {
+					type: 'linear',
+					min: Math.min(...xs) - pad,
+					max: Math.max(...xs) + pad,
+					ticks: { callback: (v: number | string) => dayNumberLabel(Number(v)), maxTicksLimit: 6 }
+				},
+				y: { beginAtZero: true, title: { display: true, text: unit } }
+			},
+			plugins: {
+				legend: { display: false },
+				tooltip: {
+					callbacks: {
+						title: (items: { parsed: { x: number } }[]) => dayNumberLabel(items[0].parsed.x)
+					}
+				}
+			}
+		}
+	} as unknown as ChartConfiguration;
+}

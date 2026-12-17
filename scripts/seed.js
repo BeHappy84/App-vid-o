@@ -379,7 +379,8 @@ export async function seed({
 		item: (/** @type {number} */ n) => sid('seeditem', n),
 		session: (/** @type {number} */ n) => sid('seedsess', n),
 		sessionItem: (/** @type {number} */ n) => sid('seedsitm', n),
-		activity: (/** @type {number} */ n) => sid('seedacti', n)
+		activity: (/** @type {number} */ n) => sid('seedacti', n),
+		assessment: (/** @type {number} */ n) => sid('seedasse', n)
 	};
 	const counts = {
 		users: 0,
@@ -389,7 +390,8 @@ export async function seed({
 		thumbnails: 0,
 		programs: 0,
 		items: 0,
-		sessions: 0
+		sessions: 0,
+		assessments: 0
 	};
 	const account = {
 		password: demoPassword,
@@ -602,6 +604,36 @@ export async function seed({
 				});
 			}
 		}
+	}
+
+	// Mesures de suivi saisies par le kiné (A8), valeurs fictives : patient, kiné, test, il y a
+	// combien de jours, résultat, FC de fin (0 = non mesurée), effort Borg (0 = non noté), note.
+	/** @type {[number, number, string, number, number, number, number, string][]} */
+	const DEMO_ASSESSMENTS = [
+		[1, 1, 'lever_chaise_30s', 42, 8, 0, 0, 'Appui d’une main sur la cuisse (démo).'],
+		[1, 1, 'lever_chaise_30s', 21, 10, 0, 0, ''],
+		[1, 1, 'lever_chaise_30s', 3, 12, 0, 0, ''],
+		[1, 1, 'tug', 42, 13.4, 0, 0, 'Avec une canne (démo).'],
+		[1, 1, 'tug', 3, 10.9, 0, 0, 'Sans aide technique.'],
+		[2, 1, 'marche_6min', 35, 360, 118, 5, 'Un arrêt de 20 s (démo).'],
+		[2, 1, 'marche_6min', 7, 410, 112, 4, ''],
+		[3, 2, 'lever_chaise_30s', 10, 11, 0, 0, '']
+	];
+	for (const [
+		n,
+		[patientN, kineN, test, days, value, heartRate, effort, note]
+	] of DEMO_ASSESSMENTS.entries()) {
+		await pb.upsert('assessments', ids.assessment(n + 1), {
+			patient: ids.patient(patientN),
+			kine: ids.kine(kineN),
+			test,
+			day: localDayPb(now, -days).slice(0, 10),
+			value,
+			heart_rate: heartRate,
+			effort,
+			note
+		});
+		counts.assessments++;
 	}
 
 	// Alertes d'inactivité tout de suite (sinon : chaque jour à 6 h ou au démarrage du serveur).

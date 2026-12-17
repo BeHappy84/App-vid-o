@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AssessmentsPanel from '#lib/components/AssessmentsPanel.svelte';
 	import { kinePauseSummary, programPause } from '#lib/program-pause.ts';
 	import { goto, invalidate } from '$app/navigation';
 	import {
@@ -335,6 +336,13 @@
 			<h2 id="activity-title">Activité au quotidien</h2>
 			<ActivitySummary entries={data.activities} goal={program?.activity_goal_minutes ?? 0} {now} />
 		</section>
+
+		<!-- Mesures de suivi (A8) -->
+		<AssessmentsPanel
+			{patient}
+			assessments={data.assessments}
+			onchange={() => invalidate('app:patient')}
+		/>
 
 		<!-- Historique -->
 		<section class="card" aria-labelledby="history-title">
