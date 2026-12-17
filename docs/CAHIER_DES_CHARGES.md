@@ -181,6 +181,11 @@ Accès : kiné uniquement. Le patient l'utilise via une **route personnalisée**
 
 Accès : tout utilisateur connecté lit les exercices `valide` ; les kinés lisent tout et créent/modifient.
 
+### `daily_activities` (activité au quotidien — ajout du 17/12/2026, B6)
+`patient`, `day` (« AAAA-MM-JJ », jour du calendrier du patient, ni futur ni plus de 30 jours —
+hook), `kind` (marche, velo, autre), `minutes` (1–600) ; une ligne par patient, jour et activité.
+Le patient crée, corrige et supprime les siennes ; son kiné les lit seulement.
+
 ### `exercise_dosages` (repères de dosage, kinés seulement — ajout du 17/12/2026)
 | Champ | Type | Notes |
 |---|---|---|
@@ -202,6 +207,7 @@ Un patient ne l'obtient par aucune requête (ni lecture, ni `expand`, ni filtre)
 | pain_threshold | nombre 0–10 | défaut 6, fixé par le kiné |
 | auto_pause_on_pain | booléen | défaut vrai, fixé par le kiné |
 | inactivity_days_alert | nombre | défaut 4, fixé par le kiné |
+| activity_goal_minutes | nombre 0–3000 | objectif d'activité hebdomadaire fixé par le kiné ; 0 = aucun (défaut) — ajout du 17/12/2026 (B6) |
 | effort_threshold | nombre 0–10 | seuil d'effort perçu fixé par le kiné ; 0 = pas d'alerte (défaut) — ajout du 17/12/2026 |
 
 ### `program_items`

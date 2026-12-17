@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { invalidate } from '$app/navigation';
 	import { onMount, untrack } from 'svelte';
+	import ActivityCard from '#lib/components/ActivityCard.svelte';
 	import RewardsCard from '#lib/components/RewardsCard.svelte';
 	import WeekGauge from '#lib/components/WeekGauge.svelte';
 	import { SIDE_LABELS } from '#lib/labels.ts';
@@ -167,6 +168,15 @@
 				</div>
 			{/if}
 		</section>
+
+		{#if data.patient}
+			<ActivityCard
+				userId={data.user.id}
+				patientId={data.patient.id}
+				entries={data.activities}
+				goal={data.program.activity_goal_minutes ?? 0}
+			/>
+		{/if}
 
 		{#if rewards && !hideRewards}
 			<RewardsCard summary={rewards} onhide={() => toggleRewards(true)} />

@@ -19,7 +19,8 @@ const fields: ProgramFields = {
 	pain_threshold: 6,
 	auto_pause_on_pain: true,
 	inactivity_days_alert: 4,
-	effort_threshold: 0
+	effort_threshold: 0,
+	activity_goal_minutes: 0
 };
 
 const exercise = (id: string) => ({ id, title: id, status: 'valide' as const });
@@ -177,12 +178,14 @@ describe('validation du brouillon', () => {
 				sessions_per_week: 0,
 				pain_threshold: 11,
 				inactivity_days_alert: 0,
-				effort_threshold: 11
+				effort_threshold: 11,
+				activity_goal_minutes: -1
 			},
 			[]
 		);
 		expect(Object.keys(e.program).sort()).toEqual(
 			[
+				'activity_goal_minutes',
 				'effort_threshold',
 				'inactivity_days_alert',
 				'pain_threshold',

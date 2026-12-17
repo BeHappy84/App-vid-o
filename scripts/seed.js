@@ -223,7 +223,8 @@ const PATIENTS = [
  * @typedef {{ sets: number, reps?: number, hold_seconds?: number, rest_seconds: number,
  *   side: string, load?: string, custom_instructions?: string }} ItemSettings
  * @typedef {{ patient: number, title: string, goal: string, sessions_per_week: number,
- *   effort_threshold?: number, items: Array<[number, ItemSettings]>,
+ *   effort_threshold?: number, activity_goal_minutes?: number,
+ *   walks?: Array<[number, number]>, items: Array<[number, ItemSettings]>,
  *   sessions: Array<[number, number, number, number?, number?]> }} ProgramSeed
  */
 
@@ -246,6 +247,17 @@ const PROGRAMS = [
 			[1, { sets: 3, reps: 8, rest_seconds: 60, side: 'les_deux' }]
 		],
 		effort_threshold: 7,
+		activity_goal_minutes: 150,
+		// Minutes de marche notées par le patient : [jours écoulés, minutes].
+		walks: [
+			[12, 20],
+			[10, 30],
+			[8, 15],
+			[6, 30],
+			[5, 20],
+			[3, 25],
+			[1, 30]
+		],
 		// Les deux premières séances datent d'avant l'effort perçu (rien de renseigné).
 		sessions: [
 			[13, 4, 3],
@@ -353,7 +365,8 @@ export async function seed({
 		program: (/** @type {number} */ n) => sid('seedprog', n),
 		item: (/** @type {number} */ n) => sid('seeditem', n),
 		session: (/** @type {number} */ n) => sid('seedsess', n),
-		sessionItem: (/** @type {number} */ n) => sid('seedsitm', n)
+		sessionItem: (/** @type {number} */ n) => sid('seedsitm', n),
+		activity: (/** @type {number} */ n) => sid('seedacti', n)
 	};
 	const counts = {
 		users: 0,
@@ -495,9 +508,26 @@ export async function seed({
 			pain_threshold: 6,
 			auto_pause_on_pain: true,
 			inactivity_days_alert: 4,
-			effort_threshold: prog.effort_threshold ?? 0
+			effort_threshold: prog.effort_threshold ?? 0,
+			activity_goal_minutes: prog.activity_goal_minutes ?? 0
 		});
 		counts.programs++;
+
+		// Carnet d'activité (marche) : jour du calendrier local, une ligne par jour.
+		for (const [w, [days, minutes]] of (prog.walks ?? []).entries()) {
+			const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
+			const day = [
+				date.getFullYear(),
+				String(date.getMonth() + 1).padStart(2, '0'),
+				String(date.getDate()).padStart(2, '0')
+			].join('-');
+			await pb.upsert('daily_activities', ids.activity(pi * 100 + w + 1), {
+				patient: ids.patient(patient.n),
+				day,
+				kind: 'marche',
+				minutes
+			});
+		}
 
 		const itemIds = [];
 		for (const [order, [exerciseIndex, settings]] of prog.items.entries()) {

@@ -6,6 +6,7 @@
 		weeklyAdherence,
 		formatPercent
 	} from '#lib/adherence.ts';
+	import ActivitySummary from '#lib/components/ActivitySummary.svelte';
 	import AdherenceBadge from '#lib/components/AdherenceBadge.svelte';
 	import Badge from '#lib/components/Badge.svelte';
 	import FormNotice from '#lib/components/FormNotice.svelte';
@@ -189,6 +190,9 @@
 					0
 						? `seuil d'effort ${program.effort_threshold}/10`
 						: "pas d'alerte d'effort"}
+					· {program.activity_goal_minutes > 0
+						? `objectif d'activité ${program.activity_goal_minutes} min / semaine`
+						: "pas d'objectif d'activité"}
 				</p>
 
 				{#if data.items.length === 0}
@@ -286,6 +290,12 @@
 				<ProgressCharts {program} sessions={programSessions} {now} />
 			</section>
 		{/if}
+
+		<!-- Activité au quotidien -->
+		<section class="card" aria-labelledby="activity-title">
+			<h2 id="activity-title">Activité au quotidien</h2>
+			<ActivitySummary entries={data.activities} goal={program?.activity_goal_minutes ?? 0} {now} />
+		</section>
 
 		<!-- Historique -->
 		<section class="card" aria-labelledby="history-title">
