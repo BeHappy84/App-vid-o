@@ -2,9 +2,9 @@
 	Bandeau permanent, obligatoire sur toutes les pages (cahier des charges, section 2) :
 	le VPS n'est pas certifié HDS, aucune vraie donnée de santé ne doit y être saisie.
 -->
-<div class="banner" role="note">
+<aside class="banner" aria-label="Avertissement">
 	<strong>Prototype</strong> — données fictives uniquement
-</div>
+</aside>
 
 <style>
 	.banner {

@@ -3,6 +3,7 @@
 	Le chiffre est toujours écrit : la couleur n'est qu'un repère en plus.
 -->
 <script lang="ts">
+	import { radioGroup } from '#lib/radio-group.ts';
 	interface Props {
 		value: number | null;
 		/** Question posée, ex. « Ta douleur avant de commencer ». */
@@ -25,7 +26,7 @@
 
 <fieldset class="pain">
 	<legend>{legend}</legend>
-	<div class="scale" role="radiogroup" aria-label={legend}>
+	<div class="scale" role="radiogroup" use:radioGroup aria-label={legend}>
 		{#each LEVELS as level (level)}
 			<button
 				type="button"
@@ -63,14 +64,18 @@
 		padding: 0;
 	}
 
+	/* 6 colonnes au plus, jamais sous 48 px : sur un écran de 320 px (ou texte agrandi), la
+	   grille passe à 5 colonnes au lieu de déborder (WCAG 1.4.10). */
 	.scale {
 		display: grid;
-		grid-template-columns: repeat(6, 1fr);
+		grid-template-columns: repeat(auto-fill, minmax(max(48px, calc((100% - 2.5rem) / 6)), 1fr));
 		gap: 0.5rem;
 	}
 
 	button {
 		min-height: 56px;
+		min-width: 0;
+		padding: 0;
 		border-radius: 12px;
 		border: 2px solid hsl(var(--hue) 45% 38%);
 		background: hsl(var(--hue) 60% 94%);

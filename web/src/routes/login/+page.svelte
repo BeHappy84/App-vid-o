@@ -43,7 +43,7 @@
 
 <svelte:head><title>Connexion — KinéSuivi</title></svelte:head>
 
-<div class="wrap">
+<main class="wrap">
 	<h1>KinéSuivi</h1>
 	<p class="muted">Suivi de rééducation entre kiné et patient.</p>
 
@@ -92,7 +92,7 @@
 			Mot de passe oublié ? Demande un nouveau code à ton kiné, puis clique sur « J'ai un code ».
 		</p>
 	</section>
-</div>
+</main>
 
 <style>
 	.wrap {

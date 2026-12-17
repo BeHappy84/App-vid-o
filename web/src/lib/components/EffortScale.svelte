@@ -5,6 +5,7 @@
 	Lecteur d'écran : « 6 sur 10, entre difficile et très difficile ».
 -->
 <script lang="ts">
+	import { radioGroup } from '#lib/radio-group.ts';
 	import { EFFORT_LEVELS, effortLabel } from '#lib/effort.ts';
 
 	interface Props {
@@ -20,7 +21,13 @@
 	<p class="hint" id="effort-hint">
 		Pense à l’ensemble de la séance, pas seulement au dernier exercice.
 	</p>
-	<div class="scale" role="radiogroup" aria-label={legend} aria-describedby="effort-hint">
+	<div
+		class="scale"
+		role="radiogroup"
+		use:radioGroup
+		aria-label={legend}
+		aria-describedby="effort-hint"
+	>
 		{#each EFFORT_LEVELS as level (level.value)}
 			<button
 				type="button"

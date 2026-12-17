@@ -4,6 +4,7 @@
 	jugement, avec l'objectif fixé par le kiné s'il y en a un. Fonctionne hors ligne.
 -->
 <script lang="ts">
+	import { radioGroup } from '#lib/radio-group.ts';
 	import {
 		ACTIVITY_ICONS,
 		ACTIVITY_KINDS,
@@ -76,7 +77,7 @@
 		{#if goal > 0}<span class="muted">(objectif de ton kiné)</span>{/if}
 	</p>
 
-	<div class="choice" role="radiogroup" aria-label="Quel jour ?">
+	<div class="choice" role="radiogroup" use:radioGroup aria-label="Quel jour ?">
 		{#each [{ value: today, label: 'Aujourd’hui' }, { value: yesterday, label: 'Hier' }] as d (d.value)}
 			<button
 				type="button"
@@ -91,7 +92,7 @@
 		{/each}
 	</div>
 
-	<div class="choice" role="radiogroup" aria-label="Quelle activité ?">
+	<div class="choice" role="radiogroup" use:radioGroup aria-label="Quelle activité ?">
 		{#each ACTIVITY_KINDS as k (k)}
 			<button
 				type="button"
@@ -118,7 +119,7 @@
 			type="button"
 			disabled={busy || current === 0}
 			onclick={() => change(-10)}
-			aria-label="Enlever 10 minutes"
+			aria-label="− 10 min : enlever 10 minutes"
 		>
 			− 10 min
 		</button>
@@ -127,7 +128,7 @@
 			type="button"
 			disabled={busy}
 			onclick={() => change(10)}
-			aria-label="Ajouter 10 minutes"
+			aria-label="+ 10 min : ajouter 10 minutes"
 		>
 			+ 10 min
 		</button>
@@ -136,7 +137,7 @@
 			type="button"
 			disabled={busy}
 			onclick={() => change(30)}
-			aria-label="Ajouter 30 minutes"
+			aria-label="+ 30 min : ajouter 30 minutes"
 		>
 			+ 30 min
 		</button>

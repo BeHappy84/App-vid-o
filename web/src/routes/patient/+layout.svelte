@@ -76,6 +76,9 @@
 	}
 
 	.brand {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--tap-min);
 		font-weight: 800;
 		font-size: 1.2rem;
 		color: var(--color-primary-dark);
@@ -122,5 +125,10 @@
 		margin-top: 2.5rem;
 		padding-top: 1rem;
 		border-top: 1px solid var(--color-border);
+	}
+
+	/* Espace patient (téléphone, personnes âgées) : même les boutons compacts font 48 px. */
+	.patient :global(.btn-small) {
+		min-height: var(--tap-min);
 	}
 </style>

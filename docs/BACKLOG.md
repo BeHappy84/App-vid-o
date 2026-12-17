@@ -35,7 +35,7 @@ Une tâche n'est « fait » que si son **critère de fin** est rempli et vérifi
 | A1 | **Masquer `dosage_reference` aux patients** : déplacer le champ dans une collection lisible seulement par les kinés (migration + reprise des données + seed), l'API patient ne le renvoie plus | ★★ | **fait** (17/12) | Test de règle : un patient qui lit un exercice de son programme ne reçoit pas le repère de dosage ; un kiné le lit et le modifie ; limite retirée du journal |
 | A2 | **Export CSV de l'assiduité** pour le kiné (par patient et par programme), sans dépendance (CSV écrit à la main, séparateur `;` pour Excel français, BOM UTF-8) | ★ | **fait** (17/12), sauf natif | Logique pure testée (échappement, dates en heure de Paris) ; bouton dans la fiche patient ; marche en natif (partage du fichier via `platform.ts`) — en natif, le bouton est remplacé par une note : partager un fichier demande deux plugins Capacitor (voir A10) |
 | A3 | **Vue par défaut par exercice** : champ `default_view` (face, profil, 3/4) **choisi par le kiné** dans la fiche, utilisé par le lecteur ; rien n'est déduit par l'app | ★ | à faire | Migration + test de règle ; le lecteur s'ouvre sur la vue choisie ; vue actuelle si le champ est vide |
-| A4 | **Audit d'accessibilité** des écrans patient et kiné (contraste, focus visible, cibles ≥ 48 px, libellés, ordre de lecture, rien porté par la seule couleur), puis corrections | ★★ | à faire | Rapport dans `docs/` écran par écran ; défauts corrigés ou listés avec la raison |
+| A4 | **Audit d'accessibilité** des écrans patient et kiné (contraste, focus visible, cibles ≥ 48 px, libellés, ordre de lecture, rien porté par la seule couleur), puis corrections | ★★ | **fait** (17/12) | Rapport dans `docs/` écran par écran ; défauts corrigés ou listés avec la raison |
 | A5 | **Performance sur téléphone modeste** : mesurer le temps d'ouverture d'une séance et du lecteur 3D (processeur ralenti, réseau 3G simulé), réduire ce qui pèse (taille des bundles, chargements) | ★★ | à faire | Mesures avant/après dans le journal ; aucun test cassé |
 | A6 | **Robustesse hors ligne** : cas limites de la file d'envoi des séances (deux séances hors ligne, application fermée pendant l'envoi, jeton expiré) | ★ | **fait** (17/12) | Tests Vitest pour chaque cas ; comportement documenté |
 | A7 | **Tests des règles d'accès : revue de couverture** — chaque règle de chaque collection a un test « autorisé » et un test « refusé » | ★ | **fait** (17/12) | Tableau collection × action dans le journal, aucune case vide |
@@ -78,11 +78,9 @@ Une tâche n'est « fait » que si son **critère de fin** est rempli et vérifi
 
 ## Prochaine tâche
 
-**A4 — Audit d'accessibilité** des écrans patient et kiné. Pourquoi : c'est le cœur du cap
-« tout le monde peut s'en servir » ; beaucoup d'écrans ont été ajoutés aujourd'hui (effort,
-récompenses, activité, pause) et méritent une passe systématique (contraste calculé, focus,
-cibles, ordre de lecture, axe automatique avec axe-core si la licence le permet). Ensuite : A3
-(vue par défaut), B1 (mode sombre et taille du texte).
+**B1 — Texte agrandi et mode sombre.** Pourquoi : l'audit A4 l'a laissé ouvert ; beaucoup de
+patients âgés agrandissent le texte de leur téléphone, et l'app doit rester lisible et sans
+débordement à 200 %. Ensuite : A3 (vue par défaut), B8 (lecture facile).
 
 ## Historique du pilotage
 
@@ -100,3 +98,4 @@ Une ligne par passage de l'agent : date, tâche, résultat, commit.
 | 17/12/2026 | A2 Export CSV pour le kiné | Fait (navigateur) : deux fichiers depuis la fiche patient (séances détaillées ; assiduité par semaine et par programme), `;` + virgule décimale + BOM pour Excel, dates en heure de Paris, protection contre l'injection de formules ; en natif : note à la place du bouton, suite en A10 ; check, tests, tests de règles, lint, build OK |
 | 17/12/2026 | B10 Pause de programme datée | À relire par Nathan : le kiné fixe premier et dernier jour + message ; le patient voit « en pause jusqu'au … », plus de bouton « Commencer » pendant la pause ; aucune alerte d'inactivité pendant, décompte repris au lendemain ; série gelée sur les jours de pause ; check, tests (1668), tests de règles (122), lint, build OK |
 | 17/12/2026 | A6 Robustesse hors ligne | Fait : 2 défauts corrigés qui pouvaient PERDRE une séance (serveur momentanément indisponible 502/503 et session expirée étaient pris pour des refus définitifs) ; séance rangée dans la file avant l'envoi (app fermée pendant l'envoi) ; renvois concurrents sans écrasement (séances et activité) ; 23 tests, dont 13 échouent sur l'ancien code ; essai réel 503 → gardée → renvoyée ; check, tests, tests de règles, lint, build OK |
+| 17/12/2026 | A4 Audit d'accessibilité | Fait : 21 écrans (axe-core + cibles + 320 px + clavier) ; 7 défauts corrigés (bandeau hors zone, `<main>` manquant, nom vocal ≠ texte visible, champs et boutons patient < 48 px, échelle de douleur qui débordait à 320 px, groupes radio sans flèches) ; rapport `docs/AUDIT_ACCESSIBILITE.md`, outil rejouable `web/scripts/a11y-audit.mjs` ; reste : vrais lecteurs d'écran (Nathan), B1, B8 ; check, tests, tests de règles, lint, build OK |

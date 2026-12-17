@@ -1160,3 +1160,27 @@ Corrections :
   accueil : 1 séance en attente ; serveur revenu, rechargement → « bien été envoyée », file vide.
 - **Non vérifié** : le comportement réel d'Android quand l'app est tuée pendant une requête
   (couvert par le test simulé seulement).
+
+## 17/12/2026 — Tâche A4 : audit d'accessibilité (pilote)
+
+Rapport complet, écran par écran : [AUDIT_ACCESSIBILITE.md](AUDIT_ACCESSIBILITE.md).
+
+- **Méthode** : axe-core 4.14 (licence MPL-2.0) **utilisé hors du projet** (installé à part,
+  comme Playwright pour les vignettes : pas de dépendance ajoutée) sur 21 écrans ; mesure des
+  cibles tactiles patient ; débordement à 320 px ; parcours au clavier ; « réduire les
+  animations ». Outil rejouable : `web/scripts/a11y-audit.mjs` (code de sortie 1 s'il reste un
+  défaut).
+- **7 défauts corrigés** : bandeau « Prototype » hors zone (devenu `<aside>`) ; `<main>`
+  manquant sur la connexion et la page d'erreur (et erreurs des espaces kiné / patient
+  affichées dans leur mise en page pour ne jamais avoir deux `<main>`) ; boutons « + 10 min »
+  dont le nom vocal ne contenait pas le texte visible (WCAG 2.5.3) ; champs à 44 px et boutons
+  compacts à 40 px côté patient (passés à 48) ; échelle de douleur qui débordait à 320 px
+  (WCAG 1.4.10) ; **groupes « radio » sans clavier** (échelles de douleur et d'effort,
+  ressenti, jour et activité) : un seul arrêt de tabulation et flèches / Début / Fin
+  (`radio-group.ts`, modèle ARIA APG « Radio Group », testé).
+- **Décision** : les boutons compacts restent à 40 px côté kiné (tablette, souris, WCAG 2.5.8
+  demande 24 px) ; 48 px partout côté patient.
+- **Résultat** : 0 règle axe en défaut sur les 21 écrans, 0 cible patient sous 48 px, aucun
+  débordement à 320 px.
+- **Non vérifié** : vrais lecteurs d'écran (TalkBack, VoiceOver, NVDA) — à faire par Nathan ;
+  texte agrandi et mode sombre (B1) ; lecture facile (B8).
