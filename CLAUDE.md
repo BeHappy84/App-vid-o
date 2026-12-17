@@ -5,6 +5,8 @@ prête à devenir une app Android/iOS via Capacitor. Prototype étudiant (Nathan
 
 **Référence complète : [docs/CAHIER_DES_CHARGES.md](docs/CAHIER_DES_CHARGES.md)** — en cas de doute, il fait foi.
 Décisions prises en cours de route : [docs/JOURNAL.md](docs/JOURNAL.md) (date, décision, raison).
+Après la phase 7 : tâches dans [docs/BACKLOG.md](docs/BACKLOG.md) (🟢 autonome, 🟡 autonome puis relecture,
+🔴 Nathan d'abord), pilotées par l'agent `pilote` (`.claude/agents/pilote.md`).
 
 ## Stack (tout gratuit / open source)
 

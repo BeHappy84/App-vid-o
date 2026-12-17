@@ -776,3 +776,25 @@ Demande de Nathan : « Tu peux déjà travailler les animations ».
   1,5 cm, boucle sans saut ; contrôle visuel de chaque clip (figurines face/profil puis
   vignettes du lecteur réel). Tous les clips sont à relire par Nathan dans l'app.
 
+
+## 17/12/2026 — Backlog et agent « pilote »
+
+Demande de Nathan : des propositions d'amélioration sur lesquelles Claude peut avancer seul,
+et un agent capable de piloter le projet.
+
+- **`docs/BACKLOG.md`** : les tâches d'après la phase 7, classées par niveau d'autonomie
+  (🟢 autonome, 🟡 autonome puis relecture par Nathan, 🔴 Nathan d'abord), avec un effort, un
+  statut et un **critère de fin vérifiable**. Reprend les pistes encore ouvertes de
+  `PISTES_AMELIORATION.md` (la fiche imprimable, déjà faite, n'y est plus) et ajoute celles du
+  jour (audit d'accessibilité, performance, hors ligne, couverture des règles, capture de
+  mouvement, avatar, mascotte).
+- **`.claude/agents/pilote.md`** : un sous-agent Claude Code « chef de projet ». Il lit
+  CLAUDE.md, le backlog et le journal, choisit la prochaine tâche autorisée, la réalise, la
+  vérifie (check, tests, règles, lint, build), la documente, commite et rend un rapport. Trois
+  modes : point, une tâche, session longue (4 tâches maximum, un commit par tâche).
+- **Garde-fous** repris des règles du projet : jamais de tâche 🔴, de contenu clinique validé
+  par lui-même, de nouvelle dépendance, de VPS, de pull request ou de fusion sans Nathan ; un
+  test qui échoue ne se désactive jamais.
+- **Utilisation** : dans une session Claude Code sur ce dépôt, demander « utilise l'agent
+  pilote pour faire le point » ou « … pour avancer d'une tâche ». Aucune tâche du backlog n'a
+  encore été lancée.
