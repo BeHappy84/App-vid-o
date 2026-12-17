@@ -31,6 +31,8 @@
 		 * aria-describedby : lue par les lecteurs d'écran (WCAG 1.1.1, RGAA thème 1).
 		 */
 		description?: string[];
+		/** Vue de départ choisie par le kiné pour cet exercice (trois-quarts par défaut). */
+		initialView?: ViewName;
 	}
 
 	let {
@@ -40,7 +42,8 @@
 		initialMirrored = false,
 		showMirror = true,
 		showAvatarNote = true,
-		description = []
+		description = [],
+		initialView = 'three_quarter'
 	}: Props = $props();
 	const uid = $props.id();
 	const descriptionId = `viewer-desc-${uid}`;
@@ -69,7 +72,7 @@
 	let result = $state<LoadResult | null>(null);
 	let playing = $state(false);
 	let speed = $state<Speed>(1);
-	let view = $state<CameraView>('three_quarter');
+	let view = $state<CameraView>(untrack(() => initialView));
 	let mirrored = $state(untrack(() => initialMirrored));
 	let reloadCount = $state(0);
 

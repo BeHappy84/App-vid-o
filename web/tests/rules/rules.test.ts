@@ -1218,3 +1218,25 @@ describe('pause de programme datée (B10)', () => {
 		});
 	});
 });
+
+describe('vue de départ de l’animation (A3)', () => {
+	it('le seed fixe le profil pour l’élévation de jambe tendue', async () => {
+		const ex = await leo.collection('exercises').getOne(ID.exercise(3));
+		expect(ex.default_view).toBe('side');
+	});
+
+	it('le kiné la choisit ; le patient la lit mais ne la change pas', async () => {
+		const id = ID.exercise(2);
+		await expectDenied(leo.collection('exercises').update(id, { default_view: 'front' }));
+		const saved = await camille.collection('exercises').update(id, { default_view: 'front' });
+		expect(saved.default_view).toBe('front');
+		expect((await leo.collection('exercises').getOne(id)).default_view).toBe('front');
+		await camille.collection('exercises').update(id, { default_view: 'side' });
+	});
+
+	it('refuse une vue inconnue', async () => {
+		await expectDenied(
+			camille.collection('exercises').update(ID.exercise(2), { default_view: 'dessus' })
+		);
+	});
+});

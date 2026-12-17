@@ -14,6 +14,36 @@ export const VIEW_LABELS: Record<ViewName, string> = {
 	three_quarter: 'Trois-quarts'
 };
 
+/** Vue de départ choisie par le kiné (champ `default_view`) ; vide ou inconnue = trois-quarts. */
+export function startView(value: string | null | undefined): ViewName {
+	return value === 'front' || value === 'side' || value === 'three_quarter'
+		? value
+		: 'three_quarter';
+}
+
+/**
+ * Orientation du corps (degrés) au début du clip, pour que les vues gardent leur sens quand le
+ * tronc est horizontal : debout, 0 (le personnage regarde vers +Z) ; allongé ou à quatre
+ * pattes (tête et bassin presque à la même hauteur), angle qui place la vue « Profil » sur le
+ * côté du corps. Sans ce calcul, « Profil » d'un exercice couché regardait le patient
+ * par le sommet du crâne.
+ */
+/** Hauteur maximale du bassin (m) pour considérer le corps allongé. */
+const LYING_PELVIS_MAX = 0.4;
+
+export function bodyYaw(pelvis: Vec3, head: Vec3): number {
+	const dx = head[0] - pelvis[0];
+	const dy = head[1] - pelvis[1];
+	const dz = head[2] - pelvis[2];
+	const horizontal = Math.hypot(dx, dz);
+	if (horizontal < 1e-6 || Math.abs(dy) >= horizontal) return 0; // debout, assis, penché
+	// Tronc horizontal : « Profil » toujours sur le côté du corps. « Face » : côté tête à
+	// quatre pattes (on regarde le patient en face), côté pieds allongé (bassin près du sol).
+	const lying = pelvis[1] <= LYING_PELVIS_MAX;
+	const sign = lying ? -1 : 1;
+	return (Math.atan2(sign * dx, sign * dz) * 180) / Math.PI;
+}
+
 /** Angle autour du personnage (0 = de face) et légère plongée, en degrés. */
 const VIEW_ANGLES: Record<ViewName, { azimuth: number; elevation: number }> = {
 	front: { azimuth: 0, elevation: 8 },
@@ -45,10 +75,15 @@ export function cameraPosition(
 	view: ViewName,
 	target: Vec3,
 	distance: number,
-	extraElevation = 0
+	extraElevation = 0,
+	mirrored = false,
+	yaw = 0
 ): Vec3 {
-	const { azimuth, elevation } = VIEW_ANGLES[view];
-	const az = (azimuth * Math.PI) / 180;
+	const { elevation } = VIEW_ANGLES[view];
+	const azimuth = VIEW_ANGLES[view].azimuth + yaw;
+	// Personnage en miroir (exercice prescrit côté droit) : la caméra passe aussi de l'autre
+	// côté, pour que le profil montre toujours le membre qui travaille, au premier plan.
+	const az = ((mirrored ? -azimuth : azimuth) * Math.PI) / 180;
 	const el = ((elevation + extraElevation) * Math.PI) / 180;
 	return [
 		target[0] + distance * Math.cos(el) * Math.sin(az),

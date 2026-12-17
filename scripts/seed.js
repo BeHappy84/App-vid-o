@@ -476,6 +476,17 @@ export async function seed({
 			harder: link.harder ? exerciseIdBySlug(link.harder) : ''
 		});
 	}
+	// Vue de départ de l'animation (A3), choisie par le kiné : ici pour la démo, des mouvements
+	// d'avant en arrière vus de profil et une abduction vue de face. Les autres : trois-quarts.
+	const DEMO_VIEWS = {
+		'elevation-jambe-tendue': 'side',
+		'flexion-extension-genou-assis': 'side',
+		'assis-debout-chaise': 'side',
+		'abduction-hanche-couche-cote': 'front'
+	};
+	for (const [slug, view] of Object.entries(DEMO_VIEWS)) {
+		await pb.upsert('exercises', exerciseIdBySlug(slug), { default_view: view });
+	}
 
 	// Animations 3D générées et leurs vignettes (assets-3d/exercices/<slug>.glb et .jpg, voir
 	// web/scripts/make-exercise-clips.ts et make-thumbnails.mjs)
