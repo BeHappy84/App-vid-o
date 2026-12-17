@@ -2,6 +2,12 @@
 	Historique patient : calendrier du mois (✓ les jours de séance) et liste des séances.
 -->
 <script lang="ts">
+	import {
+		ASSESSMENT_TESTS,
+		formatAssessmentValue,
+		formatDay,
+		seriesByTest
+	} from '#lib/assessments.ts';
 	import { formatEffortDuration } from '#lib/effort.ts';
 	import { formatDateTime, parsePbDate } from '#lib/dates.ts';
 	import { FEELING_LABELS } from '#lib/labels.ts';
@@ -107,6 +113,27 @@
 		<p class="muted small"><span aria-hidden="true">✓</span> = séance faite ce jour-là.</p>
 	</section>
 
+	{#if data.assessments.length > 0}
+		<!-- Mesures de suivi saisies par le kiné (A8) : valeurs seules, pas de jugement. -->
+		<section class="stack" aria-labelledby="tests-title">
+			<h2 id="tests-title">Mes tests avec mon kiné</h2>
+			{#each seriesByTest(data.assessments) as s (s.test)}
+				<div class="card">
+					<h3>{ASSESSMENT_TESTS[s.test].label}</h3>
+					<p class="muted">{ASSESSMENT_TESTS[s.test].patientHint}</p>
+					<ul class="tests">
+						{#each [...s.points].reverse() as a (a.id)}
+							<li>
+								{formatDay(a.day)} : <strong>{formatAssessmentValue(a.test, a.value)}</strong>
+							</li>
+						{/each}
+					</ul>
+				</div>
+			{/each}
+			<p class="muted small">Ton kiné t’expliquera tes résultats.</p>
+		</section>
+	{/if}
+
 	<section class="stack" aria-labelledby="list-title">
 		<h2 id="list-title">Dernières séances</h2>
 		{#if data.sessions.length === 0}
@@ -132,6 +159,16 @@
 </div>
 
 <style>
+	h3 {
+		margin: 0;
+		font-size: 1.15rem;
+	}
+
+	.tests {
+		margin: 0.25rem 0 0;
+		padding-left: 1.2rem;
+	}
+
 	h1 {
 		font-size: 1.5rem;
 	}

@@ -4,6 +4,7 @@ import { pb } from '#lib/pocketbase.ts';
 import { localDay, startOfWeek } from '#lib/session-flow.ts';
 import type {
 	Alert,
+	Assessment,
 	Invitation,
 	Patient,
 	PatientNote,
@@ -21,29 +22,39 @@ export const load: PageLoad = async ({ params, depends }) => {
 
 	// Activité au quotidien : les 8 dernières semaines.
 	const activitySince = shiftDay(localDay(startOfWeek(new Date())), -7 * 7);
-	const [patient, programs, sessions, sessionItems, notes, invitations, alerts, activities] =
-		await Promise.all([
-			// `user` développé : le kiné voit l'identifiant de connexion choisi par son patient.
-			pb.collection('patients').getOne<Patient>(id, { expand: 'user' }),
-			pb
-				.collection('programs')
-				.getFullList<Program>({ filter: byPatient, sort: '-active,-start_date' }),
-			pb.collection('sessions').getFullList<Session>({ filter: byPatient, sort: '-performed_at' }),
-			pb.collection('session_items').getFullList<SessionItem>({
-				filter: pb.filter('session.patient = {:id}', { id }),
-				// Titre de l'exercice pour le détail de chaque séance (y compris anciens programmes).
-				expand: 'program_item.exercise'
-			}),
-			pb
-				.collection('patient_notes')
-				.getFullList<PatientNote>({ filter: byPatient, sort: '-created' }),
-			pb.collection('invitations').getFullList<Invitation>({ filter: byPatient, sort: '-created' }),
-			pb.collection('alerts').getFullList<Alert>({
-				filter: pb.filter('patient = {:id} && read = false', { id }),
-				sort: '-created'
-			}),
-			loadActivities(id, activitySince)
-		]);
+	const [
+		patient,
+		programs,
+		sessions,
+		sessionItems,
+		notes,
+		invitations,
+		alerts,
+		activities,
+		assessments
+	] = await Promise.all([
+		// `user` développé : le kiné voit l'identifiant de connexion choisi par son patient.
+		pb.collection('patients').getOne<Patient>(id, { expand: 'user' }),
+		pb
+			.collection('programs')
+			.getFullList<Program>({ filter: byPatient, sort: '-active,-start_date' }),
+		pb.collection('sessions').getFullList<Session>({ filter: byPatient, sort: '-performed_at' }),
+		pb.collection('session_items').getFullList<SessionItem>({
+			filter: pb.filter('session.patient = {:id}', { id }),
+			// Titre de l'exercice pour le détail de chaque séance (y compris anciens programmes).
+			expand: 'program_item.exercise'
+		}),
+		pb
+			.collection('patient_notes')
+			.getFullList<PatientNote>({ filter: byPatient, sort: '-created' }),
+		pb.collection('invitations').getFullList<Invitation>({ filter: byPatient, sort: '-created' }),
+		pb.collection('alerts').getFullList<Alert>({
+			filter: pb.filter('patient = {:id} && read = false', { id }),
+			sort: '-created'
+		}),
+		loadActivities(id, activitySince),
+		pb.collection('assessments').getFullList<Assessment>({ filter: byPatient, sort: 'day' })
+	]);
 
 	const activeProgram = programs.find((p) => p.active) ?? null;
 	const items = activeProgram
@@ -64,6 +75,7 @@ export const load: PageLoad = async ({ params, depends }) => {
 		notes,
 		invitations,
 		alerts,
-		activities
+		activities,
+		assessments
 	};
 };

@@ -99,3 +99,33 @@ describe('activité au quotidien', () => {
 		expect(withGoal.data.datasets[0].data).toEqual([85]);
 	});
 });
+
+describe('graphique des mesures de suivi (A8)', () => {
+	it('axe du temps proportionnel, en jours, sans effet de fuseau', async () => {
+		const { dayNumber, dayNumberLabel } = await import('./charts.ts');
+		expect(dayNumber('2026-12-10') - dayNumber('2026-11-20')).toBe(20);
+		// Passage à l'heure d'hiver (25/10/2026) : toujours 1 jour d'écart.
+		expect(dayNumber('2026-10-26') - dayNumber('2026-10-25')).toBe(1);
+		expect(dayNumberLabel(dayNumber('2026-03-05'))).toBe('05/03');
+	});
+
+	it('une courbe, points placés à leur date, axe vertical à partir de 0, sans légende', async () => {
+		const { assessmentChartConfig, dayNumber } = await import('./charts.ts');
+		const cfg = assessmentChartConfig(
+			[
+				{ day: '2026-11-20', value: 9 },
+				{ day: '2026-12-10', value: 12 }
+			],
+			'Lever de chaise en 30 s',
+			'levers'
+		);
+		expect(cfg.data.datasets).toHaveLength(1);
+		expect(cfg.data.datasets[0].data).toEqual([
+			{ x: dayNumber('2026-11-20'), y: 9 },
+			{ x: dayNumber('2026-12-10'), y: 12 }
+		]);
+		const scales = cfg.options?.scales as Record<string, Record<string, unknown>>;
+		expect(scales.x.min).toBe(dayNumber('2026-11-20') - 2);
+		expect(scales.y.beginAtZero).toBe(true);
+	});
+});

@@ -85,6 +85,27 @@ export interface PatientNote extends RecordModel {
 	updated: PbDate;
 }
 
+/** Test fonctionnel répété (tâche A8), voir assessments.ts. */
+export type AssessmentTest = 'lever_chaise_30s' | 'tug' | 'marche_6min';
+
+/** Mesure de suivi saisie par le kiné ; lisible par le patient concerné. */
+export interface Assessment extends RecordModel {
+	patient: string;
+	kine: string;
+	test: AssessmentTest;
+	/** Jour du test, « AAAA-MM-JJ ». */
+	day: string;
+	/** Levers, secondes ou mètres selon le test. */
+	value: number;
+	/** FC en fin de test (battements/min) ; 0 = non mesurée. */
+	heart_rate: number;
+	/** Effort ressenti en fin de test (Borg CR10) ; 0 = non noté ou nul. */
+	effort: number;
+	note: string;
+	created: PbDate;
+	updated: PbDate;
+}
+
 export interface Invitation extends RecordModel {
 	patient: string;
 	code: string;

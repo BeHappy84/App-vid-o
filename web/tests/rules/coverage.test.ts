@@ -461,3 +461,66 @@ describe('daily_activities (activité au quotidien, B6)', () => {
 		await camille.collection('programs').update(ID.programLeo, { activity_goal_minutes: 150 });
 	});
 });
+
+describe('assessments (mesures de suivi, A8)', () => {
+	const today = (() => {
+		const d = new Date();
+		return [
+			d.getFullYear(),
+			String(d.getMonth() + 1).padStart(2, '0'),
+			String(d.getDate()).padStart(2, '0')
+		].join('-');
+	})();
+	const leoTest = ID.assessment(1);
+	const hugoTest = ID.assessment(8);
+	let createdId = '';
+
+	it('liste / lecture : le patient les siennes, son kiné ; pas un autre patient ni un autre kiné', async () => {
+		const mine = await leo.collection('assessments').getFullList();
+		expect(mine.length).toBe(5);
+		expect(mine.every((a) => a.patient === ID.patientLeo)).toBe(true);
+		expect(await listed(camille, 'assessments', leoTest)).toBe(true);
+		expect(await listed(dominique, 'assessments', leoTest)).toBe(false);
+		expect(await listed(hugo, 'assessments', leoTest)).toBe(false);
+		await camille.collection('assessments').getOne(leoTest);
+		await expectDenied(dominique.collection('assessments').getOne(leoTest));
+		await expectDenied(hugo.collection('assessments').getOne(leoTest));
+		await expectDenied(leo.collection('assessments').getOne(hugoTest));
+	});
+
+	it('création : le kiné du patient, en son nom ; ni le patient, ni un autre kiné', async () => {
+		const data = {
+			patient: ID.patientLeo,
+			kine: ID.kine1,
+			test: 'tug',
+			day: today,
+			value: 11.2,
+			note: 'grille A8'
+		};
+		await expectDenied(leo.collection('assessments').create(data));
+		await expectDenied(dominique.collection('assessments').create(data));
+		await expectDenied(dominique.collection('assessments').create({ ...data, kine: ID.kine2 }));
+		// Camille ne peut pas signer au nom d'un autre kiné.
+		await expectDenied(camille.collection('assessments').create({ ...data, kine: ID.kine2 }));
+		await expectDenied(camille.collection('assessments').create({ ...data, test: 'inconnu' }));
+		await expectDenied(camille.collection('assessments').create({ ...data, day: '17/12/2026' }));
+		createdId = (await camille.collection('assessments').create(data)).id;
+	});
+
+	it('modification : le kiné corrige la valeur, sans changer de patient ; personne d’autre', async () => {
+		const updated = await camille.collection('assessments').update(createdId, { value: 10.8 });
+		expect(updated.value).toBe(10.8);
+		await expectDenied(
+			camille.collection('assessments').update(createdId, { patient: ID.patientRose })
+		);
+		await expectDenied(camille.collection('assessments').update(createdId, { kine: ID.kine2 }));
+		await expectDenied(leo.collection('assessments').update(createdId, { value: 5 }));
+		await expectDenied(dominique.collection('assessments').update(createdId, { value: 5 }));
+	});
+
+	it('suppression : le kiné du patient seulement', async () => {
+		await expectDenied(leo.collection('assessments').delete(createdId));
+		await expectDenied(dominique.collection('assessments').delete(createdId));
+		await camille.collection('assessments').delete(createdId);
+	});
+});

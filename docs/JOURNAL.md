@@ -1278,3 +1278,43 @@ littératie), DSFR.
   rendu sur un vrai téléphone (Nathan).
 - **Comment tester** : seed, se connecter `leo` → bouton « Aa Lecture facile » en haut →
   Commencer → les consignes en étapes avec pictogrammes, « Écouter les consignes ».
+
+## 17/12/2026 — Tâche A8 : mesures de suivi saisies par le kiné (pilote)
+
+Pourquoi : les tests fonctionnels répétés sont le langage commun du bilan en rééducation et
+en réentraînement à l'effort. Le kiné les notait sur papier ; il voit maintenant leur
+évolution dans la fiche patient, et le patient voit ses progrès chiffrés.
+
+- **Trois tests** (`web/src/lib/assessments.ts`, protocole résumé et source pour chacun,
+  contenu « à valider » par Nathan) : lever de chaise en 30 s (Jones 1999, déjà dans
+  `refs.js`), Timed Up and Go (Podsiadlo & Richardson 1991), test de marche de 6 min
+  (recommandations ATS 2002). **Les deux nouvelles références (PMID 1991946 et 12091180) n'ont
+  pas pu être vérifiées en ligne depuis ce poste (PubMed bloqué par le réseau)** : à contrôler
+  par Nathan.
+- **Modèle** (migration `1797010000_assessments.js`, aller-retour vérifié) : collection
+  `assessments` — patient, kiné auteur, test, jour (« AAAA-MM-JJ »), valeur, FC de fin
+  (facultative, saisie à la main), effort de fin Borg CR10 (facultatif), conditions (aide
+  technique, arrêts…).
+- **Décision (laissée « à trancher » dans le backlog)** : le **patient lit ses mesures** (en
+  lecture seule) — voir sa progression motive ; le kiné seul crée, corrige, supprime (en son
+  nom, pas au nom d'un autre kiné, sans changer de patient). Testé dans la grille de
+  couverture (`coverage.test.ts`, 4 cas : liste/lecture, création, modification, suppression)
+  et pour le visiteur non connecté.
+- **Règle 3** : aucune interprétation. Pas de « normal / anormal », pas de norme par âge, pas de
+  couleur de jugement ; le résumé lu par les lecteurs d'écran donne première et dernière
+  valeur et l'écart chiffré, sans mot comme « mieux » (testé) ; le patient lit « Ton kiné
+  t'expliquera tes résultats ».
+- **Kiné** (`AssessmentsPanel.svelte`, fiche patient) : formulaire (test, date ≤ aujourd'hui,
+  résultat avec unité, FC, effort, conditions, protocole repliable), erreurs reliées au champ
+  et focus dessus ; une courbe par test avec résumé + tableau (règle du projet) ; modifier,
+  supprimer. **Axe du temps proportionnel** (deux tests à 3 jours d'écart ne sont pas espacés
+  comme à 3 semaines), sans adaptateur de dates (axe linéaire en numéros de jour UTC, testé
+  au changement d'heure).
+- **Patient** (Historique) : « Mes tests avec mon kiné », une phrase simple par test (« La
+  distance que tu marches en 6 minutes »), valeurs datées.
+- **Démo** (seed) : Léo (lever de chaise ×3, TUG ×2), Rose (marche 6 min ×2 avec FC et
+  effort), Hugo (lever de chaise ×1).
+- **Vérifié** (Playwright, PocketBase de démo) : saisie, erreur « nombre entier » avec focus
+  sur le champ, ajout, modification, suppression ; vue patient de Léo ; aucune erreur JS ;
+  audit A4 rejoué : 21 écrans, 0 défaut.
+- **Comment tester** : seed ; Camille → Léo → « Mesures de suivi » ; puis `leo` → Historique.
