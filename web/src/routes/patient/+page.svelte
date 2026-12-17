@@ -78,6 +78,11 @@
 					: 'Ta séance gardée sur ton téléphone a bien été envoyée.'
 			);
 		}
+		if (result.needsLogin) {
+			parts.push(
+				'Ta connexion a expiré : déconnecte-toi puis reconnecte-toi pour envoyer tes séances.'
+			);
+		}
 		if (result.refused > 0) {
 			parts.push(
 				'Une séance n’a pas pu être enregistrée (programme modifié entre-temps). ' +
@@ -111,7 +116,7 @@
 		<p class="notice notice-warn" role="status">
 			<span aria-hidden="true">📶</span>
 			Séances en attente d’envoi : <strong>{pending}</strong>. Elles partiront toutes seules dès que
-			ton téléphone aura du réseau.
+			la connexion reviendra (réseau ou serveur).
 		</p>
 	{/if}
 

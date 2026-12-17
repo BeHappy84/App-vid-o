@@ -6,6 +6,7 @@
 	reprend où il en était (le jour même, si le programme n'a pas changé).
 -->
 <script lang="ts">
+	import { keptMessage } from '#lib/send-errors.ts';
 	import { goto } from '$app/navigation';
 	import { onMount, untrack } from 'svelte';
 	import DurationPicker from '#lib/components/DurationPicker.svelte';
@@ -199,10 +200,7 @@
 		{:else if result.kind === 'queued'}
 			<p class="emoji" aria-hidden="true">📶</p>
 			<h1>Séance gardée sur ton téléphone</h1>
-			<p class="big">
-				Pas de réseau pour l’instant. Ta séance est bien enregistrée sur ton téléphone et partira
-				toute seule dès que tu seras connecté (ouvre l’app de temps en temps).
-			</p>
+			<p class="big">{keptMessage(result.reason)}</p>
 		{:else}
 			<h1>Séance non enregistrée</h1>
 			<p class="notice notice-error" role="alert">

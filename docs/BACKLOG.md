@@ -37,7 +37,7 @@ Une tâche n'est « fait » que si son **critère de fin** est rempli et vérifi
 | A3 | **Vue par défaut par exercice** : champ `default_view` (face, profil, 3/4) **choisi par le kiné** dans la fiche, utilisé par le lecteur ; rien n'est déduit par l'app | ★ | à faire | Migration + test de règle ; le lecteur s'ouvre sur la vue choisie ; vue actuelle si le champ est vide |
 | A4 | **Audit d'accessibilité** des écrans patient et kiné (contraste, focus visible, cibles ≥ 48 px, libellés, ordre de lecture, rien porté par la seule couleur), puis corrections | ★★ | à faire | Rapport dans `docs/` écran par écran ; défauts corrigés ou listés avec la raison |
 | A5 | **Performance sur téléphone modeste** : mesurer le temps d'ouverture d'une séance et du lecteur 3D (processeur ralenti, réseau 3G simulé), réduire ce qui pèse (taille des bundles, chargements) | ★★ | à faire | Mesures avant/après dans le journal ; aucun test cassé |
-| A6 | **Robustesse hors ligne** : cas limites de la file d'envoi des séances (deux séances hors ligne, application fermée pendant l'envoi, jeton expiré) | ★ | à faire | Tests Vitest pour chaque cas ; comportement documenté |
+| A6 | **Robustesse hors ligne** : cas limites de la file d'envoi des séances (deux séances hors ligne, application fermée pendant l'envoi, jeton expiré) | ★ | **fait** (17/12) | Tests Vitest pour chaque cas ; comportement documenté |
 | A7 | **Tests des règles d'accès : revue de couverture** — chaque règle de chaque collection a un test « autorisé » et un test « refusé » | ★ | **fait** (17/12) | Tableau collection × action dans le journal, aucune case vide |
 | A8 | **Mesures de suivi saisies par le kiné** (tests fonctionnels répétés : lever de chaise 30 s, Timed Up and Go, test de marche de 6 min) avec date, valeur et courbe dans la fiche patient ; l'app n'interprète pas (pas de « normal / anormal ») — *inspiration : Jones 1999 (déjà cité dans la bibliothèque), recommandations ATS 2002 sur le test de marche de 6 min, bilans de la HAS* | ★★ | à faire | Migration + tests de règles (patient : lecture seule des siennes, ou rien — à trancher au moment de la tâche) ; graphique avec résumé + tableau (règle du projet) ; sources citées pour chaque test |
 | A10 | **Export CSV dans l'app native** : écrire le fichier puis ouvrir la feuille de partage du téléphone (plugins `@capacitor/filesystem` et `@capacitor/share`, licence MIT), branchés derrière `platform.download()` | ★ | à faire | Essai sur un vrai Android (Nathan) : le fichier s'ouvre dans un tableur ; rien ne change en PWA |
@@ -78,11 +78,11 @@ Une tâche n'est « fait » que si son **critère de fin** est rempli et vérifi
 
 ## Prochaine tâche
 
-**A6 — Robustesse hors ligne.** Pourquoi : un patient âgé à la campagne fait sa séance sans
-réseau ; si la file d'envoi perd ou double une séance, le kiné voit une assiduité fausse et le
-patient perd confiance. Les cas limites (deux séances hors ligne, appli fermée pendant l'envoi,
-jeton expiré) doivent être testés un par un. Ensuite : A3 (vue par défaut), A4 (audit
-d'accessibilité).
+**A4 — Audit d'accessibilité** des écrans patient et kiné. Pourquoi : c'est le cœur du cap
+« tout le monde peut s'en servir » ; beaucoup d'écrans ont été ajoutés aujourd'hui (effort,
+récompenses, activité, pause) et méritent une passe systématique (contraste calculé, focus,
+cibles, ordre de lecture, axe automatique avec axe-core si la licence le permet). Ensuite : A3
+(vue par défaut), B1 (mode sombre et taille du texte).
 
 ## Historique du pilotage
 
@@ -99,3 +99,4 @@ Une ligne par passage de l'agent : date, tâche, résultat, commit.
 | 17/12/2026 | B6 Activité au quotidien | À relire par Nathan : carnet `daily_activities` (marche, vélo, autre ; aujourd'hui ou hier ; +10 / +30 / −10), objectif hebdomadaire facultatif du kiné, saisie hors ligne, graphique et tableau côté kiné ; check, tests, tests de règles (114), lint, build OK |
 | 17/12/2026 | A2 Export CSV pour le kiné | Fait (navigateur) : deux fichiers depuis la fiche patient (séances détaillées ; assiduité par semaine et par programme), `;` + virgule décimale + BOM pour Excel, dates en heure de Paris, protection contre l'injection de formules ; en natif : note à la place du bouton, suite en A10 ; check, tests, tests de règles, lint, build OK |
 | 17/12/2026 | B10 Pause de programme datée | À relire par Nathan : le kiné fixe premier et dernier jour + message ; le patient voit « en pause jusqu'au … », plus de bouton « Commencer » pendant la pause ; aucune alerte d'inactivité pendant, décompte repris au lendemain ; série gelée sur les jours de pause ; check, tests (1668), tests de règles (122), lint, build OK |
+| 17/12/2026 | A6 Robustesse hors ligne | Fait : 2 défauts corrigés qui pouvaient PERDRE une séance (serveur momentanément indisponible 502/503 et session expirée étaient pris pour des refus définitifs) ; séance rangée dans la file avant l'envoi (app fermée pendant l'envoi) ; renvois concurrents sans écrasement (séances et activité) ; 23 tests, dont 13 échouent sur l'ancien code ; essai réel 503 → gardée → renvoyée ; check, tests, tests de règles, lint, build OK |

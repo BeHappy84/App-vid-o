@@ -4,11 +4,13 @@
  * Une ligne par jour et par activité (index unique côté serveur). Chaque geste du patient
  * enregistre la NOUVELLE valeur (pas un écart) : renvoyer deux fois la même saisie ne double
  * jamais les minutes. Sans réseau, la saisie est gardée sur le téléphone et renvoyée plus tard
- * (la dernière saisie gagne).
+ * (la dernière saisie gagne). Une panne passagère du serveur ou une session expirée ne fait
+ * rien perdre non plus (A6).
  */
 import { ClientResponseError } from 'pocketbase';
 import { queueEntry, type ActivityEntry } from './activity.ts';
 import { platform } from './platform.ts';
+import { classifySendError, shouldKeep } from './send-errors.ts';
 import { pb } from './pocketbase.ts';
 import type { DailyActivity } from './types.ts';
 
@@ -28,9 +30,8 @@ function savePending(userId: string, list: ActivityEntry[]): void {
 	else platform.storage.set(pendingKey(userId), JSON.stringify(list));
 }
 
-function isNetworkError(err: unknown): boolean {
-	return err instanceof ClientResponseError ? err.status === 0 : err instanceof TypeError;
-}
+/** Panne passagère ou session expirée : la saisie est gardée (voir send-errors.ts). */
+const keep = (err: unknown) => shouldKeep(classifySendError(err, pb.authStore.isValid));
 
 /** Lignes du carnet depuis `sinceDay` (« AAAA-MM-JJ »), la plus récente d'abord. */
 export function loadActivities(patientId: string, sinceDay: string): Promise<DailyActivity[]> {
@@ -75,7 +76,7 @@ export async function saveActivity(
 		);
 		return 'saved';
 	} catch (err) {
-		if (isNetworkError(err)) {
+		if (keep(err)) {
 			savePending(userId, queueEntry(pendingActivities(userId), entry));
 			return 'queued';
 		}
@@ -87,17 +88,29 @@ export async function saveActivity(
 	}
 }
 
-/** Renvoie les saisies en attente ; renvoie le nombre encore en attente. */
+const sameEntry = (a: ActivityEntry, b: ActivityEntry) =>
+	a.day === b.day && a.kind === b.kind && a.minutes === b.minutes;
+
+/**
+ * Renvoie les saisies en attente ; renvoie le nombre encore en attente.
+ *
+ * La file est relue à chaque étape : une saisie faite PENDANT le renvoi (nouveau geste du
+ * patient) n'est ni écrasée par une valeur plus ancienne, ni effacée de la file.
+ */
 export async function flushActivities(userId: string, patientId: string): Promise<number> {
-	const remaining: ActivityEntry[] = [];
+	const settled: ActivityEntry[] = [];
 	for (const entry of pendingActivities(userId)) {
+		// Remplacée entre-temps par une saisie plus récente : on n'envoie pas l'ancienne valeur.
+		if (!pendingActivities(userId).some((p) => sameEntry(p, entry))) continue;
 		try {
 			await writeOnce(patientId, entry);
+			settled.push(entry);
 		} catch (err) {
-			// Refusée par le serveur (jour trop ancien…) : abandonnée ; réseau : gardée.
-			if (isNetworkError(err)) remaining.push(entry);
+			// Refusée pour de bon (jour trop ancien…) : abandonnée ; panne passagère : gardée.
+			if (!keep(err)) settled.push(entry);
 		}
 	}
+	const remaining = pendingActivities(userId).filter((p) => !settled.some((e) => sameEntry(e, p)));
 	savePending(userId, remaining);
 	return remaining.length;
 }
