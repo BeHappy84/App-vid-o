@@ -169,6 +169,47 @@ describe('export de fichiers (CSV)', () => {
 	});
 });
 
+describe('lecture à voix haute (lecture facile)', () => {
+	it('dans le navigateur : coupe la lecture en cours puis lit en français', () => {
+		const calls: string[] = [];
+		const speech = {
+			speak: (text: string, lang: string) => void calls.push(`${lang}:${text}`),
+			cancel: () => void calls.push('cancel')
+		};
+		const web = createPlatform({ speech });
+		expect(web.canSpeak).toBe(true);
+		web.speak('Bonjour');
+		web.stopSpeaking();
+		expect(calls).toEqual(['cancel', 'fr-FR:Bonjour', 'cancel']);
+	});
+
+	it('sans synthèse vocale, ou dans l’app native : bouton absent, aucun appel', () => {
+		expect(createPlatform({}).canSpeak).toBe(false);
+		const speak = vi.fn();
+		const native = createPlatform({
+			speech: { speak, cancel: vi.fn() },
+			capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' }
+		});
+		expect(native.canSpeak).toBe(false);
+		native.speak('x');
+		expect(speak).not.toHaveBeenCalled();
+	});
+
+	it('une voix qui plante ne casse pas l’app', () => {
+		const web = createPlatform({
+			speech: {
+				speak: () => {
+					throw new Error('pas de voix');
+				},
+				cancel: () => undefined
+			}
+		});
+		const ended = vi.fn();
+		expect(() => web.speak('x', ended)).not.toThrow();
+		expect(ended).toHaveBeenCalledOnce();
+	});
+});
+
 describe('cache des fichiers d’exercices', () => {
 	const caches = { open: vi.fn() };
 

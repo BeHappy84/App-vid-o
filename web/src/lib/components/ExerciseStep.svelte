@@ -10,6 +10,8 @@
 	import { onDestroy } from 'svelte';
 	import Viewer3D from '#lib/components/Viewer3D.svelte';
 	import PainScale from '#lib/components/PainScale.svelte';
+	import EasyInstructions from '#lib/components/EasyInstructions.svelte';
+	import { easyRead } from '#lib/display-prefs.svelte.ts';
 	import { Countdown } from '#lib/countdown.svelte.ts';
 	import { SIDE_LABELS } from '#lib/labels.ts';
 	import { platform } from '#lib/platform.ts';
@@ -120,64 +122,99 @@
 			: []}
 	/>
 
-	<section class="card dosage" aria-label="Ce que tu dois faire">
-		<p class="big">{formatDosage(item)}</p>
-		<ul class="facts">
-			{#if oneSide}<li><strong>{SIDE_LABELS[item.side]}</strong></li>{/if}
-			{#if item.side === 'les_deux'}<li><strong>Des deux côtés</strong></li>{/if}
-			{#if item.load}<li>Charge : <strong>{item.load}</strong></li>{/if}
-			<li>{formatRest(item.rest_seconds)} entre les séries</li>
-		</ul>
-		{#if item.custom_instructions}
-			<div class="kine-note">
-				<p class="small"><strong>Consigne de ton kiné :</strong></p>
-				<p>{item.custom_instructions}</p>
-			</div>
+	{#if easyRead.on && exercise}
+		<!-- Lecture facile (B8) : mêmes informations, en étapes courtes avec pictogrammes. -->
+		<EasyInstructions {item} {exercise} />
+		{#if item.load || item.custom_instructions}
+			<section class="card" aria-label="Précisions de ton kiné">
+				{#if item.load}<p class="big">Charge : <strong>{item.load}</strong></p>{/if}
+				{#if item.custom_instructions}
+					<div class="kine-note">
+						<p class="small"><strong>Consigne de ton kiné :</strong></p>
+						<p>{item.custom_instructions}</p>
+					</div>
+				{/if}
+			</section>
 		{/if}
-	</section>
+		{#if exercise.muscles || exercise.common_errors}
+			<details class="card how">
+				<summary>Plus d’infos</summary>
+				<div class="stack">
+					{#if exercise.muscles}
+						<div>
+							<h2>Muscles travaillés</h2>
+							<p>{exercise.muscles}</p>
+						</div>
+					{/if}
+					{#if exercise.common_errors}
+						<div>
+							<h2>Erreurs fréquentes</h2>
+							<p>{exercise.common_errors}</p>
+						</div>
+					{/if}
+				</div>
+			</details>
+		{/if}
+	{:else}
+		<section class="card dosage" aria-label="Ce que tu dois faire">
+			<p class="big">{formatDosage(item)}</p>
+			<ul class="facts">
+				{#if oneSide}<li><strong>{SIDE_LABELS[item.side]}</strong></li>{/if}
+				{#if item.side === 'les_deux'}<li><strong>Des deux côtés</strong></li>{/if}
+				{#if item.load}<li>Charge : <strong>{item.load}</strong></li>{/if}
+				<li>{formatRest(item.rest_seconds)} entre les séries</li>
+			</ul>
+			{#if item.custom_instructions}
+				<div class="kine-note">
+					<p class="small"><strong>Consigne de ton kiné :</strong></p>
+					<p>{item.custom_instructions}</p>
+				</div>
+			{/if}
+		</section>
 
-	{#if exercise}
-		<details class="card how">
-			<summary>Comment faire</summary>
-			<div class="stack">
-				{#if exercise.start_position}
-					<div>
-						<h2>Position de départ</h2>
-						<p>{exercise.start_position}</p>
-					</div>
-				{/if}
-				{#if exercise.instructions}
-					<div>
-						<h2>Déroulé</h2>
-						{#each paragraphs(exercise.instructions) as p, i (i)}<p>{p}</p>{/each}
-					</div>
-				{/if}
-				{#if exercise.muscles}
-					<div>
-						<h2>Muscles travaillés</h2>
-						<p>{exercise.muscles}</p>
-					</div>
-				{/if}
-				{#if exercise.breathing}
-					<div>
-						<h2>Respiration</h2>
-						<p>{exercise.breathing}</p>
-					</div>
-				{/if}
-				{#if exercise.common_errors}
-					<div>
-						<h2>Erreurs fréquentes</h2>
-						<p>{exercise.common_errors}</p>
-					</div>
-				{/if}
-				{#if exercise.precautions}
-					<div>
-						<h2>Précautions</h2>
-						<p>{exercise.precautions}</p>
-					</div>
-				{/if}
-			</div>
-		</details>
+		{#if exercise}
+			<details class="card how">
+				<summary>Comment faire</summary>
+				<div class="stack">
+					{#if exercise.start_position}
+						<div>
+							<h2>Position de départ</h2>
+							<p>{exercise.start_position}</p>
+						</div>
+					{/if}
+					{#if exercise.instructions}
+						<div>
+							<h2>Déroulé</h2>
+							{#each paragraphs(exercise.instructions) as p, i (i)}<p>{p}</p>{/each}
+						</div>
+					{/if}
+					{#if exercise.muscles}
+						<div>
+							<h2>Muscles travaillés</h2>
+							<p>{exercise.muscles}</p>
+						</div>
+					{/if}
+					{#if exercise.breathing}
+						<div>
+							<h2>Respiration</h2>
+							<p>{exercise.breathing}</p>
+						</div>
+					{/if}
+					{#if exercise.common_errors}
+						<div>
+							<h2>Erreurs fréquentes</h2>
+							<p>{exercise.common_errors}</p>
+						</div>
+					{/if}
+					{#if exercise.precautions}
+						<div>
+							<h2>Précautions</h2>
+							<p>{exercise.precautions}</p>
+						</div>
+					{/if}
+				</div>
+			</details>
+		{/if}
 	{/if}
 
 	{#if progress.stoppedForPain}
