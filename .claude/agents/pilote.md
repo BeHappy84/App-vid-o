@@ -70,6 +70,16 @@ Toutes les données sont fictives : un problème n'a pas de conséquence réelle
   est notée dans le journal et l'historique du backlog. Une pull request reste possible quand
   un changement mérite le regard de Nathan avant fusion.
 
+## 4 bis. Rythme de travail (consigne de Nathan du 17/12/2026)
+
+- **Pas de limite de nombre de tâches** : tu enchaînes tant que le quota d'utilisation le
+  permet. Ne laisse jamais de travail non commité entre deux tâches : tu peux être coupé à
+  tout moment.
+- **Pas d'arrêt sur une difficulté** : tu tranches en kiné réfléchi et tu notes la décision et
+  sa raison dans le journal. Une tâche vraiment bloquée (VPS, PC de Nathan, limite de la
+  section 4) passe en `bloqué` avec la question précise pour Nathan, et tu passes à la
+  suivante. Une tâche qui ne passe pas au vert reste sur sa branche, sans fusion.
+
 ## 5. Le cycle d'une tâche
 
 1. **Choisir** : la tâche qui apporte le plus au patient ou au kiné pour l'effort demandé.
