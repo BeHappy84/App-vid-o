@@ -120,27 +120,75 @@ function parseEffort(value) {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** Jour du calendrier « AAAA-MM-JJ » d'un instant, dans le fuseau du serveur (TZ=Europe/Paris). */
+function localDay(date) {
+	const y = date.getFullYear();
+	const m = String(date.getMonth() + 1).padStart(2, '0');
+	const d = String(date.getDate()).padStart(2, '0');
+	return `${y}-${m}-${d}`;
+}
+
+const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})/;
+
+/**
+ * Pause datée du programme (champs `pause_start` / `pause_end`, dates PocketBase ou
+ * « AAAA-MM-JJ »). Renvoie null si la pause est absente ou incohérente (une seule date, fin
+ * avant début) : dans le doute, l'app se comporte comme sans pause.
+ *
+ * @returns {{ start: string, end: string, resume: Date } | null} `resume` = lendemain de la
+ *   fin, à minuit dans le fuseau du serveur.
+ */
+function programPause(pauseStart, pauseEnd) {
+	const a = DAY_RE.exec(String(pauseStart || ''));
+	const b = DAY_RE.exec(String(pauseEnd || ''));
+	if (!a || !b) return null;
+	const start = `${a[1]}-${a[2]}-${a[3]}`;
+	const end = `${b[1]}-${b[2]}-${b[3]}`;
+	if (end < start) return null;
+	return { start, end, resume: new Date(Number(b[1]), Number(b[2]) - 1, Number(b[3]) + 1) };
+}
+
 /**
  * Inactivité : aucune séance depuis `days` jours (depuis le début du programme s'il n'y en a
  * aucune). Une seule alerte tant qu'il n'y a pas de nouvelle séance.
  *
+ * Pause datée du kiné (B10) : aucune alerte pendant la pause ; après, le décompte repart du
+ * lendemain de la fin de pause (le patient n'a pas « manqué » les jours où le kiné l'a mis au
+ * repos).
+ *
  * @param {{ lastSession: Date | null, programStart: Date | null, days: number,
- *   lastInactivityAlert: Date | null, now: Date }} input
- * @returns {{ due: boolean, idleDays: number }}
+ *   lastInactivityAlert: Date | null, now: Date,
+ *   pause?: { start: string, end: string, resume: Date } | null }} input
+ * @returns {{ due: boolean, idleDays: number, afterPause: boolean }}
  */
 function inactivityCheck(input) {
-	const since = input.lastSession || input.programStart;
-	if (!since || input.days <= 0) return { due: false, idleDays: 0 };
+	let since = input.lastSession || input.programStart;
+	if (!since || input.days <= 0) return { due: false, idleDays: 0, afterPause: false };
+	const pause = input.pause || null;
+	let afterPause = false;
+	if (pause) {
+		const today = localDay(input.now);
+		if (today >= pause.start && today <= pause.end) {
+			return { due: false, idleDays: 0, afterPause: false };
+		}
+		if (today > pause.end && pause.resume.getTime() > since.getTime()) {
+			since = pause.resume;
+			afterPause = true;
+		}
+	}
 	const idleDays = Math.floor((input.now.getTime() - since.getTime()) / DAY_MS);
-	if (idleDays < input.days) return { due: false, idleDays };
+	if (idleDays < input.days) return { due: false, idleDays, afterPause };
 	// Déjà signalé depuis la dernière séance (ou le début du programme) : on ne répète pas.
 	if (input.lastInactivityAlert && input.lastInactivityAlert.getTime() >= since.getTime()) {
-		return { due: false, idleDays };
+		return { due: false, idleDays, afterPause };
 	}
-	return { due: true, idleDays };
+	return { due: true, idleDays, afterPause };
 }
 
-function inactivityMessage(idleDays, days, hasSession) {
+function inactivityMessage(idleDays, days, hasSession, afterPause) {
+	if (afterPause) {
+		return `Aucune séance depuis la fin de la pause, il y a ${idleDays} jours (seuil fixé : ${days} jours).`;
+	}
 	return hasSession
 		? `Aucune séance depuis ${idleDays} jours (seuil fixé : ${days} jours).`
 		: `Aucune séance depuis le début du programme, il y a ${idleDays} jours (seuil fixé : ${days} jours).`;
@@ -154,5 +202,7 @@ module.exports = {
 	parseEffort,
 	evaluateSession,
 	inactivityCheck,
-	inactivityMessage
+	inactivityMessage,
+	localDay,
+	programPause
 };

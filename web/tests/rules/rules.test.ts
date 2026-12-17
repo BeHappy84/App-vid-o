@@ -1123,3 +1123,98 @@ describe('effort perçu et durée de séance (B5)', () => {
 		expect(withEffort.length).toBeGreaterThanOrEqual(4);
 	});
 });
+
+describe('pause de programme datée (B10)', () => {
+	// Jour du calendrier local ± n jours, au format date PocketBase (comme l'éditeur du kiné).
+	const dayPb = (offset: number) => {
+		const d = new Date();
+		d.setDate(d.getDate() + offset);
+		const day = [
+			d.getFullYear(),
+			String(d.getMonth() + 1).padStart(2, '0'),
+			String(d.getDate()).padStart(2, '0')
+		].join('-');
+		return `${day} 00:00:00.000Z`;
+	};
+	const pause = { pause_start: dayPb(-1), pause_end: dayPb(1), pause_note: 'Repos (test)' };
+	const noPause = { pause_start: '', pause_end: '', pause_note: '' };
+
+	it('le seed montre une pause en cours sur le programme de Rose', async () => {
+		const rose = await camille.collection('programs').getOne(ID.programRose);
+		expect(rose.pause_start).not.toBe('');
+		expect(rose.pause_note).toContain('consultation');
+	});
+
+	it('seul le kiné du programme pose la pause ; le patient la lit', async () => {
+		await expectDenied(leo.collection('programs').update(ID.programLeo, pause));
+		await expectDenied(dominique.collection('programs').update(ID.programLeo, pause));
+		const saved = await camille.collection('programs').update(ID.programLeo, pause);
+		expect(saved.pause_note).toBe('Repos (test)');
+		const seen = await leo.collection('programs').getOne(ID.programLeo);
+		expect(seen.pause_start).toBe(pause.pause_start);
+		expect(seen.pause_end).toBe(pause.pause_end);
+		await camille.collection('programs').update(ID.programLeo, noPause);
+	});
+
+	it('message au patient limité à 200 caractères', async () => {
+		await expectDenied(
+			camille
+				.collection('programs')
+				.update(ID.programLeo, { ...pause, pause_note: 'x'.repeat(201) })
+		);
+	});
+
+	describe('contrôle d’inactivité (Jade : programme commencé il y a 21 jours, aucune séance)', () => {
+		const automatic = async () =>
+			(
+				await admin.collection('alerts').getFullList({
+					filter: `patient = "${ID.patientJade}" && type = "inactivite"`
+				})
+			).filter((a) => a.message.startsWith('Aucune séance'));
+		const check = () => admin.send('/api/kinesuivi/inactivity/check', { method: 'POST' });
+
+		it('point de départ : aucune séance, seuil de 4 jours (sinon ces tests ne prouvent rien)', async () => {
+			const sessions = await admin
+				.collection('sessions')
+				.getFullList({ filter: `patient = "${ID.patientJade}"` });
+			expect(sessions).toHaveLength(0);
+			const program = await admin.collection('programs').getOne(ID.programJade);
+			expect(program.active).toBe(true);
+			expect(program.inactivity_days_alert).toBe(4);
+			for (const a of await automatic()) await admin.collection('alerts').delete(a.id);
+		});
+
+		it('pause en cours : aucune alerte', async () => {
+			await dominique.collection('programs').update(ID.programJade, pause);
+			await check();
+			expect(await automatic()).toHaveLength(0);
+		});
+
+		it('pause finie hier : le décompte repart de la fin de pause, pas encore d’alerte', async () => {
+			await dominique
+				.collection('programs')
+				.update(ID.programJade, { pause_start: dayPb(-8), pause_end: dayPb(-1) });
+			await check();
+			expect(await automatic()).toHaveLength(0);
+		});
+
+		it('pause finie il y a 5 jours : alerte qui le dit', async () => {
+			await dominique
+				.collection('programs')
+				.update(ID.programJade, { pause_start: dayPb(-10), pause_end: dayPb(-6) });
+			await check();
+			const alerts = await automatic();
+			expect(alerts).toHaveLength(1);
+			expect(alerts[0].message).toMatch(/^Aucune séance depuis la fin de la pause, il y a 5 jours/);
+			await admin.collection('alerts').delete(alerts[0].id);
+		});
+
+		it('sans pause : alerte depuis le début du programme (état du seed rétabli)', async () => {
+			await dominique.collection('programs').update(ID.programJade, noPause);
+			await check();
+			const alerts = await automatic();
+			expect(alerts).toHaveLength(1);
+			expect(alerts[0].message).toContain('depuis le début du programme');
+		});
+	});
+});

@@ -124,13 +124,14 @@ function checkInactivity(app, now) {
 			programStart: toDate(program.getString('start_date')),
 			days,
 			lastInactivityAlert: lastAlert ? toDate(lastAlert.getString('created')) : null,
-			now
+			now,
+			pause: rules.programPause(program.getString('pause_start'), program.getString('pause_end'))
 		});
 		if (!check.due) continue;
 		createAlert(app, patient, {
 			type: 'inactivite',
 			programItem: '',
-			message: rules.inactivityMessage(check.idleDays, days, lastSession !== null)
+			message: rules.inactivityMessage(check.idleDays, days, lastSession !== null, check.afterPause)
 		});
 		created++;
 	}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kinePauseSummary, programPause } from '#lib/program-pause.ts';
 	import { goto, invalidate } from '$app/navigation';
 	import {
 		exerciseAdherence,
@@ -224,6 +225,14 @@
 						? `objectif d'activité ${program.activity_goal_minutes} min / semaine`
 						: "pas d'objectif d'activité"}
 				</p>
+				{#if kinePauseSummary(programPause(program), now)}
+					{@const pauseInfo = programPause(program)}
+					<p class="notice notice-warn">
+						<span aria-hidden="true">⏸</span>
+						{kinePauseSummary(pauseInfo, now)}{#if pauseInfo?.note}
+							{' '}— message au patient : « {pauseInfo.note} »{/if}
+					</p>
+				{/if}
 
 				{#if data.items.length === 0}
 					<p class="empty">Aucun exercice dans ce programme.</p>

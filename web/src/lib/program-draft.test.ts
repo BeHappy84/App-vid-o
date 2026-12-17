@@ -20,7 +20,10 @@ const fields: ProgramFields = {
 	auto_pause_on_pain: true,
 	inactivity_days_alert: 4,
 	effort_threshold: 0,
-	activity_goal_minutes: 0
+	activity_goal_minutes: 0,
+	pause_start: '',
+	pause_end: '',
+	pause_note: ''
 };
 
 const exercise = (id: string) => ({ id, title: id, status: 'valide' as const });

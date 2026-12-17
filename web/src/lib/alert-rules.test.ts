@@ -2,6 +2,8 @@
  * Règles d'alerte du serveur (pb/pb_hooks/lib/alert-rules.js, section 7.3 du cahier des
  * charges). Le fichier est en CommonJS (format des hooks PocketBase) : chargé avec require.
  */
+process.env.TZ = 'Europe/Paris';
+
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 
@@ -30,7 +32,16 @@ interface Rules {
 		days: number;
 		lastInactivityAlert: Date | null;
 		now: Date;
-	}): { due: boolean; idleDays: number };
+		pause?: { start: string; end: string; resume: Date } | null;
+	}): { due: boolean; idleDays: number; afterPause: boolean };
+	inactivityMessage(
+		idleDays: number,
+		days: number,
+		hasSession: boolean,
+		afterPause?: boolean
+	): string;
+	localDay(date: Date): string;
+	programPause(start: string, end: string): { start: string; end: string; resume: Date } | null;
 }
 
 const rules = createRequire(import.meta.url)('../../../pb/pb_hooks/lib/alert-rules.js') as Rules;
@@ -192,8 +203,8 @@ describe('inactivité', () => {
 				lastInactivityAlert: null,
 				now
 			});
-		expect(check(daysAgo(3))).toEqual({ due: false, idleDays: 3 });
-		expect(check(daysAgo(4))).toEqual({ due: true, idleDays: 4 });
+		expect(check(daysAgo(3))).toEqual({ due: false, idleDays: 3, afterPause: false });
+		expect(check(daysAgo(4))).toEqual({ due: true, idleDays: 4, afterPause: false });
 	});
 
 	it('sans séance : compte depuis le début du programme', () => {
@@ -204,7 +215,7 @@ describe('inactivité', () => {
 			lastInactivityAlert: null,
 			now
 		});
-		expect(r).toEqual({ due: true, idleDays: 5 });
+		expect(r).toEqual({ due: true, idleDays: 5, afterPause: false });
 	});
 
 	it('une seule alerte tant qu’il n’y a pas de nouvelle séance', () => {
@@ -244,5 +255,82 @@ describe('inactivité', () => {
 			now
 		});
 		expect(r.due).toBe(false);
+	});
+});
+
+describe('inactivité et pause datée du kiné (B10)', () => {
+	// Le serveur tourne avec TZ=Europe/Paris (service kine-app) ; on rejoue ce fuseau.
+	const at = (day: number, hour = 6) => new Date(2026, 11, day, hour, 0);
+	const pause = rules.programPause('2026-12-10 00:00:00.000Z', '2026-12-14 00:00:00.000Z');
+	const input = {
+		lastSession: at(1, 19),
+		programStart: at(1),
+		days: 4,
+		lastInactivityAlert: null,
+		pause
+	};
+
+	it('lit les dates PocketBase comme des jours ; incohérente ou incomplète = pas de pause', () => {
+		expect(pause).toEqual({
+			start: '2026-12-10',
+			end: '2026-12-14',
+			resume: new Date(2026, 11, 15)
+		});
+		expect(rules.programPause('2026-12-14', '2026-12-10')).toBeNull();
+		expect(rules.programPause('2026-12-10', '')).toBeNull();
+		expect(rules.programPause('', '')).toBeNull();
+		// Fin de mois et d'année : le lendemain est bien calculé.
+		expect(rules.programPause('2026-12-28', '2026-12-31')?.resume).toEqual(new Date(2027, 0, 1));
+	});
+
+	it('aucune alerte pendant la pause, premier et dernier jour compris', () => {
+		for (const day of [10, 12, 14]) {
+			expect(rules.inactivityCheck({ ...input, now: at(day) }).due).toBe(false);
+		}
+		// 23 h 30 le dernier jour : encore en pause.
+		expect(rules.inactivityCheck({ ...input, now: at(14, 23) }).due).toBe(false);
+	});
+
+	it('après la pause, le décompte repart du lendemain de la fin', () => {
+		// 15/12 à 6 h : 0 jour depuis la reprise (sans pause : 13 jours, donc alerte).
+		expect(rules.inactivityCheck({ ...input, now: at(15) })).toEqual({
+			due: false,
+			idleDays: 0,
+			afterPause: true
+		});
+		expect(rules.inactivityCheck({ ...input, pause: null, now: at(15) }).due).toBe(true);
+		expect(rules.inactivityCheck({ ...input, now: at(19) })).toEqual({
+			due: true,
+			idleDays: 4,
+			afterPause: true
+		});
+	});
+
+	it('une séance après la pause reprend le décompte normal', () => {
+		const r = rules.inactivityCheck({ ...input, lastSession: at(16, 19), now: at(19) });
+		expect(r).toEqual({ due: false, idleDays: 2, afterPause: false });
+	});
+
+	it('pause à venir : aucun effet aujourd’hui', () => {
+		const later = rules.programPause('2026-12-20', '2026-12-24');
+		expect(rules.inactivityCheck({ ...input, pause: later, now: at(8) }).due).toBe(true);
+	});
+
+	it('une alerte déjà envoyée avant la pause n’empêche pas d’alerter après', () => {
+		const r = rules.inactivityCheck({ ...input, lastInactivityAlert: at(6), now: at(19) });
+		expect(r.due).toBe(true);
+	});
+
+	it('message adapté après une pause', () => {
+		expect(rules.inactivityMessage(4, 4, true, true)).toBe(
+			'Aucune séance depuis la fin de la pause, il y a 4 jours (seuil fixé : 4 jours).'
+		);
+		expect(rules.inactivityMessage(4, 4, true)).toBe(
+			'Aucune séance depuis 4 jours (seuil fixé : 4 jours).'
+		);
+	});
+
+	it('jour local : à Paris, 0 h 30 le 15 est encore le 14 en UTC, mais bien le 15 ici', () => {
+		expect(rules.localDay(new Date(Date.UTC(2026, 11, 14, 23, 30)))).toBe('2026-12-15');
 	});
 });
