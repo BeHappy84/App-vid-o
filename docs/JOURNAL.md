@@ -809,3 +809,38 @@ kiné (statut hors dispositif médical) ; pas de VPS (services existants de Nath
 secrets et données réelles ; pas de fusion sur `main` sans Nathan. Les dépendances open source
 et le contenu clinique sourcé (« à valider ») ne demandent plus d'accord préalable : ils sont
 notés au journal.
+
+## 17/12/2026 — Tâche A1 : repères de dosage masqués aux patients (pilote)
+
+Première tâche réalisée par l'agent pilote, à la demande de Nathan.
+
+- **Limite levée** : celle notée le 10/12 (« Exercices sourcés ») — un patient qui lisait un
+  exercice de son programme recevait aussi `dosage_reference` par l'API. Ce n'est plus le cas.
+  L'entrée du 10/12 est laissée telle quelle (historique).
+- **Décision** : une collection séparée `exercise_dosages` (migration
+  `1796960000_exercise_dosages.js`), liée 1-1 à l'exercice (index unique, suppression en
+  cascade avec l'exercice), lisible, créable et modifiable **par les kinés seulement** (règles
+  passées par `requireAuth()`), suppression réservée à l'admin. Pourquoi pas une « vue »
+  PocketBase : une vue est en lecture seule (le kiné doit pouvoir modifier), et une collection
+  à part garde une règle d'accès simple et testable.
+- **Reprise des données** : la migration copie les repères existants dans la nouvelle
+  collection puis retire l'ancien champ ; le retour arrière remet le champ et ses données.
+  Vérifié sur une base à l'ancien schéma (aller, retour, aller).
+- **Interface kiné inchangée** : la fiche bibliothèque et le formulaire lisent et écrivent le
+  repère dans la nouvelle collection. L'exercice et son repère sont enregistrés **dans une même
+  transaction** (`exercise-dosage.ts`, logique pure testée ; envoi par `batch.ts`) : jamais l'un
+  sans l'autre. Les erreurs de champ d'une transaction (ex. « identifiant déjà pris ») sont
+  remontées sous le bon champ (`toBatchError`).
+- **Seed** : les repères des 156 fiches sont envoyés dans `exercise_dosages` (identifiants fixes
+  `seeddosa…`) ; le contenu source (`scripts/exercise-library.js`, `scripts/exercises/`) ne
+  change pas.
+- **Tests de règles** (`web/tests/rules/`, groupe « repères de dosage ») : patient refusé en
+  liste, lecture, `expand` depuis l'exercice et depuis le programme, filtre sur le repère (qui
+  trahirait le contenu lettre par lettre), création, modification, suppression ; kiné autorisé
+  en lecture (y compris `expand`) et modification, sans pouvoir rattacher le repère à un autre
+  exercice ni en créer un second ; non connecté refusé.
+- **Documentation** : cahier des charges (section 6, nouvelle collection), CLAUDE.md, README.
+- **Comment tester** : `npm run test:rules` ; ou, PocketBase + seed lancés, se connecter en kiné
+  et ouvrir un exercice de la bibliothèque (le repère est toujours là, modifiable), puis lire
+  le même exercice avec le compte de Léo (`/api/collections/exercises/records/<id>`) : le champ
+  n'apparaît plus.

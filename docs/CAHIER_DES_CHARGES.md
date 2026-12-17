@@ -181,6 +181,15 @@ Accès : kiné uniquement. Le patient l'utilise via une **route personnalisée**
 
 Accès : tout utilisateur connecté lit les exercices `valide` ; les kinés lisent tout et créent/modifient.
 
+### `exercise_dosages` (repères de dosage, kinés seulement — ajout du 17/12/2026)
+| Champ | Type | Notes |
+|---|---|---|
+| exercise | relation → exercises | unique (un repère par exercice), supprimé avec l'exercice |
+| dosage_reference | texte | repères de la littérature, information pour le kiné, jamais appliquée au programme |
+
+Accès : kinés seulement (lecture, création, modification) ; suppression réservée à l'admin.
+Un patient ne l'obtient par aucune requête (ni lecture, ni `expand`, ni filtre).
+
 ### `programs`
 | Champ | Type | Notes |
 |---|---|---|

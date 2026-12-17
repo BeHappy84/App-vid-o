@@ -54,6 +54,7 @@ describe('bibliothèque d’exercices de démo', () => {
 				common_errors: 2000,
 				precautions: 2000 - REVIEW_NOTE_ROOM,
 				muscles: 1000,
+				// Rangé par le seed dans `exercise_dosages` (kinés seulement, migration 1796960000).
 				dosage_reference: 3000
 			};
 			for (const [field, max] of Object.entries(limits)) {

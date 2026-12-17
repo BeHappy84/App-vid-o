@@ -168,8 +168,10 @@ const REVIEW_NOTE =
 /**
  * Exercices sourcés (scripts/exercise-library.js), tous au statut « a_valider » : le kiné
  * diplômé relit, corrige et valide. Les 5 premiers sont ceux de la section 16.
+ * Le repère de dosage est rangé à part (collection `exercise_dosages`, lisible par les kinés
+ * seulement) : il est retiré ici et envoyé plus bas.
  */
-const EXERCISES = EXERCISE_LIBRARY.map((e) => ({
+const EXERCISES = EXERCISE_LIBRARY.map(({ dosage_reference: _dosage, ...e }) => ({
 	...e,
 	sources: e.sources.join('\n'),
 	status: 'a_valider',
@@ -423,6 +425,13 @@ export async function seed({
 			author: ids.kine(1)
 		});
 		counts.exercises++;
+	}
+	// Repères de dosage (kinés seulement), un par exercice, identifiant fixe.
+	for (const [i, ex] of EXERCISE_LIBRARY.entries()) {
+		await pb.upsert('exercise_dosages', sid('seeddosa', i + 1), {
+			exercise: ids.exercise(i + 1),
+			dosage_reference: ex.dosage_reference
+		});
 	}
 	// Variantes plus facile / plus difficile (choisies par le kiné, ici pour la démo)
 	const exerciseIdBySlug = (/** @type {string} */ slug) => {

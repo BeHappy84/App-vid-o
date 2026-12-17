@@ -101,8 +101,6 @@ export interface Exercise extends RecordModel {
 	precautions: string;
 	/** Muscles principalement sollicités (montré aussi au patient). */
 	muscles: string;
-	/** Repères de dosage de la littérature : information pour le kiné, jamais appliquée. */
-	dosage_reference: string;
 	/** Une référence par ligne, voir sources.ts. */
 	sources: string;
 	equipment: Equipment[];
@@ -113,6 +111,16 @@ export interface Exercise extends RecordModel {
 	status: ExerciseStatus;
 	validated_by: string;
 	author: string;
+}
+
+/**
+ * Repère de dosage de la littérature pour un exercice (collection `exercise_dosages`, 1-1 avec
+ * l'exercice) : information pour le kiné, jamais appliquée ni montrée au patient. Lisible par
+ * les kinés SEULEMENT (règle serveur), d'où une collection séparée de `exercises`.
+ */
+export interface ExerciseDosage extends RecordModel {
+	exercise: string;
+	dosage_reference: string;
 }
 
 export interface Program extends RecordModel {

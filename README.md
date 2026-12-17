@@ -72,7 +72,7 @@ Les patients se connectent avec un **identifiant** (pas besoin d'e-mail) : `leo`
 **code d'invitation** à la fin (ex. `code d'invitation F24Y9MW2`).
 
 Le seed ajoute aussi une bibliothèque de **156 exercices de démo sourcés** (statut « à valider » :
-muscles, repères de dosage de la littérature, références — contenu dans `scripts/exercise-library.js`
+muscles, repères de dosage de la littérature (visibles par les kinés seulement), références — contenu dans `scripts/exercise-library.js`
 et `scripts/exercises/`, une fiche par région). 148 ont leur animation 3D et leur vignette
 (`assets-3d/exercices/`) ; les 8 autres (exercices des doigts, marche en huit, se relever du
 sol) affichent « Animation à venir ». Le seed crée aussi un programme actif par patient et
