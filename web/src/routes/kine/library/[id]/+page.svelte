@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { describeMovement } from '#lib/movement-description.ts';
 	import Badge from '#lib/components/Badge.svelte';
 	import ExerciseThumb from '#lib/components/ExerciseThumb.svelte';
 	import Viewer3D from '#lib/components/Viewer3D.svelte';
@@ -59,7 +60,12 @@
 	<div class="stack">
 		<section class="card stack">
 			<h2>Animation 3D</h2>
-			<Viewer3D clipUrl={animationUrl} label={ex.title} showDiagnostics />
+			<Viewer3D
+				clipUrl={animationUrl}
+				label={ex.title}
+				showDiagnostics
+				description={describeMovement({ exercise: ex, animated: animationUrl !== null })}
+			/>
 			{#if animationUrl}
 				<p class="small"><a href={animationUrl} download>Télécharger le fichier .glb</a></p>
 			{:else}

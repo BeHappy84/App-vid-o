@@ -968,3 +968,23 @@ fait de **suivre le programme prescrit**, pas la performance ni le volume.
   erreur JS.
 - **Comment tester** : seed, se connecter avec `leo` : carte « Ma régularité » sous la séance du
   jour ; faire une séance, revenir à l'accueil (la jauge avance).
+
+## 17/12/2026 — Tâche A9 : description textuelle du lecteur 3D (pilote)
+
+- **Pourquoi** : le lecteur 3D est une image animée muette ; une personne aveugle ou malvoyante
+  n'avait que « Animation 3D : Pont fessier ».
+- **Fait** : `movement-description.ts` (logique pure, 5 tests) construit la description à partir
+  de ce que la fiche contient déjà — titre, côté prescrit (et miroir pour le côté droit),
+  matériel, position de départ, mouvement, respiration. Rien n'est inventé ; fiche vide → « la
+  fiche ne décrit pas encore le mouvement : demande à ton kiné ». `Viewer3D` la relie à l'image
+  par `aria-describedby` (élément `hidden` : lue une seule fois, comme description, et pas en
+  double dans la lecture linéaire) ; branchée dans la séance patient et la fiche bibliothèque.
+- **Lecture / pause** : le bouton existait déjà (et l'animation ne démarre pas seule avec
+  « réduire les animations », WCAG 2.2.2) ; son nom accessible (« Lancer l'animation ») ne
+  contenait pas le texte visible « Lecture » : corrigé en « Lecture de l'animation » / « Pause
+  de l'animation » (WCAG 2.5.3, « étiquette dans le nom »).
+- **Vérifié** : Playwright + arbre d'accessibilité de Chromium (CDP) sur la séance de Léo : la
+  description calculée de l'image contient le texte attendu ; bouton actionné au clavier
+  (Entrée) : « Pause » → « Lecture ». Pas vérifié avec un vrai lecteur d'écran (NVDA, TalkBack) :
+  à faire par Nathan sur son téléphone (TalkBack).
+- Références : WCAG 2.2 (1.1.1, 2.2.2, 2.5.3), RGAA 4.1 thème 1.
