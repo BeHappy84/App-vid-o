@@ -1121,3 +1121,42 @@ d'inactivité et la série de régularité du patient pouvait se casser.
   début » ; « Retirer la pause » puis Enregistrer → la carte disparaît chez Rose et
   « Commencer » revient. Aucune erreur JS.
 - **Comment tester** : seed, `rose` → accueil ; Camille → fiche de Rose → Modifier le programme.
+
+## 17/12/2026 — Tâche A6 : robustesse hors ligne des envois (pilote)
+
+Pourquoi : une séance perdue fausse l'assiduité que voit le kiné et décourage le patient. En
+écrivant les tests des cas limites, j'ai trouvé **deux défauts qui pouvaient perdre une séance** :
+
+1. **Serveur momentanément indisponible** (redémarrage, proxy qui répond 502/503) : l'erreur
+   était prise pour un refus définitif et la séance était retirée de la file.
+2. **Session expirée** : avec un jeton périmé, le serveur voit un visiteur et refuse ; même
+   effet, séance retirée. (La saisie d'activité avait les deux mêmes défauts.)
+
+Corrections :
+
+- `web/src/lib/send-errors.ts` (nouveau, testé) : classement commun aux deux files — réseau,
+  serveur indisponible (0, 408, 429, 5xx), session (401, 403, ou jeton périmé sur le
+  téléphone), refus définitif (seulement avec une session valide). Seul le refus définitif
+  retire une saisie, et le patient en est informé. **Décision** : en cas de doute (erreur
+  inconnue, vérification « déjà arrivée ? » impossible), on garde : un doublon est détecté par
+  l'identifiant fixé sur le téléphone, une perte ne se rattrape pas.
+- **Écriture avant envoi** : la séance entre dans la file AVANT de partir et n'en sort que
+  réglée. App fermée ou téléphone éteint pendant l'envoi → elle repart à la réouverture de
+  l'accueil ; si elle était arrivée, pas de doublon.
+- **Renvois concurrents** : la file est relue à la fin d'un renvoi (une séance gardée pendant
+  le renvoi n'est plus effacée) ; pour l'activité, une saisie remplacée pendant le renvoi n'est
+  plus envoyée avec son ancienne valeur.
+- Messages au patient selon la raison (« Le serveur ne répond pas… », « Ta connexion a
+  expiré… reconnecte-toi ») ; accueil : « dès que la connexion reviendra (réseau ou serveur) ».
+  La déconnexion ne vide pas la file (rangée par identifiant d'utilisateur).
+- **Tests** : `session-send.test.ts`, 23 cas (serveur et stockage simulés) : deux séances hors
+  ligne dans l'ordre, réseau qui retombe au milieu, double appui, deux renvois simultanés,
+  réponse perdue, app fermée pendant l'envoi, 502/503, 401, jeton périmé, refus définitif,
+  stockage abîmé, activité (503, refus, session, correction pendant le renvoi). **Contrôle** :
+  rejoués sur l'ancien code, 14 échouent (dont le cas de course, rendu discriminant avec une
+  « porte » qui retient l'envoi).
+- **Vérifié en vrai** (Playwright, téléphone, PocketBase de démo) : séance envoyée alors que
+  l'API batch répond 503 → « Séance gardée sur ton téléphone » avec le message serveur ;
+  accueil : 1 séance en attente ; serveur revenu, rechargement → « bien été envoyée », file vide.
+- **Non vérifié** : le comportement réel d'Android quand l'app est tuée pendant une requête
+  (couvert par le test simulé seulement).
