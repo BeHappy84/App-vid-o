@@ -6,6 +6,7 @@
 	reprend où il en était (le jour même, si le programme n'a pas changé).
 -->
 <script lang="ts">
+	import { radioGroup } from '#lib/radio-group.ts';
 	import { keptMessage } from '#lib/send-errors.ts';
 	import { goto } from '$app/navigation';
 	import { onMount, untrack } from 'svelte';
@@ -296,7 +297,7 @@
 
 		<fieldset class="feelings">
 			<legend>Comment c’était ?</legend>
-			<div role="radiogroup" aria-label="Comment c’était ?" class="feeling-grid">
+			<div role="radiogroup" use:radioGroup aria-label="Comment c’était ?" class="feeling-grid">
 				{#each FEELINGS as f (f)}
 					<button
 						type="button"
