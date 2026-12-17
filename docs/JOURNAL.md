@@ -853,3 +853,11 @@ par Nathan) : une fusion ne met rien en ligne. Conditions : fusion `--no-ff`, ch
 tests de règles, lint et build verts sur le résultat, jamais de force-push. Première fusion :
 backlog, charte du pilote et tâche A1, vérifiés à nouveau avant fusion (check 0 erreur,
 1563 tests, 76 tests de règles, lint et build OK, avec Node 24).
+
+### Commandes lancées par le pilote (même jour)
+
+Nathan souhaite ne plus lancer les commandes lui-même, VPS compris (« rien de grave si une
+erreur arrive »). Le pilote lance déjà toutes les vérifications dans le cloud. Pour le VPS et le
+build Android, il faut une session Claude Code qui tourne sur le PC de Nathan (le cloud n'a ni
+clé SSH ni Android Studio) : la charte l'autorise alors à lancer `scripts/vps.sh`, avec une
+sauvegarde de `/opt/kine-app` avant et sans toucher aux autres services du serveur.
