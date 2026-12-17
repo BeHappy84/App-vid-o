@@ -202,6 +202,7 @@ Un patient ne l'obtient par aucune requête (ni lecture, ni `expand`, ni filtre)
 | pain_threshold | nombre 0–10 | défaut 6, fixé par le kiné |
 | auto_pause_on_pain | booléen | défaut vrai, fixé par le kiné |
 | inactivity_days_alert | nombre | défaut 4, fixé par le kiné |
+| effort_threshold | nombre 0–10 | seuil d'effort perçu fixé par le kiné ; 0 = pas d'alerte (défaut) — ajout du 17/12/2026 |
 
 ### `program_items`
 `program`, `exercise`, `order`, `sets`, `reps` (optionnel), `hold_seconds` (optionnel, pour les maintiens), `rest_seconds`, `side` (gauche, droite, les_deux, sans_objet), `load` (texte, ex. « élastique rouge »), `custom_instructions`, `status` (actif, en_pause, arrete), `pause_reason`.
@@ -209,14 +210,15 @@ Un patient ne l'obtient par aucune requête (ni lecture, ni `expand`, ni filtre)
 Accès : kiné responsable en lecture/écriture ; patient en lecture seule.
 
 ### `sessions` (une séance réalisée)
-`patient`, `program`, `pain_before` (0–10), `pain_after` (0–10), `feeling` (facile, adapte, difficile), `comment`, `created` (auto).
+`patient`, `program`, `pain_before` (0–10), `pain_after` (0–10), `feeling` (facile, adapte, difficile), `comment`, `created` (auto),
+`effort_rpe` (effort perçu CR10 de Borg, « 0 » à « 10 », vide = non renseigné) et `duration_minutes` (0 = non renseignée) — ajout du 17/12/2026 (B5).
 Accès : le patient crée les siennes ; le kiné responsable les lit. Personne ne les modifie après coup.
 
 ### `session_items`
 `session`, `program_item`, `done` (booléen), `sets_done`, `pain` (0–10, optionnel).
 
 ### `alerts`
-`patient`, `kine`, `program_item` (optionnel), `type` (douleur_elevee, douleur_en_hausse, inactivite), `message`, `read` (booléen).
+`patient`, `kine`, `program_item` (optionnel), `type` (douleur_elevee, douleur_en_hausse, inactivite, effort_eleve), `message`, `read` (booléen).
 Créées **uniquement par les hooks serveur**. Le kiné les lit et les marque comme lues.
 
 ---
@@ -249,6 +251,7 @@ Déclenchées à la création d'une `session` (et par une tâche planifiée quot
 1. **Douleur élevée** : si `pain_after` ≥ `pain_threshold` du programme, ou si un `session_items.pain` ≥ seuil → alerte `douleur_elevee`. Si `auto_pause_on_pain` est activé, le ou les `program_items` concernés passent `en_pause` avec le motif « Douleur X/10 le JJ/MM ». (Si la douleur après est élevée sans exercice précis, on alerte sans mettre de pause.)
 2. **Douleur en hausse** : `pain_after` strictement croissant sur les 3 dernières séances → alerte `douleur_en_hausse` (information seulement, aucune pause).
 3. **Inactivité** : aucune séance depuis `inactivity_days_alert` jours → alerte `inactivite` (une seule alerte tant qu'il n'y a pas de nouvelle séance).
+4. **Effort ressenti** (17/12/2026) : si le kiné a fixé `effort_threshold` (> 0) et que l'effort de fin de séance l'atteint ou le dépasse → alerte `effort_eleve`, information seulement (aucune pause, aucun changement).
 
 Aucune autre règle. **Jamais** de modification des séries, répétitions ou charges par le système.
 

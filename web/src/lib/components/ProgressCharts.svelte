@@ -1,10 +1,18 @@
 <!--
-	Suivi d'un programme : courbe de douleur (avant/après, seuil du kiné) et séances par semaine
-	(objectif du programme). Utilisé sur la fiche patient et dans le rapport imprimable.
+	Suivi d'un programme : courbe de douleur (avant/après, seuil du kiné), séances par semaine
+	(objectif du programme), effort ressenti (CR10) et charge de séance (effort × durée). Utilisé sur la fiche patient et dans le rapport imprimable.
 -->
 <script lang="ts">
 	import ChartCanvas from './ChartCanvas.svelte';
-	import { painChartConfig, painSeries, weeklyChartConfig, weeklyCounts } from '#lib/charts.ts';
+	import {
+		effortChartConfig,
+		painChartConfig,
+		painSeries,
+		weeklyChartConfig,
+		weeklyCounts,
+		weeklyLoadChartConfig
+	} from '#lib/charts.ts';
+	import { effortLabel, effortSeries, weeklyLoad } from '#lib/effort.ts';
 	import { parsePbDate } from '#lib/dates.ts';
 	import type { Program, Session } from '#lib/types.ts';
 
@@ -35,6 +43,27 @@
 			`(le ${last.label}). Maximum : ${max}/10. Seuil fixé : ${program.pain_threshold}/10.`
 		);
 	});
+	// ---------- Effort ressenti et charge ----------
+	const efforts = $derived(effortSeries(sessions));
+	const hasEffort = $derived(efforts.some((p) => p.effort !== null));
+	const loads = $derived(weeklyLoad(sessions, parsePbDate(program.start_date), now));
+	const effortThreshold = $derived(program.effort_threshold ?? 0);
+
+	const effortSummary = $derived.by(() => {
+		const known = efforts.filter((p) => p.effort !== null);
+		if (known.length === 0) return 'Aucun effort renseigné.';
+		const last = known[known.length - 1];
+		const max = Math.max(...known.map((p) => p.effort ?? 0));
+		return (
+			`${known.length} séance(s) avec l'effort renseigné. Dernier effort : ${last.effort}/10 ` +
+			`(le ${last.label}). Maximum : ${max}/10. ` +
+			(effortThreshold > 0 ? `Seuil fixé : ${effortThreshold}/10.` : 'Pas de seuil fixé.')
+		);
+	});
+	const loadSummary = $derived(
+		loads.map((w) => `${w.label} : ${w.load} UA, ${w.minutes} min`).join(', ') + '.'
+	);
+
 	const weeklySummary = $derived(
 		weeks.map((w) => `${w.label} : ${w.count}`).join(', ') +
 			`. Objectif : ${program.sessions_per_week} par semaine.`
@@ -86,6 +115,76 @@
 				</tbody>
 			</table>
 		</ChartCanvas>
+	{/if}
+
+	{#if hasEffort}
+		<ChartCanvas
+			title="Effort ressenti en fin de séance (échelle CR10 de Borg)"
+			summary={effortSummary}
+			config={effortChartConfig(efforts, effortThreshold)}
+		>
+			<table>
+				<thead>
+					<tr>
+						<th scope="col">Séance</th>
+						<th scope="col">Effort</th>
+						<th scope="col">Durée</th>
+						<th scope="col">Charge (UA)</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each efforts as p, i (i)}
+						<tr>
+							<td>{p.label}</td>
+							<td>
+								{#if p.effort === null}
+									—
+								{:else}
+									{p.effort}/10 ({effortLabel(
+										p.effort
+									)}){#if effortThreshold > 0 && p.effort >= effortThreshold}
+										<strong> (≥ seuil)</strong>{/if}
+								{/if}
+							</td>
+							<td>{p.duration === null ? '—' : `${p.duration} min`}</td>
+							<td>{p.load ?? '—'}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</ChartCanvas>
+
+		<ChartCanvas
+			title="Charge par semaine (effort × minutes)"
+			summary={loadSummary}
+			config={weeklyLoadChartConfig(loads)}
+			height={220}
+		>
+			<table>
+				<thead>
+					<tr>
+						<th scope="col">Semaine</th>
+						<th scope="col">Charge (UA)</th>
+						<th scope="col">Minutes</th>
+						<th scope="col">Séances avec effort et durée</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each loads as w (w.start.getTime())}
+						<tr>
+							<td>{w.label}</td>
+							<td>{w.load}</td>
+							<td>{w.minutes}</td>
+							<td>{w.withLoad} / {w.sessions}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</ChartCanvas>
+		<p class="muted small">
+			Charge de séance = effort ressenti × durée en minutes (méthode de Foster, 2001), en unités
+			arbitraires (UA). Une information pour toi : l'app n'en tire aucune conclusion.
+		</p>
 	{/if}
 </div>
 

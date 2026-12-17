@@ -69,7 +69,8 @@ export const FEELING_LABELS: Record<Feeling, string> = {
 export const ALERT_TYPE_LABELS: Record<AlertType, string> = {
 	douleur_elevee: 'Douleur élevée',
 	douleur_en_hausse: 'Douleur en hausse',
-	inactivite: 'Inactivité'
+	inactivite: 'Inactivité',
+	effort_eleve: 'Effort ressenti élevé'
 };
 
 export const LEVEL_LABELS: Record<number, string> = {

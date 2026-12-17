@@ -2,6 +2,7 @@
 	Historique patient : calendrier du mois (✓ les jours de séance) et liste des séances.
 -->
 <script lang="ts">
+	import { formatEffortDuration } from '#lib/effort.ts';
 	import { formatDateTime, parsePbDate } from '#lib/dates.ts';
 	import { FEELING_LABELS } from '#lib/labels.ts';
 	import { localDay, monthGrid } from '#lib/session-flow.ts';
@@ -120,6 +121,9 @@
 								? ` · ${FEELING_LABELS[s.feeling]}`
 								: ''}
 						</span>
+						{#if formatEffortDuration(s) !== '—'}
+							<span>Effort {formatEffortDuration(s)}</span>
+						{/if}
 					</li>
 				{/each}
 			</ul>

@@ -1,6 +1,6 @@
 <!--
 	Déroulé de la séance (cahier des charges 7.2) : douleur avant → un exercice par écran → fin
-	(douleur après, ressenti, commentaire) → envoi et encouragement.
+	(douleur après, effort ressenti CR10, durée, ressenti, commentaire) → envoi et encouragement.
 
 	Le brouillon est enregistré sur le téléphone à chaque geste : si l'app se ferme, le patient
 	reprend où il en était (le jour même, si le programme n'a pas changé).
@@ -8,6 +8,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { onMount, untrack } from 'svelte';
+	import DurationPicker from '#lib/components/DurationPicker.svelte';
+	import EffortScale from '#lib/components/EffortScale.svelte';
 	import ExerciseStep from '#lib/components/ExerciseStep.svelte';
 	import PainScale from '#lib/components/PainScale.svelte';
 	import { parsePbDate } from '#lib/dates.ts';
@@ -26,6 +28,7 @@
 		sessionItems,
 		sessionsThisWeek,
 		type DraftItem,
+		withMeasuredDuration,
 		type SessionDraft,
 		type Step
 	} from '#lib/session-flow.ts';
@@ -83,7 +86,14 @@
 		};
 	});
 
+	// La durée proposée vient-elle de la mesure automatique ? (texte d'aide adapté)
+	let measuredDurationShown = $state(false);
+
 	function goTo(step: Step) {
+		if (step.kind === 'end' && draft.durationMinutes === null) {
+			draft = withMeasuredDuration(draft, new Date());
+			measuredDurationShown = draft.durationMinutes !== null;
+		}
 		draft.step = step;
 		window.scrollTo({ top: 0 });
 	}
@@ -217,6 +227,10 @@
 			</p>
 		{/if}
 
+		<EffortScale bind:value={draft.effort} legend="L’effort de ta séance, dans l’ensemble" />
+
+		<DurationPicker bind:value={draft.durationMinutes} measured={measuredDurationShown} />
+
 		<fieldset class="feelings">
 			<legend>Comment c’était ?</legend>
 			<div role="radiogroup" aria-label="Comment c’était ?" class="feeling-grid">
@@ -250,7 +264,9 @@
 			{sending ? 'Envoi…' : 'Envoyer ma séance'}
 		</button>
 		{#if !canSubmit(draft)}
-			<p class="muted small">Choisis ta douleur et ton ressenti pour envoyer.</p>
+			<p class="muted small">
+				Pour envoyer, choisis ta douleur, ton effort, la durée et ton ressenti.
+			</p>
 		{/if}
 		{#if items.length > 0}
 			<button

@@ -19,6 +19,7 @@ export type ProgramFields = Pick<
 	| 'pain_threshold'
 	| 'auto_pause_on_pain'
 	| 'inactivity_days_alert'
+	| 'effort_threshold'
 >;
 
 export interface DraftItem {
@@ -101,6 +102,8 @@ export function validateDraft(fields: ProgramFields, items: DraftItem[]): DraftE
 	if (!isInt(fields.pain_threshold, 0, 10)) program.pain_threshold = 'Entre 0 et 10.';
 	if (!isInt(fields.inactivity_days_alert, 1, 60))
 		program.inactivity_days_alert = 'Entre 1 et 60 jours.';
+	if (!isInt(fields.effort_threshold, 0, 10))
+		program.effort_threshold = 'Entre 1 et 10, ou vide pour aucune alerte.';
 
 	const itemErrors: DraftErrors['items'] = {};
 	for (const item of items) {

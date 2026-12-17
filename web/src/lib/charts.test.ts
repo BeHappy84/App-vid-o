@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { painChartConfig, painSeries, weeklyChartConfig, weeklyCounts } from './charts.ts';
+import {
+	effortChartConfig,
+	painChartConfig,
+	painSeries,
+	weeklyChartConfig,
+	weeklyCounts,
+	weeklyLoadChartConfig
+} from './charts.ts';
+import type { EffortPoint, WeekLoad } from './effort.ts';
 import type { Session } from './types.ts';
 
 const session = (iso: string, before: number, after: number) =>
@@ -57,5 +65,26 @@ describe('réglages des graphiques', () => {
 	it('séances par semaine : objectif du programme', () => {
 		const cfg = weeklyChartConfig([{ start: new Date(), label: 'x', count: 2 }], 3);
 		expect(cfg.data.datasets[1].data).toEqual([3]);
+	});
+});
+
+describe('effort ressenti et charge', () => {
+	const points = [
+		{ label: '01/12', effort: 4, duration: 20, load: 80 },
+		{ label: '03/12', effort: null, duration: null, load: null }
+	] as EffortPoint[];
+
+	it('seuil affiché seulement si le kiné en a fixé un ; trou si effort non renseigné', () => {
+		const without = effortChartConfig(points, 0);
+		expect(without.data.datasets).toHaveLength(1);
+		expect(without.data.datasets[0].data).toEqual([4, null]);
+		const withThreshold = effortChartConfig(points, 7);
+		expect(withThreshold.data.datasets).toHaveLength(2);
+		expect(withThreshold.data.datasets[1].label).toBe('Seuil fixé (7/10)');
+	});
+
+	it('charge hebdomadaire en barres', () => {
+		const weeks = [{ label: 'sem. du 30/11', load: 80 }] as WeekLoad[];
+		expect(weeklyLoadChartConfig(weeks).data.datasets[0].data).toEqual([80]);
 	});
 });

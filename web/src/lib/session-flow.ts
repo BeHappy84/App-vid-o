@@ -1,12 +1,13 @@
 /**
  * Déroulé d'une séance côté patient (cahier des charges, section 7.2) — logique pure, testée.
  *
- * Étapes : douleur avant → chaque exercice actif (un par écran) → douleur après, ressenti,
- * commentaire → envoi. Le brouillon est gardé sur le téléphone pendant la séance : si l'app se
+ * Étapes : douleur avant → chaque exercice actif (un par écran) → douleur après, effort perçu
+ * (Borg CR10), durée, ressenti, commentaire → envoi. Le brouillon est gardé sur le téléphone pendant la séance : si l'app se
  * ferme (appel, batterie…), le patient reprend où il en était, le jour même.
  *
  * Rien ici ne modifie le programme : l'app enregistre ce que le patient a fait, c'est tout.
  */
+import { effortField, isValidDuration, measuredDuration } from './effort.ts';
 import type { Feeling, ProgramItem, Side } from './types.ts';
 
 export type ItemOutcome = 'pending' | 'done' | 'not_done';
@@ -40,6 +41,12 @@ export interface SessionDraft {
 	painAfter: number | null;
 	feeling: Feeling | null;
 	comment: string;
+	/** Début de la séance (ISO), pour proposer la durée mesurée. Absent des anciens brouillons. */
+	startedAt: string | null;
+	/** Effort perçu sur la séance (CR10, 0-10), `null` = pas encore choisi. */
+	effort: number | null;
+	/** Durée en minutes (proposée d'après la mesure, ajustable), `null` = pas encore connue. */
+	durationMinutes: number | null;
 }
 
 /** Exercices proposés pendant la séance : seulement ceux « actifs », dans l'ordre du kiné. */
@@ -81,7 +88,10 @@ export function newDraft(params: {
 		})),
 		painAfter: null,
 		feeling: null,
-		comment: ''
+		comment: '',
+		startedAt: params.now.toISOString(),
+		effort: null,
+		durationMinutes: null
 	};
 }
 
@@ -112,7 +122,22 @@ export function restoreDraft(
 	const ids = sessionItems(expected.items).map((i) => i.id);
 	const draftIds = draft.items.map((i) => i.itemId);
 	if (ids.length !== draftIds.length || ids.some((id, k) => id !== draftIds[k])) return null;
-	return draft;
+	// Brouillon commencé avant l'arrivée de l'effort et de la durée : on complète sans le perdre.
+	return {
+		...draft,
+		startedAt: typeof draft.startedAt === 'string' ? draft.startedAt : null,
+		effort: typeof draft.effort === 'number' ? draft.effort : null,
+		durationMinutes: typeof draft.durationMinutes === 'number' ? draft.durationMinutes : null
+	};
+}
+
+/**
+ * Arrivée sur l'écran de fin : la durée est proposée d'après la mesure (début → maintenant),
+ * sauf si le patient l'a déjà choisie. Le patient peut toujours la corriger.
+ */
+export function withMeasuredDuration(draft: SessionDraft, now: Date): SessionDraft {
+	if (draft.durationMinutes !== null) return draft;
+	return { ...draft, durationMinutes: measuredDuration(draft.startedAt, now) };
 }
 
 /** Douleur au seuil fixé par le kiné ou au-dessus (règle « ≥ », section 7.3). */
@@ -172,9 +197,11 @@ export function nextStep(draft: SessionDraft, from: Step): Step {
 }
 
 /**
- * La séance va-t-elle prévenir le kiné ? Même règle que le serveur (pb_hooks/lib/alert-rules.js) :
- * une douleur au seuil pendant un exercice ou après la séance. Sert seulement à choisir le
- * message affiché au patient ; c'est le serveur qui crée l'alerte.
+ * La séance va-t-elle prévenir le kiné de la DOULEUR ? Même règle que le serveur
+ * (pb_hooks/lib/alert-rules.js) : une douleur au seuil pendant un exercice ou après la séance.
+ * Sert seulement à choisir le message affiché au patient ; c'est le serveur qui crée l'alerte.
+ * (L'alerte d'effort, elle, n'appelle pas de message au patient : ce n'est pas un signal de
+ * danger mais une information pour le kiné.)
  */
 export function kineWillBeAlerted(draft: SessionDraft, threshold: number): boolean {
 	return (
@@ -183,9 +210,15 @@ export function kineWillBeAlerted(draft: SessionDraft, threshold: number): boole
 	);
 }
 
-/** La séance peut-elle être envoyée ? (douleur avant/après et ressenti renseignés) */
+/** La séance peut-elle être envoyée ? (douleur avant/après, effort, durée et ressenti) */
 export function canSubmit(draft: SessionDraft): boolean {
-	return draft.painBefore !== null && draft.painAfter !== null && draft.feeling !== null;
+	return (
+		draft.painBefore !== null &&
+		draft.painAfter !== null &&
+		draft.feeling !== null &&
+		draft.effort !== null &&
+		isValidDuration(draft.durationMinutes)
+	);
 }
 
 export interface SessionPayload {
@@ -197,6 +230,9 @@ export interface SessionPayload {
 		pain_after: number;
 		feeling: Feeling;
 		comment: string;
+		/** Absents des séances mises en attente par une ancienne version de l'app. */
+		effort_rpe?: string;
+		duration_minutes?: number;
 	};
 	items: {
 		session: string;
@@ -218,7 +254,9 @@ export function buildPayload(draft: SessionDraft): SessionPayload {
 			pain_before: draft.painBefore!,
 			pain_after: draft.painAfter!,
 			feeling: draft.feeling!,
-			comment: draft.comment.trim().slice(0, 1000)
+			comment: draft.comment.trim().slice(0, 1000),
+			effort_rpe: effortField(draft.effort!),
+			duration_minutes: draft.durationMinutes!
 		},
 		items: draft.items.map((i) => ({
 			session: draft.sessionId,

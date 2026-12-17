@@ -22,6 +22,7 @@
 	} from '#lib/labels.ts';
 	import { pb } from '#lib/pocketbase.ts';
 	import { formatDosage, formatRest } from '#lib/program-items.ts';
+	import { formatEffortDuration } from '#lib/effort.ts';
 	import type { ProgramItem } from '#lib/types.ts';
 	import type { PageProps } from './$types';
 
@@ -184,7 +185,10 @@
 					{#if program.end_date}jusqu'au {formatDay(program.end_date)}{/if}
 					· {program.sessions_per_week} séance(s) / semaine · seuil de douleur {program.pain_threshold}/10
 					· pause automatique {program.auto_pause_on_pain ? 'activée' : 'désactivée'}
-					· alerte après {program.inactivity_days_alert} jours sans séance
+					· alerte après {program.inactivity_days_alert} jours sans séance · {program.effort_threshold >
+					0
+						? `seuil d'effort ${program.effort_threshold}/10`
+						: "pas d'alerte d'effort"}
 				</p>
 
 				{#if data.items.length === 0}
@@ -295,6 +299,7 @@
 							<tr>
 								<th scope="col">Date</th>
 								<th scope="col">Douleur avant → après</th>
+								<th scope="col">Effort · durée</th>
 								<th scope="col">Ressenti</th>
 								<th scope="col">Exercices faits</th>
 								<th scope="col">Commentaire</th>
@@ -310,6 +315,7 @@
 											<Badge tone="danger">≥ seuil</Badge>
 										{/if}
 									</td>
+									<td>{formatEffortDuration(s)}</td>
 									<td>{s.feeling ? FEELING_LABELS[s.feeling] : '—'}</td>
 									<td>
 										{#if itemsOf(s.id).length === 0}

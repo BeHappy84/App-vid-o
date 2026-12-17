@@ -7,6 +7,7 @@
  */
 import type { ChartConfiguration } from 'chart.js';
 import { formatShortDate, parsePbDate } from './dates.ts';
+import type { EffortPoint, WeekLoad } from './effort.ts';
 import { startOfWeek } from './session-flow.ts';
 import type { Session } from './types.ts';
 
@@ -70,7 +71,8 @@ const COLORS = {
 	before: '#6b7682',
 	threshold: '#b3261e',
 	bars: '#1f6f8b',
-	target: '#9a5b00'
+	target: '#9a5b00',
+	effort: '#5b3a8a'
 };
 
 const BASE_OPTIONS = {
@@ -161,6 +163,70 @@ export function weeklyChartConfig(weeks: readonly WeekCount[], target: number): 
 					ticks: { stepSize: 1 }
 				}
 			}
+		}
+	};
+}
+
+/**
+ * Effort ressenti (CR10) par séance. Le seuil n'apparaît que si le kiné en a fixé un. Les
+ * séances sans effort renseigné laissent un trou (pas de valeur inventée).
+ */
+export function effortChartConfig(
+	points: readonly EffortPoint[],
+	threshold: number
+): ChartConfiguration {
+	const datasets: ChartConfiguration<'line'>['data']['datasets'] = [
+		{
+			label: 'Effort ressenti (CR10)',
+			data: points.map((p) => p.effort),
+			borderColor: COLORS.effort,
+			backgroundColor: COLORS.effort,
+			borderWidth: 3,
+			pointStyle: 'triangle',
+			pointRadius: 5,
+			spanGaps: false
+		}
+	];
+	if (threshold > 0) {
+		datasets.push({
+			label: `Seuil fixé (${threshold}/10)`,
+			data: points.map(() => threshold),
+			borderColor: COLORS.threshold,
+			borderWidth: 2,
+			borderDash: [2, 3],
+			pointRadius: 0
+		});
+	}
+	return {
+		type: 'line',
+		data: { labels: points.map((p) => p.label), datasets },
+		options: {
+			...BASE_OPTIONS,
+			scales: {
+				y: { min: 0, max: 10, ticks: { stepSize: 2 }, title: { display: true, text: '/10' } }
+			},
+			plugins: { legend: { labels: { usePointStyle: true } } }
+		}
+	} as ChartConfiguration;
+}
+
+/** Charge hebdomadaire (somme effort × durée, en UA). */
+export function weeklyLoadChartConfig(weeks: readonly WeekLoad[]): ChartConfiguration {
+	return {
+		type: 'bar',
+		data: {
+			labels: weeks.map((w) => w.label),
+			datasets: [
+				{
+					label: 'Charge de la semaine (effort × minutes, UA)',
+					data: weeks.map((w) => w.load),
+					backgroundColor: COLORS.effort
+				}
+			]
+		},
+		options: {
+			...BASE_OPTIONS,
+			scales: { y: { beginAtZero: true, title: { display: true, text: 'UA' } } }
 		}
 	};
 }

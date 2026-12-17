@@ -12,6 +12,7 @@
 	import AdherenceBadge from '#lib/components/AdherenceBadge.svelte';
 	import PrintBar from '#lib/components/PrintBar.svelte';
 	import ProgressCharts from '#lib/components/ProgressCharts.svelte';
+	import { formatEffortDuration } from '#lib/effort.ts';
 	import { formatDate, formatDateTime, formatDay, parsePbDate } from '#lib/dates.ts';
 	import { ALERT_TYPE_LABELS, FEELING_LABELS, ITEM_STATUS_LABELS } from '#lib/labels.ts';
 	import { formatDosage } from '#lib/program-items.ts';
@@ -142,6 +143,7 @@
 						<th scope="col">Date</th>
 						<th scope="col">Douleur avant → après</th>
 						<th scope="col">Douleur max. pendant</th>
+						<th scope="col">Effort · durée</th>
 						<th scope="col">Ressenti</th>
 						<th scope="col">Exercices faits</th>
 						<th scope="col">Commentaire</th>
@@ -153,6 +155,7 @@
 							<td>{formatDate(s.performed_at)}</td>
 							<td>{s.pain_before}/10 → {s.pain_after}/10</td>
 							<td>{maxPain(s.id)}/10</td>
+							<td>{formatEffortDuration(s)}</td>
 							<td>{s.feeling ? FEELING_LABELS[s.feeling] : '—'}</td>
 							<td>{summary(s.id)}</td>
 							<td class="small">{s.comment || '—'}</td>

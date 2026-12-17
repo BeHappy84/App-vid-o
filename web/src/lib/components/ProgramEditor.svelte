@@ -70,6 +70,8 @@
 	let painThreshold = $state(init.program?.pain_threshold ?? 6);
 	let autoPause = $state(init.program?.auto_pause_on_pain ?? true);
 	let inactivityDays = $state(init.program?.inactivity_days_alert ?? 4);
+	// 0 = pas d'alerte d'effort : champ laissé vide (aucun seuil proposé par l'app).
+	let effortThreshold = $state<number | null>(init.program?.effort_threshold || null);
 	let items = $state<DraftItem[]>(init.originalItems.map(draftFromItem));
 
 	let filters = $state({ ...EMPTY_FILTERS });
@@ -99,7 +101,8 @@
 			sessions_per_week: num(sessionsPerWeek),
 			pain_threshold: num(painThreshold),
 			auto_pause_on_pain: autoPause,
-			inactivity_days_alert: num(inactivityDays)
+			inactivity_days_alert: num(inactivityDays),
+			effort_threshold: num(effortThreshold)
 		};
 	}
 
@@ -335,6 +338,23 @@
 						aria-describedby="inactivity-error"
 					/>
 					<FieldError id="inactivity-error" message={errors.program.inactivity_days_alert} />
+				</div>
+				<div>
+					<label for="effort_threshold">Seuil d'effort ressenti (1 à 10, facultatif)</label>
+					<input
+						id="effort_threshold"
+						type="number"
+						min="1"
+						max="10"
+						bind:value={effortThreshold}
+						aria-invalid={!!errors.program.effort_threshold}
+						aria-describedby="effort-hint effort-error"
+					/>
+					<span id="effort-hint" class="muted small">
+						Échelle CR10 de Borg, notée par le patient en fin de séance. Alerte si l'effort atteint
+						ou dépasse ce seuil ; vide = pas d'alerte.
+					</span>
+					<FieldError id="effort-error" message={errors.program.effort_threshold} />
 				</div>
 			</div>
 			<label class="inline">

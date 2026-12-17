@@ -37,7 +37,12 @@ export const EXERCISE_STATUSES = ['brouillon', 'a_valider', 'valide'] as const;
 export const SIDES = ['les_deux', 'gauche', 'droite', 'sans_objet'] as const;
 export const ITEM_STATUSES = ['actif', 'en_pause', 'arrete'] as const;
 export const FEELINGS = ['facile', 'adapte', 'difficile'] as const;
-export const ALERT_TYPES = ['douleur_elevee', 'douleur_en_hausse', 'inactivite'] as const;
+export const ALERT_TYPES = [
+	'douleur_elevee',
+	'douleur_en_hausse',
+	'inactivite',
+	'effort_eleve'
+] as const;
 
 export type Role = (typeof ROLES)[number];
 export type BodyArea = (typeof BODY_AREAS)[number];
@@ -135,6 +140,8 @@ export interface Program extends RecordModel {
 	pain_threshold: number;
 	auto_pause_on_pain: boolean;
 	inactivity_days_alert: number;
+	/** Seuil d'effort perçu (1-10) fixé par le kiné ; 0 = pas d'alerte d'effort. */
+	effort_threshold: number;
 }
 
 export interface ProgramItem extends RecordModel {
@@ -161,6 +168,10 @@ export interface Session extends RecordModel {
 	pain_after: number;
 	feeling: Feeling | '';
 	comment: string;
+	/** Effort perçu CR10 ("0" … "10"), "" = non renseigné (voir effort.ts). */
+	effort_rpe: string;
+	/** Durée en minutes, 0 = non renseignée. */
+	duration_minutes: number;
 }
 
 export interface SessionItem extends RecordModel {
