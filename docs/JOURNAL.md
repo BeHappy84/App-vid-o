@@ -798,3 +798,14 @@ et un agent capable de piloter le projet.
 - **Utilisation** : dans une session Claude Code sur ce dépôt, demander « utilise l'agent
   pilote pour faire le point » ou « … pour avancer d'une tâche ». Aucune tâche du backlog n'a
   encore été lancée.
+
+### Délégation au pilote (même jour)
+
+Nathan donne au pilote « tous les droits » : décider des priorités et des nouvelles idées,
+modifier la charte, en pensant comme un kiné qui veut mieux gérer la rééducation et le
+réentraînement à l'effort ; cap sur les fonctionnalités et l'accessibilité. Tout est fictif.
+Limites gardées, et pourquoi : honnêteté des vérifications ; l'app ne décide pas à la place du
+kiné (statut hors dispositif médical) ; pas de VPS (services existants de Nathan) ; budget 0 € ;
+secrets et données réelles ; pas de fusion sur `main` sans Nathan. Les dépendances open source
+et le contenu clinique sourcé (« à valider ») ne demandent plus d'accord préalable : ils sont
+notés au journal.
