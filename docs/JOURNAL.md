@@ -1017,3 +1017,36 @@ fait de **suivre le programme prescrit**, pas la performance ni le volume.
 
 Aucune case vide. Les règles du serveur hors collections (route d'activation, contrôle
 d'inactivité réservé à l'admin) restent couvertes par `rules.test.ts`.
+
+## 17/12/2026 — Tâche B6 : activité au quotidien (pilote)
+
+Pourquoi : en réentraînement à l'effort (BPCO, cardio, reprise après chirurgie), la marche au
+quotidien compte autant que les séances d'exercices. Le patient la note en un geste ; le kiné
+voit les minutes par semaine.
+
+- **Modèle** (migration `1796980000_daily_activities.js`, aller-retour vérifié) : collection
+  `daily_activities` (patient, `day` « AAAA-MM-JJ », `kind` marche / vélo / autre, `minutes`
+  1–600), une ligne par patient, jour et activité (index unique). **Décision** : le jour est un
+  texte de calendrier et non un instant, pour qu'une marche du soir ne change pas de jour selon
+  le fuseau. `programs.activity_goal_minutes` : objectif hebdomadaire du kiné (0 = aucun, aucun
+  chiffre proposé par l'app).
+- **Règles** : le patient crée, corrige (minutes seulement) et supprime SES lignes — c'est son
+  carnet ; le kiné lit seulement ; un autre patient ou kiné ne voit rien. Hook
+  `daily_activities.pb.js` + règles pures `lib/activity-rules.js` (testées) : ni jour à venir (un
+  jour de tolérance pour le fuseau), ni plus de 30 jours en arrière, ni date impossible. Tests
+  de règles dans `coverage.test.ts` (grille autorisé / refusé + hook).
+- **Patient** (accueil, carte « Mon activité ») : aujourd'hui / hier, marche / vélo / autre,
+  boutons « +10 min », « +30 min », « −10 min » (≥ 56 px) ; « Cette semaine : 105 min sur 150
+  (objectif de ton kiné) », sans jugement ni alerte. **Hors ligne** : la saisie est gardée sur
+  le téléphone (`activity-api.ts`) et renvoyée à l'ouverture de l'accueil ; chaque geste envoie
+  la NOUVELLE valeur (pas un écart), donc un renvoi ne double jamais les minutes.
+- **Kiné** : champ « Objectif d'activité par semaine » (section dédiée de l'éditeur de
+  programme) ; fiche patient, section « Activité au quotidien » : minutes par semaine depuis le
+  début du programme (graphique + résumé + tableau, jours actifs), dernières saisies.
+- **Sources** : OMS 2020, lignes directrices sur l'activité physique (150 à 300 min d'activité
+  modérée par semaine chez l'adulte) ; HAS, référentiel BPCO 2018. Le chiffre de l'objectif
+  reste celui du kiné.
+- **Vérifié** (Playwright, téléphone 390 px, Europe/Paris) : +10 min → « 65 min sur 150 » ;
+  hors ligne → « gardé sur ton téléphone », 1 saisie en attente ; retour du réseau et
+  rechargement → saisie envoyée (95 min) ; fiche kiné : graphique et objectif. Aucune erreur JS.
+- **Comment tester** : seed, `leo` → carte « Mon activité » ; Camille → fiche de Léo.

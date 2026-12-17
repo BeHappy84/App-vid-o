@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	activityChartConfig,
 	effortChartConfig,
 	painChartConfig,
 	painSeries,
@@ -86,5 +87,15 @@ describe('effort ressenti et charge', () => {
 	it('charge hebdomadaire en barres', () => {
 		const weeks = [{ label: 'sem. du 30/11', load: 80 }] as WeekLoad[];
 		expect(weeklyLoadChartConfig(weeks).data.datasets[0].data).toEqual([80]);
+	});
+});
+
+describe('activité au quotidien', () => {
+	it('objectif en pointillé seulement s’il est fixé', () => {
+		const weeks = [{ label: 'sem. du 14/12', minutes: 85 }];
+		expect(activityChartConfig(weeks, 0).data.datasets).toHaveLength(1);
+		const withGoal = activityChartConfig(weeks, 150);
+		expect(withGoal.data.datasets[1].label).toBe('Objectif (150 min / semaine)');
+		expect(withGoal.data.datasets[0].data).toEqual([85]);
 	});
 });

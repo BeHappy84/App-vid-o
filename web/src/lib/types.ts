@@ -142,6 +142,8 @@ export interface Program extends RecordModel {
 	inactivity_days_alert: number;
 	/** Seuil d'effort perçu (1-10) fixé par le kiné ; 0 = pas d'alerte d'effort. */
 	effort_threshold: number;
+	/** Objectif d'activité hebdomadaire en minutes, fixé par le kiné ; 0 = pas d'objectif. */
+	activity_goal_minutes: number;
 }
 
 export interface ProgramItem extends RecordModel {
@@ -192,4 +194,13 @@ export interface Alert extends RecordModel {
 	read: boolean;
 	created: PbDate;
 	expand?: { patient?: Patient };
+}
+
+/** Carnet d'activité du patient (tâche B6) : une ligne par jour et par activité. */
+export interface DailyActivity extends RecordModel {
+	patient: string;
+	/** Jour du calendrier du patient, « AAAA-MM-JJ ». */
+	day: string;
+	kind: 'marche' | 'velo' | 'autre';
+	minutes: number;
 }

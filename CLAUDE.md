@@ -103,6 +103,9 @@ vaut 0 par défaut) ; seuil d'alerte `programs.effort_threshold` fixé par le ki
 Récompenses patient (B9) : logique pure `rewards.ts` (semaines tenues, badges, rien sur le
 serveur), règles de kiné non négociables : jamais de récompense pour en faire plus que prescrit,
 douleur et pause ne cassent jamais la série, aucun score côté kiné ; masquables (`reward-prefs.ts`).
+Activité au quotidien (B6) : collection `daily_activities` (jour = texte « AAAA-MM-JJ », hook
+`daily_activities.pb.js` + règles pures `lib/activity-rules.js`), logique `activity.ts`, envoi et
+file hors ligne `activity-api.ts` (on envoie la nouvelle valeur, jamais un écart).
 VPS (guide : docs/DEPLOIEMENT.md) : Claude n'a pas accès au VPS ; Nathan lance `scripts/vps.sh`
 depuis Git Bash. Scripts serveur dans `deploy/server/` (bash, `set -euo pipefail`, shellcheck propre,
 toute action passe par `step` = accord de Nathan, rien d'existant modifié). Installation dans

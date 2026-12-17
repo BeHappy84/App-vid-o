@@ -72,6 +72,8 @@
 	let inactivityDays = $state(init.program?.inactivity_days_alert ?? 4);
 	// 0 = pas d'alerte d'effort : champ laissé vide (aucun seuil proposé par l'app).
 	let effortThreshold = $state<number | null>(init.program?.effort_threshold || null);
+	// 0 = pas d'objectif d'activité : champ vide (l'app ne propose aucun chiffre).
+	let activityGoal = $state<number | null>(init.program?.activity_goal_minutes || null);
 	let items = $state<DraftItem[]>(init.originalItems.map(draftFromItem));
 
 	let filters = $state({ ...EMPTY_FILTERS });
@@ -102,7 +104,8 @@
 			pain_threshold: num(painThreshold),
 			auto_pause_on_pain: autoPause,
 			inactivity_days_alert: num(inactivityDays),
-			effort_threshold: num(effortThreshold)
+			effort_threshold: num(effortThreshold),
+			activity_goal_minutes: num(activityGoal)
 		};
 	}
 
@@ -361,6 +364,28 @@
 				<input type="checkbox" bind:checked={autoPause} />
 				Mettre automatiquement en pause un exercice dont la douleur atteint le seuil
 			</label>
+		</section>
+
+		<!-- Activité au quotidien -->
+		<section class="card stack" aria-labelledby="activity-goal-title">
+			<h2 id="activity-goal-title">Activité au quotidien</h2>
+			<div>
+				<label for="activity_goal">Objectif d'activité par semaine (minutes, facultatif)</label>
+				<input
+					id="activity_goal"
+					type="number"
+					min="1"
+					max="3000"
+					bind:value={activityGoal}
+					aria-invalid={!!errors.program.activity_goal_minutes}
+					aria-describedby="activity-goal-hint activity-goal-error"
+				/>
+				<span id="activity-goal-hint" class="muted small">
+					Le patient note ses minutes de marche, vélo ou autre activité ; il voit « 75 min sur 150
+					». Vide = pas d'objectif affiché. Jamais d'alerte sur l'activité.
+				</span>
+				<FieldError id="activity-goal-error" message={errors.program.activity_goal_minutes} />
+			</div>
 		</section>
 
 		<!-- Exercices -->

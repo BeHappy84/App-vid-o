@@ -21,7 +21,8 @@ const COLLECTIONS = [
 	'program_items',
 	'sessions',
 	'session_items',
-	'alerts'
+	'alerts',
+	'daily_activities'
 ] as const;
 
 // ---------- Aides ----------

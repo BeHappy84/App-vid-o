@@ -230,3 +230,37 @@ export function weeklyLoadChartConfig(weeks: readonly WeekLoad[]): ChartConfigur
 		}
 	};
 }
+
+/** Minutes d'activité par semaine (carnet du patient), objectif du kiné en pointillé s'il existe. */
+export function activityChartConfig(
+	weeks: readonly { label: string; minutes: number }[],
+	goal: number
+): ChartConfiguration {
+	const datasets: ChartConfiguration<'bar'>['data']['datasets'] = [
+		{
+			type: 'bar',
+			label: 'Minutes d’activité notées',
+			data: weeks.map((w) => w.minutes),
+			backgroundColor: COLORS.bars
+		}
+	];
+	if (goal > 0) {
+		datasets.push({
+			type: 'line',
+			label: `Objectif (${goal} min / semaine)`,
+			data: weeks.map(() => goal),
+			borderColor: COLORS.target,
+			borderWidth: 2,
+			borderDash: [6, 4],
+			pointRadius: 0
+		} as unknown as (typeof datasets)[number]);
+	}
+	return {
+		type: 'bar',
+		data: { labels: weeks.map((w) => w.label), datasets },
+		options: {
+			...BASE_OPTIONS,
+			scales: { y: { beginAtZero: true, title: { display: true, text: 'min' } } }
+		}
+	};
+}

@@ -1,4 +1,7 @@
+import { shiftDay } from '#lib/activity.ts';
+import { loadActivities } from '#lib/activity-api.ts';
 import { pb } from '#lib/pocketbase.ts';
+import { localDay, startOfWeek } from '#lib/session-flow.ts';
 import type {
 	Alert,
 	Invitation,
@@ -16,8 +19,10 @@ export const load: PageLoad = async ({ params, depends }) => {
 	const id = params.id;
 	const byPatient = pb.filter('patient = {:id}', { id });
 
-	const [patient, programs, sessions, sessionItems, notes, invitations, alerts] = await Promise.all(
-		[
+	// Activité au quotidien : les 8 dernières semaines.
+	const activitySince = shiftDay(localDay(startOfWeek(new Date())), -7 * 7);
+	const [patient, programs, sessions, sessionItems, notes, invitations, alerts, activities] =
+		await Promise.all([
 			// `user` développé : le kiné voit l'identifiant de connexion choisi par son patient.
 			pb.collection('patients').getOne<Patient>(id, { expand: 'user' }),
 			pb
@@ -36,9 +41,9 @@ export const load: PageLoad = async ({ params, depends }) => {
 			pb.collection('alerts').getFullList<Alert>({
 				filter: pb.filter('patient = {:id} && read = false', { id }),
 				sort: '-created'
-			})
-		]
-	);
+			}),
+			loadActivities(id, activitySince)
+		]);
 
 	const activeProgram = programs.find((p) => p.active) ?? null;
 	const items = activeProgram
@@ -58,6 +63,7 @@ export const load: PageLoad = async ({ params, depends }) => {
 		sessionItems,
 		notes,
 		invitations,
-		alerts
+		alerts,
+		activities
 	};
 };

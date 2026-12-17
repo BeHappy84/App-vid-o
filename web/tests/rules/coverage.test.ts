@@ -386,3 +386,78 @@ describe('alerts', () => {
 		await admin.collection('alerts').delete(alertId);
 	});
 });
+
+describe('daily_activities (activité au quotidien, B6)', () => {
+	const today = (() => {
+		const d = new Date();
+		return [
+			d.getFullYear(),
+			String(d.getMonth() + 1).padStart(2, '0'),
+			String(d.getDate()).padStart(2, '0')
+		].join('-');
+	})();
+	let entryId = '';
+
+	it('le seed a noté des marches pour Léo, visibles par Léo et Camille seulement', async () => {
+		const mine = await leo.collection('daily_activities').getFullList();
+		expect(mine.length).toBeGreaterThanOrEqual(5);
+		expect(mine.every((a) => a.patient === ID.patientLeo)).toBe(true);
+		const id = mine[0].id;
+		expect(await listed(camille, 'daily_activities', id)).toBe(true);
+		expect(await listed(dominique, 'daily_activities', id)).toBe(false);
+		expect(await listed(hugo, 'daily_activities', id)).toBe(false);
+		await camille.collection('daily_activities').getOne(id);
+		await expectDenied(hugo.collection('daily_activities').getOne(id));
+		await expectDenied(dominique.collection('daily_activities').getOne(id));
+	});
+
+	it('création : le patient pour lui-même ; ni pour un autre, ni par le kiné', async () => {
+		const data = { patient: ID.patientLeo, day: today, kind: 'velo', minutes: 20 };
+		await expectDenied(hugo.collection('daily_activities').create(data));
+		await expectDenied(camille.collection('daily_activities').create(data));
+		entryId = (await leo.collection('daily_activities').create(data)).id;
+		// Une seule ligne par jour et par activité.
+		await expectDenied(leo.collection('daily_activities').create(data));
+	});
+
+	it('jour refusé s’il est à venir ou trop ancien ; minutes entre 1 et 600', async () => {
+		const base = { patient: ID.patientLeo, kind: 'autre', minutes: 10 };
+		await expectDenied(leo.collection('daily_activities').create({ ...base, day: '2099-01-01' }));
+		await expectDenied(leo.collection('daily_activities').create({ ...base, day: '2020-01-01' }));
+		await expectDenied(leo.collection('daily_activities').create({ ...base, day: '17/12/2026' }));
+		await expectDenied(
+			leo.collection('daily_activities').create({ ...base, day: today, minutes: 601 })
+		);
+		await expectDenied(
+			leo.collection('daily_activities').create({ ...base, day: today, minutes: 0 })
+		);
+	});
+
+	it('modification : le patient corrige ses minutes, sans changer le jour ni l’activité', async () => {
+		const updated = await leo.collection('daily_activities').update(entryId, { minutes: 35 });
+		expect(updated.minutes).toBe(35);
+		await expectDenied(leo.collection('daily_activities').update(entryId, { kind: 'marche' }));
+		await expectDenied(leo.collection('daily_activities').update(entryId, { day: '2026-01-01' }));
+		await expectDenied(camille.collection('daily_activities').update(entryId, { minutes: 1 }));
+		await expectDenied(hugo.collection('daily_activities').update(entryId, { minutes: 1 }));
+	});
+
+	it('suppression : le patient seulement', async () => {
+		await expectDenied(camille.collection('daily_activities').delete(entryId));
+		await expectDenied(hugo.collection('daily_activities').delete(entryId));
+		await leo.collection('daily_activities').delete(entryId);
+	});
+
+	it('objectif hebdomadaire : fixé par le kiné du patient seulement', async () => {
+		const program = await leo.collection('programs').getOne(ID.programLeo);
+		expect(program.activity_goal_minutes).toBe(150);
+		await expectDenied(
+			leo.collection('programs').update(ID.programLeo, { activity_goal_minutes: 10 })
+		);
+		await expectDenied(
+			dominique.collection('programs').update(ID.programLeo, { activity_goal_minutes: 10 })
+		);
+		await camille.collection('programs').update(ID.programLeo, { activity_goal_minutes: 120 });
+		await camille.collection('programs').update(ID.programLeo, { activity_goal_minutes: 150 });
+	});
+});
