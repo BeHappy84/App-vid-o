@@ -10,7 +10,8 @@ import { CHART_COLORS, CHART_COLORS_DARK } from './charts.ts';
 const css = readFileSync(new URL('../app.css', import.meta.url), 'utf8');
 
 function block(selector: string): Record<string, string> {
-	const start = css.indexOf(`${selector} {`);
+	// Le sélecteur peut être groupé avec d'autres (« :root[data-theme='dark'], .on-nav {… »).
+	const start = css.indexOf(selector);
 	if (start < 0) throw new Error(`bloc ${selector} absent de app.css`);
 	const body = css.slice(start, css.indexOf('}', start));
 	return Object.fromEntries(
@@ -18,7 +19,7 @@ function block(selector: string): Record<string, string> {
 	);
 }
 
-const light = block(':root');
+const light = block(':root {');
 const dark = { ...light, ...block(":root[data-theme='dark']") };
 
 function luminance(hex: string): number {

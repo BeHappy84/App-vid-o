@@ -45,10 +45,15 @@
 <svelte:head><title>Connexion — KinéSuivi</title></svelte:head>
 
 <main class="wrap">
-	<h1>KinéSuivi</h1>
-	<p class="muted">Suivi de rééducation entre kiné et patient.</p>
+	<header class="hero">
+		<div class="hero-title">
+			<img class="logo" src="/favicon.svg" alt="" width="64" height="64" />
+			<h1 class="wordmark">KinéSuivi</h1>
+		</div>
+		<p class="tagline">Tes exercices de rééducation, pas à pas, suivis par ton kiné.</p>
+	</header>
 
-	<form class="card stack" onsubmit={submit} novalidate>
+	<form class="card stack login" onsubmit={submit} novalidate>
 		<h2>Connexion</h2>
 		<FormNotice message={error} />
 		<div>
@@ -73,7 +78,7 @@
 				bind:value={password}
 			/>
 		</div>
-		<button class="btn" type="submit" disabled={busy || !email || !password}>
+		<button class="btn btn-big" type="submit" disabled={busy || !email || !password}>
 			{busy ? 'Connexion…' : 'Se connecter'}
 		</button>
 	</form>
@@ -99,14 +104,76 @@
 
 <style>
 	.wrap {
-		max-width: 26rem;
-		margin: 2rem auto;
+		max-width: 28rem;
+		margin: 1.5rem auto 2rem;
 		padding: 0 calc(1rem + var(--safe-right)) calc(2rem + var(--safe-bottom))
 			calc(1rem + var(--safe-left));
 	}
 
-	h1 {
-		margin-bottom: 0.25rem;
+	/* Tablette et ordinateur : le bloc descend vers le centre de l'écran. */
+	@media (min-width: 40rem) and (min-height: 50rem) {
+		.wrap {
+			margin-top: 10vh;
+		}
+	}
+
+	/* En-tête : logo + nom en italique (élan), une barre orange en diagonale qui file vers la
+	   droite. Rien n'est porté par la couleur : c'est du décor. */
+	.hero {
+		position: relative;
+		margin-bottom: 1.5rem;
+		padding-bottom: 1.25rem;
+	}
+
+	.hero-title {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.hero::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		width: 100%;
+		height: 0.375rem;
+		background: linear-gradient(
+			90deg,
+			var(--color-primary) 0 40%,
+			transparent 40% 44%,
+			var(--color-primary) 44% 56%,
+			transparent 56% 60%,
+			var(--color-primary) 60% 64%,
+			transparent 64%
+		);
+		transform: skewX(-24deg);
+		transform-origin: left;
+	}
+
+	.wordmark {
+		margin: 0;
+		font-size: clamp(2.25rem, 11vw, 3.25rem);
+		line-height: 1;
+		/* Italique dessiné par inclinaison : aucune police de plus à télécharger. */
+		transform: skewX(-10deg);
+		transform-origin: left bottom;
+	}
+
+	.tagline {
+		margin: 0.75rem 0 0;
+		font-size: var(--font-size-lg);
+		color: var(--color-text-muted);
+		line-height: 1.35;
+	}
+
+	.login {
+		border-top: var(--accent-bar) solid var(--color-primary);
+	}
+
+	.btn-big {
+		min-height: var(--tap-primary);
+		font-size: var(--font-size-lg);
 	}
 
 	h2 {
@@ -123,5 +190,9 @@
 
 	.first-time p {
 		margin: 0;
+	}
+
+	.first-time h2 {
+		margin-bottom: 0.25rem;
 	}
 </style>

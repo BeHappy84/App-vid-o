@@ -27,9 +27,13 @@
 	}
 </script>
 
-<header class="topbar espace-kine">
+<header class="topbar espace-kine on-nav">
 	<nav aria-label="Navigation principale">
-		<a class="brand" href="/kine">KinéSuivi</a>
+		<a class="brand" href="/kine">
+			<img class="logo" src="/favicon.svg" alt="" width="32" height="32" /><span class="brand-name">
+				KinéSuivi
+			</span>
+		</a>
 		<ul>
 			{#each links as link (link.href)}
 				<li>
@@ -72,11 +76,26 @@
 		flex: 1;
 	}
 
+	/* Logo + nom en capitales condensées inclinées (charte Club, élan) ; blanc sur la barre
+	   anthracite dans les deux thèmes. */
 	.brand {
-		font-weight: 800;
-		font-size: 1.2rem;
-		color: var(--color-primary-dark);
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: var(--tap-min);
+		color: var(--color-on-nav);
 		text-decoration: none;
+	}
+
+	.brand-name {
+		font-family: var(--font-display);
+		font-stretch: var(--font-display-stretch);
+		font-weight: 850;
+		font-size: 1.2rem;
+		text-transform: uppercase;
+		letter-spacing: var(--letter-spacing-caps);
+		display: inline-block;
+		transform: skewX(-10deg);
 	}
 
 	ul {

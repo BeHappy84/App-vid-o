@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Petite icône des notifications (rappels de séance) : le « K » du logo, en blanc seul,
-     comme l'exige Android (la couleur vient de iconColor dans capacitor.config.ts). -->
+<!-- Petite icône des notifications (rappels de séance) : le « K articulé » du logo (18/12/2026,
+     src/lib/brand.ts), en blanc seul, comme l'exige Android (la couleur vient de iconColor dans
+     capacitor.config.ts). Fût penché, branches coupées en haut et en bas, articulation ronde. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -8,5 +9,16 @@
     android:viewportHeight="64">
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M18,46V18h6v11l11,-11h8L31,30l13,16h-8l-9,-12 -3,3v9z" />
+        android:pathData="M12,52h10.5l8,-40H20z" />
+    <group>
+        <clip-path android:pathData="M0,12h64v40h-64z" />
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="10"
+            android:strokeLineJoin="round"
+            android:pathData="M55,7.5L32.5,32L55,56.5" />
+    </group>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M26,32a6.5,6.5 0,1 0,13 0a6.5,6.5 0,1 0,-13 0z" />
 </vector>
