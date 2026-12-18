@@ -3,7 +3,16 @@
 	import { pb } from '#lib/pocketbase.ts';
 	import type { Exercise } from '#lib/types.ts';
 
-	let { exercise, size = 64 }: { exercise: Exercise; size?: number } = $props();
+	let {
+		exercise,
+		size = 64,
+		lazy = true
+	}: {
+		exercise: Exercise;
+		size?: number;
+		/** `false` sur une page à imprimer : une image différée peut manquer sur le papier. */
+		lazy?: boolean;
+	} = $props();
 
 	const src = $derived(
 		exercise.thumbnail ? pb.files.getURL(exercise, exercise.thumbnail, { thumb: '200x200' }) : null
@@ -11,7 +20,14 @@
 </script>
 
 {#if src}
-	<img {src} alt="" width={size} height={size} loading="lazy" style:--size="{size}px" />
+	<img
+		{src}
+		alt=""
+		width={size}
+		height={size}
+		loading={lazy ? 'lazy' : 'eager'}
+		style:--size="{size}px"
+	/>
 {:else}
 	<span class="placeholder" style:--size="{size}px" aria-hidden="true">🧍</span>
 {/if}
@@ -21,20 +37,20 @@
 	.placeholder {
 		width: var(--size);
 		height: var(--size);
-		border-radius: 8px;
+		border-radius: var(--radius);
 		flex-shrink: 0;
 	}
 
 	img {
 		object-fit: cover;
-		background: var(--color-surface-alt);
+		background: var(--color-stage); /* vignette prise sur le fond 3D clair */
 	}
 
 	.placeholder {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		background: var(--color-surface-alt);
+		background: var(--color-stage); /* vignette prise sur le fond 3D clair */
 		font-size: calc(var(--size) * 0.5);
 	}
 </style>

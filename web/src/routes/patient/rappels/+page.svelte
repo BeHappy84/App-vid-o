@@ -200,8 +200,8 @@
 		gap: 0.5rem;
 		min-height: var(--tap-min);
 		padding: 0 0.75rem;
-		border: 1px solid var(--color-input-border);
-		border-radius: 10px;
+		border: var(--border-width) solid var(--color-border-input);
+		border-radius: var(--radius);
 		background: var(--color-surface);
 		font-weight: 600;
 	}
@@ -221,7 +221,7 @@
 		width: 1.5rem;
 		height: 1.5rem;
 		border: 2px solid var(--color-text-muted);
-		border-radius: 6px;
+		border-radius: var(--radius);
 		font-weight: 800;
 	}
 
@@ -231,7 +231,7 @@
 	}
 
 	.day:has(input:focus-visible) {
-		outline: 3px solid var(--color-primary-dark);
+		outline: 3px solid var(--color-focus);
 		outline-offset: 2px;
 	}
 

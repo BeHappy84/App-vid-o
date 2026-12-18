@@ -1,4 +1,9 @@
 <script lang="ts">
+	// Polices de la charte « Club » (licence OFL), servies par l'app : marchent hors ligne et en
+	// natif, sans appel à un service externe. Archivo : axe de largeur (titres condensés).
+	import '@fontsource-variable/archivo/wdth.css';
+	import '@fontsource/atkinson-hyperlegible-next/400.css';
+	import '@fontsource/atkinson-hyperlegible-next/700.css';
 	import '../app.css';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';

@@ -93,32 +93,57 @@ function ball(center: Vec3, radius: number, scale: Vec3 = [1, 1, 1]): Piece {
 	};
 }
 
-/** Pièces du mannequin (proportions d'un adulte d'environ 1,70 m). */
+/** Décalage (repère du parent) d'un os du squelette de référence. */
+function off(name: string): Vec3 {
+	return BONES.find((b) => b.name === name)!.offset;
+}
+
+/**
+ * Pièces du mannequin. Les longueurs viennent de `skeleton.ts` (le mannequin suit toujours les
+ * proportions du squelette, donc de l'avatar) ; les épaisseurs sont celles d'une adulte mince.
+ * Le mannequin sert aussi au calcul des clips (contact avec le sol) : ses volumes doivent
+ * rester proches de ceux de l'avatar.
+ */
 export function createParts(): MannequinPart[] {
+	const y = (name: string) => off(name)[1];
 	const parts: MannequinPart[] = [
-		{ bone: 'pelvis', ...segment([-0.08, -0.02, 0], [0.08, -0.02, 0], 0.1, 1, 0.75) },
-		{ bone: 'spine_01', ...segment([0, 0, 0], [0, 0.13, 0], 0.11, 1.2, 0.72) },
-		{ bone: 'spine_02', ...segment([0, 0, 0], [0, 0.13, 0], 0.115, 1.28, 0.72) },
-		{ bone: 'spine_03', ...segment([0, -0.01, 0], [0, 0.16, 0], 0.125, 1.32, 0.74) },
-		{ bone: 'neck_01', ...segment([0, -0.02, 0], [0, 0.1, 0], 0.045) },
-		{ bone: 'head', ...ball([0, 0.1, 0.005], 0.1, [0.88, 1.12, 1]) },
+		{ bone: 'pelvis', ...segment([-0.075, -0.02, 0], [0.075, -0.02, 0], 0.095, 1, 0.75) },
+		{
+			bone: 'spine_01',
+			...segment([0, 0, 0], [0, y('spine_02') + 0.01, 0], 0.1, 1.2, 0.72)
+		},
+		{
+			bone: 'spine_02',
+			...segment([0, 0, 0], [0, y('spine_03') + 0.01, 0], 0.105, 1.28, 0.72)
+		},
+		// Poitrine : jusqu'un peu au-dessus des clavicules (l'os du cou est à la base du cou).
+		{
+			bone: 'spine_03',
+			...segment([0, -0.01, 0], [0, y('clavicle_l') + 0.03, 0], 0.115, 1.32, 0.74)
+		},
+		{ bone: 'neck_01', ...segment([0, -0.03, 0], [0, y('head') + 0.01, 0], 0.042) },
+		{ bone: 'head', ...ball([0, 0.08, 0.01], 0.095, [0.88, 1.12, 1]) },
 		// Petit nez : indique de quel côté regarde le mannequin (vue de profil, rotation libre).
-		{ bone: 'head', ...ball([0, 0.085, 0.1], 0.022) }
+		{ bone: 'head', ...ball([0, 0.065, 0.1], 0.02) }
 	];
 	for (const s of ['l', 'r'] as const) {
-		const sign = s === 'l' ? 1 : -1;
+		const seg = (child: string): Vec3 => off(`${child}_${s}`);
 		parts.push(
-			{ bone: `upperarm_${s}`, ...ball([0, 0, 0], 0.055) },
-			{ bone: `upperarm_${s}`, ...segment([0, 0, 0], [0.02 * sign, -0.29, 0], 0.046) },
-			{ bone: `lowerarm_${s}`, ...ball([0, 0, 0], 0.042) },
-			{ bone: `lowerarm_${s}`, ...segment([0, 0, 0], [0, -0.26, 0], 0.038) },
-			{ bone: `hand_${s}`, ...ball([0, 0, 0], 0.034) }, // poignet
-			{ bone: `hand_${s}`, ...segment([0, 0.01, 0], [0, -0.17, 0], 0.036, 1, 0.55) },
-			{ bone: `thigh_${s}`, ...segment([0, 0.02, 0], [0, -0.42, 0], 0.075) },
-			{ bone: `calf_${s}`, ...ball([0, 0, 0], 0.06) },
-			{ bone: `calf_${s}`, ...segment([0, 0, 0], [0, -0.4, 0], 0.056) },
-			{ bone: `foot_${s}`, ...ball([0, 0, 0], 0.045) }, // cheville
-			{ bone: `foot_${s}`, ...segment([0, -0.035, -0.05], [0, -0.045, 0.16], 0.036, 1.2) }
+			{ bone: `upperarm_${s}`, ...ball([0, 0, 0], 0.05) },
+			{ bone: `upperarm_${s}`, ...segment([0, 0, 0], seg('lowerarm'), 0.042) },
+			{ bone: `lowerarm_${s}`, ...ball([0, 0, 0], 0.038) },
+			{ bone: `lowerarm_${s}`, ...segment([0, 0, 0], seg('hand'), 0.034) },
+			{ bone: `hand_${s}`, ...ball([0, 0, 0], 0.03) }, // poignet
+			{ bone: `hand_${s}`, ...segment([0, 0.01, 0], [0, -0.16, 0], 0.032, 1, 0.55) },
+			{ bone: `thigh_${s}`, ...segment([0, 0.02, 0], seg('calf'), 0.07) },
+			{ bone: `calf_${s}`, ...ball([0, 0, 0], 0.055) },
+			{ bone: `calf_${s}`, ...segment([0, 0, 0], seg('foot'), 0.05) },
+			{ bone: `foot_${s}`, ...ball([0, 0, 0], 0.04) }, // cheville
+			// Pied : du talon aux orteils, semelle au niveau du sol (cheville à `-foot.y` du sol).
+			{
+				bone: `foot_${s}`,
+				...segment([0, -0.032, -0.05], [0, -0.034, 0.14], 0.03, 1.2)
+			}
 		);
 	}
 	return parts;

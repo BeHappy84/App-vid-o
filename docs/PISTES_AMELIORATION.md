@@ -82,12 +82,13 @@ Effort : ★ = une soirée, ★★ = quelques jours, ★★★ = gros chantier.
 
 1. **Relecture clinique des fiches** (156 depuis le 11/12, Nathan) : valider/passer en « validé », corriger les
    dosages et les consignes. Sans ça, rien ne doit sortir du prototype. ★
-2. **Vue par défaut par exercice** : profil pour l'étirement du mollet ou le pont, face pour
-   l'abduction… Un champ `default_view` choisi par le kiné (pas déduit par l'app). ★
+2. ~~**Vue par défaut par exercice**~~ : **fait le 12/12/2026** (champ `default_view`
+   choisi par le kiné dans le formulaire, vide = trois-quarts). Reste : les boutons de vue
+   sont fixes par rapport à la pièce, pas au corps (allongé, « Face » montre le côté).
 3. **Durée des clips** : décider si les répétitions de 4,5 à 7 s (tenues incluses) sont
    acceptables ou s'il faut séparer « mouvement » et « tenue » (minuteur à l'écran). ★
-4. **Masquer `dosage_reference` côté API patient** : soit une collection séparée lisible
-   seulement par les kinés, soit une vue PocketBase. Supprime la limite notée dans le journal. ★★
+4. ~~**Masquer `dosage_reference` côté API patient**~~ : **fait le 12/12/2026**
+   (`pb_hooks/field_visibility.pb.js`, voir le journal).
 
 ### Priorité moyenne
 
@@ -100,15 +101,17 @@ Effort : ★ = une soirée, ★★ = quelques jours, ★★★ = gros chantier.
    génération par le code rend mal (colonne, épaule). ★★★
 8. **Consignes audio** (synthèse vocale du téléphone, gratuite et hors ligne) pendant la
    séance : utile quand le téléphone est posé loin. ★★
-9. **Fiche imprimable / PDF** du programme pour les patients sans smartphone (impression du
-   navigateur, aucune dépendance). ★
+9. ~~**Fiche imprimable / PDF**~~ : existait déjà (« Imprimer la fiche programme », fiche
+   du patient) ; **vignettes des exercices ajoutées le 12/12/2026**.
 
 ### Plus tard
 
-10. **Mode sombre** et **grande police** (préférences système respectées). ★★
+10. ~~**Mode sombre** et **grande police**~~ : mode sombre = charte « Club » ; **grande police
+    faite le 12/12/2026** (tailles en rem, mise en page vérifiée jusqu'à 200 %).
 11. **Traductions** (patients non francophones) : toutes les chaînes déjà en un seul endroit
     faciliteraient le travail. ★★★
-12. **Statistiques d'assiduité exportables** pour le kiné (CSV), toujours sur données fictives. ★
+12. ~~**Statistiques d'assiduité exportables**~~ : **fait le 12/12/2026** (bouton « Exporter
+   les séances (CSV) » du rapport de suivi ; navigateur seulement, pas dans l'app native).
 
 ---
 

@@ -394,14 +394,12 @@
 		{#if previewUrl}
 			<div class="stack preview">
 				<h3>Aperçu de l'animation choisie</h3>
-				{#key defaultView}
-					<Viewer3D
-						clipUrl={previewUrl}
-						label={title || 'Nouvel exercice'}
-						showDiagnostics
-						initialView={startView(defaultView)}
-					/>
-				{/key}
+				<Viewer3D
+					clipUrl={previewUrl}
+					label={title || 'Nouvel exercice'}
+					initialView={startView(defaultView)}
+					showDiagnostics
+				/>
 			</div>
 		{/if}
 	</section>
