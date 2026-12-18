@@ -5,16 +5,20 @@
  *
  * Lancement : cd web && npm run make:clips
  * Les fichiers produits sont commités ; le seed (scripts/seed.js) les envoie dans PocketBase.
+ *
+ * Clips faits dans Blender (`assets-3d/exercices-blender/`) : ce script n'écrit JAMAIS dans
+ * ce dossier. Il régénère quand même la version de secours, et liste les exercices dont la
+ * version Blender sera utilisée à la place (voir scripts/exercise-assets.js).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { buildClip } from '#lib/viewer/clip-builder.ts';
 import { EXERCISE_CLIPS } from '#lib/viewer/exercise-clips.ts';
 import { createBones } from '#lib/viewer/mannequin.ts';
 import { propNode } from '#lib/viewer/props.ts';
+import { blenderSlugs, GENERATED_DIR } from '../../scripts/exercise-assets.js';
 
 /** `FileReader` minimal pour l'exporteur de Three.js (absent de Node). */
 class NodeFileReader {
@@ -37,9 +41,9 @@ class NodeFileReader {
 }
 (globalThis as unknown as { FileReader: unknown }).FileReader = NodeFileReader;
 
-const here = dirname(fileURLToPath(import.meta.url));
-const outDir = resolve(here, '../../assets-3d/exercices');
+const outDir = GENERATED_DIR;
 mkdirSync(outDir, { recursive: true });
+const fromBlender = new Set(blenderSlugs());
 
 for (const spec of EXERCISE_CLIPS) {
 	const { clip, props } = buildClip(spec);
@@ -53,5 +57,13 @@ for (const spec of EXERCISE_CLIPS) {
 	});
 	const file = resolve(outDir, `${spec.slug}.glb`);
 	writeFileSync(file, Buffer.from(result as ArrayBuffer));
-	console.log(`✔ ${spec.slug}.glb (${((result as ArrayBuffer).byteLength / 1024).toFixed(1)} Ko)`);
+	const note = fromBlender.has(spec.slug) ? ' — secours : remplacé par Blender' : '';
+	console.log(
+		`✔ ${spec.slug}.glb (${((result as ArrayBuffer).byteLength / 1024).toFixed(1)} Ko)${note}`
+	);
+}
+if (fromBlender.size > 0) {
+	console.log(
+		`\nRemplacés par Blender (assets-3d/exercices-blender/, non modifiés) : ${[...fromBlender].join(', ')}`
+	);
 }

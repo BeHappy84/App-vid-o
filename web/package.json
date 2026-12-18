@@ -23,7 +23,9 @@
 		"seed": "node --env-file-if-exists=../.env ../scripts/seed.js",
 		"make:test-assets": "node scripts/make-test-assets.ts",
 		"make:clips": "node scripts/make-exercise-clips.ts",
-		"qc:clips": "node scripts/clip-qc.ts"
+		"qc:clips": "node scripts/clip-qc.ts",
+		"make:avatar": "node scripts/make-avatar.ts",
+		"make:grey-avatar": "node scripts/make-grey-avatar.ts"
 	},
 	"devDependencies": {
 		"@capacitor/assets": "^4.0.0",
@@ -52,6 +54,8 @@
 		"@capacitor/local-notifications": "^9.0.0",
 		"@capacitor/share": "^9.0.2",
 		"@capacitor/splash-screen": "^9.0.2",
+		"@fontsource-variable/archivo": "5.3.1",
+		"@fontsource/atkinson-hyperlegible-next": "5.3.1",
 		"chart.js": "^4.6.3",
 		"pocketbase": "^0.29.0",
 		"three": "^0.187.0"

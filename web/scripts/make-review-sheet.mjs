@@ -59,6 +59,8 @@ if (!textOnly) {
 		deviceScaleFactor: 1,
 		colorScheme: 'light'
 	});
+	// Images de l'app en thème clair : réglage « Automatique » (l'app est sombre par défaut).
+	await page.addInitScript(() => localStorage.setItem('kinesuivi:theme', 'auto'));
 	await page.goto(`${base}/login`);
 	await page.fill('#email', 'camille.kine@exemple.test');
 	await page.fill('#password', process.env.SEED_PASSWORD ?? 'demo-kinesuivi');

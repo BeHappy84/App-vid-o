@@ -532,6 +532,10 @@ describe('kiné (Camille)', () => {
 				author: ID.kine1
 			});
 			await dominique.collection('exercises').update(ex.id, { title: 'Modifié par un collègue' });
+			// Vue 3D de départ : réglée par un kiné, valeur hors liste refusée.
+			const viewed = await camille.collection('exercises').update(ex.id, { default_view: 'side' });
+			expect(viewed.default_view).toBe('side');
+			await expectDenied(camille.collection('exercises').update(ex.id, { default_view: 'dessus' }));
 			await expectDenied(dominique.collection('exercises').update(ex.id, { author: ID.kine2 }));
 			await expectDenied(camille.collection('exercises').delete(ex.id));
 			await expectDenied(

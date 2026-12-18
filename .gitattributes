@@ -1,2 +1,9 @@
-# Scripts shell : fins de ligne Unix même sous Windows (sinon bash échoue sur le VPS).
-*.sh text eol=lf
+# Fins de ligne : LF partout dans le dépôt ET sur le disque, même sous Windows
+# (core.autocrlf=true donnait des CRLF que `prettier --check` refuse, et bash échoue
+# sur le VPS avec des CRLF). Git détecte seul les fichiers binaires (.glb, .png, .blend…).
+* text=auto eol=lf
+
+# Scripts Windows : CRLF obligatoire.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf

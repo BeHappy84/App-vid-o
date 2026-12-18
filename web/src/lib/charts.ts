@@ -67,30 +67,34 @@ export function weeklyCounts(
 	return result;
 }
 
-/** Couleurs des graphiques sur fond clair (contraste ≥ 3:1 sur blanc, testé). */
+/**
+ * Couleurs des graphiques sur fond clair (contraste ≥ 3:1 sur blanc, testé). Charte « Club »
+ * (fusion du 18/12/2026) : orange brûlé de la version papier de la charte pour les courbes
+ * principales, mêmes rôles que le thème sombre.
+ */
 export const CHART_COLORS = {
-	after: '#154e63',
+	after: '#8a3b00',
 	before: '#6b7682',
 	threshold: '#b3261e',
-	bars: '#1f6f8b',
+	bars: '#a04500',
 	target: '#9a5b00',
 	effort: '#5b3a8a'
 } as const;
 
 /** Mêmes rôles en mode sombre (B1b) : éclaircies pour rester lisibles sur fond foncé (testé). */
 export const CHART_COLORS_DARK: Record<keyof typeof CHART_COLORS, string> = {
-	after: '#94d4ea',
+	after: '#ff7f27',
 	before: '#a3adb7',
-	threshold: '#ff8f87',
-	bars: '#5fb9d6',
-	target: '#f0b45a',
+	threshold: '#ff8c87',
+	bars: '#ff9447',
+	target: '#f2c14e',
 	effort: '#c3a6ee'
 };
 
 /** Texte des axes et quadrillage, selon le thème (Chart.js : `defaults.color` / `borderColor`). */
 export const CHART_CHROME = {
 	light: { text: '#4a525c', grid: 'rgba(0, 0, 0, 0.1)' },
-	dark: { text: '#b2bbc4', grid: 'rgba(255, 255, 255, 0.16)' }
+	dark: { text: '#b9bcc2', grid: 'rgba(255, 255, 255, 0.16)' }
 } as const;
 
 const COLORS = CHART_COLORS;

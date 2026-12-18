@@ -96,7 +96,7 @@
 		min-height: 56px;
 		min-width: 0;
 		padding: 0;
-		border-radius: 12px;
+		border-radius: var(--radius);
 		border: 2px solid hsl(var(--hue) 45% var(--line-l));
 		background: hsl(var(--hue) var(--soft-s) var(--soft-l));
 		color: var(--color-text);
@@ -120,7 +120,7 @@
 	}
 
 	button:focus-visible {
-		outline: 3px solid var(--color-primary-dark);
+		outline: 3px solid var(--color-focus);
 		outline-offset: 2px;
 	}
 

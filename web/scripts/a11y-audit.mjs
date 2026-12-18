@@ -23,6 +23,17 @@ const args = process.argv.slice(2);
 const B = args.find((a) => !a.startsWith('--')) ?? 'http://127.0.0.1:8090';
 // Mode sombre (B1b) : `--dark` rejoue tout l'audit avec le téléphone réglé en sombre.
 const colorScheme = args.includes('--dark') ? 'dark' : 'light';
+
+/**
+ * Contexte de navigateur dont l'app suit le réglage clair / sombre émulé : depuis la fusion du
+ * 18/12/2026, l'app est sombre par défaut (charte « Club ») ; le réglage « Automatique » est
+ * donc posé avant le chargement, pour que l'audit clair voie bien le thème clair.
+ */
+async function themedContext(browser, options) {
+	const context = await browser.newContext(options);
+	await context.addInitScript(() => localStorage.setItem('kinesuivi:theme', 'auto'));
+	return context;
+}
 const results = [];
 async function audit(page, name, { targets = false } = {}) {
 	await page.waitForTimeout(600);
@@ -94,7 +105,7 @@ async function audit(page, name, { targets = false } = {}) {
 	const browser = await chromium.launch();
 	// ---------- Patient (téléphone) ----------
 	const p = await (
-		await browser.newContext({
+		await themedContext(browser, {
 			viewport: { width: 390, height: 844 },
 			timezoneId: 'Europe/Paris',
 			locale: 'fr-FR',
@@ -138,7 +149,7 @@ async function audit(page, name, { targets = false } = {}) {
 	await audit(p, 'Patient — séance : fin', { targets: true });
 	// Rose : pause
 	const r = await (
-		await browser.newContext({
+		await themedContext(browser, {
 			viewport: { width: 390, height: 844 },
 			timezoneId: 'Europe/Paris',
 			locale: 'fr-FR',
@@ -154,7 +165,7 @@ async function audit(page, name, { targets = false } = {}) {
 	await audit(r, 'Patient — accueil en pause (Rose)', { targets: true });
 	// ---------- Kiné (tablette) ----------
 	const k = await (
-		await browser.newContext({
+		await themedContext(browser, {
 			viewport: { width: 1024, height: 1366 },
 			timezoneId: 'Europe/Paris',
 			locale: 'fr-FR',

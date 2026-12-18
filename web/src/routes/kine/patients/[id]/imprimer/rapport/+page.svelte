@@ -10,6 +10,7 @@
 		weeklyAdherence
 	} from '#lib/adherence.ts';
 	import AdherenceBadge from '#lib/components/AdherenceBadge.svelte';
+	import FormNotice from '#lib/components/FormNotice.svelte';
 	import PrintBar from '#lib/components/PrintBar.svelte';
 	import ProgressCharts from '#lib/components/ProgressCharts.svelte';
 	import {
@@ -23,7 +24,10 @@
 	import { formatEndMeasures } from '#lib/breathing.ts';
 	import { formatDate, formatDateTime, formatDay, parsePbDate } from '#lib/dates.ts';
 	import { ALERT_TYPE_LABELS, FEELING_LABELS, ITEM_STATUS_LABELS } from '#lib/labels.ts';
+	import { csvFileName } from '#lib/csv-export.ts';
+	import { platform } from '#lib/platform.ts';
 	import { formatDosage } from '#lib/program-items.ts';
+	import { sessionDetailCsv } from '#lib/sessions-export.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -46,6 +50,26 @@
 		const items = data.sessionItems.filter((si) => si.session === sessionId);
 		return items.length ? `${items.filter((i) => i.done).length} / ${items.length}` : '—';
 	};
+	// Export CSV détaillé par exercice (même format que les exports A2 ; navigateur :
+	// téléchargement, app native : feuille de partage).
+	let exportError = $state<string | null>(null);
+	async function exportCsv() {
+		exportError = null;
+		try {
+			await platform.download(
+				csvFileName(
+					`${data.patient.first_name} ${data.patient.last_name}`,
+					'detail-exercices',
+					new Date()
+				),
+				sessionDetailCsv(data.sessions, data.sessionItems, data.items),
+				'text/csv;charset=utf-8'
+			);
+		} catch (err) {
+			console.error(err);
+			exportError = 'Le fichier n’a pas pu être créé. Réessaie.';
+		}
+	}
 	const maxPain = (sessionId: string) => {
 		const pains = data.sessionItems.filter((si) => si.session === sessionId).map((i) => i.pain);
 		return pains.length ? Math.max(...pains) : 0;
@@ -56,7 +80,14 @@
 	<title>Rapport de suivi — {data.patient.first_name} {data.patient.last_name}</title>
 </svelte:head>
 
-<PrintBar back={`/kine/patients/${data.patient.id}`} />
+<PrintBar back={`/kine/patients/${data.patient.id}`}>
+	{#if platform.canDownload}
+		<button class="btn btn-secondary" type="button" onclick={exportCsv}>
+			<span aria-hidden="true">⬇</span>&nbsp;Exporter le détail par exercice (CSV, tableur)
+		</button>
+	{/if}
+	<FormNotice message={exportError} />
+</PrintBar>
 
 <article class="report stack">
 	<header>

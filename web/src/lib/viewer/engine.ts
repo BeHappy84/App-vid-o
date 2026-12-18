@@ -38,7 +38,16 @@ import {
 	type ViewName
 } from './views.ts';
 import { contactEllipse } from './contact-shadow.ts';
-import { CONTACT_OPACITY, VIEWER_COLORS, VIEWER_LIGHTS, VIEWER_STAGE } from './style.ts';
+import {
+	CONTACT_OPACITY,
+	GYM_ROOM_COLORS,
+	VIEWER_COLORS,
+	VIEWER_LIGHTS,
+	VIEWER_SCENE,
+	VIEWER_STAGE
+} from './style.ts';
+import { createGymFloorMaterial, DARK_FLOOR, STUDIO_FLOOR } from './floor.ts';
+import { createGymRoom, updateGymRoom, type GymRoom } from './gym-room.ts';
 
 export type Speed = 0.5 | 1;
 export type CameraView = ViewName | 'free';
@@ -127,6 +136,8 @@ export class ViewerEngine {
 	private readonly pivot = new THREE.Group();
 	private readonly ownedMaterials: THREE.Material[] = [];
 	private environment: THREE.Texture | null = null;
+	/** Salle de sport (style `salle`), murs cachés selon la caméra. */
+	private gymRoom: GymRoom | null = null;
 
 	private mixer: THREE.AnimationMixer | null = null;
 	/** Accessoires du clip (chaise, tapis…) et brins d'élastique à suivre. */
@@ -215,9 +226,13 @@ export class ViewerEngine {
 	 * une lumière principale avec ombre douce et un contre-jour qui détache la silhouette.
 	 */
 	private buildStage(): void {
+		// Style `salle` : pièce sombre fixe, quel que soit le thème de l'app. Style `studio` :
+		// décor clair, ou foncé en mode sombre (B1b, voir setDarkStage).
+		const salle = VIEWER_SCENE === 'salle';
 		const stage = VIEWER_STAGE[this.options.dark ? 'dark' : 'light'];
-		this.scene.background = new THREE.Color(stage.background);
-		this.scene.fog = new THREE.Fog(stage.background, 4, 9);
+		const background = salle ? GYM_ROOM_COLORS.background : stage.background;
+		this.scene.background = new THREE.Color(background);
+		this.scene.fog = new THREE.Fog(background, 4, 9);
 
 		const pmrem = new THREE.PMREMGenerator(this.renderer);
 		const room = new RoomEnvironment();
@@ -227,16 +242,24 @@ export class ViewerEngine {
 		this.scene.environment = this.environment;
 		this.scene.environmentIntensity = VIEWER_LIGHTS.environmentIntensity;
 
-		const floorMaterial = new THREE.MeshStandardMaterial({
-			color: stage.floor,
-			roughness: 1
-		});
+		// Sol de salle de sport (dalles mouchetées), qui se fond dans le fond au loin.
+		const FLOOR_RADIUS = 8;
+		const floorMaterial = createGymFloorMaterial(
+			this.renderer,
+			FLOOR_RADIUS,
+			salle ? DARK_FLOOR : STUDIO_FLOOR
+		);
+		if (!salle) floorMaterial.color.setHex(stage.floorTint);
 		this.ownedMaterials.push(floorMaterial);
 		this.floorMaterial = floorMaterial;
-		const floor = new THREE.Mesh(new THREE.CircleGeometry(8, 64), floorMaterial);
+		const floor = new THREE.Mesh(new THREE.CircleGeometry(FLOOR_RADIUS, 64), floorMaterial);
 		floor.rotation.x = -Math.PI / 2;
 		floor.receiveShadow = true;
 		this.scene.add(floor);
+		if (salle) {
+			this.gymRoom = createGymRoom();
+			this.scene.add(this.gymRoom.object);
+		}
 		this.buildContactShadow();
 
 		this.scene.add(
@@ -245,7 +268,8 @@ export class ViewerEngine {
 		const key = new THREE.DirectionalLight(0xffffff, VIEWER_LIGHTS.keyIntensity);
 		key.position.set(...VIEWER_LIGHTS.keyPosition);
 		key.castShadow = true;
-		key.shadow.mapSize.set(1024, 1024);
+		// 2048 : ombre plus nette sous les pieds et les mains (coût faible : une seule lumière).
+		key.shadow.mapSize.set(2048, 2048);
 		const s = key.shadow.camera;
 		s.left = s.bottom = -1.6;
 		s.right = s.top = 1.6;
@@ -292,7 +316,8 @@ export class ViewerEngine {
 		mesh.renderOrder = 1;
 		mesh.visible = false;
 		this.contactShadow = mesh;
-		this.contactOpacity = CONTACT_OPACITY[this.options.dark ? 'dark' : 'light'];
+		this.contactOpacity =
+			CONTACT_OPACITY[VIEWER_SCENE === 'salle' || this.options.dark ? 'dark' : 'light'];
 		this.scene.add(mesh);
 	}
 
@@ -318,11 +343,14 @@ export class ViewerEngine {
 	 * sur le corps reste celle du décor clair, pour que le mannequin garde le même rendu.
 	 */
 	setDarkStage(dark: boolean): void {
+		// Style `salle` : la pièce est toujours sombre, rien ne change avec le thème de l'app.
+		if (VIEWER_SCENE === 'salle') return;
 		const stage = VIEWER_STAGE[dark ? 'dark' : 'light'];
 		if (this.scene.background instanceof THREE.Color)
 			this.scene.background.setHex(stage.background);
 		if (this.scene.fog instanceof THREE.Fog) this.scene.fog.color.setHex(stage.background);
-		this.floorMaterial?.color.setHex(stage.floor);
+		// Le sol est une texture (floor.ts) : sa couleur la teinte (blanc = telle quelle).
+		this.floorMaterial?.color.setHex(stage.floorTint);
 		this.contactOpacity = CONTACT_OPACITY[dark ? 'dark' : 'light'];
 		this.updateContactShadow();
 		this.dirty = true;
@@ -344,8 +372,18 @@ export class ViewerEngine {
 				if (BONE_NAMES.includes(o.name)) bones.set(o.name, o);
 				if (o instanceof THREE.Mesh) {
 					o.castShadow = true;
-					// Le miroir retourne le modèle : les faces doivent être visibles des deux côtés.
-					for (const m of [o.material].flat()) m.side = THREE.DoubleSide;
+					// Un maillage skinné est masqué d'après sa sphère englobante de REPOS : assise
+					// au sol, la tête est bien plus bas que debout, et les cheveux (maillage séparé)
+					// disparaissaient quand la caméra cadre la pose basse. L'avatar est toujours à
+					// l'écran : on ne le masque jamais.
+					if ((o as THREE.SkinnedMesh).isSkinnedMesh) o.frustumCulled = false;
+					for (const m of [o.material].flat()) {
+						// Le miroir retourne le modèle : les faces doivent être visibles des deux côtés.
+						m.side = THREE.DoubleSide;
+						// Cheveux, cils (découpe alpha) : bords adoucis par l'anticrénelage, sans
+						// le coût ni les erreurs d'ordre de la vraie transparence.
+						if (m.alphaTest > 0) m.alphaToCoverage = true;
+					}
 				}
 			});
 		} else {
@@ -497,6 +535,12 @@ export class ViewerEngine {
 			this.action.time = (duration * i) / steps;
 			this.mixer.update(0);
 			model.updateMatrixWorld(true);
+			// Un maillage skinné garde en cache sa boîte englobante, calculée une seule fois
+			// (première image) : on la recalcule pour la pose courante, sinon une fente ou un
+			// exercice à genoux serait cadré sur la pose de départ et coupé en bas.
+			model.traverse((o) => {
+				if ((o as THREE.SkinnedMesh).isSkinnedMesh) (o as THREE.SkinnedMesh).computeBoundingBox();
+			});
 			box.expandByObject(model);
 		}
 		this.action.time = 0;
@@ -647,6 +691,7 @@ export class ViewerEngine {
 
 	private render(): void {
 		this.dirty = false;
+		if (this.gymRoom) updateGymRoom(this.gymRoom, this.camera);
 		this.renderer.render(this.scene, this.camera);
 	}
 

@@ -101,7 +101,7 @@
 		gap: 0.75rem;
 		flex-wrap: wrap;
 		padding: 0.5rem calc(1rem + var(--safe-right)) 0.5rem calc(1rem + var(--safe-left));
-		background: var(--color-surface);
+		background: var(--color-nav);
 		border-bottom: 1px solid var(--color-border);
 	}
 
@@ -117,7 +117,7 @@
 
 	nav {
 		display: flex;
-		flex-wrap: wrap;
+		flex-wrap: wrap; /* grande police (ou 3 liens dans l'app) : à la ligne, pas de débordement */
 		gap: 0.25rem;
 	}
 
@@ -126,7 +126,7 @@
 		align-items: center;
 		min-height: var(--tap-min);
 		padding: 0 0.9rem;
-		border-radius: 10px;
+		border-radius: var(--radius);
 		font-weight: 600;
 		color: var(--color-text);
 		text-decoration: none;

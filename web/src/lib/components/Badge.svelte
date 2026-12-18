@@ -15,7 +15,7 @@
 	.badge {
 		display: inline-block;
 		padding: 0.1rem 0.6rem;
-		border-radius: 999px;
+		border-radius: var(--radius);
 		font-size: 0.85rem;
 		font-weight: 600;
 		border: 1px solid;

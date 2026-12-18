@@ -86,6 +86,7 @@ depuis 9 jours : de quoi tester les alertes de la phase 5.
 | `npm run dev`              | serveur de développement (rechargement automatique)                                        |
 | `npm run dev:lan`          | idem, accessible depuis ton téléphone en Wi-Fi (voir plus bas)                             |
 | `npm run make:test-assets` | refait le clip 3D de test et le mannequin de référence (Node ≥ 22.18)                      |
+| `npm run make:avatar`      | refait l'ancien avatar MakeHuman (CC0) ; avatar actuel : docs/PIPELINE_3D.md section 5.1   |
 | `npm run make:clips`       | refait les animations des 15 exercices de démo dans `assets-3d/exercices/` (Node ≥ 22.18)  |
 | `npm run check`            | vérification TypeScript / Svelte                                                           |
 | `npm test`                 | tests unitaires Vitest                                                                     |
@@ -208,3 +209,17 @@ scripts/     téléchargement de PocketBase, seed, pilotage du VPS (vps.sh)
 deploy/      scripts d'installation et de déploiement exécutés sur le VPS
 web/android, web/ios   projets natifs Capacitor (générés, puis adaptés : bouton retour, icônes…)
 ```
+
+## Ressources tierces et licences
+
+| Ressource                                                               | Licence                    | Usage                                                    |
+| ----------------------------------------------------------------------- | -------------------------- | -------------------------------------------------------- |
+| [Archivo](https://github.com/Omnibus-Type/Archivo) (Omnibus-Type)       | OFL-1.1                    | titres, chiffres, boutons                                |
+| [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont) | OFL-1.1                    | tout le texte                                            |
+| Données MakeHuman (corps, vêtements, squelette, poids)                  | CC0                        | avatar actuel (MPFB) et ancien mannequin (`make:avatar`) |
+| [MPFB](https://github.com/makehumancommunity/mpfb2) (module Blender)    | GPL-3.0 (outil, non livré) | fabrication de l'avatar actuel                           |
+| Image de référence : [Meshy](https://www.meshy.ai)                      | CC BY 4.0                  | avatar précédent « femme » (sources gardées)             |
+| [TRELLIS](https://github.com/microsoft/TRELLIS) (Microsoft)             | MIT                        | avatar précédent « femme »                               |
+| [Mixamo](https://www.mixamo.com) (Adobe)                                | conditions Adobe (gratuit) | avatar précédent « femme »                               |
+
+Les polices sont fournies par les paquets Fontsource et servies par l'app (aucun appel externe).

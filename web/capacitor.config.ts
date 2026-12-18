@@ -12,7 +12,7 @@ const config: CapacitorConfig = {
 	appName: 'KinéSuivi',
 	webDir: 'build-native',
 	// Fond affiché avant le premier rendu (même couleur que l'app, pas d'éclair blanc/noir).
-	backgroundColor: '#f7f8f9',
+	backgroundColor: '#1b1c1f',
 	android: {
 		// L'app parle au VPS en HTTPS uniquement : on interdit le contenu HTTP mélangé.
 		allowMixedContent: false
@@ -36,7 +36,7 @@ const config: CapacitorConfig = {
 		LocalNotifications: {
 			// Petite icône blanche de la barre de notifications (res/drawable, Android).
 			smallIcon: 'ic_stat_kinesuivi',
-			iconColor: '#1f6f8b'
+			iconColor: '#ff7f27'
 		}
 	}
 };
