@@ -2399,7 +2399,7 @@ build`. Non vérifié à l'écran (Playwright non lancé) : rendu de la charte e
   tapis avec les jambes MPFB) ; quadrupédie = trajet de la main mesuré sur le bras MPFB
   (épaule → poignet 0,437 m au lieu de 0,548 × `bodyScale` = 0,475 : la main ne pouvait pas
   suivre sa cible, écart 1,55 cm pour 1,5 permis).
-- **Défauts graves connus : 243 → 45** (liste réécrite par `--write-known`, aucune bornes ni
+- **Défauts graves connus : 243 → 45** (liste réécrite par `--write-known`, aucune borne ni
   tolérance touchée). Les 45 viennent tous de poses mesurées sur l'ancien squelette (poignets
   à plat à 90° en quadrupédie, pieds qui glissent sur la marche, tronc / cuisses en posture de
   l'enfant, chevilles en fente) : nouvelle tâche **C9** au backlog.
@@ -2407,3 +2407,16 @@ build`. Non vérifié à l'écran (Playwright non lancé) : rendu de la charte e
   `exercices-blender/` prioritaire, contrôle `<slug>@blender`).
 - **Vérifié** sur le résultat : check (0 erreur), test (62 fichiers, 2082), test:rules (148),
   lint, build. Vignettes et cahier B4 : ceux de `main`, à régénérer (commit suivant).
+
+## 18/12/2026 — Vignettes et cahier B4 refaits sur la fusion (avatar gris « salle »)
+
+- Les vignettes de `main` dataient d'avant la charte « Club » (avatar habillé, sol clair) et
+  des clips C2/C3/C5 : les 148 sont refaites (`make-thumbnails.mjs --all`, avatar gris de la
+  salle), puis le cahier de relecture B4 (148 fiches, 9 régions).
+- **Livre ouvert** : vu à l'image, les genoux et les pieds sortaient du tapis (couchée sur le
+  côté, ils dépassent de 40 cm devant le bassin). Tapis décalé de 12 cm vers l'avant pour ce
+  clip seulement ; contrôle qualité inchangé (0 grave). Sur la vignette en vue plongeante, la
+  jambe du dessus (30 cm au-dessus du sol, c'est la position voulue) donne une impression de
+  corps qui flotte : vérifié de profil, le bassin et l'épaule du dessous touchent le tapis.
+- Vérifié : qc:clips (45 graves connus, 0 nouveau), check, test (2082), test:rules (148),
+  lint, build.

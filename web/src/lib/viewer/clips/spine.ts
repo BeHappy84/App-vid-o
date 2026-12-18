@@ -879,7 +879,12 @@ const livreOuvert: ClipSpec = {
 			lock: { hand_r: [0, 0, 0] }
 		};
 	},
-	props: matUnder()
+	// Tapis décalé vers l'avant : couché sur le côté, genoux et main tendue dépassent de 40 cm
+	// devant le bassin ; centré sur le bassin, les pieds sortaient du tapis (vu à l'image).
+	props: (at) => {
+		const pelvis = at('pelvis');
+		return [{ kind: 'mat', position: [pelvis.x + 0.05, 0, pelvis.z + 0.12], yaw: 0 }];
+	}
 };
 
 // =============================================================================================
