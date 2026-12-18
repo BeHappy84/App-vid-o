@@ -35,6 +35,7 @@ export const item = (exercise, dosage) => ({ exercise, ...dosage });
 
 /**
  * Normalise un exercice : toutes les valeurs présentes (0 ou vide), paliers triés.
+ * Une valeur absente d'un palier reprend celle de l'exercice (le palier ne change que ce qu'il dit).
  * @param {TemplateItemInput} i
  * @returns {TemplateItem}
  */
@@ -52,10 +53,10 @@ export function normalizeItem(i) {
 			.map((s) => ({
 				week: s.week,
 				sets: s.sets,
-				reps: s.reps ?? 0,
-				hold_seconds: s.hold_seconds ?? 0,
+				reps: s.reps ?? i.reps ?? 0,
+				hold_seconds: s.hold_seconds ?? i.hold_seconds ?? 0,
 				rest_seconds: s.rest_seconds ?? i.rest_seconds ?? 0,
-				load: s.load ?? '',
+				load: s.load ?? i.load ?? '',
 				note: s.note ?? ''
 			}))
 			.sort((a, b) => a.week - b.week)

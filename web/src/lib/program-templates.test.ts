@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { EXERCISE_LIBRARY } from '../../../scripts/exercise-library.js';
 import { REF } from '../../../scripts/exercises/refs.js';
+import { normalizeItem } from '../../../scripts/program-templates/helpers.js';
 import { PROGRAM_TEMPLATES, TEMPLATE_FREQUENCY } from '../../../scripts/program-templates/index.js';
 import { planProgramSave, validateDraft, type ProgramFields } from './program-draft.ts';
 import {
@@ -271,5 +272,41 @@ describe('recherche dans la bibliothèque', () => {
 		expect(filterTemplates(list, '', 'rachis').map((t) => t.title)).toEqual(['Lombalgie']);
 		expect(filterTemplates(list, 'genou', 'rachis')).toEqual([]);
 		expect(filterTemplates(list, '', '')).toHaveLength(2);
+	});
+});
+
+describe('normalisation d’un exercice de modèle', () => {
+	it('un palier ne change que ce qu’il dit : le reste vient de l’exercice', () => {
+		const n = normalizeItem({
+			exercise: 'x',
+			sets: 2,
+			reps: 10,
+			hold_seconds: 5,
+			rest_seconds: 30,
+			load: 'élastique jaune',
+			stages: [{ week: 3, sets: 3 }]
+		});
+		expect(n.stages[0]).toEqual({
+			week: 3,
+			sets: 3,
+			reps: 10,
+			hold_seconds: 5,
+			rest_seconds: 30,
+			load: 'élastique jaune',
+			note: ''
+		});
+		expect(n.side).toBe('les_deux');
+	});
+
+	it('un palier peut changer la charge', () => {
+		const n = normalizeItem({
+			exercise: 'x',
+			sets: 2,
+			reps: 10,
+			load: 'à vide',
+			stages: [{ week: 5, sets: 3, load: 'poids léger' }]
+		});
+		expect(n.stages[0].load).toBe('poids léger');
+		expect(n.stages[0].hold_seconds).toBe(0);
 	});
 });

@@ -2741,3 +2741,22 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   (autre programme).
 - Vérifié : check, test (2160), test:rules (152), lint, build, build natif ; relecture
   régénérée (20 modèles), seed rejoué. Non vérifié : relecture clinique (Nathan).
+
+## 18/12/2026 — D2 Programmes modèles, lot 5 (5 modèles, total 25) : réentraînement à l'effort
+
+- Ajoutés (`scripts/program-templates/lot5.js`) : **BPCO à domicile** (ATS/ERS 2013, HAS 2014
+  et 2019), **maladie coronaire, entretien après réadaptation** (EAPC, Ambrosetti 2021),
+  **insuffisance cardiaque stable** (EAPC 2021), **AVC phase chronique** (HAS 2022),
+  **Parkinson** (APTA, Osborne 2022).
+- 3 références nouvelles vérifiées par recherche web : ambrosetti2021 (doi
+  10.1177/2047487320913379), osborne2022 (PMID 34963139), hasAvc2022 (HAS p_3150692).
+- Décision importante (règle 3) : **aucun seuil d'effort, de FC, d'essoufflement ni de
+  saturation dans un modèle**. La note kiné de chaque modèle cardio-respiratoire rappelle de
+  régler ces suivis et seuils après la copie, pour ce patient (FC cible = épreuve d'effort et
+  cardiologue). Les modèles ne demandent l'activation d'aucun suivi.
+- Correction de format : une valeur absente d'un palier reprend celle de l'exercice
+  (`normalizeItem`). Avant, un palier qui ne donnait que les séries remettait à vide la charge
+  ou le maintien de l'exercice (ex. « soulevé de terre » du lot 2 : la charge disparaissait
+  au palier). 2 tests ajoutés.
+- Vérifié : check, test (2162), test:rules (152), lint, build, build natif ; relecture
+  régénérée (25 modèles), seed rejoué. Non vérifié : relecture clinique (Nathan).

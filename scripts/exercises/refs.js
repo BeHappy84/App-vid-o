@@ -118,7 +118,13 @@ export const REF = {
 	mehta2024:
 		'Mehta SP et al. Distal Radius Fracture Rehabilitation: Clinical Practice Guidelines (APTA, Academy of Orthopaedic PT et Academy of Hand and Upper Extremity PT). J Orthop Sports Phys Ther. 2024;54(9):CPG1-CPG78. https://doi.org/10.2519/jospt.2024.0301',
 	page2012:
-		'Page MJ, O’Connor D, Pitt V, Massy-Westropp N. Exercise and mobilisation interventions for carpal tunnel syndrome. Cochrane Database Syst Rev. 2012;(6):CD009899 (preuves limitées, de très faible qualité). https://pubmed.ncbi.nlm.nih.gov/22696387/'
+		'Page MJ, O’Connor D, Pitt V, Massy-Westropp N. Exercise and mobilisation interventions for carpal tunnel syndrome. Cochrane Database Syst Rev. 2012;(6):CD009899 (preuves limitées, de très faible qualité). https://pubmed.ncbi.nlm.nih.gov/22696387/',
+	ambrosetti2021:
+		'Ambrosetti M et al. Secondary prevention through comprehensive cardiovascular rehabilitation: from knowledge to implementation. 2020 update. A position paper from the Secondary Prevention and Rehabilitation Section of the European Association of Preventive Cardiology. Eur J Prev Cardiol. 2021;28(5):460-95. https://doi.org/10.1177/2047487320913379',
+	osborne2022:
+		'Osborne JA et al. Physical Therapist Management of Parkinson Disease: A Clinical Practice Guideline From the American Physical Therapy Association. Phys Ther. 2022;102(4):pzab302. https://pubmed.ncbi.nlm.nih.gov/34963139/',
+	hasAvc2022:
+		'HAS. Rééducation à la phase chronique d’un AVC de l’adulte : pertinence, indications et modalités. Recommandation de bonne pratique, juin 2022. https://www.has-sante.fr/jcms/p_3150692/'
 };
 
 /** Repère générique pour le renforcement (réutilisé, toujours avec sa source). */
