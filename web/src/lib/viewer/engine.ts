@@ -37,7 +37,8 @@ import {
 	fitDistance,
 	type ViewName
 } from './views.ts';
-import { VIEWER_COLORS, VIEWER_LIGHTS, VIEWER_STAGE } from './style.ts';
+import { contactEllipse } from './contact-shadow.ts';
+import { CONTACT_OPACITY, VIEWER_COLORS, VIEWER_LIGHTS, VIEWER_STAGE } from './style.ts';
 
 export type Speed = 0.5 | 1;
 export type CameraView = ViewName | 'free';
@@ -144,6 +145,10 @@ export class ViewerEngine {
 	private tween: { from: THREE.Vector3; to: THREE.Vector3; start: number } | null = null;
 	private dirty = true;
 	private floorMaterial: THREE.MeshStandardMaterial | null = null;
+	/** Ombre de contact (B2) et os qui la déterminent. */
+	private contactShadow: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> | null = null;
+	private contactBones: THREE.Object3D[] = [];
+	private contactOpacity: number = CONTACT_OPACITY.light;
 	private visible = true;
 	private disposed = false;
 	private readonly resizeObserver: ResizeObserver;
@@ -232,6 +237,7 @@ export class ViewerEngine {
 		floor.rotation.x = -Math.PI / 2;
 		floor.receiveShadow = true;
 		this.scene.add(floor);
+		this.buildContactShadow();
 
 		this.scene.add(
 			new THREE.HemisphereLight(0xffffff, VIEWER_COLORS.floor, VIEWER_LIGHTS.ambientIntensity)
@@ -256,6 +262,58 @@ export class ViewerEngine {
 	}
 
 	/**
+	 * Ombre de contact (B2) : tache douce dessinée ici (dégradé radial, aucun fichier), posée
+	 * juste au-dessus du tapis (1,2 cm) pour rester visible sous un exercice au sol.
+	 */
+	private buildContactShadow(): void {
+		const size = 128;
+		const canvas = document.createElement('canvas');
+		canvas.width = canvas.height = size;
+		const ctx = canvas.getContext('2d');
+		if (!ctx) return; // très vieux navigateur : pas d'ombre de contact, rien de grave
+		const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+		g.addColorStop(0, 'rgba(0,0,0,1)');
+		g.addColorStop(0.45, 'rgba(0,0,0,0.55)');
+		g.addColorStop(1, 'rgba(0,0,0,0)');
+		ctx.fillStyle = g;
+		ctx.fillRect(0, 0, size, size);
+		const texture = new THREE.CanvasTexture(canvas);
+		const material = new THREE.MeshBasicMaterial({
+			map: texture,
+			color: 0x000000,
+			transparent: true,
+			depthWrite: false,
+			opacity: 0
+		});
+		this.ownedMaterials.push(material);
+		const geometry = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+		const mesh = new THREE.Mesh(geometry, material);
+		mesh.position.y = 0.014;
+		mesh.renderOrder = 1;
+		mesh.visible = false;
+		this.contactShadow = mesh;
+		this.contactOpacity = CONTACT_OPACITY[this.options.dark ? 'dark' : 'light'];
+		this.scene.add(mesh);
+	}
+
+	/** Recalcule l'ombre de contact d'après la pose courante (à chaque image animée). */
+	private updateContactShadow(): void {
+		const mesh = this.contactShadow;
+		if (!mesh || this.contactBones.length === 0) return;
+		this.pivot.updateMatrixWorld(true);
+		const v = new THREE.Vector3();
+		const points = this.contactBones.map((b) => b.getWorldPosition(v).toArray());
+		const e = contactEllipse(points);
+		mesh.visible = e !== null;
+		if (!e) return;
+		mesh.position.x = e.x;
+		mesh.position.z = e.z;
+		mesh.rotation.y = -e.angle;
+		mesh.scale.set(e.length * 2, 1, e.width * 2);
+		mesh.material.opacity = this.contactOpacity * e.strength;
+	}
+
+	/**
 	 * Mode sombre de l'app (B1b) : fond, brouillard et sol foncés. La lumière du sol renvoyée
 	 * sur le corps reste celle du décor clair, pour que le mannequin garde le même rendu.
 	 */
@@ -265,6 +323,8 @@ export class ViewerEngine {
 			this.scene.background.setHex(stage.background);
 		if (this.scene.fog instanceof THREE.Fog) this.scene.fog.color.setHex(stage.background);
 		this.floorMaterial?.color.setHex(stage.floor);
+		this.contactOpacity = CONTACT_OPACITY[dark ? 'dark' : 'light'];
+		this.updateContactShadow();
 		this.dirty = true;
 	}
 
@@ -300,6 +360,7 @@ export class ViewerEngine {
 			for (const [name, bone] of mannequin.bones) bones.set(name, bone);
 		}
 		this.setModel(model);
+		this.contactBones = [...bones.values()];
 
 		const restPose = new Map(
 			[...bones].map(([name, o]) => [name, { position: o.position.clone() }])
@@ -307,6 +368,7 @@ export class ViewerEngine {
 		const clip = await this.loadClip(clipUrl, model, restPose, bones);
 		if (clip.kind === 'ready') this.frameContent(model, clip.duration);
 		if (clip.kind === 'ready' && autoplay) this.play();
+		this.updateContactShadow();
 		this.dirty = true;
 		return { avatar: avatarGltf ? 'file' : 'mannequin', clip };
 	}
@@ -570,6 +632,7 @@ export class ViewerEngine {
 		if (this.playing && this.mixer) {
 			this.mixer.update(dt);
 			this.updateBands();
+			this.updateContactShadow();
 			this.dirty = true;
 		}
 		if (this.tween) {
