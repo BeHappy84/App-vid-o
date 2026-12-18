@@ -3,6 +3,7 @@ import {
 	DYSPNEA_LEVELS,
 	breathingSeries,
 	breathingSummary,
+	formatEndMeasures,
 	isValidSpo2,
 	parseSpo2,
 	validateBreathingSettings
@@ -77,5 +78,21 @@ describe('suivi pour le kiné', () => {
 		expect(breathingSummary([], { dyspnea_alert: 0, spo2_alert: 0 })).toBe(
 			'Aucun essoufflement ni saturation notés.'
 		);
+	});
+});
+
+describe('mesures de fin en texte court', () => {
+	it('seulement ce qui a été noté, dans un ordre fixe', () => {
+		const s = (heart_rate: number, dyspnea: string, spo2: number) => ({
+			heart_rate,
+			dyspnea,
+			spo2
+		});
+		expect(formatEndMeasures(s(118, '4', 93))).toBe(
+			'FC 118/min · essoufflement 4/10 · saturation 93 %'
+		);
+		expect(formatEndMeasures(s(0, '0', 0))).toBe('essoufflement 0/10');
+		expect(formatEndMeasures(s(0, '', 0))).toBe('');
+		expect(formatEndMeasures(s(102, '', 0), 'Pouls')).toBe('Pouls 102/min');
 	});
 });

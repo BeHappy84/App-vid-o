@@ -142,3 +142,19 @@ export function breathingSummary(
 	);
 	return parts.join(' ');
 }
+
+/**
+ * Mesures de fin d'une séance, en texte court (« FC 118/min · essoufflement 4/10 · saturation
+ * 93 % »), vide si aucune : pour les listes de séances du kiné, du rapport et de l'historique.
+ */
+export function formatEndMeasures(
+	session: Pick<Session, 'heart_rate' | 'dyspnea' | 'spo2'>,
+	heartRateWord = 'FC'
+): string {
+	const parts: string[] = [];
+	if ((session.heart_rate ?? 0) > 0) parts.push(`${heartRateWord} ${session.heart_rate}/min`);
+	const dyspnea = parseEffort(session.dyspnea);
+	if (dyspnea !== null) parts.push(`essoufflement ${dyspnea}/10`);
+	if ((session.spo2 ?? 0) > 0) parts.push(`saturation ${session.spo2} %`);
+	return parts.join(' · ');
+}

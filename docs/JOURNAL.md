@@ -1669,3 +1669,16 @@ programmes à domicile (Physitrack, Wibbi) ; ACSM 2009 (déjà cité dans la bib
   aucune erreur JS.
 - **Comment tester** : `npm run seed` ; Camille → Léo → programme : section
   « Essoufflement et saturation » ; `leo` → séance → écran de fin.
+
+## 18/12/2026 — Tâche A13 : mesures de fin dans les listes de séances (pilote)
+
+- **Pourquoi** : après B11 et B12, FC, essoufflement et saturation n'étaient visibles que
+  dans les graphiques. En séance, le kiné relit la liste des séances : il doit les voir à côté
+  de la douleur et de l'effort ; le rapport imprimé pour le médecin aussi.
+- **Fait** : `formatEndMeasures` (`breathing.ts`, testé) → colonne « Mesures de fin » dans la
+  fiche patient et le rapport imprimable, **seulement si** au moins une séance en a (pas de
+  colonne vide pour un patient de rééducation classique) ; dans l'historique du patient, une
+  ligne « Pouls 124/min · essoufflement 5/10 · saturation 92 % » (mot « pouls », plus simple
+  que « FC »), sans jugement.
+- **Vérifié** (Playwright) : Rose (mesures) → colonne présente et remplie, fiche et rapport ;
+  Léo (aucune mesure) → pas de colonne ; historique de Rose ; aucune erreur JS.
