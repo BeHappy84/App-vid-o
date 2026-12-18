@@ -36,6 +36,17 @@ PUBLIC_IP="${PUBLIC_IP:-}"
 TARGET="$VPS_USER@$VPS_HOST"
 SSH=(ssh -p "$VPS_SSH_PORT" -o ServerAliveInterval=30)
 SCP=(scp -P "$VPS_SSH_PORT" -q)
+# Sans terminal (déploiement lancé par le pilote) : pas de pseudo-terminal, aucune question
+# (BatchMode), et `sudo -n` échoue tout de suite au lieu d'attendre un mot de passe.
+# Il faut alors la règle sudoers sans mot de passe pour apply-release.sh (docs/DEPLOIEMENT.md).
+if [[ -t 0 ]]; then
+	TTY=(-t)
+	SUDO_DEPLOY="sudo"
+else
+	TTY=(-o BatchMode=yes)
+	SUDO_DEPLOY="sudo -n"
+	SCP+=(-o BatchMode=yes)
+fi
 
 need_domain() { [[ -n "${DOMAIN:-}" ]] || die "DOMAIN manquant dans deploy/vps.env."; }
 
@@ -77,7 +88,7 @@ deploy)
 	echo "2/3 Préparation et envoi de l'archive…"
 	tmp="$(mktemp -d)"
 	mkdir -p "$tmp/release/server"
-	cp -r "$ROOT/pb/pb_public" "$ROOT/pb/pb_migrations" "$ROOT/pb/pb_hooks" "$tmp/release/"
+	cp -R "$ROOT/pb/pb_public" "$ROOT/pb/pb_migrations" "$ROOT/pb/pb_hooks" "$tmp/release/"
 	cp "$ROOT/pb/VERSION" "$tmp/release/VERSION"
 	cp "$ROOT"/deploy/server/*.sh "$tmp/release/server/"
 	# Pas de types.d.ts ni de fichiers de dev dans l'archive.
@@ -86,8 +97,8 @@ deploy)
 	"${SCP[@]}" "$tmp/release.tgz" "$TARGET:kine-app-release.tgz"
 	rm -rf "$tmp"
 	echo "3/3 Mise en ligne…"
-	# shellcheck disable=SC2016 # variables évaluées sur le VPS, pas ici
-	"${SSH[@]}" -t "$TARGET" 'sudo /opt/kine-app/bin/apply-release.sh ~/kine-app-release.tgz; status=$?; rm -f ~/kine-app-release.tgz; exit $status'
+	# \$HOME et \$status sont évalués sur le VPS, pas ici.
+	"${SSH[@]}" "${TTY[@]}" "$TARGET" "$SUDO_DEPLOY /opt/kine-app/bin/apply-release.sh \$HOME/kine-app-release.tgz; status=\$?; rm -f \$HOME/kine-app-release.tgz; exit \$status"
 	echo "En ligne : https://$DOMAIN"
 	;;
 admin)
