@@ -5,11 +5,12 @@
 	import '@fontsource/atkinson-hyperlegible-next/400.css';
 	import '@fontsource/atkinson-hyperlegible-next/700.css';
 	import '../app.css';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import PrototypeBanner from '#lib/components/PrototypeBanner.svelte';
 	import { platform } from '#lib/platform.ts';
 	import { registerServiceWorker } from '#lib/pwa.ts';
+	import { startAppUpdates } from '#lib/app-updater.svelte.ts';
 	import { initTheme } from '#lib/theme.svelte.ts';
 	import type { LayoutProps } from './$types';
 
@@ -24,6 +25,17 @@
 		// App native : toucher un rappel de séance ouvre l'accueil patient (la connexion est
 		// demandée si besoin, comme pour toute page de l'espace patient).
 		platform.onReminderOpened(() => void goto('/patient'));
+	});
+
+	// App native (C7) : l'écran est affiché → on prévient le plugin de mise à jour à chaud
+	// (sinon il revient seul aux écrans de l'APK), puis on cherche une nouvelle version, jamais
+	// pendant une séance. Les écrans enfants sont montés avant ce onMount.
+	let updates: { navigated(path: string): void } | undefined;
+	onMount(() => {
+		updates = startAppUpdates(() => window.location.pathname);
+	});
+	afterNavigate(({ to }) => {
+		if (to) updates?.navigated(to.url.pathname);
 	});
 </script>
 

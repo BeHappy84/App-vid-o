@@ -1,4 +1,14 @@
 import type { CapacitorConfig } from '@capacitor/cli';
+import { existsSync, readFileSync } from 'node:fs';
+
+/**
+ * Clé PUBLIQUE de signature des mises à jour à chaud (C7, même fichier que vite.config.ts).
+ * Sans elle, le plugin ne vérifierait pas les signatures : l'interface refuse alors toute mise
+ * à jour (app-update.ts), et on ne configure pas de clé ici.
+ */
+const LIVE_UPDATE_PUBLIC_KEY = existsSync('live-update-public.pem')
+	? readFileSync('live-update-public.pem', 'utf8').trim()
+	: undefined;
 
 /**
  * Configuration des apps natives Android et iOS (phase 7, cahier des charges section 12 bis).
@@ -32,6 +42,19 @@ const config: CapacitorConfig = {
 			initialViewportFitValueHint: 'cover',
 			// Bandeau « Prototype » clair en haut : icônes de la barre d'état en sombre.
 			style: 'LIGHT'
+		},
+		// Mise à jour à chaud (C7, @capawesome/capacitor-live-update, MIT) en mode auto-hébergé :
+		// paquets signés publiés par le VPS, aucun service Capawesome (pas d'appId, pas de sync).
+		LiveUpdate: {
+			// Sans ready() dans les 10 s (interface cassée), retour aux écrans de l'APK…
+			readyTimeout: 10000,
+			// … et le paquet fautif n'est plus jamais repris.
+			autoBlockRolledBackBundles: true,
+			// Les anciens paquets sont effacés après ready() (place sur le téléphone).
+			autoDeleteBundles: true,
+			// Rien d'automatique côté plugin : c'est app-update-sync.ts qui décide.
+			autoUpdateStrategy: 'none',
+			...(LIVE_UPDATE_PUBLIC_KEY ? { publicKey: LIVE_UPDATE_PUBLIC_KEY } : {})
 		},
 		LocalNotifications: {
 			// Petite icône blanche de la barre de notifications (res/drawable, Android).

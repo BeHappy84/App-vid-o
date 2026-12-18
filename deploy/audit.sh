@@ -10,7 +10,7 @@
 set -uo pipefail
 
 DOMAIN="${1:-}"
-APP_DIR="/opt/kine-app"
+APP_DIR="${KINE_APP_DIR:-/opt/kine-app}" # remplaçable pour les tests seulement
 
 section() { printf '\n===== %s =====\n' "$*"; }
 have() { command -v "$1" >/dev/null 2>&1; }
@@ -109,15 +109,23 @@ if [[ -n "$DOMAIN" ]]; then
 fi
 
 section "Bilan"
+# (grep lit une substitution de processus et non un tube : avec pipefail, « … | grep -q »
+# peut échouer à tort quand grep s'arrête avant la fin, SC2337.)
 listening() {
-	if have ss; then ss -tln 2>/dev/null | awk '{print $4}' | grep -Eq "[:.]$1\$"; else return 1; fi
+	if have ss; then grep -Eq "[:.]$1\$" < <(ss -tln 2>/dev/null | awk '{print $4}'); else return 1; fi
+}
+# Port tenu par NOTRE PocketBase (service kine-app actif, processus « pocketbase ») ?
+# Sans sudo, ss ne montre pas les processus : on répond « non » (prudence).
+held_by_kine() {
+	have ss && have systemctl && systemctl is-active --quiet kine-app 2>/dev/null &&
+		grep -q '"pocketbase"' < <(ss -tlnpH "( sport = :$1 )" 2>/dev/null)
 }
 # Port pris sur toutes les interfaces (0.0.0.0, [::], *) ou sur l'IP $1 elle-même.
 # Une écoute sur une autre adresse précise (Tailscale 100.x, 127.x…) ne gêne pas une
 # écoute limitée à l'IP publique.
 listening_on_ip() {
-	have ss && ss -tln 2>/dev/null | awk '{print $4}' |
-		grep -Eq "^(0\.0\.0\.0|\*|\[::\]|${1//./\\.}):$2\$"
+	have ss &&
+		grep -Eq "^(0\.0\.0\.0|\*|\[::\]|${1//./\\.}):$2\$" < <(ss -tln 2>/dev/null | awk '{print $4}')
 }
 # Première IPv4 publique du serveur (ni privée, ni Tailscale/CGNAT 100.64/10, ni locale).
 public_ip=""
@@ -138,8 +146,23 @@ p443=libre
 listening 80 && p80=occupé
 listening 443 && p443=occupé
 have ss || { p80=inconnu; p443=inconnu; }
+held_by_kine 80 && p80="pris par KinéSuivi"
+held_by_kine 443 && p443="pris par KinéSuivi"
 echo "Port 80 : $p80 — port 443 : $p443"
-if [[ $p80 == inconnu ]]; then
+installed_mode=""
+if [[ -r $APP_DIR/app.env ]]; then
+	installed_mode="$(sed -n 's/^MODE=//p' "$APP_DIR/app.env" | head -1)"
+	installed_ip="$(sed -n 's/^PUBLIC_IP=//p' "$APP_DIR/app.env" | head -1)"
+fi
+if [[ -n $installed_mode ]] && { [[ $installed_mode == proxy ]] ||
+	[[ $p80 == "pris par KinéSuivi" && $p443 == "pris par KinéSuivi" ]]; }; then
+	# Déjà installé : les ports tenus par KinéSuivi lui-même ne sont pas « occupés ».
+	echo "→ KinéSuivi est déjà installé (MODE=$installed_mode${installed_ip:+, PUBLIC_IP=$installed_ip}) :"
+	echo "  garde ces valeurs dans deploy/vps.env, rien à changer."
+	if [[ $installed_mode == proxy ]]; then
+		echo "  (Mode proxy : vérifie que ton nginx/Caddy transmet bien au PB_PORT de app.env.)"
+	fi
+elif [[ $p80 == inconnu ]]; then
 	echo "→ Choix du mode à faire à la main (voir docs/DEPLOIEMENT.md)."
 elif [[ $p80 == libre && $p443 == libre ]]; then
 	echo "→ Proposition : MODE=direct (PocketBase gère seul le HTTPS, rien d'existant n'est touché)."

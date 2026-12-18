@@ -130,7 +130,16 @@ Activité au quotidien (B6) : collection `daily_activities` (jour = texte « AAA
 `daily_activities.pb.js` + règles pures `lib/activity-rules.js`), logique `activity.ts`, envoi et
 file hors ligne `activity-api.ts` (on envoie la nouvelle valeur, jamais un écart).
 VPS (guide : docs/DEPLOIEMENT.md) : Claude n'a pas accès au VPS ; Nathan lance `scripts/vps.sh`
-depuis Git Bash. Scripts serveur dans `deploy/server/` (bash, `set -euo pipefail`, shellcheck propre,
+depuis Git Bash. `vps.sh deploy` refuse une autre branche que `main`. Build et archive communs au
+PC et au VPS : `deploy/build-release.sh` (PWA + paquet natif, `npm ci --ignore-scripts`) et
+`deploy/pack-release.sh` (archive avec `COMMIT`). **Mise à jour automatique** (18/12) : timer
+`kine-app-update` (15 min) → `deploy/server/auto-update.sh` (root : fetch de `main` par clé de
+déploiement en lecture seule ; build par l'utilisateur `kineupdate`, MemoryMax 1,2 Go ; hooks,
+migrations et scripts pris dans le dépôt, jamais dans le résultat du build ; abandon d'un commit
+après 2 échecs) ; décisions pures `update-lib.sh` (Node épinglé + SHA-256, clé SSH de GitHub
+épinglée) ; mise en place `auto-update-setup.sh` (`vps.sh auto-update-setup`) ; tests
+`web/src/lib/deploy-scripts.test.ts` (Linux, root) ; essai complet `sudo bash
+deploy/dry-run-auto-update.sh --from 85fd164 --user <u>`. `pb_public/version.json` = commit en ligne. Scripts serveur dans `deploy/server/` (bash, `set -euo pipefail`, shellcheck propre,
 toute action passe par `step` = accord de Nathan, rien d'existant modifié). Installation dans
 `/opt/kine-app` (utilisateur `kineapp`, service `kine-app`, `TZ=Europe/Paris`). Réglages de prod
 (sauvegardes, limites, proxy de confiance, noindex) : `pb_hooks/production.pb.js`, actif seulement
@@ -138,6 +147,15 @@ avec `KINESUIVI_ENV=production`.
 Apps natives (guide : docs/APPS_NATIVES.md) : Capacitor 9 (Node ≥ 24), `web/capacitor.config.ts`,
 appId `fr.kinesuivi.prototype`. Build natif = `vite build --mode native` → `web/build-native`
 (SvelteKit seul, sans plugin PWA ; `PUBLIC_PB_URL` HTTPS obligatoire dans `web/.env.native`).
+Mise à jour à chaud (C7) : plugin `@capawesome/capacitor-live-update` (MIT) via `platform.liveUpdate`,
+décisions pures `app-update.ts`, déroulé `app-update-sync.ts` (ready() d'abord, jamais pendant une
+séance, bascule au prochain démarrage), branchement `app-updater.svelte.ts` (layout racine),
+version affichée `AppVersion.svelte`. Version = date UTC du commit + 7 car. (`scripts/app-version.mjs`,
+constante `__APP_VERSION__`). Paquet : `scripts/make-app-bundle.mjs` ; signé sur le VPS par
+`publish-app-update.sh` (clé privée `/opt/kine-app/keys/`, JAMAIS dans le dépôt) ; clé publique
+`web/live-update-public.pem` (sans elle : aucune mise à jour acceptée). **Plugin natif ajouté ou mis
+à jour = `versionCode` (android/app/build.gradle) ET `web/native-compat.json` augmentés** (test
+`app-bundle.test.ts`).
 Rappels de séance : logique pure `reminders.ts`, orchestration `reminder-sync.ts`, plugin via
 `platform.ts`. Piège : ne JAMAIS résoudre une promesse avec un plugin Capacitor (Proxy qui répond
 à `then`) → passer par `plainBackend()`. Bouton retour Android : `MainActivity.java`.

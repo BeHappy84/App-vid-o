@@ -26,6 +26,11 @@ function cacheControl(path) {
 	const p = String(path || '');
 	if (p.startsWith('/api/') || p.startsWith('/_/')) return null;
 	if (p.startsWith('/_app/immutable/')) return 'public, max-age=31536000, immutable';
+	// Paquet de mise à jour de l'app native (C7) : un nom par version, jamais réécrit. Le
+	// manifeste (/app-update/manifest.json) reste en « no-cache » : toujours revérifié.
+	if (/^\/app-update\/bundle-\d{14}-[0-9a-f]{7}\.zip$/.test(p)) {
+		return 'public, max-age=31536000, immutable';
+	}
 	return 'no-cache';
 }
 

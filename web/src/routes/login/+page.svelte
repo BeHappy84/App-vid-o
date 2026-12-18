@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AppVersion from '#lib/components/AppVersion.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
@@ -92,6 +93,8 @@
 			Mot de passe oublié ? Demande un nouveau code à ton kiné, puis clique sur « J'ai un code ».
 		</p>
 	</section>
+
+	<AppVersion />
 </main>
 
 <style>
