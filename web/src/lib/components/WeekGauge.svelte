@@ -74,7 +74,7 @@
 	.slots li.done {
 		border: 2px solid var(--color-primary-dark);
 		background: var(--color-primary-dark);
-		color: #fff;
+		color: var(--color-on-primary);
 	}
 
 	.message {

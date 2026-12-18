@@ -147,7 +147,7 @@
 	.kine {
 		padding: 0.4rem 0.6rem;
 		border-left: 4px solid var(--color-primary);
-		background: #e8f2f5;
+		background: var(--color-primary-soft);
 	}
 
 	.track table {
@@ -165,7 +165,7 @@
 		display: inline-block;
 		width: 1.2rem;
 		height: 1.2rem;
-		border: 2px solid #555;
+		border: 2px solid var(--color-text-muted);
 		border-radius: 3px;
 	}
 

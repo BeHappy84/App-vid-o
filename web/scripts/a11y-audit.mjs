@@ -10,7 +10,7 @@
  * Prérequis : PocketBase lancé avec le build (`npm run build`) et le seed ; Playwright et
  * axe-core installés à part (`npm i --no-save playwright axe-core` puis
  * `npx playwright install chromium` : ce ne sont PAS des dépendances du projet).
- * Lancement : cd web && node scripts/a11y-audit.mjs [http://127.0.0.1:8090]
+ * Lancement : cd web && node scripts/a11y-audit.mjs [http://127.0.0.1:8090] [--dark]
  * Code de sortie 1 s'il reste un défaut.
  */
 import { readFileSync } from 'node:fs';
@@ -19,7 +19,10 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const B = process.argv[2] ?? 'http://127.0.0.1:8090';
+const args = process.argv.slice(2);
+const B = args.find((a) => !a.startsWith('--')) ?? 'http://127.0.0.1:8090';
+// Mode sombre (B1b) : `--dark` rejoue tout l'audit avec le téléphone réglé en sombre.
+const colorScheme = args.includes('--dark') ? 'dark' : 'light';
 const results = [];
 async function audit(page, name, { targets = false } = {}) {
 	await page.waitForTimeout(600);
@@ -94,7 +97,8 @@ async function audit(page, name, { targets = false } = {}) {
 		await browser.newContext({
 			viewport: { width: 390, height: 844 },
 			timezoneId: 'Europe/Paris',
-			locale: 'fr-FR'
+			locale: 'fr-FR',
+			colorScheme
 		})
 	).newPage();
 	await p.goto(B + '/login');
@@ -137,7 +141,8 @@ async function audit(page, name, { targets = false } = {}) {
 		await browser.newContext({
 			viewport: { width: 390, height: 844 },
 			timezoneId: 'Europe/Paris',
-			locale: 'fr-FR'
+			locale: 'fr-FR',
+			colorScheme
 		})
 	).newPage();
 	await r.goto(B + '/login');
@@ -152,7 +157,8 @@ async function audit(page, name, { targets = false } = {}) {
 		await browser.newContext({
 			viewport: { width: 1024, height: 1366 },
 			timezoneId: 'Europe/Paris',
-			locale: 'fr-FR'
+			locale: 'fr-FR',
+			colorScheme
 		})
 	).newPage();
 	await k.goto(B + '/login');

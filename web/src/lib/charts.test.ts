@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+	CHART_COLORS,
+	CHART_COLORS_DARK,
+	recolorChart,
 	activityChartConfig,
 	effortChartConfig,
 	painChartConfig,
@@ -127,5 +130,38 @@ describe('graphique des mesures de suivi (A8)', () => {
 		const scales = cfg.options?.scales as Record<string, Record<string, unknown>>;
 		expect(scales.x.min).toBe(dayNumber('2026-11-20') - 2);
 		expect(scales.y.beginAtZero).toBe(true);
+	});
+});
+
+describe('graphiques en mode sombre (B1b)', () => {
+	it('remplace chaque couleur de la charte par son équivalente, sans toucher aux données', () => {
+		const tooltip = () => 'x';
+		const config = {
+			type: 'line',
+			data: {
+				labels: ['#154e63 n’est pas une couleur ici ?', 'sem. 1'],
+				datasets: [{ data: [1, 2], borderColor: CHART_COLORS.after, pointStyle: 'rect' }]
+			},
+			options: { plugins: { tooltip: { callbacks: { label: tooltip } } } },
+			extra: [CHART_COLORS.threshold, '#123456']
+		};
+		const dark = recolorChart(config, true);
+		expect(dark.data.datasets[0].borderColor).toBe(CHART_COLORS_DARK.after);
+		expect(dark.data.datasets[0].data).toEqual([1, 2]);
+		expect(dark.data.labels).toEqual(config.data.labels);
+		expect(dark.extra).toEqual([CHART_COLORS_DARK.threshold, '#123456']);
+		expect(dark.options.plugins.tooltip.callbacks.label).toBe(tooltip);
+		expect(config.data.datasets[0].borderColor).toBe(CHART_COLORS.after); // original intact
+	});
+
+	it('en clair : la configuration est rendue telle quelle', () => {
+		const config = { a: CHART_COLORS.bars };
+		expect(recolorChart(config, false)).toBe(config);
+	});
+
+	it('chaque rôle a une couleur sombre différente de la claire', () => {
+		for (const key of Object.keys(CHART_COLORS) as (keyof typeof CHART_COLORS)[]) {
+			expect(CHART_COLORS_DARK[key]).not.toBe(CHART_COLORS[key]);
+		}
 	});
 });

@@ -37,7 +37,7 @@ import {
 	fitDistance,
 	type ViewName
 } from './views.ts';
-import { VIEWER_COLORS, VIEWER_LIGHTS } from './style.ts';
+import { VIEWER_COLORS, VIEWER_LIGHTS, VIEWER_STAGE } from './style.ts';
 
 export type Speed = 0.5 | 1;
 export type CameraView = ViewName | 'free';
@@ -56,6 +56,8 @@ export interface LoadResult {
 export interface EngineOptions {
 	/** Appelé quand l'utilisateur fait tourner la vue au doigt (plus aucune vue prédéfinie). */
 	onViewChange?: (view: CameraView) => void;
+	/** Décor sombre au démarrage (mode sombre de l'app, B1b). */
+	dark?: boolean;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -141,6 +143,7 @@ export class ViewerEngine {
 	private yaw = 0;
 	private tween: { from: THREE.Vector3; to: THREE.Vector3; start: number } | null = null;
 	private dirty = true;
+	private floorMaterial: THREE.MeshStandardMaterial | null = null;
 	private visible = true;
 	private disposed = false;
 	private readonly resizeObserver: ResizeObserver;
@@ -207,8 +210,9 @@ export class ViewerEngine {
 	 * une lumière principale avec ombre douce et un contre-jour qui détache la silhouette.
 	 */
 	private buildStage(): void {
-		this.scene.background = new THREE.Color(VIEWER_COLORS.background);
-		this.scene.fog = new THREE.Fog(VIEWER_COLORS.background, 4, 9);
+		const stage = VIEWER_STAGE[this.options.dark ? 'dark' : 'light'];
+		this.scene.background = new THREE.Color(stage.background);
+		this.scene.fog = new THREE.Fog(stage.background, 4, 9);
 
 		const pmrem = new THREE.PMREMGenerator(this.renderer);
 		const room = new RoomEnvironment();
@@ -219,10 +223,11 @@ export class ViewerEngine {
 		this.scene.environmentIntensity = VIEWER_LIGHTS.environmentIntensity;
 
 		const floorMaterial = new THREE.MeshStandardMaterial({
-			color: VIEWER_COLORS.floor,
+			color: stage.floor,
 			roughness: 1
 		});
 		this.ownedMaterials.push(floorMaterial);
+		this.floorMaterial = floorMaterial;
 		const floor = new THREE.Mesh(new THREE.CircleGeometry(8, 64), floorMaterial);
 		floor.rotation.x = -Math.PI / 2;
 		floor.receiveShadow = true;
@@ -248,6 +253,19 @@ export class ViewerEngine {
 		const rim = new THREE.DirectionalLight(0xffffff, VIEWER_LIGHTS.rimIntensity);
 		rim.position.set(...VIEWER_LIGHTS.rimPosition);
 		this.scene.add(rim);
+	}
+
+	/**
+	 * Mode sombre de l'app (B1b) : fond, brouillard et sol foncés. La lumière du sol renvoyée
+	 * sur le corps reste celle du décor clair, pour que le mannequin garde le même rendu.
+	 */
+	setDarkStage(dark: boolean): void {
+		const stage = VIEWER_STAGE[dark ? 'dark' : 'light'];
+		if (this.scene.background instanceof THREE.Color)
+			this.scene.background.setHex(stage.background);
+		if (this.scene.fog instanceof THREE.Fog) this.scene.fog.color.setHex(stage.background);
+		this.floorMaterial?.color.setHex(stage.floor);
+		this.dirty = true;
 	}
 
 	/**

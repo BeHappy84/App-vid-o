@@ -181,7 +181,7 @@
 
 	.choice button.selected {
 		border: 3px solid var(--color-primary-dark);
-		background: #e3eff3;
+		background: var(--color-primary-soft);
 	}
 
 	.choice button:focus-visible {

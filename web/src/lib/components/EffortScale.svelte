@@ -116,7 +116,7 @@
 	button.selected {
 		border: 3px solid var(--color-primary-dark);
 		background: var(--color-primary-dark);
-		color: #fff;
+		color: var(--color-on-primary);
 	}
 
 	button.selected .bar {

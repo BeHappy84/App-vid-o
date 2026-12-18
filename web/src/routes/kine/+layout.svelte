@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { auth } from '#lib/auth.svelte.ts';
+	import ThemeSelect from '#lib/components/ThemeSelect.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -40,6 +41,7 @@
 		</ul>
 	</nav>
 	<div class="who">
+		<ThemeSelect compact />
 		<span class="muted small">{data.user.name}</span>
 		<button class="btn btn-secondary btn-small" type="button" onclick={logout}>
 			Se déconnecter
@@ -97,7 +99,7 @@
 	}
 
 	ul a:hover {
-		background: #eef0f2;
+		background: var(--color-surface-alt);
 	}
 
 	/* Page courante : soulignée (pas seulement colorée). */
@@ -108,6 +110,7 @@
 
 	.who {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.75rem;
 	}

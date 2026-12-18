@@ -16,7 +16,7 @@
 			calc(1rem + var(--safe-left));
 		background: var(--color-banner-bg);
 		color: var(--color-banner-text);
-		border-bottom: 1px solid #e8d49a;
+		border-bottom: 1px solid var(--color-banner-line);
 		text-align: center;
 		font-size: 0.95rem;
 	}
@@ -25,7 +25,7 @@
 	@media print {
 		.banner {
 			position: static;
-			border: 1px solid #c98a00;
+			border: 1px solid var(--color-warn-line);
 		}
 	}
 </style>

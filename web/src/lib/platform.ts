@@ -97,6 +97,8 @@ export interface PlatformEnv {
 	speech?: SpeechBackend;
 	/** Chargement du plugin de notifications locales (natif seulement). */
 	loadReminderBackend?: () => Promise<ReminderBackend>;
+	/** Style des barres système (natif seulement) : 'DARK' = icônes claires sur fond sombre. */
+	setSystemBarsStyle?: (style: 'LIGHT' | 'DARK') => Promise<void>;
 }
 
 /** Ce dont on a besoin de `window.speechSynthesis` (lecture à voix haute, tâche B8). */
@@ -160,6 +162,11 @@ export interface Platform {
 	/** Lit le texte en français (coupe d'abord une lecture en cours) ; `onend` à la fin ou en cas d'échec. */
 	speak(text: string, onend?: () => void): void;
 	stopSpeaking(): void;
+	/**
+	 * Mode sombre (B1b) : en natif, icônes de la barre d'état claires sur fond sombre (sinon
+	 * elles seraient invisibles sur le bandeau sombre). Sans effet dans le navigateur.
+	 */
+	setSystemBarsDark(dark: boolean): void;
 }
 
 /** Préfixe de toutes nos clés de stockage, pour ne pas se mélanger avec d'autres données. */
@@ -369,6 +376,11 @@ export function createPlatform(env: PlatformEnv = {}): Platform {
 				// ignoré
 			}
 		},
+		setSystemBarsDark(dark) {
+			if (!isNative || !env.setSystemBarsStyle) return;
+			// Simple confort : un échec du plugin ne doit jamais gêner l'app.
+			env.setSystemBarsStyle(dark ? 'DARK' : 'LIGHT').catch(() => {});
+		},
 		async keepScreenOn() {
 			// Phase 7 : en natif, plugin de maintien de l'écran allumé si besoin.
 			try {
@@ -449,6 +461,15 @@ function readBrowserEnv(): PlatformEnv {
 		loadReminderBackend: capacitor?.isNativePlatform?.()
 			? () =>
 					import('@capacitor/local-notifications').then((m) => plainBackend(m.LocalNotifications))
+			: undefined,
+		// Plugin intégré à @capacitor/core : on n'en garde qu'une fonction (voir plainBackend).
+		setSystemBarsStyle: capacitor?.isNativePlatform?.()
+			? (style) =>
+					import('@capacitor/core').then((m) =>
+						m.SystemBars.setStyle({
+							style: style === 'DARK' ? m.SystemBarsStyle.Dark : m.SystemBarsStyle.Light
+						})
+					)
 			: undefined
 	};
 }

@@ -34,20 +34,20 @@
 	}
 
 	.good {
-		background: #e6f4ea;
-		color: #14622f;
-		border-color: #9fd1af;
+		background: var(--color-ok-soft);
+		color: var(--color-ok-text);
+		border-color: var(--color-ok-line);
 	}
 
 	.medium {
-		background: #fff1d6;
-		color: #774600;
-		border-color: #e9c27a;
+		background: var(--color-warn-soft);
+		color: var(--color-warn-text);
+		border-color: var(--color-warn-line);
 	}
 
 	.low {
-		background: #fbeceb;
-		color: #8c1d16;
-		border-color: #eba7a2;
+		background: var(--color-danger-soft);
+		color: var(--color-danger-text);
+		border-color: var(--color-danger-line);
 	}
 </style>

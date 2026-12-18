@@ -509,7 +509,7 @@
 	}
 
 	.items li.paused {
-		background: #fffaf0;
+		background: var(--color-paused-bg);
 	}
 
 	.item-main {

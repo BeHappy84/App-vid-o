@@ -27,14 +27,14 @@
 
 	img {
 		object-fit: cover;
-		background: #eef0f2;
+		background: var(--color-surface-alt);
 	}
 
 	.placeholder {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		background: #eef0f2;
+		background: var(--color-surface-alt);
 		font-size: calc(var(--size) * 0.5);
 	}
 </style>

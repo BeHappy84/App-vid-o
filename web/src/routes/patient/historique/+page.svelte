@@ -213,7 +213,7 @@
 	}
 
 	.cal td.done {
-		background: #e2f2e7;
+		background: var(--color-ok-soft);
 		box-shadow: inset 0 0 0 2px var(--color-ok);
 	}
 

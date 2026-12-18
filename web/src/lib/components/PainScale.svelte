@@ -72,14 +72,34 @@
 		gap: 0.5rem;
 	}
 
+	/* Teintes du vert au rouge (repère en plus du chiffre, jamais seul) ; luminosités inversées
+	   en mode sombre pour garder le contraste du chiffre. */
+	.scale {
+		--line-l: 38%;
+		--soft-s: 60%;
+		--soft-l: 94%;
+		--full-l: 32%;
+		--full-text: #fff;
+	}
+
+	@media screen {
+		:global(:root[data-theme='dark']) .scale {
+			--line-l: 62%;
+			--soft-s: 30%;
+			--soft-l: 18%;
+			--full-l: 74%;
+			--full-text: #121518;
+		}
+	}
+
 	button {
 		min-height: 56px;
 		min-width: 0;
 		padding: 0;
 		border-radius: 12px;
-		border: 2px solid hsl(var(--hue) 45% 38%);
-		background: hsl(var(--hue) 60% 94%);
-		color: #1a1d21;
+		border: 2px solid hsl(var(--hue) 45% var(--line-l));
+		background: hsl(var(--hue) var(--soft-s) var(--soft-l));
+		color: var(--color-text);
 		font: inherit;
 		font-size: 1.35rem;
 		font-weight: 700;
@@ -88,10 +108,10 @@
 
 	/* Choisi : fond plein + contour épais + coche, pas seulement la couleur. */
 	button.selected {
-		background: hsl(var(--hue) 50% 32%);
-		border-color: #1a1d21;
+		background: hsl(var(--hue) 50% var(--full-l));
+		border-color: var(--color-text);
 		border-width: 3px;
-		color: #fff;
+		color: var(--full-text);
 	}
 
 	button.selected::after {
