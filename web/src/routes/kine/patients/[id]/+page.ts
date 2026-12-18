@@ -1,6 +1,7 @@
 import { shiftDay } from '#lib/activity.ts';
 import { loadActivities } from '#lib/activity-api.ts';
 import { pb } from '#lib/pocketbase.ts';
+import { loadStages } from '#lib/stages-api.ts';
 import { localDay, startOfWeek } from '#lib/session-flow.ts';
 import type {
 	Alert,
@@ -57,19 +58,23 @@ export const load: PageLoad = async ({ params, depends }) => {
 	]);
 
 	const activeProgram = programs.find((p) => p.active) ?? null;
-	const items = activeProgram
-		? await pb.collection('program_items').getFullList<ProgramItem>({
-				filter: pb.filter('program = {:p}', { p: activeProgram.id }),
-				sort: 'order',
-				expand: 'exercise'
-			})
-		: [];
+	const [items, stages] = activeProgram
+		? await Promise.all([
+				pb.collection('program_items').getFullList<ProgramItem>({
+					filter: pb.filter('program = {:p}', { p: activeProgram.id }),
+					sort: 'order',
+					expand: 'exercise'
+				}),
+				loadStages(activeProgram.id)
+			])
+		: [[], []];
 
 	return {
 		patient,
 		programs,
 		activeProgram,
 		items,
+		stages,
 		sessions,
 		sessionItems,
 		notes,

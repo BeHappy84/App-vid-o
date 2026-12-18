@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AssessmentsPanel from '#lib/components/AssessmentsPanel.svelte';
+	import StagesPanel from '#lib/components/StagesPanel.svelte';
 	import { kinePauseSummary, programPause } from '#lib/program-pause.ts';
 	import { goto, invalidate } from '$app/navigation';
 	import {
@@ -306,6 +307,16 @@
 				</details>
 			{/if}
 		</section>
+
+		<!-- Paliers de progression (B7) : juste après le programme, qu'ils modifient. -->
+		{#if program}
+			<StagesPanel
+				{program}
+				items={data.items}
+				stages={data.stages}
+				onchange={() => invalidate('app:patient')}
+			/>
+		{/if}
 
 		<!-- Assiduité -->
 		{#if program}

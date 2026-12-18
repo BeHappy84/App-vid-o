@@ -3,7 +3,8 @@
 	import AdherenceBadge from '#lib/components/AdherenceBadge.svelte';
 	import Badge from '#lib/components/Badge.svelte';
 	import FormNotice from '#lib/components/FormNotice.svelte';
-	import { formatDateTime, formatRelativeDays } from '#lib/dates.ts';
+	import { formatDateTime, formatDay, formatRelativeDays } from '#lib/dates.ts';
+	import { dosageSummary } from '#lib/stages.ts';
 	import { toFormError } from '#lib/errors.ts';
 	import { ALERT_TYPE_LABELS } from '#lib/labels.ts';
 	import { pb } from '#lib/pocketbase.ts';
@@ -66,6 +67,30 @@
 		</ul>
 	{/if}
 </section>
+
+{#if data.dueStages.length > 0}
+	<!-- Paliers de progression (B7) : rappel seulement, le kiné applique depuis la fiche. -->
+	<section class="card stages" aria-labelledby="stages-title">
+		<h2 id="stages-title">
+			Paliers prêts à appliquer <Badge tone="warn">{data.dueStages.length}</Badge>
+		</h2>
+		<ul>
+			{#each data.dueStages as stage (stage.id)}
+				{@const item = stage.expand?.item}
+				{@const patient = item?.expand?.program?.expand?.patient}
+				<li>
+					<span aria-hidden="true">⏰</span>
+					{#if patient}
+						<a href="/kine/patients/{patient.id}#stages-title">{fullName(patient)}</a> —
+					{/if}
+					{item?.expand?.exercise?.title ?? 'Exercice'} : {dosageSummary(stage)}
+					<span class="muted small">(prévu le {formatDay(stage.due_day)})</span>
+				</li>
+			{/each}
+		</ul>
+		<p class="muted small">Ouvre la fiche du patient pour appliquer le palier.</p>
+	</section>
+{/if}
 
 <section class="card" aria-labelledby="patients-title">
 	<h2 id="patients-title">Mes patients ({data.rows.length})</h2>
@@ -164,6 +189,17 @@
 		align-items: center;
 		gap: 0.5rem 1rem;
 		padding: 0.6rem 0;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.stages ul {
+		margin: 0;
+		padding-left: 0;
+		list-style: none;
+	}
+
+	.stages li {
+		padding: 0.5rem 0;
 		border-top: 1px solid var(--color-border);
 	}
 

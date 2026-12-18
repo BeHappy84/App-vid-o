@@ -380,7 +380,8 @@ export async function seed({
 		session: (/** @type {number} */ n) => sid('seedsess', n),
 		sessionItem: (/** @type {number} */ n) => sid('seedsitm', n),
 		activity: (/** @type {number} */ n) => sid('seedacti', n),
-		assessment: (/** @type {number} */ n) => sid('seedasse', n)
+		assessment: (/** @type {number} */ n) => sid('seedasse', n),
+		stage: (/** @type {number} */ n) => sid('seedstag', n)
 	};
 	const counts = {
 		users: 0,
@@ -391,7 +392,8 @@ export async function seed({
 		programs: 0,
 		items: 0,
 		sessions: 0,
-		assessments: 0
+		assessments: 0,
+		stages: 0
 	};
 	const account = {
 		password: demoPassword,
@@ -634,6 +636,44 @@ export async function seed({
 			note
 		});
 		counts.assessments++;
+	}
+
+	// Paliers de progression planifiés par le kiné (B7) : élément du programme, dans combien de
+	// jours (négatif = passé), dosage visé, appliqué il y a combien de jours (null = pas encore)
+	// avec le dosage d'avant. Léo : un palier prêt (rappel au kiné), un prévu, un déjà appliqué.
+	/** @type {[number, number, {sets: number, reps: number, hold_seconds: number, rest_seconds: number, load: string}, number | null, object | null, string][]} */
+	const DEMO_STAGES = [
+		[1, -1, { sets: 3, reps: 12, hold_seconds: 0, rest_seconds: 45, load: '' }, null, null, ''],
+		[
+			3,
+			10,
+			{ sets: 3, reps: 10, hold_seconds: 0, rest_seconds: 60, load: '' },
+			null,
+			null,
+			'Si la douleur reste ≤ 3/10 (démo).'
+		],
+		[
+			2,
+			-7,
+			{ sets: 2, reps: 15, hold_seconds: 0, rest_seconds: 30, load: '' },
+			7,
+			{ sets: 2, reps: 12, hold_seconds: 0, rest_seconds: 30, load: '' },
+			''
+		]
+	];
+	for (const [
+		n,
+		[itemN, inDays, dosage, appliedDaysAgo, previous, note]
+	] of DEMO_STAGES.entries()) {
+		await pb.upsert('item_stages', ids.stage(n + 1), {
+			item: ids.item(itemN),
+			due_day: localDayPb(now, inDays).slice(0, 10),
+			...dosage,
+			note,
+			applied_at: appliedDaysAgo === null ? '' : daysAgo(now, appliedDaysAgo, 9),
+			previous
+		});
+		counts.stages++;
 	}
 
 	// Alertes d'inactivité tout de suite (sinon : chaque jour à 6 h ou au démarrage du serveur).

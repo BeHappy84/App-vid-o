@@ -128,6 +128,8 @@ Lecture facile (B8) : réglage par appareil `display-prefs.svelte.ts` (classe `e
 voix via `platform.speak` (navigateur : speechSynthesis ; natif : plugin text-to-speech).
 Guide vocal de séance (B3) : phrases pures `voice-guide.ts` (ne disent que ce que l'écran affiche),
 réglage `voiceGuide` dans `display-prefs.svelte.ts`, branché dans `ExerciseStep.svelte`.
+Paliers de progression (B7) : collection `item_stages` (kiné du programme seulement, aucun hook :
+l'app rappelle, le kiné applique), logique pure `stages.ts`, accès `stages-api.ts` (application = batch).
 Couleurs (B1b) : toute couleur d'interface = variable de `app.css` (jamais de couleur en dur) ;
 mode sombre = `:root[data-theme='dark']` (écran seulement), réglage `theme.svelte.ts` ; contrastes
 testés par `theme-contrast.test.ts` ; graphiques : `recolorChart` ; audit sombre : `a11y-audit.mjs --dark`.
