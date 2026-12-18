@@ -1875,3 +1875,24 @@ tests de règles, lint et build verts sur le résultat de la fusion.
 - **Tester** : `npx vitest run src/lib/viewer/props.test.ts` ; ouvrir « Squat dos au mur »
   ou « Montée de marche avant » : le mur monte jusqu'à 1,8 m, la marche est entière ;
   captures `docs/captures/c5-accessoires-poses-1.jpg` et `-2.jpg` (avant / après).
+
+## 18/12/2026 — C2 bis : talon-fesse debout, cuisse verticale ; main qui tient vraiment le pied (pilote)
+
+- **Trouvé** en relisant les captures de C2 image par image : dans « flexion du genou debout
+  avec élastique » et « étirement du quadriceps debout », le genou partait de 20 à 30 cm
+  en avant (hanche fléchie jusqu'à 40°) au début du mouvement, puis revenait. Cause : mon
+  changement de C2 dans `peelOff`/`liftLeg` (le pied monte d'abord à la verticale pour ne
+  pas glisser) ; pour un talon-fesse, monter le pied à la verticale impose d'avancer le
+  genou. Aucun seuil du contrôle n'était franchi : c'est l'œil qui l'a vu.
+- **Fait** : aide commune `curlLeg` (`clips/common.ts`) : la cheville suit l'arc autour du
+  genou, cuisse verticale ; le pied quitte le sol de 2,5 cm à la verticale (le genou avance
+  de 9 cm au plus, un instant) et reste à plat dans l'espace avant de tendre la pointe.
+  Utilisée par les deux clips.
+- **Défaut ancien corrigé au passage** : dans l'étirement du quadriceps, la main gauche
+  restait à 26 cm sur le côté du pied qu'elle est censée tenir. Nouveau réglage du moteur :
+  `reach` accepte un `weight` (0 → 1) pour que la main rejoigne le pied quand il arrive. Le
+  bras du mannequin est au bout de sa longueur : le poignet reste 15 cm au-dessus de la
+  cheville, la paume descend le long du bord externe du pied.
+- **Tests ajoutés** (échouent avec l'ancien code) : cuisse verticale (genou à moins de 10 cm
+  devant la hanche) pendant la montée ; main au contact du pied pendant la tenue.
+- **Contrôle** : 0 grave, 101 clips sans défaut. Captures `docs/captures/c2bis-talon-fesse.jpg`.

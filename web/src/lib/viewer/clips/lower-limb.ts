@@ -18,6 +18,7 @@ import {
 	ARMS_RELAXED,
 	chairAtLeftHand,
 	chairUnderHand,
+	curlLeg,
 	chairInFront,
 	chairUnderPelvis,
 	halves,
@@ -69,16 +70,6 @@ const span = (p: number, a: number, b: number): number => smooth((p - a) / (b - 
 const HANDS_LOCK = { hand_l: [0, 0, 0], hand_r: [0, 0, 0] } as const;
 /** Bassin debout du squelette au repos. */
 const STAND_PELVIS: V3 = [0, 0.95, 0];
-/**
- * Cheville (décalage depuis le repos) pour cuisse verticale et genou fléchi à 95° :
- * jambe de 40 cm tournée de 95° autour du genou.
- */
-const KNEE_CURL_ANKLE: V3 = [
-	0,
-	0.4 - 0.4 * Math.cos((95 * Math.PI) / 180),
-	-0.4 * Math.sin((95 * Math.PI) / 180)
-];
-
 /** Bras le long du corps, un peu écartés (équilibre pendant un pas). */
 const ARMS_OUT: Bones = {
 	upperarm_l: [0, 0, 14],
@@ -421,19 +412,21 @@ const extensionGenouElastique: ClipSpec = {
 	}
 };
 
+/**
+ * Poignet visé sur le côté externe de la cheville, un peu au-dessus et en arrière. Le bras du
+ * mannequin arrive au bout de sa longueur avant : le poignet reste ~15 cm au-dessus de la
+ * cheville et la paume (17 cm) descend le long du bord externe du pied, qu'elle tient.
+ */
+const GRAB: V3 = [0.07, 0.05, -0.06];
+
 const flexionGenouDebout: ClipSpec = {
 	slug: 'flexion-genou-debout-elastique',
 	duration: 4,
 	frame(p): FramePose {
 		const k = upHoldDown(p, 0.3, 0.1, 0.4);
-		// Cuisse verticale, talon vers la fesse (genou à 95°, cheville à 15° de flexion
-		// plantaire) ; le talon se décolle d'abord, sans que la pointe frotte le sol.
-		const lift = peelOff('l', k, KNEE_CURL_ANKLE, 110);
 		return {
-			bones: {
-				...HANDS_ON_CHAIR,
-				...legTo('l', STAND_PELVIS, lift.at, { foot: lift.foot })
-			},
+			// Cuisse verticale, talon vers la fesse (genou à 95°, pointe à 15° de flexion plantaire).
+			bones: { ...HANDS_ON_CHAIR, ...curlLeg('l', STAND_PELVIS, k, { knee: 95, foot: 15 }) },
 			lock: HANDS_LOCK
 		};
 	},
@@ -683,15 +676,18 @@ const quadricepsDebout: ClipSpec = {
 				upperarm_r: [0, 0, -22],
 				lowerarm_r: [-20, 0, 0],
 				hand_r: LEFT_HAND_ON_CHAIR.hand_l,
-				// Talon vers la fesse : le pied se décolle talon d'abord, sans frotter (liftLeg).
-				...liftLeg('l', pelvis, k, { thigh: 2, calf: 140, foot: 35, hipLift: 25 }, 40),
+				// Talon vers la fesse, cuisse verticale, sans frotter le sol (curlLeg).
+				...curlLeg('l', pelvis, k, { knee: 140, foot: 35 }),
 				// Jambe d'appui : le pied reste en place quand le bassin se décale.
 				...legTo('r', pelvis, ankle('r')),
 				upperarm_l: [28 * k, 0, 8 + 4 * k],
 				lowerarm_l: [-10 * k, 0, 0]
 			},
 			// Main droite posée sur le dossier.
-			lock: { hand_r: [0, 0, 0] }
+			lock: { hand_r: [0, 0, 0] },
+			// Main gauche qui rejoint le cou-de-pied quand il arrive près de la fesse (avant C2 bis,
+			// elle restait à 26 cm sur le côté du pied).
+			reach: { hand_l: { bone: 'foot_l', offset: GRAB, weight: smooth((k - 0.55) / 0.4) } }
 		};
 	},
 	props: chairAtRightHand

@@ -113,4 +113,27 @@ describe('repères des exercices unilatéraux', () => {
 		expect(Math.abs(mid.y - start.y)).toBeLessThan(0.015);
 		expect(mid.x - start.x).toBeGreaterThan(0.3);
 	});
+
+	it('flexion du genou debout : la cuisse reste verticale (le genou n’avance pas)', () => {
+		// Fractions de la répétition (4 s) : montée, et tenue.
+		for (const t of [0.05, 0.1, 0.15, 0.2, 0.3]) {
+			const knee = at('flexion-genou-debout-elastique', 'calf_l', t);
+			const hip = at('flexion-genou-debout-elastique', 'thigh_l', t);
+			expect(Math.abs(knee.z - hip.z)).toBeLessThan(0.1);
+		}
+		const heel = at('flexion-genou-debout-elastique', 'foot_l', 0.33);
+		expect(heel.y).toBeGreaterThan(0.45);
+	});
+
+	it('étirement du quadriceps : la main gauche tient le pied pendant la tenue', () => {
+		const hand = at('etirement-quadriceps-debout', 'hand_l', 0.42);
+		const foot = at('etirement-quadriceps-debout', 'foot_l', 0.42);
+		// Paume (17 cm sous le poignet) le long du bord externe du pied.
+		expect(Math.hypot(hand.x - foot.x, hand.z - foot.z)).toBeLessThan(0.09);
+		expect(hand.y - foot.y).toBeGreaterThan(0);
+		expect(hand.y - foot.y).toBeLessThan(0.17);
+		const knee = at('etirement-quadriceps-debout', 'calf_l', 0.1);
+		const hip = at('etirement-quadriceps-debout', 'thigh_l', 0.1);
+		expect(Math.abs(knee.z - hip.z)).toBeLessThan(0.1);
+	});
 });

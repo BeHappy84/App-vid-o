@@ -65,9 +65,10 @@ export interface FramePose {
 	/**
 	 * Mains (ou pieds) qui VONT vers un os du corps, recalculé à chaque image après la mise au
 	 * sol : main sur la cheville, doigts sur les orteils… `offset` : décalage monde (mètres)
-	 * depuis cet os. Le coude garde le plan de la pose donnée ; l'orientation de la main aussi.
+	 * depuis cet os ; `weight` (0 → 1, 1 par défaut) : part du chemin parcouru depuis la pose en
+	 * angles. Le coude garde le plan de la pose donnée ; l'orientation de la main aussi.
 	 */
-	reach?: Partial<Record<Effector, { bone: string; offset?: V3 }>>;
+	reach?: Partial<Record<Effector, { bone: string; offset?: V3; weight?: number }>>;
 }
 
 export type PropKind =
@@ -361,10 +362,12 @@ export function buildClip(spec: ClipSpec): BuiltClip {
 		// 5. Extrémités qui vont vers un os du corps (main sur la cheville…).
 		for (const [name, goalSpec] of Object.entries(pose.reach ?? {}) as [
 			Effector,
-			{ bone: string; offset?: V3 }
+			{ bone: string; offset?: V3; weight?: number }
 		][]) {
-			const goal = worldPos(rig, goalSpec.bone).add(
-				new THREE.Vector3(...(goalSpec.offset ?? [0, 0, 0]))
+			// `weight` (0 → 1) : la main part de sa pose en angles et rejoint l'os peu à peu.
+			const goal = worldPos(rig, name).lerp(
+				worldPos(rig, goalSpec.bone).add(new THREE.Vector3(...(goalSpec.offset ?? [0, 0, 0]))),
+				THREE.MathUtils.clamp(goalSpec.weight ?? 1, 0, 1)
 			);
 			const aim = goal.clone();
 			for (let i = 0; i < 4; i++) {

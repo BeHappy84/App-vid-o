@@ -3,7 +3,7 @@
 > Fichier généré par `cd web && npm run qc:clips` (module `web/src/lib/viewer/qc/`). Ne pas
 > modifier à la main. Mesures image par image (30 images/s) sur le mannequin de référence.
 
-**148 clips** — 100 sans défaut — **0 défaut(s) grave(s)**, 147 modéré(s).
+**148 clips** — 101 sans défaut — **0 défaut(s) grave(s)**, 146 modéré(s).
 
 ## Seuils
 
@@ -25,7 +25,7 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 
 ## Défauts par gravité
 
-### Modérés (147)
+### Modérés (146)
 
 | Clip                                   | Contrôle                  | Détail                                                            | Valeur    | Seuil     | Instant |
 | -------------------------------------- | ------------------------- | ----------------------------------------------------------------- | --------- | --------- | ------- |
@@ -75,7 +75,6 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | pont-ischio-pieds-sur-chaise           | Glissement d'un appui     | calf_r glisse de 2.2 cm sur : chaise, pendant l'appui             | 2,2 cm    | 1 cm      | 0,67 s  |
 | pont-ischio-pieds-sur-chaise           | Pénétration du matériel   | spine_03 entre de 2.4 cm dans : tapis                             | 2,4 cm    | 1,5 cm    | 1,4 s   |
 | pont-ischio-pieds-sur-chaise           | Pénétration du matériel   | head entre de 2.1 cm dans : tapis                                 | 2,1 cm    | 1,5 cm    | 1,4 s   |
-| etirement-quadriceps-debout            | Glissement d'un appui     | foot_l glisse de 1.5 cm sur : sol, pendant l'appui                | 1,5 cm    | 1 cm      | 0,47 s  |
 | pont-fessier-unipodal                  | Glissement d'un appui     | spine_03 glisse de 2.3 cm sur : tapis, pendant l'appui            | 2,3 cm    | 1 cm      | 0,93 s  |
 | pont-fessier-unipodal                  | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm    | 1 cm      | 4,87 s  |
 | pont-fessier-unipodal                  | Glissement d'un appui     | spine_03 glisse de 1.4 cm sur : sol, pendant l'appui              | 1,4 cm    | 1 cm      | 1,4 s   |
@@ -244,7 +243,7 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | descente-marche-controlee                     | 0      | 0       | 0        | 0             | 0,4             | 0          | 66                | 1842              | 112 / 20           |
 | squat-unipodal-assiste                        | 0      | 0       | 0        | 0,9           | 0,3             | 0          | 68                | 1829              | 184 / 49           |
 | extension-genou-assis-elastique               | 0      | 0       | 0        | 1,4           | 0,9             | 0          | 179               | 633               | 107 / 0            |
-| flexion-genou-debout-elastique                | 0      | 0       | 0        | 0             | 0,9             | 0          | 201               | 3161              | 146 / 0            |
+| flexion-genou-debout-elastique                | 0      | 0       | 0        | 0             | 0               | 0          | 157               | 1582              | 120 / 0            |
 | flexion-genou-sur-le-ventre                   | 0      | 2       | 0        | 0,9           | 0               | 2,7        | 101               | 227               | 155 / 0            |
 | flexion-genou-assis-glisse                    | 0      | 0       | 0        | 1,4           | 0               | 0          | 25                | 174               | 39 / 0             |
 | extension-passive-genou-talon-sureleve        | 0      | 2       | 0        | 1,7           | 1,9             | 0          | 16                | 77                | 26 / 0             |
@@ -252,7 +251,7 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | pont-ischio-pieds-sur-chaise                  | 0      | 10      | 1,3      | 2,4           | 2,6             | 0          | 29                | 128               | 72 / 72            |
 | etirement-ischio-jambiers-assis               | 0      | 0       | 0        | 0             | 0,8             | 0          | 28                | 71                | 36 / 36            |
 | etirement-ischio-jambiers-couche-serviette    | 0      | 0       | 0        | 1,3           | 0               | 0          | 52                | 133               | 95 / 35            |
-| etirement-quadriceps-debout                   | 0      | 1       | 0        | 0,9           | 1,5             | 0          | 203               | 2658              | 255 / 27           |
+| etirement-quadriceps-debout                   | 0      | 0       | 0        | 0,9           | 0,2             | 1,2        | 189               | 3280              | 221 / 27           |
 | clam-coquillage                               | 0      | 0       | 0        | 0             | 0               | 0          | 50                | 157               | 40 / 0             |
 | clam-elastique                                | 0      | 0       | 0        | 0             | 0               | 0          | 50                | 157               | 40 / 0             |
 | pont-fessier-unipodal                         | 0      | 5       | 1,5      | 2,3           | 2,3             | 0          | 51                | 151               | 85 / 39            |

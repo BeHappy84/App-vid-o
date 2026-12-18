@@ -445,6 +445,38 @@ export function liftLeg(
 }
 
 /**
+ * Talon vers la fesse, debout, CUISSE VERTICALE du début à la fin (flexion du genou
+ * debout, étirement du quadriceps). k : 0 (pied à plat au sol) → 1 (genou à `knee`°, pied à
+ * `foot`° de flexion plantaire). La cheville décrit l'arc autour du genou ; avant de partir
+ * en arrière, le pied quitte le sol à la verticale (2,5 cm, le genou avance un instant de
+ * quelques centimètres) et reste à plat dans l'espace : la pointe ne frotte pas le sol.
+ * C2 bis : `peelOff` / `liftLeg` faisaient d'abord monter le pied droit dessous, le genou
+ * partait de 20 à 30 cm en avant (hanche fléchie de 40°) avant de revenir.
+ */
+export function curlLeg(
+	side: 'l' | 'r',
+	pelvis: V3,
+	k: number,
+	pose: { knee: number; foot: number }
+): Bones {
+	const knee = pose.knee * smooth(k);
+	const r = knee * RAD;
+	// Pied d'abord à plat dans l'espace (cheville en flexion dorsale de 8° au plus), puis
+	// passage progressif à la flexion plantaire finale.
+	const blend = smooth(Math.pow(Math.max(0, knee - 8) / (pose.knee - 8), 1.5));
+	const local = -Math.min(knee, 8) * (1 - blend) + pose.foot * blend;
+	const lift = 0.025 * Math.sin(Math.PI * Math.min(1, k / 0.6));
+	const back = smooth((k - 0.06) / 0.3);
+	const rest = ankle(side);
+	const target: V3 = [
+		rest[0] + pelvis[0] - STAND_PELVIS[0],
+		rest[1] + SHIN * (1 - Math.cos(r)) + lift,
+		rest[2] + pelvis[2] - STAND_PELVIS[2] - SHIN * Math.sin(r) * back
+	];
+	return legTo(side, pelvis, target, { foot: knee + local });
+}
+
+/**
  * Trajectoire de la cheville pour poser le pied sur une marche (k : 0 au sol → 1 sur la marche) :
  * le pied MONTE d'abord au-dessus du nez de marche (5 cm de marge), avance ensuite, puis se
  * pose. Renvoie [avancée 0 → 1, hauteur] ; la pointe ne traverse jamais la marche.
