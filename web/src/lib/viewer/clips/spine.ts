@@ -185,7 +185,16 @@ const basculeBassin: ClipSpec = {
 				upperarm_l: [-25, -30, 18],
 				upperarm_r: [-25, 30, -18],
 				lowerarm_l: [-95, 0, 0],
-				lowerarm_r: [-95, 0, 0]
+				lowerarm_r: [-95, 0, 0],
+				// Poignets fléchis (75°, borne AAOS 80°) : la paume à plat sur le ventre.
+				hand_l: [75, 0, 0],
+				hand_r: [75, 0, 0]
+			},
+			// Mains vraiment posées sur le ventre, poignets écartés de 26 cm (les doigts ne se
+			// croisent pas) ; avant C2 bis, les avant-bras restaient dressés vers le plafond.
+			reach: {
+				hand_l: { bone: 'spine_01', offset: [0.12, 0.13, 0.13] },
+				hand_r: { bone: 'spine_01', offset: [0.12, 0.13, -0.13] }
 			},
 			lock: FEET_LOCK
 		};

@@ -1904,3 +1904,7 @@ tests de règles, lint et build verts sur le résultat de la fusion.
   décrit son arc autour de la hanche ; tenue genou tendu. Test « jambe presque tendue »
   (< 30°, échoue avec l'ancien code : 54°). Capture `docs/captures/c2bis-hanche-jambe-tendue.jpg`.
   Contrôle : 0 grave, 104 clips sans défaut.
+- **Bascule du bassin couché** : la fiche dit « mains sur le ventre », les avant-bras étaient
+  dressés vers le plafond (défaut ancien, non vu par les chiffres). `reach` des deux poignets
+  sur le ventre (écartés de 26 cm : les doigts ne se croisent pas), poignets fléchis à 75°
+  (borne AAOS 80°) pour poser la paume. Capture `docs/captures/c2bis-bascule-mains-ventre.jpg`.
