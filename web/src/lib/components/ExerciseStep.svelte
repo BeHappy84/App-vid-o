@@ -7,11 +7,19 @@
 -->
 <script lang="ts">
 	import { startView } from '#lib/viewer/views.ts';
-	import { onDestroy } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import Viewer3D from '#lib/components/Viewer3D.svelte';
 	import PainScale from '#lib/components/PainScale.svelte';
 	import EasyInstructions from '#lib/components/EasyInstructions.svelte';
-	import { easyRead } from '#lib/display-prefs.svelte.ts';
+	import { easyRead, voiceGuide } from '#lib/display-prefs.svelte.ts';
+	import {
+		HOLD_END,
+		PAIN_STOP,
+		announceExercise,
+		announceHoldStart,
+		announceRestEnd,
+		announceSetDone
+	} from '#lib/voice-guide.ts';
 	import { Countdown } from '#lib/countdown.svelte.ts';
 	import { SIDE_LABELS } from '#lib/labels.ts';
 	import { platform } from '#lib/platform.ts';
@@ -65,12 +73,50 @@
 	const oneSide = $derived(item.side === 'gauche' || item.side === 'droite');
 	const allSetsDone = $derived(progress.setsDone >= item.sets);
 
-	const rest = new Countdown(() => platform.vibrate([200, 100, 200]));
-	const hold = new Countdown(() => platform.vibrate(400));
+	// Guide vocal (B3) : rien n'est dit si le patient ne l'a pas activé.
+	function say(text: string) {
+		if (voiceGuide.on) platform.speak(text);
+	}
+
+	const rest = new Countdown(() => {
+		platform.vibrate([200, 100, 200]);
+		say(announceRestEnd(progress.setsDone + 1, item.sets));
+	});
+	const hold = new Countdown(() => {
+		platform.vibrate(400);
+		say(HOLD_END);
+	});
 	onDestroy(() => {
 		rest.stop();
 		hold.stop();
 	});
+
+	// À l'arrivée sur l'exercice (ou quand le patient active le guide) : annonce de l'exercice.
+	$effect(() => {
+		if (!voiceGuide.on) return;
+		untrack(() => {
+			if (progress.stoppedForPain) return;
+			say(
+				announceExercise({
+					index,
+					count,
+					title: exercise?.title ?? 'Exercice',
+					side: item.side,
+					sets: item.sets,
+					reps: item.reps,
+					hold_seconds: item.hold_seconds,
+					rest_seconds: item.rest_seconds
+				})
+			);
+		});
+		// Guide coupé, ou exercice quitté : la voix s'arrête tout de suite.
+		return () => platform.stopSpeaking();
+	});
+
+	function startHold() {
+		hold.start(item.hold_seconds);
+		say(announceHoldStart(item.hold_seconds));
+	}
 
 	let painOpen = $state(false);
 	let painValue = $state<number | null>(null);
@@ -81,7 +127,9 @@
 		const next = countSet(progress, item.sets);
 		onchange(next);
 		// Repos automatique entre deux séries (pas après la dernière).
-		if (next.setsDone < item.sets && item.rest_seconds > 0) rest.start(item.rest_seconds);
+		const resting = next.setsDone < item.sets && item.rest_seconds > 0;
+		if (resting) rest.start(item.rest_seconds);
+		say(announceSetDone(next.setsDone, item.sets, resting ? item.rest_seconds : 0));
 	}
 
 	function finish(done: boolean) {
@@ -100,6 +148,7 @@
 		if (next.stoppedForPain) {
 			rest.stop();
 			hold.stop();
+			say(PAIN_STOP);
 		}
 	}
 
@@ -265,11 +314,7 @@
 				</div>
 			{:else if !allSetsDone}
 				{#if item.hold_seconds > 0}
-					<button
-						class="btn btn-secondary"
-						type="button"
-						onclick={() => hold.start(item.hold_seconds)}
-					>
+					<button class="btn btn-secondary" type="button" onclick={startHold}>
 						<span aria-hidden="true">⏱</span>&nbsp;Chrono de maintien ({item.hold_seconds} s)
 					</button>
 				{/if}

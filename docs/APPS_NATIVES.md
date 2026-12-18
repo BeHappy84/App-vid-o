@@ -133,6 +133,8 @@ source. C'est une version de **test**, signée avec ta clé de débogage : elle 
 - [ ] **Export CSV** (A10) : en kiné, fiche d'un patient → « Séances (CSV) » : la feuille de
       partage s'ouvre ; choisis Drive ou Sheets : le fichier s'ouvre avec les accents et les
       colonnes justes. Fermer la feuille sans choisir n'affiche aucune erreur.
+- [ ] **Guide vocal** (B3) : en séance, active « Guide vocal » : la voix annonce l'exercice,
+      chaque série et la fin du repos (vérifie que le volume « média » est monté).
 - [ ] **Mode sombre** (B1b) : téléphone en sombre → l'app est en sombre, icônes de la barre
       d'état lisibles.
 

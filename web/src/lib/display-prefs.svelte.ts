@@ -20,3 +20,22 @@ export function setEasyRead(userId: string, on: boolean): void {
 	if (on) platform.storage.set(key(userId), '1');
 	else platform.storage.remove(key(userId));
 }
+
+/**
+ * Guide vocal de séance (B3) : annonces aux moments clés (exercice, série faite, fin du
+ * repos). Réglage de ce patient sur ce téléphone, désactivé par défaut (une voix qui parle
+ * sans prévenir surprend, en salle d'attente par exemple).
+ */
+const voiceKey = (userId: string) => `voice-guide:${userId}`;
+
+export const voiceGuide = $state({ on: false });
+
+export function loadVoiceGuide(userId: string): void {
+	voiceGuide.on = platform.storage.get(voiceKey(userId)) === '1';
+}
+
+export function setVoiceGuide(userId: string, on: boolean): void {
+	voiceGuide.on = on;
+	if (on) platform.storage.set(voiceKey(userId), '1');
+	else platform.storage.remove(voiceKey(userId));
+}
