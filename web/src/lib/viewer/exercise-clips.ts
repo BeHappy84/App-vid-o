@@ -32,7 +32,8 @@ import {
 	SEATED_PELVIS,
 	SUPINE_KNEES_BENT,
 	SUPINE_PELVIS,
-	type Bones
+	type Bones,
+	withHandsOn
 } from './clips/common.ts';
 import { LOWER_LIMB_CLIPS } from './clips/lower-limb.ts';
 import { SPINE_CLIPS } from './clips/spine.ts';
@@ -204,7 +205,7 @@ const glissementTalon: ClipSpec = {
 	props: matUnder()
 };
 
-const elevationTalons: ClipSpec = {
+const elevationTalons: ClipSpec = withHandsOn(['hand_l', 'hand_r'], {
 	slug: 'elevation-talons-debout',
 	duration: 3.5,
 	frame(p): FramePose {
@@ -226,9 +227,9 @@ const elevationTalons: ClipSpec = {
 		// Dossier (côté patient) sous le bout des doigts.
 		return [{ kind: 'chair', position: [0, 0, hand.z + 0.27], height: 0.45 }];
 	}
-};
+});
 
-const equilibreUnipodal: ClipSpec = {
+const equilibreUnipodal: ClipSpec = withHandsOn(['hand_l'], {
 	slug: 'equilibre-unipodal',
 	duration: 5,
 	frame(p): FramePose {
@@ -254,7 +255,7 @@ const equilibreUnipodal: ClipSpec = {
 		const hand = at('hand_l');
 		return [{ kind: 'chair', position: [hand.x + 0.24, 0, hand.z], yaw: 90, height: 0.45 }];
 	}
-};
+});
 
 const abductionHanche: ClipSpec = {
 	slug: 'abduction-hanche-couche-cote',
@@ -347,7 +348,7 @@ const dosRondDosCreux: ClipSpec = {
 	props: matUnder()
 };
 
-const pendulaire: ClipSpec = {
+const pendulaire: ClipSpec = withHandsOn(['hand_r'], {
 	slug: 'pendulaire-epaule',
 	duration: 4,
 	frame(p): FramePose {
@@ -379,7 +380,7 @@ const pendulaire: ClipSpec = {
 		// Main en appui sur l'avant de l'assise.
 		return [{ kind: 'chair', position: [hand.x, 0, hand.z + 0.14], yaw: 180, height: 0.45 }];
 	}
-};
+});
 
 const rentreeMenton: ClipSpec = {
 	slug: 'rentree-menton',
