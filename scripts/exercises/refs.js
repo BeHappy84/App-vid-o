@@ -112,7 +112,13 @@ export const REF = {
 	hasCoiffe2008:
 		'HAS. Critères de suivi en rééducation et d’orientation en ambulatoire ou en SSR après chirurgie des ruptures de coiffe et arthroplasties de l’épaule. 2008. https://www.has-sante.fr/jcms/c_613749/fr/criteres-de-suivi-en-reeducation-et-d-orientation-en-ambulatoire-ou-en-soins-de-suite-ou-de-readaptation-apres-chirurgie-des-ruptures-de-coiffe-et-arthroplasties-de-l-epaule',
 	hasLca2008:
-		'HAS. Critères de suivi en rééducation et d’orientation en ambulatoire ou en SSR après ligamentoplastie du croisé antérieur du genou. 2008. https://www.has-sante.fr/jcms/c_640664/fr/criteres-de-suivi-en-reeducation-et-d-orientation-en-ambulatoire-ou-en-ssr-apres-ligamentoplastie-du-croise-anterieur-du-genou-recommandations'
+		'HAS. Critères de suivi en rééducation et d’orientation en ambulatoire ou en SSR après ligamentoplastie du croisé antérieur du genou. 2008. https://www.has-sante.fr/jcms/c_640664/fr/criteres-de-suivi-en-reeducation-et-d-orientation-en-ambulatoire-ou-en-ssr-apres-ligamentoplastie-du-croise-anterieur-du-genou-recommandations',
+	logerstedt2018:
+		'Logerstedt DS et al. Knee Pain and Mobility Impairments: Meniscal and Articular Cartilage Lesions Revision 2018 (APTA). J Orthop Sports Phys Ther. 2018;48(2):A1-A50. https://pubmed.ncbi.nlm.nih.gov/29385940/',
+	mehta2024:
+		'Mehta SP et al. Distal Radius Fracture Rehabilitation: Clinical Practice Guidelines (APTA, Academy of Orthopaedic PT et Academy of Hand and Upper Extremity PT). J Orthop Sports Phys Ther. 2024;54(9):CPG1-CPG78. https://doi.org/10.2519/jospt.2024.0301',
+	page2012:
+		'Page MJ, O’Connor D, Pitt V, Massy-Westropp N. Exercise and mobilisation interventions for carpal tunnel syndrome. Cochrane Database Syst Rev. 2012;(6):CD009899 (preuves limitées, de très faible qualité). https://pubmed.ncbi.nlm.nih.gov/22696387/'
 };
 
 /** Repère générique pour le renforcement (réutilisé, toujours avec sa source). */
