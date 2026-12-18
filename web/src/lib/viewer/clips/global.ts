@@ -35,7 +35,8 @@ import {
 	walkClip,
 	walkPose,
 	type Bones,
-	type WalkStyle
+	type WalkStyle,
+	withHandsOn
 } from './common.ts';
 import { stepUp } from './lower-limb.ts';
 
@@ -80,7 +81,7 @@ const marcheArriere = walk(
 	3
 );
 
-const marcheSurPlaceDynamique: ClipSpec = {
+const marcheSurPlaceDynamique: ClipSpec = withHandsOn(['hand_l'], {
 	slug: 'marche-sur-place-dynamique',
 	duration: 2.8,
 	frame(t): FramePose {
@@ -106,7 +107,7 @@ const marcheSurPlaceDynamique: ClipSpec = {
 	},
 	ground: 'each',
 	props: chairAtLeftHand
-};
+});
 
 const monteesEscalier = stepUp('montees-escalier', false);
 
@@ -162,7 +163,7 @@ const demiTour: ClipSpec = {
 // Équilibre, appuis
 // =============================================================================================
 
-const equilibrePiedsJoints: ClipSpec = {
+const equilibrePiedsJoints: ClipSpec = withHandsOn(['hand_l'], {
 	slug: 'equilibre-pieds-joints',
 	duration: 6,
 	frame(p): FramePose {
@@ -182,9 +183,9 @@ const equilibrePiedsJoints: ClipSpec = {
 		};
 	},
 	props: chairAtLeftHand
-};
+});
 
-const transfertPoids: ClipSpec = {
+const transfertPoids: ClipSpec = withHandsOn(['hand_l', 'hand_r'], {
 	slug: 'transfert-poids-debout',
 	duration: 7,
 	frame(p): FramePose {
@@ -202,9 +203,9 @@ const transfertPoids: ClipSpec = {
 		};
 	},
 	props: chairInFront
-};
+});
 
-const porteeAvant: ClipSpec = {
+const porteeAvant: ClipSpec = withHandsOn(['hand_l'], {
 	slug: 'portee-avant-debout',
 	duration: 6,
 	frame(p): FramePose {
@@ -228,7 +229,7 @@ const porteeAvant: ClipSpec = {
 		};
 	},
 	props: chairAtLeftHand
-};
+});
 
 // =============================================================================================
 // Renforcement global

@@ -48,7 +48,8 @@ import {
 	walkPose,
 	withProps,
 	type Bones,
-	type WalkStyle
+	type WalkStyle,
+	withHandsOn
 } from './common.ts';
 
 /** Hauteur d'une marche d'escalier (m). */
@@ -293,7 +294,7 @@ const descenteMarche: ClipSpec = {
 	props: (at) => [{ kind: 'step', position: [0, 0, at('foot_l').z - 0.03], height: STEP }]
 };
 
-const squatUnipodal: ClipSpec = {
+const squatUnipodal: ClipSpec = withHandsOn(['hand_l'], {
 	slug: 'squat-unipodal-assiste',
 	duration: 4.5,
 	frame(p): FramePose {
@@ -315,7 +316,7 @@ const squatUnipodal: ClipSpec = {
 		};
 	},
 	props: chairAtLeftHand
-};
+});
 
 const extensionGenouElastique: ClipSpec = {
 	slug: 'extension-genou-assis-elastique',
@@ -728,7 +729,7 @@ const extensionVentre: ClipSpec = {
 	props: matUnder()
 };
 
-const souleveTerreUnipodal: ClipSpec = {
+const souleveTerreUnipodal: ClipSpec = withHandsOn(['hand_l'], {
 	slug: 'souleve-de-terre-unipodal',
 	duration: 5,
 	frame(p): FramePose {
@@ -754,7 +755,7 @@ const souleveTerreUnipodal: ClipSpec = {
 		};
 	},
 	props: chairAtLeftHand
-};
+});
 
 const fenteLaterale: ClipSpec = {
 	slug: 'fente-laterale',
@@ -810,7 +811,7 @@ const adductionCote: ClipSpec = {
 	props: matUnder()
 };
 
-const genouxHauts: ClipSpec = {
+const genouxHauts: ClipSpec = withHandsOn(['hand_l'], {
 	slug: 'marche-sur-place-genoux-hauts',
 	duration: 5,
 	frame(p): FramePose {
@@ -831,7 +832,7 @@ const genouxHauts: ClipSpec = {
 		};
 	},
 	props: chairAtLeftHand
-};
+});
 
 const flechisseursGenouSol: ClipSpec = {
 	slug: 'etirement-flechisseurs-hanche-genou-au-sol',
@@ -1074,7 +1075,7 @@ const genouAuMur: ClipSpec = {
 	props: wallAtHands
 };
 
-const unipodalYeuxFermes: ClipSpec = {
+const unipodalYeuxFermes: ClipSpec = withHandsOn(['hand_l'], {
 	slug: 'equilibre-unipodal-yeux-fermes',
 	duration: 6,
 	frame(p): FramePose {
@@ -1099,9 +1100,9 @@ const unipodalYeuxFermes: ClipSpec = {
 	ground: 'each',
 	anchors: ['ball_l'],
 	props: chairAtLeftHand
-};
+});
 
-const tandem: ClipSpec = {
+const tandem: ClipSpec = withHandsOn(['hand_l'], {
 	slug: 'equilibre-pieds-en-tandem',
 	duration: 6,
 	frame(p): FramePose {
@@ -1120,7 +1121,7 @@ const tandem: ClipSpec = {
 		};
 	},
 	props: chairAtLeftHand
-};
+});
 
 /** Marche (deux pas par boucle), sol qui défile : voir walkClip. */
 const walk = (slug: string, style: Partial<WalkStyle>, duration = 2.4) =>
@@ -1143,7 +1144,7 @@ const marchePointes = walk(
 	2.6
 );
 
-const talonsUnipodal: ClipSpec = {
+const talonsUnipodal: ClipSpec = withHandsOn(['hand_l', 'hand_r'], {
 	slug: 'elevation-talons-unipodale',
 	duration: 4,
 	frame(p): FramePose {
@@ -1163,7 +1164,7 @@ const talonsUnipodal: ClipSpec = {
 	ground: 'each',
 	anchors: ['ball_l'],
 	props: chairInFront
-};
+});
 
 /**
  * Excentrique du mollet sur une marche (genou tendu ou plié), côté GAUCHE travaillé.

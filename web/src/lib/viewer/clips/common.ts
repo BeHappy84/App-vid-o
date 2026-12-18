@@ -154,6 +154,23 @@ export const HANDS_ON_CHAIR: Bones = {
 	lowerarm_r: [-10, 0, 0]
 };
 
+/**
+ * Mains posées sur un appui (dossier de chaise, table) : elles y restent fixes pendant tout le
+ * clip (IK, clip-builder.ts), même quand le corps bouge, monte sur la pointe des pieds ou se
+ * penche. Le bras garde la pose donnée par le clip au départ.
+ */
+export function withHandsOn(hands: readonly ('hand_l' | 'hand_r')[], spec: ClipSpec): ClipSpec {
+	return {
+		...spec,
+		frame(p) {
+			const pose = spec.frame(p);
+			const lock = { ...pose.lock };
+			for (const hand of hands) lock[hand] ??= [0, 0, 0];
+			return { ...pose, lock };
+		}
+	};
+}
+
 /** Main gauche posée sur un dossier à côté de soi (bras légèrement écarté). */
 export const LEFT_HAND_ON_CHAIR: Bones = { upperarm_l: [0, 0, 22], lowerarm_l: [-20, 0, 0] };
 
