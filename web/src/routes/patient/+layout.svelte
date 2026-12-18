@@ -14,6 +14,7 @@
 	} from '#lib/display-prefs.svelte.ts';
 	import { reminderSync } from '#lib/reminder-sync.ts';
 	import ThemeSelect from '#lib/components/ThemeSelect.svelte';
+	import AppVersion from '#lib/components/AppVersion.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -89,6 +90,7 @@
 			<button class="btn btn-secondary btn-small" type="button" onclick={logout}>
 				Se déconnecter
 			</button>
+			<AppVersion />
 		</footer>
 	{/if}
 </main>

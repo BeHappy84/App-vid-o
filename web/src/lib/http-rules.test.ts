@@ -42,6 +42,15 @@ describe('cache du navigateur', () => {
 		expect(rules.cacheControl('/_app/version.json')).toBe('no-cache');
 	});
 
+	it('mise à jour de l’app native : paquet gardé longtemps, manifeste toujours revérifié', () => {
+		expect(rules.cacheControl('/app-update/bundle-20261218153012-abc1234.zip')).toBe(
+			'public, max-age=31536000, immutable'
+		);
+		expect(rules.cacheControl('/app-update/manifest.json')).toBe('no-cache');
+		expect(rules.cacheControl('/app-update/bundle-latest.zip')).toBe('no-cache');
+		expect(rules.shouldCompress('/app-update/bundle-20261218153012-abc1234.zip')).toBe(false);
+	});
+
 	it('API et admin : on n’impose rien', () => {
 		expect(rules.cacheControl('/api/collections/sessions/records')).toBeNull();
 		expect(rules.cacheControl('/api/files/x/y/z.glb')).toBeNull();

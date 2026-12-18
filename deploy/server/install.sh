@@ -37,6 +37,17 @@ require_root
 VERSION="$(tr -d '[:space:]' <"$HERE/VERSION")"
 
 title "Installation de KinéSuivi"
+# Déjà installé ? Une mise à jour se fait avec « vps.sh deploy », pas en réinstallant. Relancer
+# install.sh reste possible (changer de domaine ou de mode), mais seulement si Nathan le confirme.
+if is_installed "$UNIT_DIR"; then
+	warn "KinéSuivi est DÉJÀ installé sur ce serveur ($APP_DIR, service $SERVICE)."
+	info "  Pour mettre à jour l'app : bash scripts/vps.sh deploy (ou la mise à jour automatique)."
+	info "  Relancer l'installation ne sert qu'à changer de domaine ou de mode."
+	confirm "  Continuer quand même l'installation ?" || {
+		info "Rien n'a été modifié."
+		exit 0
+	}
+fi
 info "Domaine : $DOMAIN — mode : $MODE$([[ $MODE == proxy ]] && echo " (port local $PB_PORT)")$([[ $MODE == direct && -n $PUBLIC_IP ]] && echo " (écoute seulement sur $PUBLIC_IP)")"
 info "Dossier : $APP_DIR — utilisateur : $APP_USER — PocketBase $VERSION"
 
@@ -47,22 +58,30 @@ for tool in curl tar sha256sum useradd install; do
 	command -v "$tool" >/dev/null || die "Outil manquant : $tool"
 done
 command -v unzip >/dev/null || command -v python3 >/dev/null || die "Installe unzip (apt install unzip)."
-port_used() { command -v ss >/dev/null && ss -tln | awk '{print $4}' | grep -Eq "[:.]$1\$"; }
+# (grep lit une substitution de processus, pas un tube : avec pipefail, « … | grep -q » peut
+# échouer à tort quand grep s'arrête avant la fin, SC2337.)
+port_used() { command -v ss >/dev/null && grep -Eq "[:.]$1\$" < <(ss -tln | awk '{print $4}'); }
 # Port pris d'une façon qui gênerait une écoute sur PUBLIC_IP : sur toutes les interfaces
 # (0.0.0.0, [::], *) ou sur PUBLIC_IP elle-même. Une écoute sur une autre adresse précise
 # (Tailscale 100.x, 127.x…) ne gêne pas.
 port_used_on_ip() {
-	command -v ss >/dev/null && ss -tln | awk '{print $4}' |
-		grep -Eq "^(0\.0\.0\.0|\*|\[::\]|${1//./\\.}):$2\$"
+	command -v ss >/dev/null &&
+		grep -Eq "^(0\.0\.0\.0|\*|\[::\]|${1//./\\.}):$2\$" < <(ss -tln | awk '{print $4}')
 }
+# Port tenu par NOTRE PocketBase (réinstallation) : ce n'est pas un conflit.
+held_by_kine() {
+	command -v ss >/dev/null && "$SYSTEMCTL" is-active --quiet "$SERVICE" &&
+		grep -q '"pocketbase"' < <(ss -tlnpH "( sport = :$1 )" 2>/dev/null)
+}
+port_conflict_on_ip() { port_used_on_ip "$1" "$2" && ! held_by_kine "$2"; }
 if [[ $MODE == direct && -n $PUBLIC_IP ]]; then
-	if port_used_on_ip "$PUBLIC_IP" 80 || port_used_on_ip "$PUBLIC_IP" 443; then
+	if port_conflict_on_ip "$PUBLIC_IP" 80 || port_conflict_on_ip "$PUBLIC_IP" 443; then
 		die "Ports 80/443 déjà utilisés sur $PUBLIC_IP : choisis MODE=proxy (voir l'audit)."
 	fi
-	hostname -I 2>/dev/null | tr ' ' '\n' | grep -qx "$PUBLIC_IP" ||
+	grep -qx "$PUBLIC_IP" < <(hostname -I 2>/dev/null | tr ' ' '\n') ||
 		die "PUBLIC_IP ($PUBLIC_IP) n'est pas une adresse de ce serveur (voir « hostname -I »)."
 elif [[ $MODE == direct ]]; then
-	if port_used 80 || port_used 443; then
+	if { port_used 80 && ! held_by_kine 80; } || { port_used 443 && ! held_by_kine 443; }; then
 		die "Ports 80/443 déjà utilisés : choisis MODE=proxy, ou renseigne PUBLIC_IP si l'audit le propose."
 	fi
 elif port_used "$PB_PORT" && ! "$SYSTEMCTL" is-active --quiet "$SERVICE"; then
@@ -216,7 +235,7 @@ step "Activer la copie quotidienne des sauvegardes" "$SYSTEMCTL" enable --now "$
 
 # --- 6. Pare-feu (facultatif, jamais automatique) ------------------------------------------
 title "6. Pare-feu"
-if command -v ufw >/dev/null && ufw status 2>/dev/null | grep -q "Status: active"; then
+if command -v ufw >/dev/null && grep -q "Status: active" < <(ufw status 2>/dev/null); then
 	if [[ $MODE == direct ]]; then
 		info "ufw est actif : il faut ouvrir 80 et 443 pour PocketBase (rien d'autre n'est changé)."
 		step "Autoriser HTTP (80/tcp) dans ufw" ufw allow 80/tcp || true

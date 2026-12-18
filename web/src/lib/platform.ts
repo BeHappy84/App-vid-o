@@ -12,6 +12,7 @@
  * ne télécharge pas leur code.
  */
 
+import type { LiveUpdateBackend } from './app-update-sync.ts';
 import type { WeeklyReminder } from './reminders.ts';
 import type { CacheBackend } from './viewer/file-cache.ts';
 
@@ -104,6 +105,8 @@ export interface PlatformEnv {
 	shareFile?: (fileName: string, content: string) => Promise<void>;
 	/** Style des barres système (natif seulement) : 'DARK' = icônes claires sur fond sombre. */
 	setSystemBarsStyle?: (style: 'LIGHT' | 'DARK') => Promise<void>;
+	/** Mise à jour à chaud de l'interface (natif seulement, plugin live-update, tâche C7). */
+	liveUpdate?: LiveUpdateBackend;
 }
 
 /** Ce dont on a besoin de `window.speechSynthesis` (lecture à voix haute, tâche B8). */
@@ -174,6 +177,11 @@ export interface Platform {
 	 * elles seraient invisibles sur le bandeau sombre). Sans effet dans le navigateur.
 	 */
 	setSystemBarsDark(dark: boolean): void;
+	/**
+	 * Mise à jour à chaud de l'interface (C7) : seulement dans l'app native. Dans le navigateur,
+	 * c'est le service worker de la PWA qui prend les nouvelles versions (`autoUpdate`).
+	 */
+	readonly liveUpdate: LiveUpdateBackend | undefined;
 }
 
 /**
@@ -409,6 +417,7 @@ export function createPlatform(env: PlatformEnv = {}): Platform {
 				// ignoré
 			}
 		},
+		liveUpdate: isNative ? env.liveUpdate : undefined,
 		setSystemBarsDark(dark) {
 			if (!isNative || !env.setSystemBarsStyle) return;
 			// Simple confort : un échec du plugin ne doit jamais gêner l'app.
@@ -462,6 +471,27 @@ function nativeSpeech(): SpeechBackend {
 				.then(({ TextToSpeech }) => TextToSpeech.stop())
 				.catch(() => undefined);
 		}
+	};
+}
+
+/**
+ * Plugin de mise à jour à chaud (MIT), chargé au premier appel. Chaque méthode renvoie le
+ * résultat de l'appel, jamais le plugin lui-même (voir plainBackend).
+ */
+function nativeLiveUpdate(): LiveUpdateBackend {
+	// On résout avec le MODULE (sans `then`), puis on appelle la méthode : la promesse ne
+	// contient jamais le Proxy du plugin.
+	type Plugin = typeof import('@capawesome/capacitor-live-update').LiveUpdate;
+	const call = <T>(use: (plugin: Plugin) => Promise<T>): Promise<T> =>
+		import('@capawesome/capacitor-live-update').then((m) => use(m.LiveUpdate));
+	return {
+		ready: () => call((p) => p.ready()),
+		getVersionCode: () => call((p) => p.getVersionCode()),
+		getDownloadedBundles: () => call((p) => p.getDownloadedBundles()),
+		getBlockedBundles: () => call((p) => p.getBlockedBundles()),
+		getNextBundle: () => call((p) => p.getNextBundle()),
+		downloadBundle: (options) => call((p) => p.downloadBundle(options)),
+		setNextBundle: (options) => call((p) => p.setNextBundle(options))
 	};
 }
 
@@ -538,6 +568,7 @@ function readBrowserEnv(): PlatformEnv {
 					await Share.share({ title: fileName, files: [uri], dialogTitle: 'Envoyer le fichier' });
 				}
 			: undefined,
+		liveUpdate: capacitor?.isNativePlatform?.() ? nativeLiveUpdate() : undefined,
 		// Plugin intégré à @capacitor/core : on n'en garde qu'une fonction (voir plainBackend).
 		setSystemBarsStyle: capacitor?.isNativePlatform?.()
 			? (style) =>

@@ -118,6 +118,13 @@ install_pocketbase() {
 	ok "PocketBase $version installé ($target)."
 }
 
+# KinéSuivi déjà installé sur ce serveur ? (une version en ligne, ou le service kine-app)
+# $1 : dossier des unités systemd (/etc/systemd/system par défaut).
+is_installed() {
+	local unit_dir="${1:-/etc/systemd/system}"
+	[[ -e "$APP_DIR/current" || -f "$unit_dir/$SERVICE.service" ]]
+}
+
 # Lit /opt/kine-app/app.env (variables MODE, DOMAIN, PB_PORT…).
 load_app_env() {
 	[[ -f "$APP_DIR/app.env" ]] || die "$APP_DIR/app.env introuvable : lance d'abord install.sh."

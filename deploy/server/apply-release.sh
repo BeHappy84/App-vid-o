@@ -42,7 +42,8 @@ ok "Archive vérifiée (PocketBase attendu : $VERSION)."
 
 # Mise à jour des scripts serveur livrés avec la version (sauf celui-ci, en cours d'exécution).
 if [[ -d "$NEW/server" ]]; then
-	for f in lib.sh backup-copy.sh restore-test.sh create-admin.sh; do
+	for f in lib.sh backup-copy.sh restore-test.sh create-admin.sh publish-app-update.sh \
+		update-lib.sh auto-update.sh auto-update-setup.sh; do
 		[[ -f "$NEW/server/$f" ]] && install -o root -g root -m 0755 "$NEW/server/$f" "$APP_DIR/bin/$f"
 	done
 	# apply-release.sh lui-même : remplacé par copie atomique (ce processus garde l'ancien).
@@ -51,6 +52,16 @@ if [[ -d "$NEW/server" ]]; then
 		mv -f "$APP_DIR/bin/.apply-release.new" "$APP_DIR/bin/apply-release.sh"
 	fi
 fi
+
+# Mise à jour à chaud de l'app native (C7) : paquet signé + manifeste, et version.json.
+# Un échec ici ne bloque jamais la mise en ligne du site : l'app native garde sa version.
+if [[ -x "$APP_DIR/bin/publish-app-update.sh" ]]; then
+	"$APP_DIR/bin/publish-app-update.sh" "$NEW" ||
+		warn "Mise à jour de l'app native non publiée (voir le message ci-dessus)."
+	rm -rf "$NEW/app-update"
+fi
+COMMIT_LINE="$(tr -d '[:space:]' <"$NEW/COMMIT" 2>/dev/null || echo inconnu)"
+info "Commit de cette version : $COMMIT_LINE"
 
 # --- 2. PocketBase -------------------------------------------------------------------------
 install_pocketbase "$VERSION"

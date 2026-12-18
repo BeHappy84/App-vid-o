@@ -4,6 +4,8 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { withPwa } from '@vite-pwa/sveltekit';
 import type { Plugin } from 'vite';
 import { defineConfig, loadEnv } from 'vite';
+import { existsSync } from 'node:fs';
+import { computeAppVersion } from './scripts/app-version.mjs';
 
 /**
  * Deux builds à partir du même code :
@@ -14,6 +16,13 @@ import { defineConfig, loadEnv } from 'vite';
  *   sur le téléphone (cahier des charges, section 12 bis).
  */
 export const NATIVE_OUT_DIR = 'build-native';
+
+/**
+ * Clé PUBLIQUE de signature des mises à jour à chaud (C7), copiée depuis le VPS par Nathan
+ * (docs/DEPLOIEMENT.md). Sans ce fichier, l'app native n'accepte aucune mise à jour à chaud.
+ * Lue aussi par capacitor.config.ts. La clé privée n'est JAMAIS dans le dépôt.
+ */
+export const LIVE_UPDATE_PUBLIC_KEY = 'live-update-public.pem';
 
 export default defineConfig(({ mode }) => {
 	const native = mode === 'native';
@@ -32,6 +41,12 @@ export default defineConfig(({ mode }) => {
 		adapter: adapter({ pages: out, assets: out, fallback: 'index.html' })
 	};
 	return {
+		// Constantes fixées au build : version de l'interface (mise à jour à chaud, écran
+		// « À propos ») et présence de la clé publique de signature.
+		define: {
+			__APP_VERSION__: JSON.stringify(computeAppVersion(process.cwd())),
+			__LIVE_UPDATE_SIGNED__: JSON.stringify(existsSync(LIVE_UPDATE_PUBLIC_KEY))
+		},
 		plugins: native
 			? // Natif : SvelteKit seul. Le plugin PWA générerait un service worker même désactivé.
 				[sveltekit(kit), noServiceWorkerModule()]

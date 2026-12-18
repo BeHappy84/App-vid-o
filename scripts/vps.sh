@@ -11,6 +11,14 @@
 #   bash scripts/vps.sh status       état du service
 #   bash scripts/vps.sh logs         dernières lignes du journal
 #
+# Mise à jour automatique (main → VPS → app Android, docs/DEPLOIEMENT.md) :
+#   bash scripts/vps.sh auto-update-setup    mise en place, une fois (chaque étape demande ton accord)
+#   bash scripts/vps.sh auto-update-status   état, dernier commit en ligne, journal
+#   bash scripts/vps.sh auto-update-now      vérifier main tout de suite (sans attendre 15 min)
+#   bash scripts/vps.sh auto-update-retry    retenter un commit abandonné après 2 échecs
+#   bash scripts/vps.sh auto-update-off      désactiver (réactiver : auto-update-on)
+#   bash scripts/vps.sh signing-key          afficher la clé PUBLIQUE de signature de l'app
+#
 # Configuration : deploy/vps.env (copie de deploy/vps.env.example).
 # Guide pas à pas : docs/DEPLOIEMENT.md
 set -euo pipefail
@@ -77,37 +85,47 @@ audit)
 	;;
 install)
 	need_domain
+	# Déjà installé ? Prévenir AVANT d'envoyer quoi que ce soit (install.sh redemande aussi).
+	if "${SSH[@]}" "$TARGET" 'test -e /opt/kine-app/current || test -f /etc/systemd/system/kine-app.service'; then
+		echo "⚠ KinéSuivi est déjà installé sur $VPS_HOST."
+		echo "  Pour mettre l'app à jour : bash scripts/vps.sh deploy (depuis main)."
+		read -r -p "  Relancer quand même l'installation (changer de domaine ou de mode) ? [o/N] " answer
+		[[ "$answer" =~ ^([oO]|[oO][uU][iI])$ ]] || {
+			echo "Rien n'a été modifié."
+			exit 0
+		}
+	fi
 	upload_setup
 	"${SSH[@]}" -t "$TARGET" "sudo DOMAIN='$DOMAIN' MODE='$MODE' PB_PORT='$PB_PORT' PUBLIC_IP='$PUBLIC_IP' SSH_PORT='$VPS_SSH_PORT' bash ~/kine-app-setup/install.sh"
 	;;
 deploy)
 	need_domain
-	# Dépendances à jour avant le build : npm écrit node_modules/.package-lock.json à chaque
-	# installation. Si package-lock.json est plus récent (paquet ajouté depuis, reçu par git pull)
-	# ou si node_modules manque, on réinstalle exactement les versions du lockfile.
-	if [[ ! -f "$ROOT/web/node_modules/.package-lock.json" ||
-		"$ROOT/web/package-lock.json" -nt "$ROOT/web/node_modules/.package-lock.json" ]]; then
-		echo "0/3 Installation des dépendances (package-lock.json a changé)…"
-		(cd "$ROOT/web" && npm ci)
+	# On ne déploie que main (consigne du 18/12/2026) : une autre branche mettrait en ligne un
+	# travail pas encore vérifié. KINE_DEPLOY_ANY_BRANCH=1 pour passer outre en connaissance de cause.
+	branch="$(git -C "$ROOT" rev-parse --abbrev-ref HEAD)"
+	if [[ "$branch" != main && "${KINE_DEPLOY_ANY_BRANCH:-0}" != 1 ]]; then
+		die "Tu es sur la branche « $branch », pas sur main. Fais : git checkout main && git pull"
 	fi
-	echo "1/3 Build de l'interface (même adresse que PocketBase : PUBLIC_PB_URL vide)…"
-	(cd "$ROOT/web" && PUBLIC_PB_URL='' npm run build)
-	[[ -f "$ROOT/pb/pb_public/index.html" ]] || die "Build introuvable dans pb/pb_public."
-	echo "2/3 Préparation et envoi de l'archive…"
+	commit="$(git -C "$ROOT" rev-parse HEAD)"
+	no_bundle=0
+	# Arbre modifié : la version de l'interface serait celle du commit sans l'être vraiment.
+	# On met le site en ligne, mais pas de paquet pour l'app native (elle le prendrait pour le commit).
+	if [[ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]]; then
+		echo "⚠ Fichiers modifiés non commités : site mis en ligne, mais pas de mise à jour pour l'app native." >&2
+		commit="$commit-dirty"
+		no_bundle=1
+	fi
 	tmp="$(mktemp -d)"
-	mkdir -p "$tmp/release/server"
-	cp -R "$ROOT/pb/pb_public" "$ROOT/pb/pb_migrations" "$ROOT/pb/pb_hooks" "$tmp/release/"
-	cp "$ROOT/pb/VERSION" "$tmp/release/VERSION"
-	cp "$ROOT"/deploy/server/*.sh "$tmp/release/server/"
-	# Pas de types.d.ts ni de fichiers de dev dans l'archive.
-	rm -f "$tmp/release/pb_hooks/types.d.ts"
-	tar -czf "$tmp/release.tgz" -C "$tmp/release" .
+	trap 'rm -rf "$tmp"' EXIT
+	echo "1/3 Build de l'interface (PWA + app native)…"
+	DOMAIN="$DOMAIN" KINE_NO_APP_BUNDLE="$no_bundle" bash "$ROOT/deploy/build-release.sh" "$tmp/built"
+	echo "2/3 Préparation et envoi de l'archive…"
+	bash "$ROOT/deploy/pack-release.sh" "$ROOT" "$tmp/built" "$tmp/release.tgz" "$commit"
 	"${SCP[@]}" "$tmp/release.tgz" "$TARGET:kine-app-release.tgz"
-	rm -rf "$tmp"
 	echo "3/3 Mise en ligne…"
 	# \$HOME et \$status sont évalués sur le VPS, pas ici.
 	"${SSH[@]}" "${TTY[@]}" "$TARGET" "$SUDO_DEPLOY /opt/kine-app/bin/apply-release.sh \$HOME/kine-app-release.tgz; status=\$?; rm -f \$HOME/kine-app-release.tgz; exit \$status"
-	echo "En ligne : https://$DOMAIN"
+	echo "En ligne : https://$DOMAIN (commit ${commit:0:12})"
 	;;
 admin)
 	[[ -n "${ADMIN_EMAIL:-}" ]] || die "ADMIN_EMAIL manquant dans deploy/vps.env."
@@ -152,8 +170,39 @@ status)
 logs)
 	"${SSH[@]}" -t "$TARGET" "sudo journalctl -u kine-app -n 80 --no-pager"
 	;;
+auto-update-setup)
+	upload_setup
+	repo_url="${AUTO_UPDATE_REPO:-git@github.com:BeHappy84/App-vid-o.git}"
+	online="${ONLINE_COMMIT:-}"
+	[[ -z "$online" || "$online" =~ ^[0-9a-f]{40}$ ]] || die "ONLINE_COMMIT doit être un commit complet (40 caractères)."
+	"${SSH[@]}" -t "$TARGET" "sudo REPO_URL='$repo_url' BRANCH=main ONLINE_COMMIT='$online' bash ~/kine-app-setup/auto-update-setup.sh"
+	;;
+auto-update-status)
+	# shellcheck disable=SC2016 # évalué sur le VPS
+	"${SSH[@]}" -t "$TARGET" 'echo "Commit en ligne : $(cat /opt/kine-app/current/COMMIT 2>/dev/null || echo inconnu)";
+		systemctl list-timers kine-app-update.timer --no-pager; echo;
+		sudo journalctl -u kine-app-update -n 40 --no-pager'
+	;;
+auto-update-now)
+	"${SSH[@]}" -t "$TARGET" "sudo systemctl start --no-block kine-app-update.service && echo 'Lancé. Suivi en direct (Ctrl+C pour quitter, la mise à jour continue) :' && sudo journalctl -u kine-app-update -f -n 5"
+	;;
+auto-update-retry)
+	"${SSH[@]}" -t "$TARGET" "sudo rm -f /opt/kine-app/updater/state/failures && sudo systemctl start --no-block kine-app-update.service && echo 'Compteur d’échecs remis à zéro, vérification lancée.'"
+	;;
+auto-update-off)
+	"${SSH[@]}" -t "$TARGET" "sudo systemctl disable --now kine-app-update.timer && echo 'Mise à jour automatique désactivée (rien d’autre n’est changé).'"
+	;;
+auto-update-on)
+	"${SSH[@]}" -t "$TARGET" "sudo systemctl enable --now kine-app-update.timer && echo 'Mise à jour automatique activée.'"
+	;;
+signing-key)
+	"${SSH[@]}" "$TARGET" "cat /opt/kine-app/live-update-public.pem" >"$ROOT/web/live-update-public.pem"
+	grep -q 'BEGIN PUBLIC KEY' "$ROOT/web/live-update-public.pem" ||
+		die "Clé publique introuvable sur le VPS : lance d'abord auto-update-setup."
+	echo "Clé publique copiée dans web/live-update-public.pem : commite-la sur main (voir docs/DEPLOIEMENT.md)."
+	;;
 *)
-	sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'
 	exit 1
 	;;
 esac
