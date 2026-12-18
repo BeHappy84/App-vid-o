@@ -2709,3 +2709,18 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
 - Vérifié : check, test (2160), test:rules (152), lint, build, build natif. Relecture
   `docs/relecture/modeles.html` régénérée (10 modèles), seed rejoué. Non vérifié : relecture
   clinique (Nathan).
+
+## 18/12/2026 — D2 Programmes modèles, lot 3 (5 modèles, total 15)
+
+- Ajoutés (`scripts/program-templates/lot3.js`) : **douleur fémoro-patellaire** (APTA 2019 :
+  hanche + genou), **tendinopathie d'Achille** (APTA 2024, protocole d'Alfredson 1998),
+  **fasciite plantaire** (APTA 2023), **ligamentoplastie du LCA, semaines 2 à 12** (KNGF 2016,
+  HAS 2008), **épicondylalgie latérale** (APTA 2022, Tyler 2010).
+- Décisions : Alfredson prévoit deux séances par jour ; le format d'un programme compte des
+  séances par semaine, donc le modèle dit 7/semaine et la note kiné explique la deuxième
+  séance du jour (pas de champ inventé). Pour le LCA, le quadriceps en chaîne ouverte (90°-45°
+  dès la semaine 4 selon KNGF) n'est **pas** mis dans le modèle : il dépend de la greffe et du
+  chirurgien, la note dit au kiné comment l'ajouter. Fasciite : le renforcement est présenté
+  avec un niveau de preuve plus faible que les étirements.
+- Vérifié : check, test (2160), test:rules (152), lint, build, build natif ; relecture
+  régénérée (15 modèles), seed rejoué. Non vérifié : relecture clinique (Nathan).
