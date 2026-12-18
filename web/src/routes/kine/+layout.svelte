@@ -27,7 +27,7 @@
 	}
 </script>
 
-<header class="topbar">
+<header class="topbar espace-kine">
 	<nav aria-label="Navigation principale">
 		<a class="brand" href="/kine">KinéSuivi</a>
 		<ul>
@@ -49,7 +49,7 @@
 	</div>
 </header>
 
-<main class="container">
+<main class="container espace-kine">
 	{@render children()}
 </main>
 
@@ -60,7 +60,7 @@
 		align-items: center;
 		gap: 0.5rem 1.5rem;
 		padding: 0.5rem calc(1rem + var(--safe-right)) 0.5rem calc(1rem + var(--safe-left));
-		background: var(--color-surface);
+		background: var(--color-nav);
 		border-bottom: 1px solid var(--color-border);
 	}
 
@@ -92,7 +92,7 @@
 		align-items: center;
 		min-height: 44px;
 		padding: 0 0.85rem;
-		border-radius: 8px;
+		border-radius: var(--radius);
 		color: var(--color-text);
 		text-decoration: none;
 		font-weight: 600;

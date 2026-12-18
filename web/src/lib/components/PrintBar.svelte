@@ -1,8 +1,10 @@
 <!-- Barre d'actions des pages imprimables (masquée sur le papier). -->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { platform } from '#lib/platform.ts';
 
-	let { back }: { back: string } = $props();
+	/** `children` : actions en plus (ex. export CSV du rapport). */
+	let { back, children }: { back: string; children?: Snippet } = $props();
 </script>
 
 <div class="bar no-print">
@@ -16,6 +18,7 @@
 			L’impression n’est pas disponible dans l’app : ouvre cette page dans un navigateur.
 		</p>
 	{/if}
+	{@render children?.()}
 </div>
 
 <style>

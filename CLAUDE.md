@@ -53,6 +53,7 @@ Il fusionne aussi dans `main` quand toutes les vérifications passent ; ses limi
 ## Commandes utiles
 
 Nathan est sous **Windows** (PowerShell) ; les équivalents Linux/Mac sont dans le README.
+Fins de ligne : LF partout (`.gitattributes`, `eol=lf`), CRLF seulement pour .bat/.cmd/.ps1.
 
 ```bash
 # Télécharger PocketBase (version de pb/VERSION, SHA-256 vérifié)
@@ -75,19 +76,36 @@ SvelteKit 3 : alias `#lib/...` (pas `$lib`) avec l'extension `.ts` ; variables d
 PocketBase : toute règle d'accès passe par `requireAuth()` (migration initiale) — sans connexion,
 `@request.auth.id` vaut "" et égale les relations vides. Toute nouvelle règle = un test dans
 `web/tests/rules/`. Dates de séance : `performed_at` (fixé par le serveur), pas `created`.
-3D : moteur dans `web/src/lib/viewer/` (Three.js chargé à la demande), composant `Viewer3D.svelte`.
-Noms d'os = `viewer/skeleton.ts` (style « Game engine ») ; guide Blender : docs/PIPELINE_3D.md.
+3D : moteur dans `web/src/lib/viewer/` (Three.js chargé à la demande), composant `Viewer3D.svelte`
+(vue de départ = champ `default_view` de l'exercice, choisi par le kiné, vide = trois-quarts).
+Avatar `web/static/3d/avatar.glb` = femme MPFB (MakeHuman, CC0) : `web/scripts/import-mpfb.ts` sur
+`assets-3d/sources/mpfb/` (JSON + 2 planches, tenue peinte sur la peau ; Blender : `assets-3d/avatar/avatar-mpfb.blend`),
+os aux longueurs de ce corps (`skeleton.ts`) ; orientations de repos (os alignés, bras le long du corps) à ne
+jamais changer ; changer une longueur d'os = `npm run make:clips` + `make:test-assets` + réimport de l'avatar
+(positions de bassin/appuis des clips écrites pour un bassin à 0,95 m, mises à l'échelle par `bodyScale`) ;
+.glb < 5 Mo sinon le build PWA échoue (`maximumFileSizeToCacheInBytes`, vite.config.ts). Style du lecteur
+(`VIEWER_SCENE`, `viewer/style.ts`) : `salle` (adopté le 13/12/2026) = personnage gris `static/3d/avatar-gris.glb`
+dérivé d'avatar.glb (mêmes os ; `npm run make:grey-avatar` après tout réimport de l'avatar) dans une petite salle
+de sport sombre dessinée par le code (`viewer/gym-room.ts`, murs cachés quand la caméra passe derrière, décor hors du
+miroir) ; `studio` = ancien style (avatar habillé, fond clair). Sol dessiné par le code (`viewer/floor.ts`). Avatar
+précédent (femme Mixamo) : `import-mixamo.ts`, sources `assets-3d/sources/femme/`. Ancien
+mannequin MakeHuman : `npm run make:avatar -- <clone makehuman>`. Noms d'os = `viewer/skeleton.ts` (style « Game engine ») ; guide Blender : docs/PIPELINE_3D.md.
 Exercice d'un seul côté : animé à GAUCHE, miroir automatique si le kiné prescrit le côté droit.
 Clips de démo générés par le code : 15 de base dans `viewer/exercise-clips.ts`, les autres par
 région dans `viewer/clips/` (poses et aides communes : `clips/common.ts` — `legTo` jambe par IK
 exacte (abduction, pied à plat, option `yaw`), `liftLeg`/`peelOff`/`stepPath` (pied qui quitte ou
-retrouve le sol sans frotter), `relaxFoot`, `limb`, `armPose` (bras en élévation / plan /
-rotation, convention du contrôle), `thenAbout`, `swivel`, `walkPose`) ; moteur (IK 3D, sol,
-appuis fixes `lock`, `free`, `reach` = main vers un os du corps, `floor` pour une marche)
-`viewer/clip-builder.ts`, `npm run make:clips` → `assets-3d/exercices/`. Matériel =
-nœuds vides `prop_<type>` dans le .glb (chaise, tapis, élastique, marche, haltère, bâton,
-table, mur), dessinés par `viewer/props.ts`. Vignettes :
-`web/scripts/make-thumbnails.mjs` (lecteur réel, PocketBase + seed lancés).
+retrouve le sol sans frotter), `curlLeg` (talon-fesse, cuisse verticale), `chairUnderHand`,
+`relaxFoot`, `limb`, `armPose`, `thenAbout`, `swivel`, `walkPose`) ; moteur (IK 3D, sol, appuis
+fixes `lock`, `free`, `reach` = main vers un os du corps avec `weight`, `floor` pour une marche ;
+positions des specs × `bodyScale`) `viewer/clip-builder.ts`, `npm run make:clips` →
+`assets-3d/exercices/` (réécrit tout). Clips faits dans Blender : `assets-3d/exercices-blender/<slug>.glb`,
+jamais écrits par un script, prioritaires pour le seed et les vignettes (`scripts/exercise-assets.js`),
+vérifiés par `viewer/blender-clips.test.ts` et par `npm run qc:clips` (rapport `<slug>@blender`,
+`viewer/qc/blender-qc.ts`) ; retouche d'un clip : `assets-3d/scripts/import_clip.py` (aller-retour
+vérifié par `compare_clips.py`). Matériel = nœuds vides `prop_<type>` dans le .glb (chaise, tapis,
+élastique, marche, haltère, bâton, table, mur), dessinés par `viewer/props.ts` et posés par
+`placeProp` (la forme garde sa pose locale). Vignettes : `web/scripts/make-thumbnails.mjs`
+(lecteur réel, PocketBase + seed lancés ; `--all`, `--floor`).
 Contenu des exercices de démo : `scripts/exercise-library.js` (15 fiches animées) + `scripts/exercises/`
 (fiches par région, références vérifiées dans `refs.js`, cohérence testée par `web/src/lib/exercise-library.test.ts`) — **toute info clinique (muscles,
 dosage, consignes) doit citer une source vérifiable** (champ `sources`) ; `dosage_reference` est
@@ -99,7 +117,7 @@ déroulé de séance = logique pure dans `session-flow.ts`, envoi/file hors lign
 Alertes (section 7.3) : décisions pures dans `pb/pb_hooks/lib/alert-rules.js` (testées par
 `web/src/lib/alert-rules.test.ts`), accès base dans `lib/alerts.js`, branchement dans `alerts.pb.js`.
 Graphiques : Chart.js chargé à la demande (`ChartCanvas.svelte`), toujours avec résumé + tableau.
-Export CSV (kiné) : `csv-export.ts` (`;`, BOM, heure de Paris, anti-injection), fichier via `platform.download()` (navigateur : téléchargement ; natif : fichier dans le cache puis feuille de partage, plugins Filesystem + Share).
+Export CSV (kiné) : `csv-export.ts` (`;`, BOM, heure de Paris, anti-injection), fichier via `platform.download()` (navigateur : téléchargement ; natif : fichier dans le cache puis feuille de partage, plugins Filesystem + Share) ; détail par exercice (rapport imprimable) : `sessions-export.ts`, même format.
 Accessibilité : groupes de choix faits main (`role="radiogroup"`) → `use:radioGroup` (`radio-group.ts`, flèches + un seul arrêt de tabulation) ; audit rejouable `web/scripts/a11y-audit.mjs` (rapport : docs/AUDIT_ACCESSIBILITE.md).
 Vues du lecteur 3D (`viewer/views.ts`) : vue de départ = `exercises.default_view` choisie par le kiné ; en miroir la caméra passe de l'autre côté ; tronc horizontal (allongé, quatre pattes) : vues tournées par `bodyYaw` pour que « Profil » reste sur le côté du corps.
 Effort perçu (CR10 de Borg, version séance de Foster) et durée : logique pure `effort.ts` ;
@@ -132,16 +150,21 @@ Guide vocal de séance (B3) : phrases pures `voice-guide.ts` (ne disent que ce q
 réglage `voiceGuide` dans `display-prefs.svelte.ts`, branché dans `ExerciseStep.svelte`.
 Paliers de progression (B7) : collection `item_stages` (kiné du programme seulement, aucun hook :
 l'app rappelle, le kiné applique), logique pure `stages.ts`, accès `stages-api.ts` (application = batch).
-Couleurs (B1b) : toute couleur d'interface = variable de `app.css` (jamais de couleur en dur) ;
-mode sombre = `:root[data-theme='dark']` (écran seulement), réglage `theme.svelte.ts` ; contrastes
-testés par `theme-contrast.test.ts` ; graphiques : `recolorChart` ; audit sombre : `a11y-audit.mjs --dark`.
+Couleurs (B1b + charte « Club » du 12/12) : toute couleur d'interface = variable de `app.css` (jamais de
+couleur en dur) ; mode sombre = charte Club (anthracite, orange) dans `:root[data-theme='dark']` (écran
+seulement), **par défaut** (`DEFAULT_THEME_PREF`, `theme.svelte.ts`) ; clair = version papier de la charte
+(aussi à l'impression) ; noms de la charte (`--color-success`…) = alias des noms B1b ; contrastes testés par
+`theme-contrast.test.ts` ; graphiques : `recolorChart` ; audit sombre : `a11y-audit.mjs --dark`.
+Polices (OFL, servies par l'app) : Archivo (titres, boutons en capitales condensées), Atkinson Hyperlegible Next.
 Animations en natif : cache-first dans `viewer/file-cache.ts` (le service worker le fait en PWA).
 Contrôle qualité des clips (C1) : `viewer/qc/` (sol, matériel, glissement des appuis, amplitudes
 sourcées `joint-limits.ts`, interpénétration, à-coups, boucle, côté), `npm run qc:clips` →
-docs/QUALITE_CLIPS.md ; défauts graves restants listés dans `qc/known-grave-defects.json` (vide
-depuis C2 ; ne s'allonge jamais sans raison dans le journal) ; exceptions voulues d'un clip :
-`spec.qc` (`slides`, `rightSideMoves`, `passive`, toujours avec raison, listées dans le rapport).
-Tout clip modifié : `npm run qc:clips` sans défaut grave, puis `make:clips`, vignettes, cahier B4.
+docs/QUALITE_CLIPS.md ; défauts graves restants listés dans `qc/known-grave-defects.json` (ne
+s'allonge jamais sans raison dans le journal) ; exceptions voulues d'un clip : `spec.qc` (`slides`,
+`rightSideMoves`, `passive`, toujours avec raison, listées dans le rapport). Le mannequin du contrôle
+suit `skeleton.ts` (proportions MPFB). Tout clip modifié : `npm run qc:clips` sans défaut grave, PUIS
+vérification à l'image (le contrôle ne voit ni un corps qui flotte ni un geste parasite, idée C6),
+`make:clips`, vignettes, cahier B4.
 Ombre de contact (B2) : `viewer/contact-shadow.ts` (ellipse des os à moins de 30 cm du sol), recalculée à chaque image.
 FC de fin de séance (B11) : `sessions.heart_rate` (0 = vide), réglages kiné `programs.ask_heart_rate`,
 `hr_target_min/max`, `hr_alert` ; logique pure `heart-rate.ts` ; aucune zone calculée par l'app.

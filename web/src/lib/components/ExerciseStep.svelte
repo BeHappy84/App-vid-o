@@ -389,7 +389,7 @@
 		padding: 0.5rem 0.75rem;
 		border-left: 4px solid var(--color-primary);
 		background: var(--color-primary-soft);
-		border-radius: 6px;
+		border-radius: var(--radius);
 	}
 
 	.kine-note p {

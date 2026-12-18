@@ -26,7 +26,7 @@
 		align-items: center;
 		gap: 0.3rem;
 		padding: 0.1rem 0.6rem;
-		border-radius: 999px;
+		border-radius: var(--radius);
 		font-weight: 700;
 		font-variant-numeric: tabular-nums;
 		border: 1px solid;

@@ -54,7 +54,7 @@
 <div class="stack">
 	<h1>Mes séances</h1>
 
-	<section class="card stack" aria-labelledby="cal-title">
+	<section class="card stack calendar" aria-labelledby="cal-title">
 		<div class="cal-head">
 			<button
 				class="btn btn-secondary"
@@ -85,7 +85,9 @@
 			<thead>
 				<tr>
 					{#each WEEKDAYS as d, i (d)}<th scope="col">
-							<abbr title={WEEKDAYS_FULL[i]}>{d}</abbr>
+							<abbr title={WEEKDAYS_FULL[i]}>
+								<span>{d.slice(0, 1)}</span><span class="rest">{d.slice(1)}</span>
+							</abbr>
 						</th>{/each}
 				</tr>
 			</thead>
@@ -185,13 +187,25 @@
 		gap: 0.5rem;
 	}
 
+	/* Flèches compactes (zone tactile 48 px gardée) : de la place pour le mois en entier. */
+	.cal-head .btn {
+		min-width: var(--tap-min);
+		padding-inline: 0.5rem;
+	}
+
 	.cal-head h2 {
 		margin: 0;
+		text-align: center;
+		/* Entre les deux flèches : plafonné pour tenir en grande police. */
+		font-size: min(var(--font-size-title), 7vw);
 		text-transform: capitalize;
 	}
 
 	.cal {
 		table-layout: fixed;
+		/* 7 colonnes sur un téléphone : plafond pour que « 20 21 22 » ne se touchent pas en
+		   grande police (5vw ≈ 20 px, au-dessus des 18 px normaux : sans effet par défaut). */
+		font-size: min(1em, 5vw);
 	}
 
 	.cal th,
@@ -203,6 +217,22 @@
 
 	.cal abbr {
 		text-decoration: none;
+	}
+
+	/*
+	 * Très grande police : « Lun Mar Mer… » ne tient plus dans 7 colonnes → initiale seule
+	 * (L M M J V S D). Requête de CONTENEUR en em : elle suit la taille réelle du texte
+	 * (réglage du navigateur ou du téléphone), contrairement à une requête média.
+	 * 16em ≈ 290 px à la taille normale : jamais atteint sur un téléphone.
+	 */
+	.calendar {
+		container-type: inline-size;
+	}
+
+	@container (max-width: 16em) {
+		.cal .rest {
+			display: none;
+		}
 	}
 
 	.cal td {

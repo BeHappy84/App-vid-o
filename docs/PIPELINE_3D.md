@@ -11,12 +11,12 @@ exercice et l'envoyer dans l'app. Tout est gratuit.
 
 ## 1. Ce dont tu as besoin
 
-| Outil                                                                   | Prix    | Licence                       | Pour quoi              |
-| ----------------------------------------------------------------------- | ------- | ----------------------------- | ---------------------- |
-| [Blender](https://www.blender.org/download/) (5.x)                      | gratuit | GPL                           | animer et exporter     |
-| `assets-3d/avatar/mannequin-reference.glb` (dans le dépôt)              | —       | —                             | le squelette de départ |
-| `assets-3d/scripts/export_clips.py` (dans le dépôt)                     | —       | —                             | l'export automatique   |
-| [MakeHuman](http://www.makehumancommunity.org/) (facultatif, plus tard) | gratuit | CC0 pour les modèles exportés | l'avatar définitif     |
+| Outil                                                                   | Prix    | Licence                | Pour quoi              |
+| ----------------------------------------------------------------------- | ------- | ---------------------- | ---------------------- |
+| [Blender](https://www.blender.org/download/) (5.x)                      | gratuit | GPL                    | animer et exporter     |
+| `assets-3d/avatar/mannequin-reference.glb` (dans le dépôt)              | —       | —                      | le squelette de départ |
+| `assets-3d/scripts/export_clips.py` (dans le dépôt)                     | —       | —                      | l'export automatique   |
+| [MakeHuman](http://www.makehumancommunity.org/) (données, déjà utilisé) | gratuit | CC0 (données du corps) | l'avatar définitif     |
 
 Installe Blender sur Windows avec l'installeur `.msi` (ou depuis le Microsoft Store).
 
@@ -55,6 +55,19 @@ d'export refuse d'exporter et te dit lequel.
 C'est le plus simple et souvent le plus propre pour des mouvements de rééducation.
 
 ### 3.1 Préparer le fichier
+
+**Raccourci** : `assets-3d/exercices/mes-animations.blend` est déjà prêt (non versionné). Il
+contient le **vrai avatar** (`web/static/3d/avatar.glb` importé : mêmes os, mêmes
+proportions que dans l'app, vérifié le 12/12/2026 : un clip exporté de ce fichier place la
+main à 2 mm près au même endroit dans le lecteur). Os en angles X/Y/Z, positions bloquées
+sauf `root` et `pelvis` (les seules exportées), sol gris non exporté, 24 im/s, images 1 à 73.
+
+Repères dans Blender : le personnage regarde vers **−Y** ; son côté **gauche** est vers
+**+X**. Avec `R` puis un axe (axes du monde par défaut) : flexion de hanche gauche
+`thigh_l` → `R X -90` ; flexion du genou `calf_l` → `R X 90` ; abduction de l'épaule gauche
+`upperarm_l` → `R Y -90`.
+
+Pour repartir de zéro :
 
 1. Ouvre Blender → _File › New › General_. Supprime le cube, la caméra et la lumière :
    `A` (tout sélectionner) puis `X` › _Delete_.
@@ -130,6 +143,55 @@ Variante en ligne de commande (PowerShell), utile pour tout réexporter d'un cou
    3 vues.
 3. **Enregistrer**. La fiche de l'exercice joue maintenant l'animation.
 
+### 3.6 Exercices de démo : où ranger un clip fait dans Blender
+
+Les clips des exercices de démo sont **générés par le code** dans `assets-3d/exercices/`, et
+`npm run make:clips` réécrit **tous** ces fichiers. Un clip fait ou retouché dans Blender va
+donc ailleurs, dans un dossier qu'aucun script n'écrit :
+
+```text
+assets-3d/exercices-blender/<slug>.glb        ← clip exporté par export_clips.py
+assets-3d/exercices-blender/sources/<slug>.blend   ← (optionnel) fichier Blender source
+```
+
+- Le seed (`scripts/seed.js`) et les vignettes (`make-thumbnails.mjs`) prennent la version
+  Blender quand elle existe, sinon la version générée (`scripts/exercise-assets.js`).
+- `make:clips` continue de générer la version de secours et affiche les exercices
+  « remplacés par Blender ».
+- `npm test` vérifie chaque clip de ce dossier, comme les clips générés
+  (`web/src/lib/viewer/blender-clips.test.ts`) : fiche existante, tous les os, < 3 Mo,
+  boucle sans saut (< 5 mm), ni sous le sol ni en l'air (2,5 cm, mesuré sur le mannequin),
+  matériel de la fiche présent (chaise, tapis, élastique, marche, haltère).
+- Vignette : `node scripts/make-thumbnails.mjs` refait celle d'un clip Blender plus récent
+  qu'elle (PocketBase + seed relancé avant).
+- **Un .blend par exercice** : la cadence (images/s) est commune à tout le fichier ; les
+  clips générés sont à 30 im/s, un clip fait à la main souvent à 24.
+
+### 3.7 Retoucher un clip existant (import_clip.py)
+
+Pour partir d'un clip existant au lieu de repartir de zéro :
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" assets-3d\exercices-blender\sources\pont-fessier.blend `
+  --background --python assets-3d\scripts\import_clip.py -- --save assets-3d\exercices\pont-fessier.glb
+```
+
+(ou dans Blender : onglet _Scripting_ › ouvrir `import_clip.py` › ▶, une fenêtre demande les
+`.glb`). Le clip devient une action `<slug>` (bouclier activé) sur le squelette de la scène ;
+s'il n'y en a pas, l'avatar de l'app est importé d'abord. Le matériel va dans une collection
+`<slug>`. Les rotations sont en angles X/Y/Z, avec une clé par image (clips générés à
+30 im/s) : pour retoucher plus facilement, _Graph Editor_ › _Key_ › _Decimate_ réduit le
+nombre de clés.
+
+Pourquoi un script : un clip n'a pas de maillage, et l'import glTF de Blender en fait une
+chaîne d'Empties (un par os), pas un squelette. Le script recopie la pose de chaque Empty
+sur l'os du même nom, image par image, en tenant compte de l'orientation que Blender donne
+aux os à l'import.
+
+**Aller-retour vérifié** (12/12/2026) : import puis `export_clips.py` redonne le même clip,
+écart < 0,000001 sur les rotations et 0 mm sur les déplacements, matériel identique
+(`assets-3d/scripts/compare_clips.py original.glb retour.glb`, Python seul, sans Blender).
+
 ---
 
 ## 4. Le clip de test et la page de test
@@ -172,36 +234,147 @@ pas tourné a donc son dossier derrière lui.
 
 ---
 
-## 5. L'avatar définitif (plus tard)
+## 5. L'avatar définitif
 
-Tant que `web/static/3d/avatar.glb` n'existe pas, le lecteur affiche le **mannequin
-provisoire** (formes simples, mêmes os) avec la mention « Mannequin provisoire ».
+> **Depuis le 13/12/2026, l'app affiche le personnage gris** (`web/static/3d/avatar-gris.glb`) dans
+> une salle de sport sombre (style `salle`, `VIEWER_SCENE` dans `web/src/lib/viewer/style.ts`).
+> Il est **fabriqué à partir de l'avatar MPFB ci-dessous** par `npm run make:grey-avatar` : mêmes
+> os, mêmes orientations de repos, mêmes matrices de liaison (test `gym-room.test.ts`) ; cheveux,
+> yeux, cils retirés, peau gris mat, bracelet orange au-dessus de chaque poignet (couleur par
+> sommet). Après tout réimport de l'avatar MPFB, relancer `npm run make:grey-avatar`. Le décor
+> (murs anthracite, bande orange, espalier, râtelier d'haltères, kettlebells, tableau, ballon)
+> est dessiné par le code (`gym-room.ts`) : aucun fichier. Revenir à l'ancien style : `studio`.
 
-Pour le remplacer :
+### 5.1 Avatar actuel : femme MPFB / MakeHuman (depuis le 12/12/2026)
 
-1. Fabrique le personnage :
-   - avec **MakeHuman** : export _FBX_ ou _glTF_ avec le squelette **« Game engine »** ;
-   - ou en modelant dans Blender autour du squelette de référence.
+`web/static/3d/avatar.glb` vient d'une femme créée dans Blender avec **MPFB 2.0.18** (module
+MakeHuman pour Blender), recalée sur notre squelette par `web/scripts/import-mpfb.ts`.
 
-   Dans les deux cas, respecte la charte (section 9) : mannequin neutre, gris clair chaud,
-   mat, tenue unie, visage très simplifié.
+- Fichier Blender : `assets-3d/avatar/avatar-mpfb.blend` (squelette **GameEngine** de MPFB :
+  mêmes noms d'os que `skeleton.ts`, seul `Root` renommé en `root` ; bras et jambes posés
+  verticalement, c'est la pose exportée).
+- Sources de l'import, commitées dans `assets-3d/sources/mpfb/` :
+  - `avatar-mpfb.json` : articulations MPFB, et pour chaque morceau (corps, baskets, yeux,
+    cheveux, sourcils, cils) positions, UV, poids de peau, triangles, place dans la planche ;
+  - `atlas-opaque.jpg` (2048 px) : peau (avec la tenue peinte), baskets, yeux ;
+  - `atlas-cheveux.png` (1024 px, transparence) : queue de cheval, sourcils, cils.
 
-2. **Garde exactement les noms d'os** de la section 2, et la **même pose de repos** que le
-   squelette de référence (debout, bras le long du corps).
-3. Exporte avec le script, option `--avatar` :
+```bash
+cd web && node scripts/import-mpfb.ts ../assets-3d/sources/mpfb static/3d/avatar.glb
+```
 
-   ```powershell
-   & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" avatar.blend `
-     --background --python assets-3d\scripts\export_clips.py -- --out export_glb --avatar
-   ```
+Ce que fait `import-mpfb.ts` : chaque segment du corps est posé sur nos articulations
+(fonctions communes de `avatar-makehuman.ts`). Depuis le 12/12/2026, **nos os ont les
+longueurs de ce corps MPFB** (`skeleton.ts`) : plus d'étirement, l'avatar garde ses vraies
+proportions. Épaules arrondies, poids de la colonne répartis sur nos 4 vertèbres, doigts sur
+la main. Deux maillages : `corps` (opaque) et `cheveux` (découpe alpha, bords adoucis par
+`alphaToCoverage` dans le lecteur). Résultat ≈ 1,9 Mo (limite : 5 Mo, voir
+`maximumFileSizeToCacheInBytes` dans `vite.config.ts` ; au-delà, le build PWA échoue).
 
-4. Copie `export_glb/avatar.glb` dans `web/static/3d/`, puis commite.
+**Changer les proportions du squelette** (autre corps) : modifier les `offset` de
+`web/src/lib/viewer/skeleton.ts` (positions des articulations, bras le long du corps), puis
+`npm run make:clips` (les 148 clips) et `npm run make:test-assets`, puis réimporter
+l'avatar. Les positions du bassin et des appuis écrites dans les clips sont pensées pour un
+corps de référence au bassin à 0,95 m et mises à l'échelle automatiquement (`bodyScale`,
+`clip-builder.ts`) ; le matériel garde ses vraies dimensions. Lancer `npm test` : quelques
+clips peuvent demander un petit réglage (main qui glisse, pied qui traverse le sol).
+
+**La tenue est peinte sur la peau**, pas modélisée : le t-shirt MPFB `female_sportsuit01` se
+déchirait aux aisselles dès que les bras bougeaient (poids de peau des manches faits pour la
+pose en A). Seules les baskets sont un vêtement 3D (la peau cachée dessous est retirée).
+
+- Brassière noire « maintien léger » (modèle choisi par Nathan) : encolure ronde en U,
+  bretelles fines, dos nageur échancré, large bande élastique sous la poitrine avec une
+  couture, liseré discret au bord.
+- Legging anthracite, ceinture et bande latérale bordeaux.
+- Poitrine arrondie comme sous une vraie brassière : cible MakeHuman `breast-point-decr` (et
+  `nipple-point/size-decr`) dans le .blend, puis pointe lissée dans le JSON (lissage fait par
+  script, absent du .blend : réexporter le corps depuis Blender oblige à le refaire).
+
+Les scripts Blender qui ont fait le JSON et les planches (Python, hors dépôt) dépendaient de
+la scène : la source qui fait foi est le JSON + les planches commités. Pour retoucher la
+tenue : peindre directement dans `atlas-opaque.jpg` (zone peau = carré en bas à gauche,
+1536 px), puis relancer la commande.
+
+Licences : données MakeHuman du pack « makehuman system assets » en **CC0** ; MPFB (GPL-3.0)
+est un outil de fabrication, rien de son code n'est livré dans l'app.
+
+### 5.2 Avatar précédent : la femme « cartoon » (remplacée le 12/12/2026)
+
+`web/static/3d/avatar.glb` vient d'un personnage riggé par Mixamo, recalé sur notre squelette
+par `web/scripts/import-mixamo.ts`. Sources commitées dans `assets-3d/sources/femme/` :
+
+- `femme-mixamo.fbx` : maillage riggé par Mixamo (version « v3 » de Nathan) ;
+- `femme-texture.jpg` : texture finale (2048 × 2048, même dépliage UV que le FBX).
+
+```bash
+cd web && node scripts/import-mixamo.ts ../assets-3d/sources/femme/femme-mixamo.fbx \
+  ../assets-3d/sources/femme/femme-texture.jpg static/3d/avatar.glb
+```
+
+Chaîne de fabrication (une fois, à la main) :
+
+1. image de référence générée avec **Meshy** (plan gratuit, licence **CC BY 4.0** : citer Meshy) ;
+2. modèle 3D texturé par **TRELLIS** (Microsoft, code sous licence MIT) ;
+3. nettoyage : visage reprojeté depuis l'image, mains et chevilles repeintes, lissage ;
+4. squelette et poids de peau posés par **Mixamo** (Adobe, gratuit) ;
+5. retouches de texture de Nathan (v3), puis corrections par calcul sur la texture : mèches
+   près de la mâchoire et plaques claires repassées en couleur cheveux, oreilles (simples
+   moignons sur ce maillage) passées sous les cheveux, liserés aux coutures UV comblés. Ces
+   scripts de retouche (Python, hors dépôt) dépendaient de fichiers intermédiaires ; la source
+   qui fait foi est donc la texture finale commitée ;
+6. `import-mixamo.ts` : chaque os Mixamo est amené sur le nôtre (pose de repos inchangée, les
+   clips restent justes), texture intégrée au .glb (~1 Mo).
+
+Pour une nouvelle version : retoucher dans Blender **sans toucher au squelette ni aux UV**,
+exporter le FBX et la texture, relancer la commande ci-dessus, puis refaire les vignettes
+(`web/scripts/make-thumbnails.mjs --all`).
+
+Défauts connus de la texture (à reprendre au pinceau dans Blender) : petite dent foncée sur
+l'encolure de la brassière, à gauche ; trait clair vertical derrière la nuque.
+
+### 5.3 Ancien avatar : mannequin MakeHuman (toujours disponible)
+
+Ce .glb peut aussi être fabriqué **par un script**, à partir des données libres de
+**MakeHuman** (corps de base, morphologies, squelette et poids de peau, licence **CC0** :
+aucune obligation, pas même de citer ; le logiciel MakeHuman, sous AGPL, n'est ni utilisé ni
+livré). Version des données : commit `a8bc2d54ff0ac92e78ff71431b1023eda42bf482` du dépôt
+`makehumancommunity/makehuman`.
+
+```bash
+git clone --depth 1 https://github.com/makehumancommunity/makehuman ../makehuman
+cd web && npm run make:avatar -- ../../makehuman
+```
+
+Ce que fait `web/scripts/make-avatar.ts` :
+
+1. **Morphologie** « mannequin type Westworld » : androgyne (50 % / 50 %), jeune adulte, très
+   musclé, sec ; musculature dessinée (pectoraux, dos, épaules, bras, jambes, abdominaux),
+   poitrine minimale, relief des muscles accentué. Réglages en tête du script (`MORPH`,
+   `DETAILS`, `RELIEF`).
+2. **Calage sur notre squelette** : chaque segment (bras, avant-bras, main, cuisse, jambe,
+   pied) est tourné et étiré pour que ses articulations tombent exactement sur celles de
+   `skeleton.ts`, bras le long du corps, paumes vers l'arrière. Les 148 clips existants restent
+   donc justes, **sans rien refaire**.
+3. **Poids de peau** : ceux de MakeHuman (163 os) regroupés sur nos 23 os (le tronc est
+   réparti entre nos 4 os de colonne selon la hauteur).
+4. **Fibres musculaires** (style « écorché ») : carte de normales calculée par
+   `web/scripts/avatar-fibers.ts` (direction des fibres par zone, bruit étiré dans ce sens),
+   ajoutée au .glb. Réglages `FIBER_MAP_SIZE`, `FIBER_DEPTH`. Garder le .glb sous 5 Mo
+   (limite du cache hors ligne de la PWA).
+5. **Visage et poitrine lissés** (charte : visage très simplifié), matière blanc ivoire satinée, export glTF binaire (~1,9 Mo dont ~0,9 Mo de fibres, 27 000 triangles).
+
+Sans `avatar.glb`, le lecteur reprend le **mannequin provisoire** (formes simples, mêmes os).
 
 > ⚠ **Important** : un clip anime des rotations **par rapport à la pose de repos** de son
-> squelette. Des clips faits sur le mannequin de référence restent justes sur un avatar qui a
-> la même pose de repos et les mêmes orientations d'os. Si tu changes de squelette (autre
-> pose de repos, os réorientés), il faudra refaire ou recibler les clips. **Fixe l'avatar
-> avant de produire beaucoup d'animations.**
+> squelette. Les orientations d'os (os alignés sur le monde, bras le long du corps) ne
+> changent jamais. Les longueurs des os, elles, peuvent changer : il suffit de regénérer les
+> clips (voir 5.1). Un clip fait à la main dans Blender, lui, serait à refaire.
+
+### 5.4 Avatar fait à la main
+
+Pour un avatar fait à la main dans Blender (autre option) : garde exactement les noms d'os de
+la section 2 et la même pose de repos, puis exporte avec `export_clips.py -- --avatar`.
 
 ---
 

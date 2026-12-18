@@ -19,21 +19,29 @@ export interface BoneDef {
 	/** Os parent (`null` pour la racine). */
 	parent: string | null;
 	/**
-	 * Position de l'os par rapport à son parent, en pose de repos (mannequin provisoire).
-	 * Un vrai avatar a ses propres proportions : seuls les noms et la hiérarchie comptent.
+	 * Position de l'os par rapport à son parent, en pose de repos. Les clips sont calculés sur
+	 * ces longueurs ; l'avatar et le mannequin provisoire sont calés dessus.
 	 */
 	offset: Vec3;
 }
 
-/** Os indispensables, dans l'ordre parent → enfant. Les doigts sont facultatifs. */
+/**
+ * Os indispensables, dans l'ordre parent → enfant. Les doigts sont facultatifs.
+ *
+ * Proportions = celles de l'avatar MPFB (`assets-3d/avatar/avatar-mpfb.blend`, bras et jambes
+ * posés à la verticale), relevées le 12/12/2026 : l'avatar s'affiche sans être déformé. Les
+ * écarts avant/arrière de MPFB (quelques mm) sont mis à 0, sauf pour le pied : l'IK des clips
+ * travaille dans le plan sagittal. Changer ces valeurs oblige à refaire TOUS les clips
+ * (`npm run make:clips`) et l'avatar (`scripts/import-mpfb.ts`).
+ */
 export const BONES: readonly BoneDef[] = [
 	{ name: 'root', parent: null, offset: [0, 0, 0] },
-	{ name: 'pelvis', parent: 'root', offset: [0, 0.95, 0] },
-	{ name: 'spine_01', parent: 'pelvis', offset: [0, 0.1, 0] },
-	{ name: 'spine_02', parent: 'spine_01', offset: [0, 0.12, 0] },
-	{ name: 'spine_03', parent: 'spine_02', offset: [0, 0.12, 0] },
-	{ name: 'neck_01', parent: 'spine_03', offset: [0, 0.17, 0] },
-	{ name: 'head', parent: 'neck_01', offset: [0, 0.09, 0] },
+	{ name: 'pelvis', parent: 'root', offset: [0, 0.823, 0] },
+	{ name: 'spine_01', parent: 'pelvis', offset: [0, 0.069, 0] },
+	{ name: 'spine_02', parent: 'spine_01', offset: [0, 0.061, 0] },
+	{ name: 'spine_03', parent: 'spine_02', offset: [0, 0.086, 0] },
+	{ name: 'neck_01', parent: 'spine_03', offset: [0, 0.292, 0] },
+	{ name: 'head', parent: 'neck_01', offset: [0, 0.108, 0] },
 	...side('l', 1),
 	...side('r', -1)
 ];
@@ -41,14 +49,14 @@ export const BONES: readonly BoneDef[] = [
 /** Os d'un côté : `sign` = +1 pour la gauche (+X), -1 pour la droite. */
 function side(s: 'l' | 'r', sign: 1 | -1): BoneDef[] {
 	return [
-		{ name: `clavicle_${s}`, parent: 'spine_03', offset: [0.02 * sign, 0.12, 0] },
-		{ name: `upperarm_${s}`, parent: `clavicle_${s}`, offset: [0.16 * sign, 0, 0] },
-		{ name: `lowerarm_${s}`, parent: `upperarm_${s}`, offset: [0.02 * sign, -0.29, 0] },
-		{ name: `hand_${s}`, parent: `lowerarm_${s}`, offset: [0, -0.26, 0] },
-		{ name: `thigh_${s}`, parent: 'pelvis', offset: [0.09 * sign, -0.05, 0] },
-		{ name: `calf_${s}`, parent: `thigh_${s}`, offset: [0, -0.42, 0] },
-		{ name: `foot_${s}`, parent: `calf_${s}`, offset: [0, -0.4, 0] },
-		{ name: `ball_${s}`, parent: `foot_${s}`, offset: [0, -0.06, 0.13] }
+		{ name: `clavicle_${s}`, parent: 'spine_03', offset: [0.023 * sign, 0.223, 0] },
+		{ name: `upperarm_${s}`, parent: `clavicle_${s}`, offset: [0.131 * sign, -0.016, 0] },
+		{ name: `lowerarm_${s}`, parent: `upperarm_${s}`, offset: [0, -0.23, 0] },
+		{ name: `hand_${s}`, parent: `lowerarm_${s}`, offset: [0, -0.21, 0] },
+		{ name: `thigh_${s}`, parent: 'pelvis', offset: [0.092 * sign, -0.012, 0] },
+		{ name: `calf_${s}`, parent: `thigh_${s}`, offset: [0, -0.358, 0] },
+		{ name: `foot_${s}`, parent: `calf_${s}`, offset: [0, -0.391, 0] },
+		{ name: `ball_${s}`, parent: `foot_${s}`, offset: [0.002 * sign, -0.051, 0.108] }
 	];
 }
 

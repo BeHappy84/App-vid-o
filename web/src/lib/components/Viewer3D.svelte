@@ -14,6 +14,7 @@
 	import type { CameraView, LoadResult, Speed, ViewerEngine } from '#lib/viewer/engine.ts';
 	import { VIEW_LABELS, type ViewName } from '#lib/viewer/views.ts';
 	import { theme } from '#lib/theme.svelte.ts';
+	import { AVATAR_FILES, VIEWER_SCENE } from '#lib/viewer/style.ts';
 
 	interface Props {
 		clipUrl: string | null;
@@ -51,7 +52,7 @@
 
 	// L'avatar définitif n'existe pas encore : `asset()` ne connaît que les fichiers présents,
 	// d'où la conversion de type. Absent → mannequin provisoire (géré par le moteur).
-	const AVATAR_URL = asset('3d/avatar.glb' as Parameters<typeof asset>[0]);
+	const AVATAR_URL = asset(AVATAR_FILES[VIEWER_SCENE] as Parameters<typeof asset>[0]);
 	const VIEWS: ViewName[] = ['front', 'side', 'three_quarter'];
 	const SPEEDS: { value: Speed; label: string }[] = [
 		{ value: 0.5, label: '×0,5' },
@@ -74,6 +75,14 @@
 	let playing = $state(false);
 	let speed = $state<Speed>(1);
 	let view = $state<CameraView>(untrack(() => initialView));
+	// Le kiné change la vue de départ dans le formulaire : l'aperçu suit.
+	$effect(() => {
+		const next = initialView;
+		untrack(() => {
+			view = next;
+			engine?.setView(next);
+		});
+	});
 	let mirrored = $state(untrack(() => initialMirrored));
 	let reloadCount = $state(0);
 
@@ -282,6 +291,7 @@
 		overflow: hidden;
 		background: var(--color-viewer-bg);
 		border: 1px solid var(--color-border);
+		color: var(--color-on-primary); /* texte posé sur le fond clair */
 	}
 
 	.overlay {
@@ -295,7 +305,7 @@
 		margin: 0;
 		padding: 1rem;
 		text-align: center;
-		color: var(--color-text);
+		color: var(--color-on-primary);
 	}
 
 	.overlay p {
@@ -309,8 +319,9 @@
 		transform: translateX(-50%);
 		margin: 0;
 		padding: 0.35rem 0.9rem;
-		border-radius: 999px;
+		border-radius: var(--radius);
 		background: var(--color-surface);
+		color: var(--color-text);
 		border: 1px solid var(--color-border);
 		font-weight: 600;
 		white-space: nowrap;
@@ -346,7 +357,7 @@
 
 	.group {
 		display: flex;
-		flex-wrap: wrap;
+		flex-wrap: wrap; /* grande police : les boutons passent à la ligne au lieu de déborder */
 		align-items: center;
 		gap: 0.25rem;
 	}
@@ -368,10 +379,10 @@
 
 	.toggle {
 		padding: 0 0.85rem;
-		border: 2px solid var(--color-primary);
-		border-radius: 10px;
+		border: var(--border-width) solid var(--color-border-input);
+		border-radius: var(--radius);
 		background: var(--color-surface);
-		color: var(--color-primary-dark);
+		color: var(--color-text);
 		font: inherit;
 		font-weight: 600;
 		cursor: pointer;
@@ -380,6 +391,7 @@
 	/* État actif : couleur ET contour épais + coche, jamais la couleur seule. */
 	.toggle[aria-pressed='true'] {
 		background: var(--color-primary);
+		border-color: var(--color-primary);
 		color: var(--color-on-primary);
 	}
 
@@ -393,7 +405,7 @@
 	}
 
 	.toggle:focus-visible {
-		outline: 3px solid var(--color-primary-dark);
+		outline: 3px solid var(--color-focus);
 		outline-offset: 2px;
 	}
 

@@ -1,5 +1,5 @@
 /**
- * Contrôle qualité de TOUS les clips de démo (voir src/lib/viewer/qc/clip-qc.ts) :
+ * Contrôle qualité de TOUS les clips de démo (code et Blender) (voir src/lib/viewer/qc/clip-qc.ts) :
  * écrit le tableau des défauts classés par gravité dans docs/QUALITE_CLIPS.md.
  *
  * Lancement : cd web && npm run qc:clips
@@ -11,6 +11,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { format } from 'prettier';
 import { EXERCISE_CLIPS } from '#lib/viewer/exercise-clips.ts';
+import { blenderQcSlugs, checkBlenderClip } from '#lib/viewer/qc/blender-qc.ts';
 import type { QcReport } from '#lib/viewer/qc/clip-qc.ts';
 import { checkSpec, graveKeys, KNOWN_GRAVE } from '#lib/viewer/qc/library-qc.ts';
 import { renderQcReport } from '#lib/viewer/qc/qc-report.ts';
@@ -18,16 +19,23 @@ import { renderQcReport } from '#lib/viewer/qc/qc-report.ts';
 const here = dirname(fileURLToPath(import.meta.url));
 const reports: QcReport[] = [];
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7);
-for (const spec of EXERCISE_CLIPS) {
-	if (only && !only.split(',').includes(spec.slug)) continue;
-	const report = checkSpec(spec);
+function log(report: QcReport): void {
 	reports.push(report);
 	const g = report.defects.filter((d) => d.severity === 'grave').length;
 	const m = report.defects.length - g;
-	console.log(`${g ? '✘' : m ? '~' : '✔'} ${spec.slug} : ${g} grave(s), ${m} modéré(s)`);
+	console.log(`${g ? '✘' : m ? '~' : '✔'} ${report.slug} : ${g} grave(s), ${m} modéré(s)`);
 	if (only)
 		for (const d of report.defects)
 			console.log(`   ${d.severity.padEnd(6)} ${d.message} (t = ${d.time.toFixed(2)} s)`);
+}
+for (const spec of EXERCISE_CLIPS) {
+	if (only && !only.split(',').includes(spec.slug)) continue;
+	log(checkSpec(spec));
+}
+// Clips faits dans Blender (ceux que le lecteur joue quand ils existent) : rapport `<slug>@blender`.
+for (const slug of blenderQcSlugs()) {
+	if (only && !only.split(',').includes(slug)) continue;
+	log(await checkBlenderClip(slug));
 }
 const jsonAt = process.argv.indexOf('--json');
 if (jsonAt > 0) writeFileSync(process.argv[jsonAt + 1], JSON.stringify(reports, null, 1));

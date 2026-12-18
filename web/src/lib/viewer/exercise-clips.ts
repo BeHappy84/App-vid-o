@@ -338,7 +338,7 @@ const abductionHanche: ClipSpec = {
  * tapis (C2, version d'avant : angles seuls, main et genou traînaient jusqu'à 7 et 19 cm).
  */
 /** Épaule → poignet au départ (presque vertical) ; à l'arrivée, le bras pointe vers l'avant. */
-const QUAD_ARM_VECTOR: V3 = [-0.045, -0.546, 0.02];
+const QUAD_ARM_VECTOR: V3 = [-0.064, -0.5, 0];
 const QUAD_ARM = Math.hypot(...QUAD_ARM_VECTOR);
 const QUAD_ARM_START = QUAD_ARM_VECTOR.map((v) => v / QUAD_ARM);
 function quadHand(k: number): V3 {
@@ -418,7 +418,7 @@ const dosRondDosCreux: ClipSpec = {
 		const spine = 14 * round - 8 * hollow;
 		return {
 			// Le bassin bascule pour que les épaules restent au-dessus des mains.
-			body: pitched(QUAD_BODY, -23 * round + 17 * hollow),
+			body: pitched(QUAD_BODY, -23 * round + 22 * hollow),
 			pelvis: QUAD_PELVIS,
 			bones: {
 				...QUADRUPED,

@@ -3,6 +3,7 @@
 	et les consignes, plus un tableau pour cocher ses séances. Tutoiement, comme dans l'app.
 -->
 <script lang="ts">
+	import ExerciseThumb from '#lib/components/ExerciseThumb.svelte';
 	import PrintBar from '#lib/components/PrintBar.svelte';
 	import { formatDate, formatDay } from '#lib/dates.ts';
 	import { SIDE_LABELS } from '#lib/labels.ts';
@@ -50,7 +51,10 @@
 	{#each active as item, n (item.id)}
 		{@const ex = item.expand?.exercise}
 		<section class="exercise card">
-			<h2>{n + 1}. {ex?.title ?? 'Exercice'}</h2>
+			<div class="title">
+				{#if ex?.thumbnail}<ExerciseThumb exercise={ex} size={96} lazy={false} />{/if}
+				<h2>{n + 1}. {ex?.title ?? 'Exercice'}</h2>
+			</div>
 			<p class="dosage">
 				<strong>{formatDosage(item)}</strong> · {formatRest(item.rest_seconds)} entre les séries
 				{#if item.side !== 'sans_objet'}· {SIDE_LABELS[item.side]}{/if}
@@ -134,8 +138,15 @@
 		border-radius: 8px;
 	}
 
+	.title {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin-bottom: 0.4rem;
+	}
+
 	.exercise h2 {
-		margin: 0 0 0.4rem;
+		margin: 0;
 		font-size: 1.2rem;
 	}
 

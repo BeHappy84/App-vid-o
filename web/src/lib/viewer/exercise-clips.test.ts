@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { EXERCISE_LIBRARY } from '../../../../scripts/exercise-library.js';
-import { buildClip, type Effector } from './clip-builder.ts';
+import { bodyScale, buildClip, type Effector } from './clip-builder.ts';
 import { EXERCISE_CLIPS } from './exercise-clips.ts';
 import { BONE_NAMES, isUsableTrack } from './skeleton.ts';
 
@@ -59,7 +59,7 @@ describe('clips des exercices de démo', () => {
 					const expected = samples[0].positions
 						.get(name)!
 						.clone()
-						.add(new THREE.Vector3(offset[0], offset[1], offset[2]));
+						.add(new THREE.Vector3(offset[0], offset[1], offset[2]).multiplyScalar(bodyScale));
 					expect(s.positions.get(name)!.distanceTo(expected), `${name} à ${s.time}`).toBeLessThan(
 						0.015
 					);

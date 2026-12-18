@@ -50,11 +50,16 @@ export interface FramePose {
 	bones: Partial<Record<string, Deg3>>;
 	/** Orientation du corps entier (racine). Par défaut : debout. */
 	body?: THREE.Quaternion;
-	/** Position voulue du bassin (monde, avant la mise au sol). Par défaut : debout. */
+	/**
+	 * Position voulue du bassin (monde, avant la mise au sol). Par défaut : debout.
+	 * Écrite pour un corps « de référence » au bassin à `SPEC_PELVIS_Y` (0,95 m) : elle est
+	 * mise à l'échelle du squelette réel (voir `bodyScale`).
+	 */
 	pelvis?: V3;
 	/**
 	 * Extrémités bloquées : décalage (monde, mètres) par rapport à leur position à p = 0.
-	 * [0, 0, 0] = immobile. Doit valoir [0, 0, 0] à p = 0.
+	 * [0, 0, 0] = immobile. Doit valoir [0, 0, 0] à p = 0. Comme `pelvis`, écrit pour le corps
+	 * de référence et multiplié par `bodyScale`.
 	 */
 	lock?: Partial<Record<Effector, V3>>;
 	/**
@@ -126,6 +131,15 @@ export interface BuiltClip {
 
 export const CLIP_FPS = 30;
 const PELVIS_REST = BONES.find((b) => b.name === 'pelvis')!.offset;
+/**
+ * Les positions de bassin des clips ont été écrites en mètres pour un premier squelette plus
+ * grand (bassin à 0,95 m debout). Pour ne pas réécrire ~110 valeurs à chaque changement de
+ * proportions, elles sont lues comme des proportions du corps : × (bassin réel / 0,95 m).
+ * Idem pour les déplacements des mains et des pieds bloqués (`lock`). Le matériel (hauteur de
+ * chaise, de marche) reste en vraies dimensions.
+ */
+export const SPEC_PELVIS_Y = 0.95;
+export const bodyScale = PELVIS_REST[1] / SPEC_PELVIS_Y;
 const deg = THREE.MathUtils.degToRad;
 
 /** Quaternion d'un repère : où vont les axes X, Y, Z du corps (vecteurs unitaires, monde). */
@@ -218,7 +232,9 @@ function applyPose(rig: Rig, pose: FramePose): void {
 	const body = pose.body ?? BODY.standing;
 	rig.root.quaternion.copy(body);
 	// Racine placée pour que le bassin soit à la position demandée.
-	const pelvis = new THREE.Vector3(...(pose.pelvis ?? PELVIS_REST));
+	const pelvis = pose.pelvis
+		? new THREE.Vector3(...pose.pelvis).multiplyScalar(bodyScale)
+		: new THREE.Vector3(...PELVIS_REST);
 	const offset = new THREE.Vector3(...PELVIS_REST).applyQuaternion(body);
 	rig.root.position.copy(pelvis.sub(offset));
 	rig.model.updateMatrixWorld(true);
@@ -331,9 +347,9 @@ export function buildClip(spec: ClipSpec): BuiltClip {
 		// 3. Blocage des extrémités (position + orientation de la plante / de la paume).
 		for (const [name, offset] of Object.entries(pose.lock ?? {}) as [Effector, V3][]) {
 			const ref = lockStart.get(name)!;
-			const goal = ref.pos.clone().add(new THREE.Vector3(...offset));
-			// Le bras du mannequin n'est pas tout à fait droit (avant-bras décalé de 2 cm) : le
-			// petit écart restant est rattrapé en visant un peu à côté, 3 fois.
+			const goal = ref.pos.clone().add(new THREE.Vector3(...offset).multiplyScalar(bodyScale));
+			// Le calcul est exact dans le plan du membre ; les petits décalages hors du plan
+			// (avant-bras décalé de 2 cm…) sont rattrapés en visant un peu à côté, 3 fois.
 			const aim = goal.clone();
 			for (let i = 0; i < 4; i++) {
 				solveTwoBone(rig, name, aim);
@@ -366,7 +382,9 @@ export function buildClip(spec: ClipSpec): BuiltClip {
 		][]) {
 			// `weight` (0 → 1) : la main part de sa pose en angles et rejoint l'os peu à peu.
 			const goal = worldPos(rig, name).lerp(
-				worldPos(rig, goalSpec.bone).add(new THREE.Vector3(...(goalSpec.offset ?? [0, 0, 0]))),
+				worldPos(rig, goalSpec.bone).add(
+					new THREE.Vector3(...(goalSpec.offset ?? [0, 0, 0])).multiplyScalar(bodyScale)
+				),
 				THREE.MathUtils.clamp(goalSpec.weight ?? 1, 0, 1)
 			);
 			const aim = goal.clone();

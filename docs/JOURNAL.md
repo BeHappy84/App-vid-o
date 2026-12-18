@@ -776,6 +776,346 @@ Demande de Nathan : « Tu peux déjà travailler les animations ».
   1,5 cm, boucle sans saut ; contrôle visuel de chaque clip (figurines face/profil puis
   vignettes du lecteur réel). Tous les clips sont à relire par Nathan dans l'app.
 
+## 11/12/2026 — Avatar définitif « mannequin type Westworld »
+
+Demande de Nathan : « un mannequin type Westworld, assez simple mais un corps musclé et
+détaillé », silhouette neutre / androgyne ; ce qui gênait dans le mannequin provisoire :
+l'aspect « boudins », les mains et pieds, le tronc et le bassin.
+
+- **Source** : données du dépôt `makehumancommunity/makehuman` (commit `a8bc2d5…`), licence
+  **CC0** (corps de base, cibles de morphologie, squelette, poids). Aucune nouvelle dépendance
+  (Three.js déjà présent), le logiciel MakeHuman (AGPL) n'est pas utilisé.
+- **Script** `web/scripts/make-avatar.ts` (`npm run make:avatar`) : morphologie androgyne,
+  musclée et sèche, puis **calage sur notre squelette** (mêmes os, même pose de repos) : les
+  148 animations fonctionnent telles quelles. Visage et poitrine lissés (charte : visage très
+  simplifié, pas d'effet « faux humain »).
+- **Pièges rencontrés** : le bras de MakeHuman est « en A » ; l'étirer depuis l'épaule
+  remontait le haut du deltoïde (épaulettes) → étirement seulement en aval de l'articulation.
+  Notre os du cou est plus bas que la base du cou réelle → la peau du cou et des trapèzes
+  garde sa place anatomique, l'os n'est que le pivot.
+- Vérifié dans le vrai lecteur (face, profil, dos, 9 exercices dont chaise, tapis, haltère,
+  élastique) : ~800 Ko, 27 000 triangles (raisonnable sur téléphone).
+- **V2, « plus musclé et détaillé »** (demande de Nathan) : retouches musculaires à fond
+  (pectoraux, grand dorsal, abdominaux, bras, cuisses), moins de graisse sous-cutanée, et
+  **relief accentué** (`RELIEF` : les sillons entre les muscles sont creusés le long de la
+  normale, hors visage, mains et pieds). Épaule arrondie : les sommets partagés tronc / bras
+  tournent d'une fraction de la rotation du bras au lieu d'un simple mélange. Échelle fixée à 1
+  (la déduire de la carrure annulait le gain de muscle).
+- **V3, « plus dans ce style »** (Nathan montre l'affiche de la série : corps « écorché »
+  blanc, fibres musculaires visibles) : on s'en **inspire** (un écorché, figure classique des
+  planches d'anatomie), sans reproduire le personnage. Ajouts :
+  - **fibres musculaires** : carte de normales fabriquée par le code (`avatar-fibers.ts`,
+    sans dépendance) : direction des fibres par zone (le long des membres, en éventail vers
+    l'épaule pour pectoraux, trapèzes et grand dorsal, verticales au grand droit, obliques sur
+    les flancs, vers la hanche pour les fessiers), bruit étiré dans ce sens (« Line Integral
+    Convolution »), PNG 1024 px ajouté au .glb. Pas de fibres sur le visage, le cou, les mains
+    et les pieds (charte : visage très simplifié) ;
+  - matière **blanc ivoire**, un peu plus satinée (`BODY_COLOR`, rugosité 0,42). Écart assumé
+    avec la charte 3D (section 9, « gris clair chaud ») : choix de Nathan ;
+  - poids du fichier : ~1,9 Mo (sous la limite de 2 Mo du cache hors ligne de la PWA :
+    au-delà, l'avatar ne serait plus disponible hors connexion).
+  - Limite : une légère couture reste visible en haut du dos (bord de deux zones de la
+    texture MakeHuman).
+- **À faire après validation de Nathan** : refaire les 148 vignettes avec le nouvel avatar
+  (`make-thumbnails.mjs --all`).
+
+## 12/12/2026 — Repères de dosage masqués aux patients
+
+- **Avant** : un patient qui lisait un exercice de son programme recevait aussi
+  `dosage_reference` par l'API (l'interface ne l'affichait pas, mais la donnée partait).
+- **Maintenant** : hook `pb/pb_hooks/field_visibility.pb.js`. Le champ est retiré de toute
+  réponse (fiche, liste, relation dépliée par `expand`, temps réel) si l'utilisateur n'est ni
+  kiné ni admin. Un filtre ou un tri sur ce champ est refusé pour ces mêmes utilisateurs, sinon
+  on pourrait en deviner le contenu (`dosage_reference ~ "3 séries"`).
+- **Pourquoi un hook et pas une collection séparée** : aucune migration de données, le kiné
+  garde exactement le même écran. Test de règles ajouté ; il échoue bien si on retire le hook.
+
+## 12/12/2026 — Charte graphique « Club » (anthracite et orange)
+
+Choix de Nathan : direction « Club » du canevas « KinéSuivi — directions artistiques »
+(page « Club — direction retenue » : fiche de direction et design tokens).
+
+- **Écart assumé avec le cahier des charges** (section 10, « thème clair par défaut ») :
+  thème **sombre** anthracite. Les contrastes de la charte sont calculés (texte ≥ 7:1 côté
+  patient, orange sur fond 6,75:1, texte anthracite sur bouton orange 7:1 ; jamais de blanc
+  sur l'orange : 2,5:1 seulement).
+- **Appliqué** : variables de `web/src/app.css` (anciens noms gardés comme alias), boutons en
+  capitales condensées, rayons 4 px, pas d'ombre, contours de champ 2 px, anneau de focus
+  clair, barres de navigation `--color-nav`, pastilles succès / attention / danger sur fond
+  sombre (toujours avec texte ou symbole), échelle de douleur sombre, espace kiné plus dense
+  (`.espace-kine`), fond anthracite dès `app.html` (pas d'éclair blanc au démarrage), manifeste
+  PWA et fond natif Capacitor.
+- **Zone 3D** : reste claire (`--color-stage`, imposé par la charte). Les couleurs de la scène
+  Three.js ne changent pas (Nathan travaille le rendu 3D de son côté).
+- **Impression** : repasse en thème clair (lisible, économe en encre). Les graphiques Chart.js
+  lisent leurs couleurs dans des variables CSS : `--chart-*` à l'écran, `--chart-*-print` sur
+  papier (`resolveThemeColors`, testée).
+- **Pas encore fait** :
+  - **icône et écran de démarrage** de la charte : les icônes actuelles restent bleues ;
+  - les ton des messages patient (« coach bref ») : textes inchangés pour l'instant.
+- **Polices ajoutées** (accord de Nathan le 12/12) : `@fontsource-variable/archivo` (axe de
+  largeur, titres condensés) et `@fontsource/atkinson-hyperlegible-next` (400 et 700), licence
+  **OFL-1.1**, versions épinglées. Fichiers servis par l'app (256 Ko, mis en cache hors ligne) :
+  aucun appel à Google Fonts, rien ne sort du téléphone, et ça marche en natif.
+
+## 12/12/2026 — Nouvel avatar : la femme « cartoon » (pour tout le monde)
+
+Choix de Nathan : l'avatar femme remplace le mannequin MakeHuman **pour tous les patients**
+(pas de choix par patient : pas de champ en base, pas de nouvelle règle d'accès).
+
+- **Source** : FBX riggé par Mixamo, version « v3 » retouchée par Nathan, et sa texture
+  corrigée par calcul (mèches et plaques claires → cheveux, oreilles sous les cheveux,
+  coutures UV comblées). Commités dans `assets-3d/sources/femme/`.
+- **Import** : `web/scripts/import-mixamo.ts` recale les os Mixamo sur notre squelette ; pose de
+  repos inchangée, donc les 148 clips marchent sans retouche. `.glb` d'environ 1 Mo (limite 2 Mo
+  du cache hors ligne respectée). Vérifié dans le vrai lecteur (séance patient) et sur 7 clips.
+- **Vignettes** des exercices refaites avec le nouvel avatar.
+- **Crédits** (README) : image de référence Meshy (CC BY 4.0 : attribution obligatoire),
+  TRELLIS (MIT), Mixamo (Adobe).
+- **Défauts connus**, laissés à Nathan (pinceau dans Blender) : petite dent foncée sur
+  l'encolure à gauche, trait clair derrière la nuque. Les corrections par calcul y laissaient
+  un défaut plus visible que l'original.
+- **Non retenu** : blender-model-optimizer (add-on Blender, MIT). L'avatar est déjà sous la
+  limite de taille ; la compression Draco demanderait un décodeur en plus dans l'app ; réduire
+  le maillage d'un modèle riggé risque d'abîmer les déformations ; il ne corrige pas la texture.
+
+## 12/12/2026 — Cadrage de la 3D et des vignettes
+
+- **Bug du lecteur corrigé** : Three.js garde en cache la boîte englobante d'un maillage skinné
+  (calculée sur la première image). Le cadrage par clip (`frameContent`) ne voyait donc que la
+  pose de départ : avec le nouvel avatar, une fente ou un exercice à genoux était coupé en bas.
+  La boîte est maintenant recalculée pour chaque image échantillonnée.
+- **Vignettes** : la zone 3D est carrée pendant la capture (au lieu d'un carré découpé au
+  milieu de la zone 4:5) et le bandeau collant est masqué sur l'image. Les 148 vignettes ont
+  été refaites.
+- **Crédit Meshy** : Nathan ne souhaite pas de mention dans l'app (avatar très retouché). La
+  ligne du README est gardée : la licence CC BY 4.0 demande de citer l'auteur même pour une
+  œuvre modifiée, et elle ne coûte rien.
+
+## 12/12/2026 — Avatar « femme » (Mixamo) et outil de texture
+
+_(Entrée écrite par la session Blender de Nathan, sur son PC ; reprise ici telle quelle.)_
+
+- **Avatar** `assets-3d/avatar/femme.blend` : personnage importé de Mixamo, os renommés selon
+  `viewer/skeleton.ts` (doigts : `thumb_01_l`…, bouts d'os : `head_end`, `ball_end_l/r`), os
+  `root` ajouté au sol (Mixamo n'en a pas). Groupes de sommets et action suivent les noms.
+- **Texture** : l'originale (`femme-texture.jpg`) est gardée ; `femme-texture-propre.png` en
+  est une version nettoyée par script (tissus gris/bordeaux aux couleurs de l'image de
+  référence, peau lissée, ourlets nets). Visage, cheveux et baskets non modifiés.
+- **StableGen** (module Blender GPL-3.0 + ComfyUI, en local) retenu pour retravailler le
+  visage : seule option réaliste avec la carte de Nathan (RTX 3060 Ti 8 Go, SDXL ≈ 8 Go).
+  Hunyuan3D-Paint (16 Go, licence douteuse en UE) et Paint3D (mémoire inconnue) écartés.
+  Outil de fabrication de la texture, **pas une dépendance de l'app**. Guide :
+  `docs/STABLEGEN.md`. Licence de chaque modèle SDXL à lire avant usage.
+- Pas encore fait : export de cet avatar en `.glb` pour l'app (il remplacerait le mannequin) ;
+  à décider par Nathan.
+- _Note ajoutée ensuite : l'avatar femme est intégré à l'app depuis (voir « Nouvel avatar : la
+  femme « cartoon » » plus haut) ; `femme.blend` et `docs/STABLEGEN.md` sont restés sur le PC
+  de Nathan, à commiter s'il veut les garder dans le dépôt._
+
+## 12/12/2026 — Avatar MPFB (MakeHuman) : remplace la femme « cartoon »
+
+Demande de Nathan : « Passer à MPFB ». Avatar créé avec MPFB 2.0.18 dans Blender 5.3 (pack
+« makehuman system assets », CC0).
+
+- `assets-3d/avatar/avatar-mpfb.blend` : femme MPFB, squelette **GameEngine** (53 os, noms de
+  `skeleton.ts` ; seul `Root` renommé en `root`), peau `young_caucasian_female`, yeux marron,
+  cils, sourcils, queue de cheval, baskets `shoes01`. Bras et jambes posés verticalement
+  (pose exportée). Textures recolorées dans `assets-3d/avatar/mpfb/` (la bibliothèque MPFB
+  n'est pas modifiée).
+- Import : `web/scripts/import-mpfb.ts` lit `assets-3d/sources/mpfb/` (JSON exporté de
+  Blender + 2 planches de textures) et cale le corps sur notre squelette avec les fonctions
+  de l'ancien mannequin (`avatar-makehuman.ts`). Pose de repos inchangée : les 148 clips
+  restent justes. .glb de 1,95 Mo (limite 2 Mo), 2 maillages (corps opaque, cheveux en
+  découpe alpha).
+- **Tenue peinte sur la peau** : le t-shirt 3D de MPFB se déchirait aux aisselles (poids des
+  manches faits pour la pose en A) ; retirer la peau cachée dessous ouvrait des trous. Les
+  baskets restent en 3D. Legging anthracite à liserés bordeaux.
+- Brassière : la première version (anthracite, encolure en V, liserés bordeaux) jugée « très
+  moche » par Nathan ; repeinte d'après le modèle qu'il a choisi (brassière de sport noire
+  maintien léger) : encolure en U, bretelles fines, dos nageur, large bande sous la poitrine.
+  Poitrine arrondie (cibles MakeHuman `breast-point-decr`, `nipple-*-decr`, puis lissage de
+  la pointe dans le JSON) pour qu'on ne devine plus les mamelons.
+- Vérifié dans Blender avec 4 clips (assis-debout, quadrupédie, pendulaire, rotation externe
+  à l'élastique) : pas de déchirure aux épaules ni aux hanches. **Pas encore vu dans le vrai
+  lecteur** ni sur téléphone.
+- **Vignettes non refaites** : les 148 vignettes montrent encore la femme « cartoon ». À
+  refaire avec `make-thumbnails.mjs --all` (PocketBase + build + seed, Playwright installé à
+  part).
+- L'avatar femme « cartoon » reste disponible (`import-mixamo.ts`, `assets-3d/sources/femme/`)
+  si on veut revenir en arrière.
+- Licences : MakeHuman CC0 ; MPFB GPL-3.0 = outil de fabrication, non livré. Crédits du
+  README mis à jour.
+
+### 12/12/2026 — Squelette aux proportions de l'avatar MPFB, limite 5 Mo, sol de salle de sport
+
+- **Pourquoi l'avatar paraissait moins beau que dans Blender** : il était étiré sur les
+  longueurs d'os de l'ancien mannequin (bassin à 0,95 m, bras et jambes plus longs). Nathan a
+  validé de **changer le squelette** plutôt que de déformer le corps.
+- `skeleton.ts` : longueurs des os = articulations du corps MPFB (bassin à 0,823 m). Les
+  orientations de repos ne changent pas. Le mannequin provisoire est désormais calculé à partir
+  de ces longueurs (`mannequin.ts`).
+- Les clips décrivent les positions du bassin et les glissements des mains/pieds pour un corps
+  de référence au bassin à 0,95 m : `bodyScale` (`clip-builder.ts`, ≈ 0,87) les met à
+  l'échelle, ce qui évite de réécrire ~110 valeurs. Le matériel garde ses vraies dimensions.
+- Petits réglages pour que les tests passent (mêmes tolérances qu'avant) : coudes à 15° à
+  quatre pattes (au lieu de 10°, marge pour suivre le dos), bascule du bassin en dos creux
+  22° (au lieu de 17°), mains de la posture de l'enfant glissant de 14 cm (au lieu de 17),
+  pont ischio sur chaise un peu moins incliné, pied du mannequin raccourci (appui sur l'avant
+  du pied correct).
+- 148 clips, clip de test et mannequin de référence regénérés ; avatar réimporté sans
+  étirement (1,9 Mo). Vu dans le vrai lecteur : chaise, pieds sur chaise, quatre pattes,
+  marche, mur, élastique, squat, pont.
+- **Limite du cache hors ligne : 2 → 5 Mo** (`maximumFileSizeToCacheInBytes`). Avec cette
+  version du plugin, un fichier trop gros fait échouer le build (pas d'oubli silencieux).
+  L'app native n'a pas de limite.
+- **Lecteur** : sol « salle de sport » (dalles de caoutchouc gris moucheté de 1 m, joints
+  discrets) dessiné par le code (`floor.ts`, aucun fichier à télécharger, même rendu à chaque
+  ouverture) ; ombre plus nette (2048 px) ; bords des cheveux adoucis (`alphaToCoverage`).
+- Pas de carte de relief de la peau : la peau MPFB n'en fournit pas (couleur seulement).
+- **Vignettes toujours à refaire** (`make-thumbnails.mjs --all`), et le seed doit renvoyer les
+  nouveaux clips à PocketBase. Pas encore vu sur téléphone.
+
+## 12/12/2026 — Vérification des 2 commits MPFB (avatar, squelette, sol)
+
+- Vérifs : types, 1 562 tests, 66 tests de règles d'accès, formatage : tout passe.
+- Seed relancé (nouveaux clips dans PocketBase) puis **148 vignettes refaites** avec l'avatar
+  MPFB et contrôlées une par une : assise sur la chaise, allongée sur le tapis, marche, mur,
+  table, élastique, quatre pattes : pas de corps qui flotte ni qui traverse le matériel.
+- **Bug corrigé** : sur les exercices assis au sol (cheville à l'élastique, quadriceps), les
+  **cheveux disparaissaient**. Three.js masque un maillage skinné d'après sa sphère englobante
+  de repos (tête debout) ; les cheveux, maillage séparé, étaient jugés hors champ quand la
+  caméra cadre une pose basse. `frustumCulled = false` sur les maillages de l'avatar.
+- Non commité, resté sur le PC de Nathan : `assets-3d/avatar/avatar-mpfb.blend` et les
+  textures recolorées `assets-3d/avatar/mpfb/` (cités par la doc ; sources Blender de l'avatar).
+
+## 12/12/2026 — Vue 3D de départ choisie par le kiné (`default_view`)
+
+- Axe d'amélioration n° 2. Nouveau champ `default_view` sur les exercices (migration
+  `1796960000_exercise_default_view.js`) : Face, Profil ou Trois-quarts ; **vide = trois-quarts**
+  (comportement d'avant, aucun exercice existant ne change).
+- **Le kiné décide** : réglé dans le formulaire de l'exercice (section « Fichiers »), jamais
+  déduit par l'app. Le patient garde les boutons pour changer de vue.
+- Lecteur : prop `initialView` (fiche bibliothèque, aperçu du formulaire qui suit le choix en
+  direct, séance patient). Le miroir côté droit s'applique comme avant.
+- Règles d'accès inchangées ; tests ajoutés quand même : un kiné règle la vue, une valeur hors
+  liste est refusée, un patient ne peut pas la changer. Vérifié dans le vrai lecteur (pont
+  fessier réglé sur « Profil » → bouton « Profil » actif à l'ouverture).
+- Le seed ne remplit pas ce champ : c'est à Nathan de choisir, exercice par exercice.
+- **À savoir** : les vues sont fixes par rapport à la pièce, pas au corps. Pour un exercice
+  allongé (pont, gainage), « Profil » regarde dans l'axe du corps et c'est « Face » qui montre
+  le côté. À trancher : renommer les vues, ou les calculer d'après l'orientation du corps.
+
+## 12/12/2026 — Vignettes sur la fiche programme imprimée
+
+- Axe n° 9 : la fiche à imprimer existait déjà (`/kine/patients/[id]/imprimer/programme`),
+  mais sans image. Pour un patient sans smartphone, le papier est le seul support : chaque
+  exercice affiche maintenant sa vignette (3 cm environ) à côté du titre.
+- Image chargée tout de suite (`lazy={false}` sur `ExerciseThumb`) : une image « différée »
+  peut manquer à l'impression. Vérifié en PDF (Chromium) sur le programme de démo.
+
+## 12/12/2026 — Export CSV des séances pour le kiné
+
+- Axe n° 12. Dans le **rapport de suivi** (fiche patient → rapport), bouton « Exporter les
+  séances (CSV, tableur) ». Une ligne par exercice de chaque séance : date, heure, exercice,
+  côté, fait oui/non, séries faites / prescrites, douleur pendant l'exercice, douleur avant et
+  après la séance, ressenti, commentaire du patient. **Données brutes, aucun calcul ni
+  interprétation** : le kiné en fait ce qu'il veut dans son tableur.
+- Format pensé pour Excel/LibreOffice en français : séparateur « ; », virgule décimale, BOM
+  UTF-8 (accents corrects), dates `2026-12-09` (triables), heure locale.
+- **Sécurité** : un commentaire de patient commençant par `=`, `+`, `-` ou `@` serait exécuté
+  comme une formule par le tableur (« injection CSV ») : il est préfixé d'une apostrophe.
+- Logique pure testée (`csv.ts`, `sessions-export.ts`) ; téléchargement via `platform.ts`
+  (`canDownload`/`downloadFile`) : **navigateur seulement**, comme l'impression — la webview
+  native ignore les liens de téléchargement (il faudrait un plugin de fichiers, donc une
+  dépendance ; le kiné travaille sur ordinateur ou tablette). Vérifié dans Chromium : fichier
+  `seances-fictif-leo.csv`, 18 lignes de démo.
+- Aucune nouvelle dépendance, aucune règle d'accès changée (le kiné lit déjà ces données).
+
+## 12/12/2026 — Grande police : la taille du texte de l'utilisateur est respectée
+
+- Axe n° 10 (le mode sombre était déjà fait par la charte « Club »). Les tailles de texte
+  étaient en **px** : le réglage « taille du texte » du navigateur ou du téléphone était
+  ignoré. Passées en **rem** (mêmes tailles à 100 %) : elles suivent ce réglage. La balise
+  `text-scale` d'app.html (déjà là) transmet celui du téléphone à Chrome ; dans l'app
+  Android, la webview applique déjà la taille système.
+- Mise en page vérifiée à 100, 130 et 200 % sur un écran de téléphone (accueil, séance,
+  historique, rappels, connexion) et sur tablette côté kiné. Corrigé :
+  - boutons du lecteur 3D (vitesse, vues) et menu patient : passent à la ligne ;
+  - grands titres plafonnés à la largeur de l'écran (« RAPPELS » débordait), coupure de mot
+    en dernier recours ;
+  - historique : flèches du mois plus compactes (toujours 48 px), calendrier plafonné, jours
+    de la semaine réduits à l'initiale (L M M J V S D) quand ils ne tiennent plus — par une
+    requête de conteneur, qui suit la vraie taille du texte.
+- À tester sur un vrai téléphone (Android : Paramètres → Affichage → Taille de police).
+
+## 12/12/2026 — Tableur de suivi des animations et prompt pour une session Blender
+
+- `docs/animations-exercices.xlsx` : les 156 exercices (identifiant = nom du .glb, zones, type,
+  niveau, matériel, position de départ, déroulé), l'état actuel de leur animation (148 clips,
+  durée lue dans le .glb, fichier de code qui les génère) et des colonnes à remplir par Nathan
+  (vue de départ, état, priorité, remarques) avec listes déroulantes. Onglet « Synthèse » en
+  formules. 97 clips sur 148 dépassent la charte de 2 à 4 s (tenues incluses).
+- 8 exercices sans animation : 6 de doigts (le squelette n'a pas d'os de doigts) et
+  marche-en-huit / se-relever-du-sol.
+- `docs/PROMPT_SESSION_BLENDER.md` : prompt pour une session Claude Code sur le PC de Nathan.
+  Piège relevé : `npm run make:clips` réécrit tous les `.glb` de `assets-3d/exercices/` et
+  effacerait les clips faits dans Blender → la session doit d'abord mettre en place une
+  protection (dossier séparé prioritaire), puis prouver que l'aller-retour Blender est fidèle.
+
+### 12/12/2026 — Session « animations dans Blender » : protection des clips et aller-retour
+
+Prompt `docs/PROMPT_SESSION_BLENDER.md`, branche `animations-blender`. Le tableur
+`docs/animations-exercices.xlsx` n'est pas encore rempli (seules les 8 lignes « À créer »
+d'exemple) : Nathan le remplit pendant que la protection et l'aller-retour sont faits.
+
+- **Piège n° 1 (make:clips écrase tout)** : les clips Blender vont dans
+  `assets-3d/exercices-blender/<slug>.glb`, dossier qu'aucun script n'écrit. Choix du fichier
+  dans `scripts/exercise-assets.js` (Blender d'abord, sinon généré), utilisé par le seed,
+  `make:clips` (qui liste les exercices « remplacés par Blender ») et `make-thumbnails.mjs`
+  (moment de la vignette calculé sur le clip Blender ; vignette refaite si le clip Blender est
+  plus récent). Tests : `exercise-assets.test.ts` (choix, dossiers distincts, make:clips
+  n'écrit que dans son dossier) et `blender-clips.test.ts` (chaque clip Blender : fiche
+  existante, os, taille, boucle < 5 mm, sol ± 2,5 cm, matériel de la fiche). Le test a été
+  essayé sur le brouillon de Nathan (abduction couchée) : il relève bien la boucle (8 mm),
+  le corps qui flotte (2,6 cm) et le tapis absent.
+- **Piège n° 2 (aller-retour)** : un clip sans maillage est importé par Blender comme une
+  chaîne d'Empties, pas comme un squelette. `assets-3d/scripts/import_clip.py` recopie la
+  pose de chaque Empty sur l'os du même nom, image par image, en compensant l'orientation
+  donnée aux os par l'import (« bone heuristic ») ; rotations en angles X/Y/Z, matériel rangé
+  dans la collection `<slug>`. Vérifié avec `assets-3d/scripts/compare_clips.py` (Python
+  seul) : pont-fessier sur mannequin-reference, assis-debout-chaise et rotation externe à
+  l'élastique sur l'avatar → écart < 0,000001 (rotations), 0 mm (déplacements), matériel
+  identique. **Les 148 clips** passés dans un seul .blend puis réexportés : 148/148
+  identiques (rotations < 0,000001, déplacements 0 mm, matériel au même endroit). Un premier
+  passage en signalait 15 à tort : `compare_clips.py` exigeait aussi une orientation de repos
+  nulle pour le matériel (chaises, tapis tournés) ; le matériel est maintenant comparé à part
+  (type, réglages, position, orientation).
+- `.blend` sources : un par exercice (cadence commune à tout le fichier : 30 im/s pour les
+  clips générés, souvent 24 à la main). Pas encore commités (à trancher avec Nathan).
+
+### 13/12/2026 — Pont fessier refait dans Blender, style « salle de sport » adopté
+
+- **Pont fessier** (`assets-3d/exercices-blender/pont-fessier.glb`, source
+  `sources/pont-fessier.blend`) : le corps flottait (sacrum 2,6 cm, omoplates 4,8 cm, tête
+  6,6 cm au-dessus du tapis de 1,2 cm ; seuls les pieds touchaient). Corps descendu et basculé
+  (≤ 3°) image par image pour poser omoplates, tête et sacrum (au repos) sur le tapis ; jambes
+  recalculées (IK à deux os faite par script, genou vers le haut) : chevilles immobiles
+  (0 mm). Mains et avant-bras ramenés sur le tapis (épaule ≈ 15°, coude ≈ 14° de flexion) ;
+  la main glisse encore d'environ 1,6 cm pendant la montée. Mouvement inchangé (genou 81° au
+  lieu de 80°). Premier essai avec l'IK de Blender abandonné : genoux pliés à l'envers, et
+  les « queues » des os de ce squelette ne sont pas les articulations (il faut viser les têtes).
+- **Style « salle de sport »** (décidé par Nathan après essai dans Blender puis dans l'app) :
+  personnage gris sans cheveux, bracelets orange aux poignets (pas d'orange sur les jambes :
+  refusé par Nathan), murs gris anthracite, sol de caoutchouc foncé. Avatar dérivée par script
+  de l'avatar MPFB (`make-grey-avatar.ts`) plutôt qu'exportée de Blender : un export Blender
+  changerait les orientations de repos des os (interdit, les clips seraient faussés). Décor
+  dessiné par le code plutôt qu'un .glb : rien à télécharger, hors ligne, léger. Murs « maison
+  de poupée » (cachés quand la caméra passe derrière) car on peut tourner autour du patient.
+  Ancien style gardé derrière `VIEWER_SCENE = 'studio'`. Sur un exercice allongé, la caméra
+  plongeante montre surtout le sol : le décor se voit surtout debout et assis.
+- Vignettes : à refaire au nouveau style (`make-thumbnails.mjs`, Playwright à réinstaller).
+
 ## 17/12/2026 — Backlog et agent « pilote »
 
 Demande de Nathan : des propositions d'amélioration sur lesquelles Claude peut avancer seul,
@@ -1746,8 +2086,8 @@ programmes à domicile (Physitrack, Wibbi) ; ACSM 2009 (déjà cité dans la bib
   4. interpénétration de deux pièces du corps (au-delà de leur recouvrement au repos) ;
   5. vitesse et accélération angulaires de chaque os, vitesse du bassin ;
   6. boucle (première image = dernière) ; 7. côté animé (gauche pour un exercice d'un côté).
-  Seuils et raisons dans `QC_THRESHOLDS` et en tête du rapport. `npm run qc:clips` écrit
-  `docs/QUALITE_CLIPS.md` (défauts classés par gravité + mesures de chaque clip).
+     Seuils et raisons dans `QC_THRESHOLDS` et en tête du rapport. `npm run qc:clips` écrit
+     `docs/QUALITE_CLIPS.md` (défauts classés par gravité + mesures de chaque clip).
 - **Décisions** (Nathan peut revenir dessus) :
   - **amplitude active ≠ amplitude en charge ou en étirement**. Les bornes AAOS sont des
     amplitudes actives ; une main à plat sous l'épaule (quatre pattes) est à 90° d'extension
@@ -1949,3 +2289,121 @@ tests de règles, lint et build verts sur le résultat de la fusion.
   Nathan choisit d'abord. Sites non joignables depuis le cloud (capgo.app,
   support.google.com, play.google.com, ionic.zendesk.com) : points marqués « non vérifié en
   direct » dans l'étude.
+
+## 18/12/2026 — Fusion de la branche `animations-blender` dans `main`
+
+- **Quoi** : `origin/animations-blender` (31 commits, 11 → 14/12 : avatar MPFB et squelette à
+  ses proportions, style « salle de sport », clips Blender protégés de `make:clips` avec
+  `import_clip.py` / `compare_clips.py`, `default_view`, charte « Club », polices, export CSV,
+  grande police en rem, vignettes refaites, pont fessier refait dans Blender) intégrée dans
+  `main` (68 commits depuis le 11/12 : pilote, A1 à A14, B1 à B12, C1), via la branche
+  `integration-animations-blender`. 26 fichiers en conflit + 44 vignettes.
+- **Doublons (même besoin traité des deux côtés)**, une seule version gardée, sans perte :
+  - repères de dosage cachés aux patients : collection `exercise_dosages` de A1 gardée (plus
+    sûre : le serveur n'envoie jamais le champ) ; hook `field_visibility.pb.js` de la branche et
+    son test retirés (le champ `exercises.dosage_reference` n'existe plus) ;
+  - vue de départ `default_view` : deux migrations identiques ; celle de main
+    (`1797000000_exercise_default_view.js`) gardée, celle de la branche retirée (le champ aurait
+    été créé deux fois). Un seul menu dans le formulaire (celui de A3) ; l'aperçu 3D suit le
+    menu sans recharger le lecteur (`$effect` de la branche dans `Viewer3D`, à la place du
+    `{#key}` de main) ;
+  - export CSV : `csv-export.ts` (A2, par séance, heure de Paris, natif via feuille de
+    partage) gardé ; l'export « une ligne par exercice » de la branche (rapport imprimable) est
+    gardé comme second export, réécrit sur `csv-export.ts` (`sessions-export.ts` →
+    `sessionDetailCsv`, dates JJ/MM/AAAA de Paris au lieu de l'heure locale) ; `csv.ts` et
+    `platform.downloadFile` de la branche retirés au profit de `platform.download` (A10) ;
+  - couleurs des graphiques : `recolorChart` de B1b gardé (testé, impression claire) ;
+    `resolveThemeColors` et les variables `--chart-*` de la branche retirées.
+- **Charte « Club » × mode sombre B1b (décision provisoire, à valider par Nathan)** : la
+  branche rend toute l'app sombre (choix de Nathan le 12/12) ; main a ajouté le 18/12 un réglage
+  automatique / clair / sombre sur l'ancienne palette bleue, avec contrastes testés. Fusion :
+  thème sombre = palette Club exacte ; thème clair = version « papier » de la charte (orange
+  brûlé #8a3b00, la palette d'impression de la branche) ; **sombre par défaut**
+  (`DEFAULT_THEME_PREF`), clair et automatique au choix. Les noms de variables de la charte
+  sont des alias des noms B1b (une seule valeur par couleur) ; pastilles et messages gardent
+  les couples de B1b (contrastes testés). Titres et boutons en capitales condensées, rayons
+  4 px, contours 2 px, polices Archivo / Atkinson (branche). Outils Playwright (audit A4,
+  cahier de relecture, vignettes) : réglage « automatique » posé avant le chargement, pour
+  que leur mode clair reste clair.
+- **Lecteur 3D** : style `salle` (pièce sombre fixe) gardé par défaut ; le mode sombre de
+  l'app ne le change pas (`setDarkStage` n'agit qu'en style `studio`, sol teinté). Ombre de
+  contact (B2) gardée dans les deux styles. Mannequin : formes analytiques de C1 (`shape`) +
+  longueurs tirées de `skeleton.ts` (branche).
+- **Contrôle qualité (C1) après fusion** : le contrôle pose le mannequin de `mannequin.ts`,
+  qui suit maintenant `skeleton.ts` (proportions MPFB), sur les clips du code reconstruits sur
+  ce squelette (identiques aux .glb de la branche : `make:clips` ne change aucun fichier).
+  **237 → 243 défauts graves** : 39 disparus, 45 nouveaux, tous dus au changement de corps
+  (aucun clip n'a été modifié par la fusion) :
+  - 20 interpénétrations : surtout tronc bas / cuisse en flexion de hanche (assis, genou
+    poitrine, dos rond, posture de l'enfant : 3,3 à 5,8 cm), avant-bras / tronc sur les
+    rotations d'épaule à l'élastique, mains croisées sous le front à plat ventre ;
+  - 18 glissements : mains posées sur la chaise (bras plus courts : 3 à 15 cm), pieds de 3 à
+    3,5 cm (fentes, soulevés de terre, équilibre), glissement sur table ;
+  - 4 amplitudes (poignets à 90° en quatre pattes sur `dos-rond-dos-creux`, chevilles en
+    fente) et 3 entrées dans la table (`glissement-table-epaule`).
+    La liste `known-grave-defects.json` a été réécrite (`--write-known`) : elle décrit l'état
+    réel du nouveau corps ; rien n'est masqué (détail dans `docs/QUALITE_CLIPS.md`). C2 part de
+    ces 243.
+- **Clip Blender `pont-fessier`** : `qc:clips` ne lit que les clips du code, pas
+  `assets-3d/exercices-blender/` (à ajouter). Contrôlé une fois à la main (même `checkClip`,
+  .glb chargé, tapis lu dans le fichier) : 0 défaut grave, 9 modérés (glissements de 1,5 à
+  1,9 cm du haut du dos, des bras et de la tête sur le tapis, tête 1,7 cm dans le tapis).
+- **Vignettes** : les 44 en conflit (exercices au sol refaits par main le 18/12 avec l'ancien
+  mannequin) prennent la version de la branche (avatar MPFB, le bon). **À refaire** : toutes,
+  au style « salle » et avec les vues de A3 (`node scripts/make-thumbnails.mjs --all`,
+  PocketBase + seed + Playwright), puis relancer le seed.
+- **Vérifié** : `npm run check` (0 erreur), `npm test` (2074 tests), `npm run test:rules`
+  (148), Prettier (`--end-of-line auto` : sur ce PC Windows, `core.autocrlf` donne des fins de
+  ligne CRLF que `npm run lint` refuse sur TOUS les fichiers, y compris non touchés), `npm run
+build`. Non vérifié à l'écran (Playwright non lancé) : rendu de la charte en clair, audit
+  A4 en clair et en sombre à rejouer.
+
+## 18/12/2026 — Fin de l'intégration `animations-blender` (points ouverts a à d)
+
+- **(c) main** : les 2 commits d'`origin/main` (déploiement lançable par le pilote) intégrés
+  sans conflit.
+- **(b) Lint sous Windows** : `.gitattributes` passe à `* text=auto eol=lf` (CRLF seulement
+  pour .bat/.cmd/.ps1). Raison : avec `core.autocrlf=true`, Git écrivait des CRLF sur le disque
+  et `prettier --check` refusait tous les fichiers ; relâcher Prettier (`endOfLine: auto`)
+  aurait caché le problème et laissé des CRLF dans les scripts bash (qui cassent sur le VPS).
+  Les 366 fichiers en CRLF sur le disque ont été réécrits depuis l'index (tous propres, aucun
+  fichier non suivi touché). `npm run lint` passe maintenant sur ce PC sans option.
+- **(d) Clips Blender dans le contrôle qualité** : `viewer/qc/blender-qc.ts` lit chaque
+  `assets-3d/exercices-blender/<slug>.glb` comme le lecteur (prepareClip, matériel = nœuds
+  `prop_*`) et le passe au même `checkClip`. Rapport et clés de défauts : `<slug>@blender` (le
+  clip généré du même exercice reste contrôlé : c'est le secours). Exceptions reprises : seules
+  celles écrites dans `spec.qc` du même exercice. Test `library-qc-blender.test.ts`, même règle
+  que les autres (la liste connue ne fait que rétrécir). `pont-fessier@blender` : 0 grave,
+  9 modérés (identique au contrôle manuel). Total inchangé : **243 graves**.
+- **(a) Thème (décision du pilote)** : **sombre « Club » par défaut** gardé, clair et
+  automatique au choix dans les réglages. Raison : c'est le choix de Nathan du 12/12 ; les deux
+  palettes passent les seuils WCAG (texte 4,5:1, contours et tracés 3:1) calculés depuis
+  app.css par `theme-contrast.test.ts` ; la personne âgée ou malvoyante qui lit mieux en clair
+  garde le réglage « clair » (mémorisé). Non vérifié : l'audit axe (`a11y-audit.mjs` clair et
+  `--dark`) n'a pas pu être rejoué, Playwright et axe-core ne sont pas installés sur ce PC
+  (téléchargement de Chromium non lancé) : à rejouer avant de clore B1b.
+- **Vérifié** : check (0 erreur), test (2076), test:rules (148), lint, build.
+
+## 18/12/2026 — Pilote : `main` (avatar MPFB) intégré dans la branche des clips (C2, C2 bis, C3, C5)
+
+- **Contexte** : pendant C2/C3/C5, `main` a reçu l'intégration d'`animations-blender` (6224b22 :
+  avatar MPFB aux proportions différentes, `bodyScale`, clips Blender contrôlés, 243 défauts
+  graves connus). La fusion directe dans `main` donnait des conflits sur tous les clips : `main`
+  a donc d'abord été fusionné DANS la branche.
+- **Résolution** : fichiers binaires (`.glb`, vignettes, cahier B4) pris de `main` puis tous les
+  clips régénérés (`make:clips`) sur le nouveau squelette ; `clip-builder.ts` garde
+  `bodyScale` de `main` et l'applique aussi aux décalages de `reach` ; `clip-qc.ts` = version de
+  `main` + l'option `--only` détaillée ; CLAUDE.md : les deux listes d'aides réunies.
+- **Deux clips recalés sur le nouveau corps** (tests « appuis bloqués » et « sol » en échec,
+  seuils inchangés) : posture de l'enfant = version de `main` (la mienne entrait de 3 cm dans le
+  tapis avec les jambes MPFB) ; quadrupédie = trajet de la main mesuré sur le bras MPFB
+  (épaule → poignet 0,437 m au lieu de 0,548 × `bodyScale` = 0,475 : la main ne pouvait pas
+  suivre sa cible, écart 1,55 cm pour 1,5 permis).
+- **Défauts graves connus : 243 → 45** (liste réécrite par `--write-known`, aucune bornes ni
+  tolérance touchée). Les 45 viennent tous de poses mesurées sur l'ancien squelette (poignets
+  à plat à 90° en quadrupédie, pieds qui glissent sur la marche, tronc / cuisses en posture de
+  l'enfant, chevilles en fente) : nouvelle tâche **C9** au backlog.
+- **C8** : déjà fait par l'intégration (outillage `import_clip.py` / `compare_clips.py`, dossier
+  `exercices-blender/` prioritaire, contrôle `<slug>@blender`).
+- **Vérifié** sur le résultat : check (0 erreur), test (62 fichiers, 2082), test:rules (148),
+  lint, build. Vignettes et cahier B4 : ceux de `main`, à régénérer (commit suivant).

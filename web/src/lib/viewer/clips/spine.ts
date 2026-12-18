@@ -568,36 +568,26 @@ const postureEnfant: ClipSpec = {
 	slug: 'posture-enfant',
 	duration: 7,
 	frame(p): FramePose {
-		// Depuis quatre pattes, genoux un peu écartés (fiche) : fesses vers les talons, les mains
-		// glissent vers l'avant (bras allongés devant soi), tenue, retour. La flexion vient
-		// surtout du dos qui s'arrondit (bassin en rétroversion), la hanche restant sous 140°.
+		// Depuis quatre pattes : fesses vers les talons, bras allongés, tenue, retour.
 		const k = upHoldDown(p, 0.3, 0.4, 0.3);
 		return {
-			body: pitched(QUAD_BODY, -15 * k),
+			body: pitched(QUAD_BODY, 11 * k),
 			pelvis: [QUAD_PELVIS[0] + 0.3 * k, QUAD_PELVIS[1] - 0.27 * k, 0],
 			bones: {
 				...QUADRUPED,
-				thigh_l: [-97 - 30 * k, 0, 8],
-				thigh_r: [-97 - 30 * k, 0, -8],
-				// 50° de flexion du rachis au total (AAOS thoraco-lombaire : 80°).
-				...spine(50 * k),
+				thigh_l: [-97 - 40 * k, 0, 0],
+				thigh_r: [-97 - 40 * k, 0, 0],
+				...spine(4 * k),
 				neck_01: [-8 - 6 * k, 0, 0]
 			},
+			// Les mains glissent vers l'avant : bras allongés devant soi.
 			lock: {
-				hand_l: [-0.15 * k, 0, 0],
-				hand_r: [-0.15 * k, 0, 0],
+				hand_l: [-0.14 * k, 0, 0],
+				hand_r: [-0.14 * k, 0, 0],
 				foot_l: [0, 0, 0],
 				foot_r: [0, 0, 0]
 			}
 		};
-	},
-	qc: {
-		slides: [
-			{
-				bones: ['hand_l', 'hand_r', 'lowerarm_l', 'lowerarm_r'],
-				reason: 'les mains glissent vers l’avant sur le tapis (bras allongés devant soi, fiche)'
-			}
-		]
 	},
 	props: matUnder()
 };

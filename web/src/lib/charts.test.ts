@@ -141,7 +141,7 @@ describe('graphiques en mode sombre (B1b)', () => {
 		const config = {
 			type: 'line',
 			data: {
-				labels: ['#154e63 n’est pas une couleur ici ?', 'sem. 1'],
+				labels: ['#8a3b00 n’est pas une couleur ici ?', 'sem. 1'],
 				datasets: [{ data: [1, 2], borderColor: CHART_COLORS.after, pointStyle: 'rect' }]
 			},
 			options: { plugins: { tooltip: { callbacks: { label: tooltip } } } },

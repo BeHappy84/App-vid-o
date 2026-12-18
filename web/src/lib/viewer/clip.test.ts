@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ClipBonesError, prepareClip } from './clip.ts';
 import { createBones, createParts } from './mannequin.ts';
-import { BONE_NAMES } from './skeleton.ts';
+import { BONE_NAMES, BONES } from './skeleton.ts';
 import { createTestClip, TEST_CLIP_DURATION, testClipProgress } from './test-clip.ts';
 
 function restPose(lift = 0) {
@@ -73,7 +73,8 @@ describe('prepareClip', () => {
 		// Avatar plus grand : bassin 10 cm plus haut que celui du mannequin.
 		const { clip: prepared } = prepareClip([clip], scene, restPose(0.1));
 		const pelvis = prepared.tracks.find((t) => t.name === 'pelvis.position')!;
-		expect(pelvis.values[1]).toBeCloseTo(0.95 + 0.1, 5); // hauteur de repos de l'avatar
+		const restY = BONES.find((b) => b.name === 'pelvis')!.offset[1];
+		expect(pelvis.values[1]).toBeCloseTo(restY + 0.1, 5); // hauteur de repos de l'avatar
 		const original = clip.tracks.find((t) => t.name === 'pelvis.position')!;
 		const mid = Math.floor(original.times.length / 2);
 		const shift = original.values[mid * 3] - original.values[0];
