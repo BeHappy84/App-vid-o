@@ -41,6 +41,14 @@ export function loadActivities(patientId: string, sinceDay: string): Promise<Dai
 	});
 }
 
+/** Carnet du patient connecté, filtré par son compte : part sans attendre sa fiche (A5). */
+export function loadOwnActivities(userId: string, sinceDay: string): Promise<DailyActivity[]> {
+	return pb.collection('daily_activities').getFullList<DailyActivity>({
+		filter: pb.filter('patient.user = {:u} && day >= {:d}', { u: userId, d: sinceDay }),
+		sort: '-day'
+	});
+}
+
 /** Écrit une valeur sur le serveur : crée, met à jour ou efface (0) la ligne du jour. */
 async function writeOnce(patientId: string, entry: ActivityEntry): Promise<void> {
 	const existing = await pb.collection('daily_activities').getList<DailyActivity>(1, 1, {

@@ -5,14 +5,15 @@ import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ parent }) => {
 	const { user } = await parent();
-	const context = await loadPatientContext(user.id);
+	// Les trois lectures partent ensemble (A5) : un seul aller-retour réseau.
+	const [context, sessions, doneItems] = await Promise.all([
+		loadPatientContext(user.id),
+		loadSessions(user.id),
+		loadSessionItems(user.id)
+	]);
 	if (!context.patient || !context.program || sessionItems(context.items).length === 0) {
 		redirect(307, '/patient');
 	}
-	const [sessions, doneItems] = await Promise.all([
-		loadSessions(context.patient.id),
-		loadSessionItems(context.patient.id)
-	]);
 	return {
 		patient: context.patient,
 		program: context.program,

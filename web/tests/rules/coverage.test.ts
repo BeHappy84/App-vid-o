@@ -603,3 +603,49 @@ describe('item_stages (paliers de progression, B7)', () => {
 		expect((await leo.collection('program_items').getOne(ID.itemLeo1)).reps).toBe(10);
 	});
 });
+
+describe('lectures du patient filtrées par son compte (A5, un seul aller-retour)', () => {
+	const own = (u: string) => `patient.user = "${u}"`;
+
+	it('son programme actif avec sa fiche (expand) et ses exercices, par le compte', async () => {
+		const programs = await leo.collection('programs').getFullList({
+			filter: `${own(ID.userLeo)} && active = true`,
+			expand: 'patient'
+		});
+		expect(programs.map((p) => p.id)).toEqual([ID.programLeo]);
+		expect(programs[0].expand?.patient?.id).toBe(ID.patientLeo);
+		const items = await leo.collection('program_items').getFullList({
+			filter: `program.${own(ID.userLeo)} && program.active = true && status != "arrete"`
+		});
+		expect(items.length).toBeGreaterThan(0);
+		expect(items.every((i) => i.program === ID.programLeo)).toBe(true);
+	});
+
+	it('le filtre par compte ne fait rien voir d’un autre patient', async () => {
+		const other = ID.userHugo;
+		expect(await leo.collection('programs').getFullList({ filter: own(other) })).toEqual([]);
+		expect(
+			await leo.collection('program_items').getFullList({ filter: `program.${own(other)}` })
+		).toEqual([]);
+		expect(await leo.collection('sessions').getFullList({ filter: own(other) })).toEqual([]);
+		expect(
+			await leo.collection('session_items').getFullList({ filter: `session.${own(other)}` })
+		).toEqual([]);
+		expect(await leo.collection('daily_activities').getFullList({ filter: own(other) })).toEqual(
+			[]
+		);
+		expect(await leo.collection('assessments').getFullList({ filter: own(other) })).toEqual([]);
+		// Et un kiné ne voit pas, par ce chemin, le patient d'un autre kiné.
+		expect(await camille.collection('sessions').getFullList({ filter: own(other) })).toEqual([]);
+	});
+
+	it('ses séances, notes d’exercices, activités et mesures, par le compte', async () => {
+		const sessions = await leo.collection('sessions').getFullList({ filter: own(ID.userLeo) });
+		expect(sessions.length).toBeGreaterThan(0);
+		expect(sessions.every((s) => s.patient === ID.patientLeo)).toBe(true);
+		const assessments = await leo
+			.collection('assessments')
+			.getFullList({ filter: own(ID.userLeo) });
+		expect(assessments.length).toBeGreaterThan(0);
+	});
+});
