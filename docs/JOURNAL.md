@@ -1725,3 +1725,51 @@ programmes à domicile (Physitrack, Wibbi) ; ACSM 2009 (déjà cité dans la bib
   trouvé un identifiant `safety-title` en double dans l'éditeur (une section « Sécurité »
   existait déjà, avec le seuil de douleur). La consigne est maintenant dans cette section
   « Sécurité » ; audit : 0 défaut en clair et en sombre.
+
+## 18/12/2026 — Tâche C1 : contrôle qualité automatique des clips 3D (pilote)
+
+- **Pourquoi** : Nathan a demandé (18/12) de travailler les animations « avec beaucoup de
+  rigueur ». Avant de retoucher 148 clips à l'œil, il faut une mesure objective et rejouable
+  de ce qui est faux, pour ne corriger que ce qui l'est et ne rien casser en route.
+- **Fait** : `web/src/lib/viewer/qc/` — le mannequin est posé à chaque image (30/s) à partir
+  des pistes du clip (le contrôle lit donc aussi un clip fait dans Blender), puis :
+  1. pénétration du sol et du matériel : points de mesure tous les 1,5 cm sur chaque pièce
+     du corps (les sommets des capsules ne suffisent pas : aucun sommet au milieu d'une
+     cuisse) et points du matériel tous les 2 cm (une assise de 3,5 cm qui traverse une cuisse
+     est mesurée par sa profondeur DANS la cuisse) ;
+  2. glissement des appuis : chaque point du corps à moins de 1 cm d'un support est suivi
+     tant qu'il le touche ; son déplacement est le glissement (Kovar 2002, « footskate ») ;
+     les glissements voulus (talon qui glisse : décalage de `lock`) sont exclus, avec raison ;
+  3. amplitudes : angles anatomiques (hanche, genou, cheville, épaule humérus/thorax,
+     coude, poignet, tronc, cou) comparés aux bornes AAOS (Norkin & White), genou et coude :
+     hyperextension tolérée 5° (Soucie 2011) ; varus/valgus et rotation du genou : 5° ;
+  4. interpénétration de deux pièces du corps (au-delà de leur recouvrement au repos) ;
+  5. vitesse et accélération angulaires de chaque os, vitesse du bassin ;
+  6. boucle (première image = dernière) ; 7. côté animé (gauche pour un exercice d'un côté).
+  Seuils et raisons dans `QC_THRESHOLDS` et en tête du rapport. `npm run qc:clips` écrit
+  `docs/QUALITE_CLIPS.md` (défauts classés par gravité + mesures de chaque clip).
+- **Décisions** (Nathan peut revenir dessus) :
+  - **amplitude active ≠ amplitude en charge ou en étirement**. Les bornes AAOS sont des
+    amplitudes actives ; une main à plat sous l'épaule (quatre pattes) est à 90° d'extension
+    de poignet, une cheville en fente dépasse 20° de flexion dorsale. Quand le segment
+    distal est en appui, ou pour une fiche « étirement », la borne passe à « active + 20° »,
+    sauf la flexion dorsale en charge : 40° (test de fente en charge, Bennell 1998). **Je
+    n'ai trouvé aucune norme passive vérifiable en ligne** : ce + 20° est un choix technique,
+    à valider. Les hyperextensions et torsions du genou ne sont jamais assouplies ;
+  - rotation de l'épaule : mesurée par rapport au plan d'élévation (comme la mesure
+    clinique à 90° d'abduction), non mesurée au-delà de 135° d'élévation (singularité de la
+    séquence ISB, Wu 2005) ;
+  - les valeurs AAOS viennent de l'annexe de Norkin & White (ouvrage papier, non relu en
+    ligne : PubMed et Physiopedia ne sont pas joignables depuis le cloud) : **à valider**.
+- **Garde-fou** : `known-grave-defects.json` liste les défauts graves restants ; six fichiers
+  de test (un par groupe de clips, en parallèle) échouent si un défaut grave apparaît hors de
+  la liste (régression) ET si une ligne de la liste ne se produit plus (elle doit alors être
+  retirée) : la liste ne peut que raccourcir sans qu'on le voie.
+- **Premier passage (avant correction)** : 148 clips, 57 sans aucun défaut, 73 sans défaut
+  grave ; **237 défauts graves** (111 glissements, 48 amplitudes, 31 interpénétrations,
+  22 pénétrations du matériel, 18 à-coups, 7 côtés) et 182 modérés. Détail : C2.
+- **Outil** : Blender 5.3.1 en module Python (`pip install bpy`, GPL-3.0, PyPI) installé dans
+  le bac à sable du cloud pour vérifier les .glb hors du code (C2). Outil de vérification
+  seulement : rien dans l'app ni dans `package.json`.
+- **Tester** : `cd web && npm run qc:clips` puis ouvrir `docs/QUALITE_CLIPS.md` ;
+  `npx vitest run src/lib/viewer/qc`.

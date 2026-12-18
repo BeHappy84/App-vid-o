@@ -12,10 +12,19 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BONES, type Vec3 } from './skeleton.ts';
 
+/**
+ * Forme analytique d'une pièce (repère de l'os) : sert au contrôle qualité des clips
+ * (`viewer/qc/`) pour mesurer les interpénétrations entre pièces sans passer par les maillages.
+ */
+export type PartShape =
+	| { kind: 'capsule'; from: Vec3; to: Vec3; radius: number; sx: number; sz: number }
+	| { kind: 'ball'; center: Vec3; radius: number; scale: Vec3 };
+
 export interface MannequinPart {
 	bone: string;
 	/** Géométrie déjà placée dans le repère de l'os. */
 	geometry: THREE.BufferGeometry;
+	shape: PartShape;
 }
 
 export interface Mannequin {
@@ -41,7 +50,13 @@ export function createBones(): Map<string, THREE.Bone> {
  * Capsule allant de `from` à `to` (repère de l'os), aplatie selon `sx`/`sz`
  * (largeur / profondeur) pour le tronc.
  */
-function segment(from: Vec3, to: Vec3, radius: number, sx = 1, sz = 1): THREE.BufferGeometry {
+function segmentGeometry(
+	from: Vec3,
+	to: Vec3,
+	radius: number,
+	sx = 1,
+	sz = 1
+): THREE.BufferGeometry {
 	const a = new THREE.Vector3(...from);
 	const b = new THREE.Vector3(...to);
 	const dir = b.clone().sub(a);
@@ -55,39 +70,55 @@ function segment(from: Vec3, to: Vec3, radius: number, sx = 1, sz = 1): THREE.Bu
 	return geo;
 }
 
-function ball(center: Vec3, radius: number, scale: Vec3 = [1, 1, 1]): THREE.BufferGeometry {
+function ballGeometry(center: Vec3, radius: number, scale: Vec3 = [1, 1, 1]): THREE.BufferGeometry {
 	const geo = new THREE.SphereGeometry(radius, 18, 12);
 	geo.scale(...scale);
 	geo.translate(...center);
 	return geo;
 }
 
+type Piece = Omit<MannequinPart, 'bone'>;
+
+function segment(from: Vec3, to: Vec3, radius: number, sx = 1, sz = 1): Piece {
+	return {
+		geometry: segmentGeometry(from, to, radius, sx, sz),
+		shape: { kind: 'capsule', from, to, radius, sx, sz }
+	};
+}
+
+function ball(center: Vec3, radius: number, scale: Vec3 = [1, 1, 1]): Piece {
+	return {
+		geometry: ballGeometry(center, radius, scale),
+		shape: { kind: 'ball', center, radius, scale }
+	};
+}
+
 /** Pièces du mannequin (proportions d'un adulte d'environ 1,70 m). */
 export function createParts(): MannequinPart[] {
 	const parts: MannequinPart[] = [
-		{ bone: 'pelvis', geometry: segment([-0.08, -0.02, 0], [0.08, -0.02, 0], 0.1, 1, 0.75) },
-		{ bone: 'spine_01', geometry: segment([0, 0, 0], [0, 0.13, 0], 0.11, 1.2, 0.72) },
-		{ bone: 'spine_02', geometry: segment([0, 0, 0], [0, 0.13, 0], 0.115, 1.28, 0.72) },
-		{ bone: 'spine_03', geometry: segment([0, -0.01, 0], [0, 0.16, 0], 0.125, 1.32, 0.74) },
-		{ bone: 'neck_01', geometry: segment([0, -0.02, 0], [0, 0.1, 0], 0.045) },
-		{ bone: 'head', geometry: ball([0, 0.1, 0.005], 0.1, [0.88, 1.12, 1]) },
+		{ bone: 'pelvis', ...segment([-0.08, -0.02, 0], [0.08, -0.02, 0], 0.1, 1, 0.75) },
+		{ bone: 'spine_01', ...segment([0, 0, 0], [0, 0.13, 0], 0.11, 1.2, 0.72) },
+		{ bone: 'spine_02', ...segment([0, 0, 0], [0, 0.13, 0], 0.115, 1.28, 0.72) },
+		{ bone: 'spine_03', ...segment([0, -0.01, 0], [0, 0.16, 0], 0.125, 1.32, 0.74) },
+		{ bone: 'neck_01', ...segment([0, -0.02, 0], [0, 0.1, 0], 0.045) },
+		{ bone: 'head', ...ball([0, 0.1, 0.005], 0.1, [0.88, 1.12, 1]) },
 		// Petit nez : indique de quel côté regarde le mannequin (vue de profil, rotation libre).
-		{ bone: 'head', geometry: ball([0, 0.085, 0.1], 0.022) }
+		{ bone: 'head', ...ball([0, 0.085, 0.1], 0.022) }
 	];
 	for (const s of ['l', 'r'] as const) {
 		const sign = s === 'l' ? 1 : -1;
 		parts.push(
-			{ bone: `upperarm_${s}`, geometry: ball([0, 0, 0], 0.055) },
-			{ bone: `upperarm_${s}`, geometry: segment([0, 0, 0], [0.02 * sign, -0.29, 0], 0.046) },
-			{ bone: `lowerarm_${s}`, geometry: ball([0, 0, 0], 0.042) },
-			{ bone: `lowerarm_${s}`, geometry: segment([0, 0, 0], [0, -0.26, 0], 0.038) },
-			{ bone: `hand_${s}`, geometry: ball([0, 0, 0], 0.034) }, // poignet
-			{ bone: `hand_${s}`, geometry: segment([0, 0.01, 0], [0, -0.17, 0], 0.036, 1, 0.55) },
-			{ bone: `thigh_${s}`, geometry: segment([0, 0.02, 0], [0, -0.42, 0], 0.075) },
-			{ bone: `calf_${s}`, geometry: ball([0, 0, 0], 0.06) },
-			{ bone: `calf_${s}`, geometry: segment([0, 0, 0], [0, -0.4, 0], 0.056) },
-			{ bone: `foot_${s}`, geometry: ball([0, 0, 0], 0.045) }, // cheville
-			{ bone: `foot_${s}`, geometry: segment([0, -0.035, -0.05], [0, -0.045, 0.16], 0.036, 1.2) }
+			{ bone: `upperarm_${s}`, ...ball([0, 0, 0], 0.055) },
+			{ bone: `upperarm_${s}`, ...segment([0, 0, 0], [0.02 * sign, -0.29, 0], 0.046) },
+			{ bone: `lowerarm_${s}`, ...ball([0, 0, 0], 0.042) },
+			{ bone: `lowerarm_${s}`, ...segment([0, 0, 0], [0, -0.26, 0], 0.038) },
+			{ bone: `hand_${s}`, ...ball([0, 0, 0], 0.034) }, // poignet
+			{ bone: `hand_${s}`, ...segment([0, 0.01, 0], [0, -0.17, 0], 0.036, 1, 0.55) },
+			{ bone: `thigh_${s}`, ...segment([0, 0.02, 0], [0, -0.42, 0], 0.075) },
+			{ bone: `calf_${s}`, ...ball([0, 0, 0], 0.06) },
+			{ bone: `calf_${s}`, ...segment([0, 0, 0], [0, -0.4, 0], 0.056) },
+			{ bone: `foot_${s}`, ...ball([0, 0, 0], 0.045) }, // cheville
+			{ bone: `foot_${s}`, ...segment([0, -0.035, -0.05], [0, -0.045, 0.16], 0.036, 1.2) }
 		);
 	}
 	return parts;

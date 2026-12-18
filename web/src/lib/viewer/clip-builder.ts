@@ -31,6 +31,7 @@
 import * as THREE from 'three';
 import { createRigidMannequin } from './mannequin.ts';
 import { BONES } from './skeleton.ts';
+import type { QcNotes } from './qc/clip-qc.ts';
 
 export type Deg3 = readonly [number, number, number];
 export type V3 = readonly [number, number, number];
@@ -103,6 +104,8 @@ export interface ClipSpec {
 	anchors?: string[];
 	/** Accessoires, placés d'après la pose de départ (positions des os, monde). */
 	props?: (start: BonePositions) => PropSpec[];
+	/** Exceptions voulues pour le contrôle qualité (qc/clip-qc.ts), chacune avec sa raison. */
+	qc?: QcNotes;
 }
 
 export type BonePositions = (bone: string) => THREE.Vector3;
