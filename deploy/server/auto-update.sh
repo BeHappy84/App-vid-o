@@ -43,6 +43,8 @@ if ! flock -n 9; then
 	info "Une mise à jour est déjà en cours : rien à faire."
 	exit 0
 fi
+# Les commandes lancées ensuite ne gardent pas le verrou (« 9>&- ») : un programme qui leur
+# survivrait (ex. un serveur démarré) bloquerait sinon toutes les mises à jour suivantes.
 
 # --- 1. Dernier commit de main -----------------------------------------------------------------
 # HOME dans l'état de root : ProtectHome=true cache /root au service.
@@ -96,6 +98,13 @@ as_builder() {
 		NODE_OPTIONS=--max-old-space-size=900 UV_THREADPOOL_SIZE=2
 		LANG=C.UTF-8 TZ=UTC
 	)
+	# Proxy HTTPS et autorité de certification, seulement s'ils existent (aucun sur le VPS :
+	# systemd lance le service sans ; utile derrière un proxy d'entreprise ou pour l'essai à blanc).
+	local v
+	for v in HTTPS_PROXY https_proxy HTTP_PROXY http_proxy NO_PROXY no_proxy NODE_EXTRA_CA_CERTS \
+		SSL_CERT_FILE npm_config_cafile; do
+		[[ -n "${!v:-}" ]] && env_vars+=("$v=${!v}")
+	done
 	if [[ -n "$BUILD_USER" ]]; then
 		setpriv --reuid="$BUILD_USER" --regid="$BUILD_USER" --init-groups --reset-env \
 			env -i "${env_vars[@]}" "$@"
@@ -116,12 +125,17 @@ find "$SRC" -mindepth 1 -maxdepth 1 ! -name web -exec rm -rf {} +
 cp -R "$TRUSTED/." "$SRC/"
 rm -rf "$WORK/out"
 mkdir -p "$WORK/out"
-[[ -n "$BUILD_USER" ]] && chown -R "$BUILD_USER:$BUILD_USER" "$WORK"
+# Dossier personnel de l'utilisateur de build (cache npm) : créé s'il manque.
+mkdir -p "$UPD/home"
+chmod 0700 "$UPD/home"
+if [[ -n "$BUILD_USER" ]]; then
+	chown -R "$BUILD_USER:$BUILD_USER" "$WORK" "$UPD/home"
+fi
 
 # --- 3. Build (utilisateur sans droits) -------------------------------------------------------
 info "Build de $APP_VERSION (utilisateur ${BUILD_USER:-courant}, mémoire limitée)…"
 as_builder env DOMAIN="$DOMAIN" KINESUIVI_APP_VERSION="$APP_VERSION" \
-	bash "$SRC/deploy/build-release.sh" "$WORK/out" || fail "Échec du build"
+	bash "$SRC/deploy/build-release.sh" "$WORK/out" 9>&- || fail "Échec du build"
 
 # --- 4. Assemblage par root, puis mise en ligne -----------------------------------------------
 safe_tree "$WORK/out" || fail "Résultat du build refusé (lien ou fichier spécial)"
@@ -132,11 +146,11 @@ mkdir -p "$STAGE/built"
 cp -R --no-dereference "$WORK/out/." "$STAGE/built/"
 chown -R root:root "$STAGE"
 ARCHIVE="$STATE/release.tgz"
-bash "$TRUSTED/deploy/pack-release.sh" "$TRUSTED" "$STAGE/built" "$ARCHIVE" "$REMOTE" ||
+bash "$TRUSTED/deploy/pack-release.sh" "$TRUSTED" "$STAGE/built" "$ARCHIVE" "$REMOTE" 9>&- ||
 	fail "Échec de l'assemblage"
 rm -rf "$STAGE"
 
-"$APPLY" "$ARCHIVE" || fail "Mise en ligne annulée par apply-release.sh (retour arrière fait)"
+"$APPLY" "$ARCHIVE" 9>&- || fail "Mise en ligne annulée par apply-release.sh (retour arrière fait)"
 rm -f "$ARCHIVE"
 clear_failures "$STATE/failures"
 ok "Mise à jour automatique réussie : ${REMOTE:0:12} ($APP_VERSION)."

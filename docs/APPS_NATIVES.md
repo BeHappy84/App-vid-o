@@ -140,7 +140,12 @@ source. C'est une version de **test**, signée avec ta clé de débogage : elle 
 
 ## Mettre à jour l'app
 
-Après un `git pull`, ou une modification du code de l'interface :
+**Depuis le 18/12/2026 (C7), l'interface se met à jour toute seule** dès que la mise à jour
+automatique du VPS est en place (`docs/DEPLOIEMENT.md`, « Mise à jour automatique ») et que
+l'APK contient la clé publique de signature (`web/live-update-public.pem`). Voir « Mise à jour
+à chaud » ci-dessous. Refaire l'APK reste nécessaire dans les cas qui y sont listés.
+
+À la main, après un `git pull` :
 
 ```bash
 npm run android
@@ -156,6 +161,51 @@ démarrage :
 ```bash
 npm run make:native-assets
 ```
+
+## Mise à jour à chaud (C7)
+
+**Principe.** Le VPS publie `/app-update/manifest.json` (version, taille, SHA-256, signature)
+et `/app-update/bundle-<version>.zip` (l'interface native). L'app, au démarrage puis quand le
+réseau revient ou après 6 h en arrière-plan :
+
+1. dit au plugin que l'écran s'est bien affiché (`ready()`). Sans cet appel dans les 10 s
+   (interface cassée), le plugin **revient seul** aux écrans de l'APK et bloque ce paquet ;
+2. lit le manifeste ; ne fait rien pendant une séance (`/patient/seance`), ni si la version
+   n'est pas plus récente, ni si l'APK est trop ancienne (`minNativeVersion`) ;
+3. télécharge le paquet : le plugin vérifie la **signature RSA** avec la clé publique de l'APK
+   et refuse tout paquet modifié ;
+4. le choisit pour le **prochain démarrage** (jamais de rechargement pendant l'utilisation).
+
+La séance faite hors ligne (file d'attente) et le cache des animations restent : l'origine de
+l'app (`https://localhost`) ne change pas, seul le dossier des fichiers change (non vérifié sur
+téléphone : c'est le test 1 de la liste ci-dessous).
+
+**Quand refaire l'APK quand même.** Une mise à jour à chaud ne change que l'interface (HTML,
+JS, CSS, avatar). Il faut une nouvelle APK quand :
+
+- un **plugin natif** est ajouté ou mis à jour (`@capacitor/*`, `@capacitor-community/*`,
+  `@capawesome/*` dans `web/package.json`). Le test `app-bundle.test.ts` échoue alors tant que
+  `web/native-compat.json` n'est pas mis à jour : augmenter `versionCode` dans
+  `web/android/app/build.gradle` **et** `minNativeVersion`. Les anciennes APK ne recevront plus
+  les nouvelles interfaces (elles affichent « il faut d'abord installer la nouvelle app ») ;
+- `capacitor.config.ts`, le code Java (`MainActivity.java`), les icônes ou le nom de l'app changent.
+
+**Tests sur le téléphone** (à faire une fois, après l'étape 4 de la mise en place) :
+
+1. **Hors ligne** : mode avion, fais une séance ; publie une nouvelle version (un commit sur
+   `main`) ; quitte l'app (balaye-la des applis récentes), réactive le réseau, rouvre-la deux
+   fois → la séance part bien vers le kiné, et le pied de page affiche la nouvelle version ;
+2. **Animations** : ouvre un exercice déjà vu avant la mise à jour, en mode avion → l'animation
+   s'affiche (cache gardé) ;
+3. **Version qui ne démarre pas** (sans rien casser sur le serveur) : une fois une mise à jour
+   à chaud en place (pied de page = version plus récente que l'APK), téléphone branché, ouvre
+   `chrome://inspect` dans Chrome sur le PC → **inspect** sous KinéSuivi → onglet Console :
+   `localStorage.setItem('kinesuivi:test-skip-ready', '1')`. Quitte l'app et rouvre-la : elle
+   ne dit pas « prêt » (réglage effacé aussitôt lu) → en moins de 10 s elle revient à la
+   version de l'APK ; au démarrage suivant, le pied de page dit « La dernière version n'a pas
+   démarré » et ce paquet n'est plus repris (le suivant, oui) ;
+4. **Nouvelle APK** : installer une APK plus récente → elle repart de ses propres écrans (le
+   plugin oublie les paquets d'une ancienne APK).
 
 ## iOS (iPhone, iPad)
 

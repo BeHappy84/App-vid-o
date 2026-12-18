@@ -82,6 +82,12 @@ esac
 EOF
 chmod 0755 "$W/systemctl"
 export KINE_APP_DIR="$APP" KINE_APP_USER=root KINE_SYSTEMCTL="$W/systemctl"
+# Derrière un proxy à certificat maison : copie lisible par l'utilisateur de build.
+for v in NODE_EXTRA_CA_CERTS SSL_CERT_FILE; do
+	if [[ -n "${!v:-}" && -f "${!v}" ]]; then
+		cp "${!v}" "$W/ca-$v.pem" && chmod 0644 "$W/ca-$v.pem" && export "$v=$W/ca-$v.pem"
+	fi
+done
 
 health() { curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/api/health" || true; }
 wait_up() {

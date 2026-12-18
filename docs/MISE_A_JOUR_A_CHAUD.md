@@ -1,6 +1,15 @@
-# Mise à jour « à chaud » de l'app native (étude C7 — à relire par Nathan)
+# Mise à jour « à chaud » de l'app native (étude C7)
 
-> Étude seulement : **aucune dépendance ajoutée, rien de codé**. Nathan choisit d'abord.
+> **Mis en œuvre le 18/12/2026** avec la solution recommandée (2.5, `@capawesome/capacitor-live-update`
+> 9.0.2, MIT), après l'accord de Nathan. Différences avec le plan du § 6 : la clé privée de
+> signature est créée et gardée **sur le VPS** (pas sur le PC) et le paquet est signé au moment
+> de la mise en ligne (`deploy/server/publish-app-update.sh`), car c'est le VPS qui construit
+> chaque version de `main` (mise à jour automatique) ; les anciennes archives ne sont pas
+> gardées à part : chaque version en garde une, dans son dossier `releases/`. Mode d'emploi :
+> `docs/APPS_NATIVES.md` (« Mise à jour à chaud ») et `docs/DEPLOIEMENT.md` (« Mise à jour
+> automatique »). Le texte ci-dessous est l'étude d'origine.
+>
+> Étude d'origine : aucune dépendance ajoutée, rien de codé ; Nathan choisit d'abord.
 > Rédigée le 18/12/2026 par le pilote. Sources consultées le même jour (liens en fin de
 > document). Quelques sites n'étaient pas joignables depuis la session cloud (capgo.app,
 > support.google.com, play.google.com, ionic.zendesk.com) : les points qui en dépendent sont

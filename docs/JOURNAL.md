@@ -2427,3 +2427,130 @@ build`. Non vérifié à l'écran (Playwright non lancé) : rendu de la charte e
   check (0 erreur), test (62 fichiers, 2082), test:rules (148), lint, build.
 - Défauts graves connus des clips : 243 → 45 (tâche C9 pour les recaler sur le corps MPFB).
 - C7 (mise à jour à chaud) : étude seulement, aucune dépendance ni code ; Nathan choisit.
+
+## 18/12/2026 (soir) — Pilote : mise à jour automatique main → VPS → app Android (priorité de Nathan)
+
+Demande de Nathan (18/12 au soir) : « je veux en priorité que la mise à jour soit
+automatiquement faite via VPS ». Deux maillons : (A) `main` → VPS sans intervention ;
+(B) VPS → app Android sans réinstaller (C7).
+
+**A. Choix du mode de déploiement (comparaison)**
+
+| Option | Pour | Contre |
+| --- | --- | --- |
+| Session Claude sur le PC de Nathan | existe déjà (`vps.sh deploy` sans terminal) | ne marche que PC allumé : pas automatique |
+| GitHub Actions construit, le VPS tire l'archive | build hors du VPS ; minutes gratuites et illimitées pour un dépôt public (politique annoncée par GitHub, page non joignable d'ici) | il faut pousser un `.github/workflows` (jeton avec droit « workflow », non essayé d'ici : `gh` n'a pas de jeton valide dans la session) ; le VPS doit faire confiance à un artefact produit ailleurs (jeton GitHub pour télécharger les artefacts, ou releases publiques) ; la signature de l'app demande soit la clé privée dans les secrets GitHub (elle quitte le VPS), soit une vérification de plus ; plus de pièces mobiles |
+| **Le VPS tire `main` et construit lui-même** (retenu) | marche PC éteint ; une seule clé, **en lecture seule** (clé de déploiement GitHub) ; la clé de signature ne quitte jamais le VPS ; aucun service tiers ; 0 € | consomme le VPS pendant le build |
+
+Le contre a été mesuré : dans un clone propre, `npm ci --ignore-scripts` atteint au plus 0,38 Go,
+le build PWA 0,8 Go et le build natif 0,8 Go (pic de la somme des processus). D'après l'audit
+de Nathan (21:27), il reste environ 2,1 Gi libres, sans swap. Le service est donc plafonné :
+`MemoryMax=1200M` (et `MemoryHigh=1000M`), `MemorySwapMax=0`, `CPUQuota=100%` (1 vCPU sur 2),
+`Nice=19`, entrées-sorties en `idle`. **Pas de swap proposé** : non nécessaire pour ces
+mesures. Si un build dépassait un jour la limite, il échoue proprement (compté comme un essai)
+et GitHub Actions devient la piste de repli (idée C11 au backlog).
+
+**A. Ce qui est codé**
+
+- `deploy/server/auto-update.sh` (timer `kine-app-update`, 1 min après activation, 5 min
+  après un redémarrage, puis 15 min après chaque fin d'essai). Root récupère `main` dans un
+  dépôt nu que lui seul peut modifier. La clé SSH de GitHub est épinglée et
+  `StrictHostKeyChecking` est actif. Si le commit est déjà en ligne, rien ; après **2 échecs
+  sur le même commit**, celui-ci n'est plus retenté. Le build se fait sous `kineupdate` (via
+  `setpriv`, sans PAM). Root vérifie ensuite que le résultat ne contient que des fichiers
+  ordinaires et assemble l'archive : **hooks, migrations et scripts serveur viennent du dépôt
+  de root, jamais du résultat du build**. Un paquet npm malveillant ne peut donc pas faire
+  exécuter du code en root. La mise en ligne passe par `apply-release.sh` (sauvegarde
+  pre-deploy, retour arrière). Il y a un verrou `flock` et le journal est dans
+  `journalctl -u kine-app-update`.
+- `deploy/server/update-lib.sh` : décisions pures (déployer / rien / abandon, compteur
+  d'échecs, version, commit en ligne, arbre sain), Node **24.24.0 épinglé** avec SHA-256
+  (x64 et arm64, relevés sur nodejs.org/dist le 18/12).
+- `deploy/build-release.sh` et `deploy/pack-release.sh` : **mêmes scripts** pour `vps.sh deploy`
+  (PC) et pour le VPS. L'archive porte désormais `COMMIT`.
+- `deploy/server/auto-update-setup.sh`, lancé par `bash scripts/vps.sh auto-update-setup`.
+  Chaque action passe par `step` (accord de Nathan) et ne crée que des choses nouvelles :
+  l'utilisateur `kineupdate`, `/opt/kine-app/updater`, `/opt/kine-app/keys` (root, 0700), la
+  clé de déploiement, la clé de signature RSA 3072 (0600), deux unités `kine-app-update.*`.
+  Nouvelles commandes `vps.sh` : `auto-update-status`, `auto-update-now`, `auto-update-retry`,
+  `auto-update-off` et `auto-update-on`, `signing-key`.
+- `vps.sh deploy` **refuse une autre branche que `main`** (le clone de Nathan était sur
+  `c2-defauts-graves`) ; arbre modifié : site mis en ligne, mais pas de paquet natif.
+- **Version déjà en ligne** : Nathan a déployé `f1a4ab6` à la main le 18/12 à 22:52 (version
+  `20261218-225216`, migrations du 12/12 passées sur la vraie base, HTTPS OK). Cette archive n'a
+  pas de `COMMIT`. La mise en place accepte `ONLINE_COMMIT=f1a4ab6…`, noté avec le nom de la
+  version en ligne. La note ne vaut que tant que cette version est en ligne. Sans elle, `main`
+  est reconstruit une fois de plus (sans risque).
+
+**B. Mise à jour à chaud (C7)**
+
+- **Dépendance ajoutée** (accord de Nathan) : `@capawesome/capacitor-live-update` 9.0.2,
+  **licence MIT**. Elle tire `@capawesome/electron-live-update` 0.4.1 (MIT) et `yauzl` 3.4.0
+  (MIT). Raison : solution recommandée par l'étude C7 (signature RSA, retour automatique,
+  0 €, aucun service tiers). Mode auto-hébergé : pas d'`appId`, `autoUpdateStrategy: 'none'`,
+  donc aucun appel au nuage Capawesome (vérifié dans le code Android : les seuls appels au
+  domaine Capawesome sont `sync` et `fetchLatestBundle`, que l'app n'utilise jamais).
+- Logique pure `app-update.ts` (refus sans signature, version plus récente seulement,
+  `minNativeVersion`, paquets bloqués, rien pendant une séance) ; déroulé `app-update-sync.ts`.
+- `ready()` est appelé dès le montage du layout racine (les écrans enfants sont déjà montés) ;
+  `readyTimeout` 10 s et `autoBlockRolledBackBundles`. La bascule se fait au prochain démarrage
+  (`setNextBundle`), jamais par `reload()`.
+- **Signature sur le VPS** (`publish-app-update.sh`, appelé par `apply-release.sh` avant la
+  bascule) : SHA256withRSA, le format du plugin (lu dans son code Android), contre-vérifiée
+  par `openssl`. Sans clé, rien n'est publié et le site continue. `version.json` est public.
+- Version de l'interface = **date UTC du commit + 7 caractères**, la même pour un même commit
+  construit sur le PC ou sur le VPS (testé : JavaScript et bash donnent la même valeur).
+- Garde-fou natif : `web/native-compat.json` + test. Un plugin natif ajouté ou mis à jour
+  impose d'augmenter `versionCode` et `minNativeVersion`. **`versionCode` 1 → 2** (le plugin est
+  nouveau) : l'APK actuelle doit être réinstallée une dernière fois.
+- Version affichée (pied de l'espace patient, page de connexion) avec l'état de la mise à jour,
+  utile pour les tests de Nathan.
+- Test du retour arrière sans rien casser sur le serveur : réglage local à usage unique
+  `kinesuivi:test-skip-ready` (posé depuis `chrome://inspect`).
+- La PWA reste en `autoUpdate` (service worker), inchangée.
+
+**Corrections trouvées en route**
+
+- Audit (bilan) et `install.sh` : les ports 80/443 tenus par **notre** PocketBase (service
+  `kine-app` actif, processus `pocketbase`) ne sont plus un conflit. L'audit d'un VPS déjà
+  installé dit « déjà installé (MODE=…) : rien à changer ». `install.sh` sur un VPS installé
+  s'arrête en renvoyant vers `vps.sh deploy`, sauf confirmation ; `vps.sh install` prévient
+  avant d'envoyer quoi que ce soit. Signalé par Nathan après son audit et son `install` lancé
+  par erreur (rien n'avait été modifié).
+- **SC2337** (shellcheck récent) dans `install.sh` et `audit.sh` : `… | grep -q` avec
+  `pipefail` peut échouer à tort (SIGPIPE en amont). Remplacé par `grep -q … < <(…)`.
+- L'essai à blanc a trouvé deux vrais défauts, corrigés : le dossier personnel de
+  l'utilisateur de build n'était pas recréé s'il manquait ; et le verrou était hérité par les
+  programmes lancés (un serveur démarré le gardait), d'où « 9>&- ».
+
+**Vérifié**
+
+- shellcheck propre sur tous les scripts (`deploy/`, `deploy/server/`, `scripts/vps.sh`).
+- `deploy-scripts.test.ts` (20 tests, Linux, root) : décisions, compteur d'échecs, signature
+  vérifiée par `node:crypto` (comme le plugin), refus sans clé ou avec un paquet modifié, VPS
+  simulé (déploiement, « déjà en ligne », abandon après 2 échecs puis reprise, échec
+  d'`apply-release`, lien symbolique refusé, hook glissé par le build ignoré, verrou), bilan
+  de l'audit, `install.sh` sur un VPS déjà installé.
+- **Essai à blanc complet** : `sudo bash deploy/dry-run-auto-update.sh --from 85fd164 --user
+  kinedryrun`. Il fait un vrai `npm ci` et de vrais builds sous un utilisateur sans droits
+  (19 s ici, sur 4 cœurs), utilise le vrai `apply-release.sh`, le vrai PocketBase 0.40.6, et
+  une base remplie par le seed de `85fd164` (version du 12/12). Toutes les migrations
+  s'enchaînent : 156 exercices, **156 repères de dosage repris** par la migration de
+  déplacement, 13 séances. Résultats : manifeste publié, signature vérifiée par `openssl`,
+  zip valide (147 fichiers, 2,9 Mo), `Cache-Control` immuable, `version.json`, copie
+  pre-deploy, second passage « Déjà en ligne ».
+- `npx cap sync android` : plugin enregistré (`capacitor.settings.gradle`,
+  `capacitor.build.gradle`) ; `publicKey` présente dans la configuration seulement si
+  `web/live-update-public.pem` existe (vérifié avec une clé jetable, puis supprimée).
+- check (0 erreur), test (66 fichiers, 2138), test:rules (148), lint, build, build natif.
+
+**Non vérifié (impossible d'ici)** : rien n'a tourné sur le vrai VPS (systemd réel,
+`ProtectSystem=strict`, `setpriv` sous systemd, accès SSH à GitHub avec la clé de déploiement,
+2 vCPU). L'empreinte de la clé SSH de GitHub n'a pas pu être relue en direct (docs.github.com
+bloqué) : Nathan la compare. Rien n'a été testé sur un téléphone : plugin, rollback en 10 s,
+file d'attente hors ligne et cache d'animations conservés, CORS de `/app-update/` avec les
+origines de production. Ce sont les 4 tests de `docs/APPS_NATIVES.md`. L'APK n'a pas été
+compilée (licences du SDK Android, voir 10/12).
+
+**Autre session** : la branche `origin/c2-defauts-graves` existe sur GitHub (session du PC de
+Nathan). Elle n'est ni fusionnée ni touchée : C9 attend la décision de Nathan.

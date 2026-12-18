@@ -16,6 +16,7 @@ tourne déjà dessus**.
 | 4. Admin         | `bash scripts/vps.sh admin`       | Crée le compte admin PocketBase (mot de passe fort affiché une fois).                                              |
 | 5. Démo          | `bash scripts/vps.sh seed`        | Crée les comptes de démo **fictifs**.                                                                              |
 | 6. Sauvegarde    | `bash scripts/vps.sh backup-test` | Restaure la dernière sauvegarde dans un dossier temporaire et vérifie qu'elle se relit.                            |
+| 7. Automatique   | `bash scripts/vps.sh auto-update-setup` | Une fois : le VPS met lui-même `main` en ligne et publie l'app signée (voir « Mise à jour automatique »). |
 
 Tout est installé **à part** :
 
@@ -141,7 +142,10 @@ Le script envoie les fichiers d'installation dans `~/kine-app-setup` sur le VPS,
 8. en mode proxy : prépare les blocs nginx et Caddy dans `/opt/kine-app/proxy/`, **sans les appliquer**.
 
 Le script peut être relancé sans risque (par ex. pour changer de domaine ou de mode) : ce qui existe
-déjà est réutilisé.
+déjà est réutilisé. Sur un VPS **déjà installé**, `install` le dit et s'arrête, sauf si tu
+confirmes : pour mettre l'app à jour, c'est `bash scripts/vps.sh deploy` (ou la mise à jour
+automatique), pas `install`. Les ports 80/443 tenus par KinéSuivi lui-même ne sont pas pris
+pour un conflit.
 
 ## 3. Première mise en ligne
 
@@ -149,7 +153,9 @@ déjà est réutilisé.
 bash scripts/vps.sh deploy
 ```
 
-1. Build de l'interface sur ton PC (`PUBLIC_PB_URL` vide : l'app parle au serveur qui l'a servie).
+1. Build de l'interface sur ton PC (`deploy/build-release.sh`, le même script que la mise à jour
+   automatique) : la PWA (`PUBLIC_PB_URL` vide : l'app parle au serveur qui l'a servie) et le
+   paquet de l'app native. **Seulement depuis `main`** : sur une autre branche, le script refuse.
 2. Envoi d'une archive (interface, migrations, hooks, version de PocketBase) sur le VPS.
 3. Sur le VPS, `apply-release.sh` :
    - range la version dans `/opt/kine-app/releases/AAAAMMJJ-HHMMSS` ;
@@ -246,7 +252,23 @@ Elle arrive dans `backups-vps/`, qui n'est jamais commité.
 
 ## Mettre à jour l'app
 
-Après chaque nouvelle version (`git pull`) :
+**Depuis le 18/12/2026, c'est automatique** une fois la section « Mise à jour automatique »
+ci-dessous faite : chaque fusion dans `main` arrive sur le VPS en moins de 20 minutes, puis
+dans l'app Android au démarrage suivant. Tu peux toujours le faire à la main, **depuis `main`
+seulement** (le script refuse une autre branche) :
+
+```bash
+git branch --show-current
+```
+
+Si la réponse n'est pas `main` :
+
+```bash
+git checkout main
+git pull
+```
+
+Puis :
 
 ```bash
 bash scripts/vps.sh deploy
@@ -269,6 +291,153 @@ sudo systemctl start kine-app
 
 Attention : si la version la plus récente avait modifié la base (nouvelle migration), restaure
 aussi les données de `backups/pre-deploy` correspondantes. Dans ce cas, demande-moi avant.
+
+## Mise à jour automatique (main → VPS → app Android)
+
+**Ce que ça fait.** Toutes les 15 minutes, le VPS regarde le dernier commit de `main` sur
+GitHub. S'il n'est pas déjà en ligne, il le construit lui-même, le met en ligne avec
+`apply-release.sh` (copie des données avant, retour arrière si l'app ne répond pas), et publie
+l'interface **signée** pour l'app Android. Les téléphones la téléchargent, la vérifient et
+l'utilisent **au démarrage suivant** de l'app (jamais pendant une séance). Ton PC n'a pas
+besoin d'être allumé.
+
+**Pourquoi le VPS construit lui-même** (au lieu de GitHub Actions ou de ton PC) : c'est le seul
+moyen qui marche PC éteint sans donner à un service extérieur un accès à ton serveur. La clé
+de signature ne quitte jamais le VPS, et il suffit d'une clé GitHub **en lecture seule**. Le
+build a été mesuré à 0,8 Go de mémoire au plus ; il est plafonné à 1,2 Go, avec une priorité
+basse et un seul processeur, pour ne pas gêner freqtrade. Détail des choix : `docs/JOURNAL.md`
+(18/12/2026).
+
+**Sécurité, à savoir.** Le VPS met en ligne **tout ce qui arrive sur `main`**. Celui qui peut
+pousser sur `main` (toi, le pilote) peut donc changer le site. Les scripts qui tournent en root
+viennent toujours du dépôt Git, jamais de ce que produit le build. Le build lui-même tourne sous
+l'utilisateur `kineupdate`, sans droits.
+
+### Étape 1 — Mettre en place (une fois)
+
+Dans Git Bash, à la racine du dépôt, **sur `main` à jour** :
+
+```bash
+git checkout main
+git pull
+```
+
+La version en ligne depuis le 18/12 (22:52) a été déployée avant que les archives ne portent
+leur commit. Pour que le VPS sache qu'elle correspond à `f1a4ab6`, lance la mise en place ainsi
+(**seulement si tu n'as rien déployé depuis**, sinon enlève `ONLINE_COMMIT=…` : au pire, `main`
+sera reconstruit une fois de plus, sans risque) :
+
+```bash
+ONLINE_COMMIT=f1a4ab6921a7a52e2ca5b5505a352b7c29c96f03 bash scripts/vps.sh auto-update-setup
+```
+
+Ton mot de passe sudo est demandé. Chaque étape affiche la commande exacte et attend `o` :
+
+1. vérifications (installe `git` et `xz-utils` si besoin, après ton accord) ;
+2. utilisateur `kineupdate` (sans mot de passe ni shell) ;
+3. dossiers `/opt/kine-app/updater` et `/opt/kine-app/keys` (root seul pour les clés) ;
+4. scripts à jour dans `/opt/kine-app/bin` ;
+5. Node.js 24.24.0, téléchargé sur nodejs.org (somme SHA-256 vérifiée) ;
+6. **clé de déploiement GitHub** : le script affiche une ligne qui commence par `ssh-ed25519`.
+   **Avant de répondre**, ajoute-la sur GitHub (étape 2 ci-dessous) ;
+7. **clé de signature** de l'app (RSA 3072) : la clé privée reste dans
+   `/opt/kine-app/keys/`, lisible par root seul ; la clé publique est affichée ;
+8. `kine-app-update.service` et `kine-app-update.timer` (nouveaux fichiers), puis activation.
+
+### Étape 2 — Clé de déploiement sur GitHub (lecture seule)
+
+Pendant l'étape 6 ci-dessus :
+
+1. ouvre https://github.com/BeHappy84/App-vid-o/settings/keys ;
+2. **Add deploy key** ;
+3. Title : `VPS KinéSuivi (lecture seule)` ;
+4. Key : colle la ligne `ssh-ed25519 …` affichée ;
+5. **ne coche PAS** « Allow write access » ;
+6. **Add key**, puis réponds `o` dans Git Bash.
+
+Le VPS vérifie l'identité de GitHub avec une empreinte écrite dans `deploy/server/update-lib.sh`
+(`SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`). Elle n'a pas pu être relue en direct
+depuis la session cloud : compare-la une fois avec celle de la page GitHub « GitHub's SSH key
+fingerprints » (ligne Ed25519).
+
+### Étape 3 — Clé publique de signature dans le dépôt
+
+L'app Android n'accepte une mise à jour que si elle est signée par la clé du VPS. Il faut donc
+que l'APK contienne la clé **publique** (elle n'est pas secrète) :
+
+```bash
+bash scripts/vps.sh signing-key
+git add web/live-update-public.pem
+git commit -m "Clé publique de signature des mises à jour de l'app"
+git push
+```
+
+(Ou envoie le fichier au pilote, qui le commitera sur `main`.) Ce commit sur `main` sera
+lui-même mis en ligne automatiquement : c'est un bon premier test.
+
+### Étape 4 — Installer une dernière fois l'APK à la main
+
+L'APK actuelle n'a pas le plugin de mise à jour. Une fois la clé publique sur `main` :
+
+```bash
+git pull
+cd web
+npm run android
+```
+
+Dans Android Studio : ▶ Run sur ton téléphone (même méthode que pour la phase 7,
+`docs/APPS_NATIVES.md`). C'est la **dernière** réinstallation, sauf ajout d'un nouveau plugin
+natif (voir `docs/APPS_NATIVES.md`, « Mise à jour à chaud »).
+
+### Vérifier
+
+```bash
+bash scripts/vps.sh auto-update-status
+```
+
+Affiche le commit en ligne, la prochaine vérification et le journal. Dans le navigateur,
+`https://ton-domaine/version.json` donne le commit et la version en ligne. Dans l'app (pied de
+l'espace patient et page de connexion) : « Version de l'app : JJ/MM/AAAA HH:MM UTC (commit) »,
+puis, quand une nouvelle version est prête, « elle sera utilisée au prochain démarrage ».
+
+Lancer une vérification tout de suite (au lieu d'attendre 15 minutes) :
+
+```bash
+bash scripts/vps.sh auto-update-now
+```
+
+### Si une version échoue
+
+Un commit qui échoue (build ou démarrage) est retenté **une** fois, puis abandonné : le site
+garde la version d'avant, et le prochain commit sur `main` repart normalement. Pour retenter
+quand même :
+
+```bash
+bash scripts/vps.sh auto-update-retry
+```
+
+### Désactiver
+
+```bash
+bash scripts/vps.sh auto-update-off
+```
+
+Rien d'autre n'est changé ; `auto-update-on` réactive. Pour tout retirer (sur le VPS) :
+
+```bash
+sudo systemctl disable --now kine-app-update.timer
+sudo rm /etc/systemd/system/kine-app-update.service /etc/systemd/system/kine-app-update.timer
+sudo systemctl daemon-reload
+```
+
+Supprime aussi la clé de déploiement sur GitHub (même page qu'à l'étape 2). Garde
+`/opt/kine-app/keys` : sans cette clé, les apps installées refuseraient toute mise à jour.
+
+### Essai à blanc (pour le pilote, sous Linux)
+
+`sudo bash deploy/dry-run-auto-update.sh --from 85fd164 --user <utilisateur>` simule le VPS
+dans un dossier temporaire (vrai build, vrai `apply-release.sh`, vrai PocketBase, base remplie
+par le seed du 12/12) et vérifie le manifeste, la signature et le second passage « rien à faire ».
 
 ## Déploiement par le pilote (sans mot de passe sudo)
 
