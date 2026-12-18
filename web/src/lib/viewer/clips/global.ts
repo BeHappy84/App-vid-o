@@ -153,6 +153,15 @@ const marcheLateraleAppui: ClipSpec = {
 		const hand = at('hand_l');
 		// Plan de travail (table) devant soi, sous les mains.
 		return [{ kind: 'table', position: [0.12, 0, hand.z + 0.27], height: hand.y - 0.03 }];
+	},
+	qc: {
+		slides: [
+			{
+				bones: ['hand_l', 'hand_r'],
+				reason:
+					'les mains posées sur le plan de travail glissent le long du bord pendant les pas de côté (fiche : mains posées dessus, marche le long du plan)'
+			}
+		]
 	}
 };
 
@@ -374,12 +383,23 @@ const monteesGenouxAssis: ClipSpec = {
 			}
 		};
 	},
-	props: chairUnderPelvis
+	props: chairUnderPelvis,
+	qc: {
+		slides: [
+			{
+				bones: ['thigh_l', 'thigh_r'],
+				reason:
+					'la cuisse pivote autour de la hanche, posée sur l’assise : chez un vrai patient les muscles sous la cuisse restent sur la chaise pendant que le fémur tourne ; la cuisse rigide du mannequin (axe 7,5 cm au-dessus de l’assise) frotte forcément'
+			}
+		]
+	}
 };
 
 const boxeAssise: ClipSpec = {
 	slug: 'boxe-assise',
-	duration: 2.4,
+	// 3,6 s pour 4 coups : gestes vifs mais contrôlés, lisibles à l'écran (C2 : 2,4 s,
+	// bras à 680 °/s).
+	duration: 3.6,
 	frame(p): FramePose {
 		// Garde (poings devant le menton) ; coup de poing gauche, droit, puis vers le haut.
 		const guard = (side: 'l' | 'r', punch: number, up: number): Bones => {
@@ -429,6 +449,12 @@ const respirationAbdominale: ClipSpec = {
 				...HANDS_ON_BELLY_CHEST,
 				upperarm_l: limb(-22 - 4 * b, 0, -72),
 				spine_01: [-2 * b, 0, 0]
+			},
+			// Poignets de part et d'autre de la ligne médiane : la main gauche couvre le ventre,
+			// la droite la poitrine, sans se croiser (C2 : 4 cm d'interpénétration).
+			reach: {
+				hand_l: { bone: 'spine_01', offset: [0.08, 0.1, 0.15] },
+				hand_r: { bone: 'spine_03', offset: [-0.08, 0, 0.15] }
 			}
 		};
 	},

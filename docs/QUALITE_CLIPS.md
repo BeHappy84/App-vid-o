@@ -3,7 +3,7 @@
 > Fichier généré par `cd web && npm run qc:clips` (module `web/src/lib/viewer/qc/`). Ne pas
 > modifier à la main. Mesures image par image (30 images/s) sur le mannequin de référence.
 
-**148 clips** — 84 sans défaut — **33 défaut(s) grave(s)**, 166 modéré(s).
+**148 clips** — 95 sans défaut — **0 défaut(s) grave(s)**, 155 modéré(s).
 
 ## Seuils
 
@@ -25,45 +25,7 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 
 ## Défauts par gravité
 
-### Graves (33)
-
-| Clip                              | Contrôle                  | Détail                                                                                                  | Valeur  | Seuil   | Instant |
-| --------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------- | ------- | ------- | ------- |
-| rotation-lombaire-couche          | Glissement d'un appui     | foot_l glisse de 4.8 cm sur : tapis, pendant l'appui                                                    | 4,8 cm  | 1 cm    | 1,23 s  |
-| rotation-lombaire-couche          | Glissement d'un appui     | foot_l glisse de 5.8 cm sur : sol, pendant l'appui                                                      | 5,8 cm  | 1 cm    | 1,23 s  |
-| rotation-lombaire-couche          | Glissement d'un appui     | foot_r glisse de 5.7 cm sur : tapis, pendant l'appui                                                    | 5,7 cm  | 1 cm    | 4,73 s  |
-| rotation-lombaire-couche          | Glissement d'un appui     | foot_r glisse de 6.5 cm sur : sol, pendant l'appui                                                      | 6,5 cm  | 1 cm    | 4,73 s  |
-| gainage-ventral                   | Glissement d'un appui     | foot_l glisse de 7.3 cm sur : tapis, pendant l'appui                                                    | 7,3 cm  | 1 cm    | 1,23 s  |
-| gainage-ventral                   | Glissement d'un appui     | foot_l glisse de 7.9 cm sur : sol, pendant l'appui                                                      | 7,9 cm  | 1 cm    | 1,23 s  |
-| gainage-ventral                   | Glissement d'un appui     | foot_r glisse de 7.3 cm sur : tapis, pendant l'appui                                                    | 7,3 cm  | 1 cm    | 1,23 s  |
-| gainage-ventral                   | Glissement d'un appui     | foot_r glisse de 7.9 cm sur : sol, pendant l'appui                                                      | 7,9 cm  | 1 cm    | 1,23 s  |
-| inclinaison-laterale-tronc-debout | Interpénétration du corps | hand_l / thigh_l s'interpénètrent de 3.1 cm                                                             | 3,1 cm  | 1,5 cm  | 1,07 s  |
-| inclinaison-laterale-tronc-debout | Interpénétration du corps | hand_r / thigh_r s'interpénètrent de 3.1 cm                                                             | 3,1 cm  | 1,5 cm  | 4,07 s  |
-| rotation-cou-active               | Amplitude hors normes     | Cou — rotation : 65° (borne 60°)                                                                        | 65 °    | 60 °    | 1,07 s  |
-| etirement-trapeze-superieur       | Mauvais côté animé        | c'est le côté DROIT qui bouge : un exercice d'un seul côté s'anime à GAUCHE (le lecteur fait le miroir) | 178 °   | 0 °     | 0 s     |
-| rotation-thoracique-assis         | Interpénétration du corps | lowerarm_l / lowerarm_r s'interpénètrent de 3.1 cm                                                      | 3,1 cm  | 1,5 cm  | 2,4 s   |
-| rotation-thoracique-assis         | Interpénétration du corps | hand_r / lowerarm_l s'interpénètrent de 3.1 cm                                                          | 3,1 cm  | 1,5 cm  | 2,37 s  |
-| rotation-thoracique-assis         | Interpénétration du corps | hand_l / lowerarm_r s'interpénètrent de 3.1 cm                                                          | 3,1 cm  | 1,5 cm  | 3,17 s  |
-| livre-ouvert-couche-cote          | Glissement d'un appui     | upperarm_r glisse de 16 cm sur : tapis, pendant l'appui                                                 | 16 cm   | 1 cm    | 2,1 s   |
-| livre-ouvert-couche-cote          | Glissement d'un appui     | upperarm_r glisse de 16.6 cm sur : sol, pendant l'appui                                                 | 16,6 cm | 1 cm    | 2,1 s   |
-| rotation-interne-elastique        | Interpénétration du corps | lowerarm_l / spine_01 s'interpénètrent de 3.1 cm                                                        | 3,1 cm  | 1,5 cm  | 1,27 s  |
-| pompes-mur-plus                   | Amplitude hors normes     | Poignet — extension gauche : 75° (borne 70°)                                                            | 75 °    | 70 °    | 0 s     |
-| pompes-mur-plus                   | Amplitude hors normes     | Poignet — extension droit(e) : 75° (borne 70°)                                                          | 75 °    | 70 °    | 0 s     |
-| glissement-table-epaule           | Glissement d'un appui     | lowerarm_l glisse de 22.1 cm sur : table, pendant l'appui                                               | 22,1 cm | 1 cm    | 2 s     |
-| glissement-table-epaule           | Pénétration du matériel   | thigh_l entre de 4 cm dans : table                                                                      | 4 cm    | 1,5 cm  | 0 s     |
-| etirement-bras-croise             | Interpénétration du corps | lowerarm_l / lowerarm_r s'interpénètrent de 3.9 cm                                                      | 3,9 cm  | 1,5 cm  | 1,1 s   |
-| prono-supination-marteau          | Glissement d'un appui     | lowerarm_l glisse de 5.7 cm sur : table, pendant l'appui                                                | 5,7 cm  | 1 cm    | 3,13 s  |
-| montees-genoux-assis              | Glissement d'un appui     | thigh_l glisse de 3 cm sur : chaise, pendant l'appui                                                    | 3 cm    | 1 cm    | 0,3 s   |
-| montees-genoux-assis              | Glissement d'un appui     | thigh_r glisse de 3 cm sur : chaise, pendant l'appui                                                    | 3 cm    | 1 cm    | 3,2 s   |
-| boxe-assise                       | Saut / à-coup             | upperarm_l tourne à 681 °/s                                                                             | 681 °/s | 400 °/s | 1,33 s  |
-| boxe-assise                       | Saut / à-coup             | lowerarm_l tourne à 625 °/s                                                                             | 625 °/s | 400 °/s | 1,63 s  |
-| boxe-assise                       | Saut / à-coup             | upperarm_r tourne à 681 °/s                                                                             | 681 °/s | 400 °/s | 2,23 s  |
-| boxe-assise                       | Saut / à-coup             | lowerarm_r tourne à 625 °/s                                                                             | 625 °/s | 400 °/s | 0,73 s  |
-| marche-laterale-appui             | Glissement d'un appui     | hand_l glisse de 25 cm sur : table, pendant l'appui                                                     | 25 cm   | 1 cm    | 2,5 s   |
-| marche-laterale-appui             | Glissement d'un appui     | hand_r glisse de 25 cm sur : table, pendant l'appui                                                     | 25 cm   | 1 cm    | 2,5 s   |
-| respiration-abdominale            | Interpénétration du corps | hand_l / lowerarm_r s'interpénètrent de 4 cm                                                            | 4 cm    | 1,5 cm  | 5,13 s  |
-
-### Modérés (166)
+### Modérés (155)
 
 | Clip                                   | Contrôle                  | Détail                                                            | Valeur    | Seuil     | Instant |
 | -------------------------------------- | ------------------------- | ----------------------------------------------------------------- | --------- | --------- | ------- |
@@ -146,10 +108,6 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | excentrique-mollet-marche-genou-plie   | Glissement d'un appui     | foot_l glisse de 1.9 cm sur : marche, pendant l'appui             | 1,9 cm    | 1 cm      | 4,83 s  |
 | excentrique-mollet-marche-genou-plie   | Glissement d'un appui     | foot_r glisse de 1.9 cm sur : marche, pendant l'appui             | 1,9 cm    | 1 cm      | 5,17 s  |
 | genou-poitrine                         | Glissement d'un appui     | foot_l glisse de 1.2 cm sur : tapis, pendant l'appui              | 1,2 cm    | 1 cm      | 4,47 s  |
-| rotation-lombaire-couche               | Pénétration du matériel   | foot_l entre de 3 cm dans : tapis                                 | 3 cm      | 1,5 cm    | 1,23 s  |
-| rotation-lombaire-couche               | Pénétration du matériel   | foot_r entre de 3 cm dans : tapis                                 | 3 cm      | 1,5 cm    | 4,73 s  |
-| rotation-lombaire-couche               | Pénétration du sol        | foot_l traverse le sol de 1.9 cm                                  | 1,9 cm    | 1,5 cm    | 1,23 s  |
-| rotation-lombaire-couche               | Pénétration du sol        | foot_r traverse le sol de 1.9 cm                                  | 1,9 cm    | 1,5 cm    | 4,73 s  |
 | bascule-bassin-couche                  | Glissement d'un appui     | pelvis glisse de 1.1 cm sur : tapis, pendant l'appui              | 1,1 cm    | 1 cm      | 3,73 s  |
 | extension-lombaire-bras-tendus         | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm    | 1 cm      | 3,83 s  |
 | gainage-ventral-genoux                 | Glissement d'un appui     | thigh_l glisse de 1.3 cm sur : tapis, pendant l'appui             | 1,3 cm    | 1 cm      | 5,63 s  |
@@ -184,20 +142,14 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | posture-enfant                         | Pénétration du matériel   | calf_l entre de 2.6 cm dans : tapis                               | 2,6 cm    | 1,5 cm    | 5,8 s   |
 | posture-enfant                         | Pénétration du matériel   | calf_r entre de 2.6 cm dans : tapis                               | 2,6 cm    | 1,5 cm    | 5,8 s   |
 | posture-enfant                         | Pénétration du sol        | calf_l traverse le sol de 1.5 cm                                  | 1,5 cm    | 1,5 cm    | 5,8 s   |
-| inclinaison-laterale-tronc-debout      | Interpénétration du corps | lowerarm_l / thigh_l s'interpénètrent de 2.7 cm                   | 2,7 cm    | 1,5 cm    | 1,07 s  |
-| inclinaison-laterale-tronc-debout      | Interpénétration du corps | lowerarm_r / thigh_r s'interpénètrent de 2.7 cm                   | 2,7 cm    | 1,5 cm    | 4,07 s  |
 | flechisseurs-profonds-cou-couche       | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm    | 1 cm      | 1 s     |
 | enroulements-epaules                   | Glissement d'un appui     | hand_l glisse de 2.4 cm sur : chaise, pendant l'appui             | 2,4 cm    | 1 cm      | 3 s     |
 | enroulements-epaules                   | Glissement d'un appui     | hand_r glisse de 2.4 cm sur : chaise, pendant l'appui             | 2,4 cm    | 1 cm      | 3 s     |
-| rotation-thoracique-assis              | Amplitude hors normes     | Épaule — rotation interne gauche : 71° (borne 70°)                | 71 °      | 70 °      | 0 s     |
-| rotation-thoracique-assis              | Amplitude hors normes     | Épaule — rotation interne droit(e) : 71° (borne 70°)              | 71 °      | 70 °      | 0 s     |
-| livre-ouvert-couche-cote               | Glissement d'un appui     | lowerarm_r glisse de 1.8 cm sur : tapis, pendant l'appui          | 1,8 cm    | 1 cm      | 5,43 s  |
-| livre-ouvert-couche-cote               | Glissement d'un appui     | lowerarm_r glisse de 1.2 cm sur : sol, pendant l'appui            | 1,2 cm    | 1 cm      | 0,33 s  |
-| glissement-table-epaule                | Glissement d'un appui     | spine_01 glisse de 2 cm sur : table, pendant l'appui              | 2 cm      | 1 cm      | 2 s     |
+| livre-ouvert-couche-cote               | Glissement d'un appui     | upperarm_r glisse de 1.2 cm sur : tapis, pendant l'appui          | 1,2 cm    | 1 cm      | 0,53 s  |
+| livre-ouvert-couche-cote               | Glissement d'un appui     | lowerarm_r glisse de 1.2 cm sur : tapis, pendant l'appui          | 1,2 cm    | 1 cm      | 4,97 s  |
 | glissement-table-epaule                | Glissement d'un appui     | hand_r glisse de 1.9 cm sur : chaise, pendant l'appui             | 1,9 cm    | 1 cm      | 2 s     |
 | glissement-table-epaule                | Glissement d'un appui     | lowerarm_r glisse de 1.2 cm sur : chaise, pendant l'appui         | 1,2 cm    | 1 cm      | 2 s     |
-| glissement-table-epaule                | Pénétration du matériel   | spine_01 entre de 1.9 cm dans : table                             | 1,9 cm    | 1,5 cm    | 1,8 s   |
-| etirement-bras-croise                  | Interpénétration du corps | hand_r / lowerarm_l s'interpénètrent de 2.5 cm                    | 2,5 cm    | 1,5 cm    | 4,03 s  |
+| etirement-bras-croise                  | Interpénétration du corps | lowerarm_l / lowerarm_r s'interpénètrent de 2.3 cm                | 2,3 cm    | 1,5 cm    | 0 s     |
 | etirement-extenseurs-poignet           | Interpénétration du corps | hand_r / lowerarm_l s'interpénètrent de 2.9 cm                    | 2,9 cm    | 1,5 cm    | 1,5 s   |
 | etirement-extenseurs-poignet           | Interpénétration du corps | hand_l / hand_r s'interpénètrent de 1.8 cm                        | 1,8 cm    | 1,5 cm    | 1,5 s   |
 | etirement-flechisseurs-poignet         | Interpénétration du corps | hand_r / lowerarm_l s'interpénètrent de 2.9 cm                    | 2,9 cm    | 1,5 cm    | 1,5 s   |
@@ -208,10 +160,10 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | marche-sur-place-dynamique             | Saut / à-coup             | calf_r tourne à 403 °/s                                           | 403 °/s   | 400 °/s   | 2,17 s  |
 | marche-sur-place-dynamique             | Saut / à-coup             | à-coup sur calf_r : 7803 °/s²                                     | 7803 °/s² | 6000 °/s² | 1,4 s   |
 | montees-escalier                       | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 21° (borne 20°)             | 21 °      | 20 °      | 2,23 s  |
-| boxe-assise                            | Saut / à-coup             | à-coup sur upperarm_l : 7097 °/s²                                 | 7097 °/s² | 6000 °/s² | 1,5 s   |
-| boxe-assise                            | Saut / à-coup             | à-coup sur lowerarm_l : 6513 °/s²                                 | 6513 °/s² | 6000 °/s² | 1,5 s   |
-| boxe-assise                            | Saut / à-coup             | à-coup sur upperarm_r : 7097 °/s²                                 | 7097 °/s² | 6000 °/s² | 2,1 s   |
-| boxe-assise                            | Saut / à-coup             | à-coup sur lowerarm_r : 6513 °/s²                                 | 6513 °/s² | 6000 °/s² | 0,9 s   |
+| boxe-assise                            | Saut / à-coup             | upperarm_l tourne à 455 °/s                                       | 455 °/s   | 400 °/s   | 2 s     |
+| boxe-assise                            | Saut / à-coup             | lowerarm_l tourne à 417 °/s                                       | 417 °/s   | 400 °/s   | 2 s     |
+| boxe-assise                            | Saut / à-coup             | upperarm_r tourne à 455 °/s                                       | 455 °/s   | 400 °/s   | 2,9 s   |
+| boxe-assise                            | Saut / à-coup             | lowerarm_r tourne à 417 °/s                                       | 417 °/s   | 400 °/s   | 1,1 s   |
 | equilibre-pieds-joints                 | Interpénétration du corps | calf_l / calf_r s'interpénètrent de 1.6 cm                        | 1,6 cm    | 1,5 cm    | 4,5 s   |
 | equilibre-pieds-joints                 | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm    | 1,5 cm    | 5,4 s   |
 | marche-laterale-appui                  | Saut / à-coup             | à-coup sur calf_l : 6162 °/s²                                     | 6162 °/s² | 6000 °/s² | 5 s     |
@@ -232,38 +184,43 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | demi-tour-sur-place                    | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 24° (borne 20°)             | 24 °      | 20 °      | 4,43 s  |
 | demi-tour-sur-place                    | Interpénétration du corps | thigh_l / thigh_r s'interpénètrent de 1.7 cm                      | 1,7 cm    | 1,5 cm    | 1,4 s   |
 | portee-avant-debout                    | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm    | 1,5 cm    | 2,2 s   |
-| respiration-abdominale                 | Amplitude hors normes     | Épaule — rotation interne gauche : 72° (borne 70°)                | 72 °      | 70 °      | 4,37 s  |
 
 ## Exceptions déclarées
 
 Écrites dans le clip (`qc`) ou déduites d’un appui que le clip déplace exprès ; chacune
 a sa raison. À relire : une exception injustifiée cache un défaut.
 
-| Clip                                   | Exception                                                                                                                                                                                                                                            |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| flexion-extension-genou-assis          | glissement voulu (foot_l, ball_l) : le pied glisse au sol pour replier le genou sous la chaise (fiche)                                                                                                                                               |
-| glissement-talon                       | glissement voulu (foot_l, ball_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                                    |
-| equilibre-unipodal                     | côté droit qui bouge : équilibre sur la jambe GAUCHE (côté travaillé, miroir si le kiné prescrit la droite) : c'est le pied droit qui se lève                                                                                                        |
-| quadrupedie-bras-jambe-opposes         | glissement voulu (foot_r, ball_r, hand_l, foot_l, ball_l, hand_r) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                    |
-| flexion-genou-assis-glisse             | glissement voulu (foot_l) : le pied glisse vers l’arrière sur le sol (serviette ou chaussette sur sol lisse, fiche) ; le talon ne se lève qu’en fin de course                                                                                        |
-| extension-passive-genou-talon-sureleve | glissement voulu (foot_l, ball_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                                    |
-| rotations-hanche-couche-essuie-glace   | glissement voulu (thigh_l, thigh_r) : la jambe tourne sur son axe, posée sur le tapis : chez un vrai patient la peau et les muscles restent sur place pendant que le fémur tourne ; la cuisse rigide du mannequin (7,5 cm de rayon) frotte forcément |
-| equilibre-unipodal-yeux-fermes         | côté droit qui bouge : appui sur la jambe gauche : la jambe droite se lève                                                                                                                                                                           |
-| marche-talon-pointe                    | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                     |
-| marche-sur-les-talons                  | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                     |
-| marche-sur-la-pointe-des-pieds         | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                     |
-| excentrique-mollet-marche-genou-tendu  | côté droit qui bouge : jambe droite levée : le mollet gauche travaille seul                                                                                                                                                                          |
-| excentrique-mollet-marche-genou-plie   | côté droit qui bouge : jambe droite levée : le mollet gauche travaille seul                                                                                                                                                                          |
-| extension-lombaire-sur-coudes          | amplitude passive (trunk.extension) : extension du dos portée par les avant-bras, dos et fesses détendus (fiche)                                                                                                                                     |
-| extension-lombaire-bras-tendus         | amplitude passive (trunk.extension) : extension du dos poussée par les bras, dos détendu (fiche, méthode McKenzie)                                                                                                                                   |
-| pont-fessier-marche                    | glissement voulu (foot_l, ball_l, foot_r, ball_r) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                    |
-| posture-enfant                         | glissement voulu (hand_l, hand_r, lowerarm_l, lowerarm_r) : les mains glissent vers l’avant sur le tapis (bras allongés devant soi, fiche)                                                                                                           |
-| posture-enfant                         | glissement voulu (hand_l, hand_r) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                                    |
-| marche-des-doigts-mur                  | glissement voulu (hand_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                                            |
-| glissement-table-epaule                | glissement voulu (hand_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                                            |
-| marche-rapide                          | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                     |
-| marche-arriere-appui                   | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                     |
-| marche-avec-respiration-controlee      | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                     |
+| Clip                                   | Exception                                                                                                                                                                                                                                                                              |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| flexion-extension-genou-assis          | glissement voulu (foot_l, ball_l) : le pied glisse au sol pour replier le genou sous la chaise (fiche)                                                                                                                                                                                 |
+| glissement-talon                       | glissement voulu (foot_l, ball_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                                                                      |
+| equilibre-unipodal                     | côté droit qui bouge : équilibre sur la jambe GAUCHE (côté travaillé, miroir si le kiné prescrit la droite) : c'est le pied droit qui se lève                                                                                                                                          |
+| quadrupedie-bras-jambe-opposes         | glissement voulu (foot_r, ball_r, hand_l, foot_l, ball_l, hand_r) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                                      |
+| flexion-genou-assis-glisse             | glissement voulu (foot_l) : le pied glisse vers l’arrière sur le sol (serviette ou chaussette sur sol lisse, fiche) ; le talon ne se lève qu’en fin de course                                                                                                                          |
+| extension-passive-genou-talon-sureleve | glissement voulu (foot_l, ball_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                                                                      |
+| rotations-hanche-couche-essuie-glace   | glissement voulu (thigh_l, thigh_r) : la jambe tourne sur son axe, posée sur le tapis : chez un vrai patient la peau et les muscles restent sur place pendant que le fémur tourne ; la cuisse rigide du mannequin (7,5 cm de rayon) frotte forcément                                   |
+| equilibre-unipodal-yeux-fermes         | côté droit qui bouge : appui sur la jambe gauche : la jambe droite se lève                                                                                                                                                                                                             |
+| marche-talon-pointe                    | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                                                       |
+| marche-sur-les-talons                  | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                                                       |
+| marche-sur-la-pointe-des-pieds         | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                                                       |
+| excentrique-mollet-marche-genou-tendu  | côté droit qui bouge : jambe droite levée : le mollet gauche travaille seul                                                                                                                                                                                                            |
+| excentrique-mollet-marche-genou-plie   | côté droit qui bouge : jambe droite levée : le mollet gauche travaille seul                                                                                                                                                                                                            |
+| extension-lombaire-sur-coudes          | amplitude passive (trunk.extension) : extension du dos portée par les avant-bras, dos et fesses détendus (fiche)                                                                                                                                                                       |
+| extension-lombaire-bras-tendus         | amplitude passive (trunk.extension) : extension du dos poussée par les bras, dos détendu (fiche, méthode McKenzie)                                                                                                                                                                     |
+| pont-fessier-marche                    | glissement voulu (foot_l, ball_l, foot_r, ball_r) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                                                      |
+| posture-enfant                         | glissement voulu (hand_l, hand_r, lowerarm_l, lowerarm_r) : les mains glissent vers l’avant sur le tapis (bras allongés devant soi, fiche)                                                                                                                                             |
+| posture-enfant                         | glissement voulu (hand_l, hand_r) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                                                                      |
+| etirement-trapeze-superieur            | côté droit qui bouge : étirement du trapèze GAUCHE (côté prescrit, miroir si le kiné choisit la droite) : la main gauche tient la chaise pour garder l’épaule basse, c’est la main droite qui se pose sur la tête (fiche)                                                              |
+| marche-des-doigts-mur                  | glissement voulu (hand_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                                                                              |
+| glissement-table-epaule                | glissement voulu (lowerarm_l, hand_l) : l’avant-bras glisse vers l’avant sur la table (exercice de glissement, fiche)                                                                                                                                                                  |
+| glissement-table-epaule                | glissement voulu (hand_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                                                                              |
+| etirement-bras-croise                  | côté droit qui bouge : étirement du bras GAUCHE (côté prescrit, miroir si le kiné choisit la droite) : c’est la main droite qui le ramène vers l’épaule opposée (fiche)                                                                                                                |
+| prono-supination-marteau               | glissement voulu (lowerarm_l) : l’avant-bras tourne sur son axe, posé sur la table : chez un vrai patient la peau reste sur place pendant que le radius tourne autour du cubitus ; l’avant-bras rigide du mannequin frotte forcément                                                   |
+| marche-rapide                          | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                                                       |
+| montees-genoux-assis                   | glissement voulu (thigh_l, thigh_r) : la cuisse pivote autour de la hanche, posée sur l’assise : chez un vrai patient les muscles sous la cuisse restent sur la chaise pendant que le fémur tourne ; la cuisse rigide du mannequin (axe 7,5 cm au-dessus de l’assise) frotte forcément |
+| marche-laterale-appui                  | glissement voulu (hand_l, hand_r) : les mains posées sur le plan de travail glissent le long du bord pendant les pas de côté (fiche : mains posées dessus, marche le long du plan)                                                                                                     |
+| marche-arriere-appui                   | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                                                       |
+| marche-avec-respiration-controlee      | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                                                       |
 
 ## Mesures par clip
 
@@ -338,12 +295,12 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | etirement-fascia-plantaire-assis              | 0      | 0       | 0        | 1,4           | 0               | 1          | 20                | 51                | 20 / 5             |
 | genou-poitrine                                | 0      | 1       | 0        | 1,3           | 1,2             | 0          | 90                | 273               | 195 / 98           |
 | deux-genoux-poitrine                          | 0      | 0       | 0,1      | 1,3           | 1               | 0          | 144               | 676               | 200 / 200          |
-| rotation-lombaire-couche                      | 4      | 4       | 1,9      | 3             | 6,5             | 0          | 32                | 98                | 0 / 0              |
+| rotation-lombaire-couche                      | 0      | 0       | 0        | 1,3           | 0,8             | 0          | 32                | 101               | 34 / 34            |
 | bascule-bassin-couche                         | 0      | 1       | 0        | 1,3           | 1,1             | 0          | 16                | 21                | 16 / 16            |
 | extension-lombaire-sur-coudes                 | 0      | 0       | 0        | 1,1           | 0,2             | 0          | 17                | 138               | 12 / 12            |
 | extension-lombaire-bras-tendus                | 0      | 1       | 0        | 1             | 1,2             | 0          | 38                | 106               | 36 / 36            |
 | gainage-ventral-genoux                        | 0      | 10      | 0        | 1,4           | 1,3             | 0          | 23                | 74                | 37 / 37            |
-| gainage-ventral                               | 4      | 0       | 0        | 1,2           | 7,9             | 0          | 43                | 262               | 67 / 67            |
+| gainage-ventral                               | 0      | 0       | 0        | 1,1           | 0,5             | 0          | 30                | 96                | 39 / 39            |
 | gainage-lateral-genoux                        | 0      | 0       | 0        | 1             | 0,3             | 0          | 37                | 145               | 37 / 28            |
 | gainage-lateral                               | 0      | 0       | 0        | 1             | 0,5             | 0          | 40                | 176               | 45 / 28            |
 | curl-up-modifie                               | 0      | 8       | 0,4      | 1,6           | 2,3             | 0          | 10                | 39                | 0 / 0              |
@@ -351,30 +308,30 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | superman-alterne-ventre                       | 0      | 0       | 0        | 0,8           | 0               | 0          | 28                | 136               | 26 / 26            |
 | pont-fessier-marche                           | 0      | 5       | 1,5      | 2,3           | 2,3             | 0          | 68                | 253               | 85 / 85            |
 | posture-enfant                                | 0      | 9       | 1,5      | 2,6           | 1,7             | 1,1        | 152               | 4570              | 349 / 349          |
-| inclinaison-laterale-tronc-debout             | 2      | 2       | 0        | 0             | 0               | 3,1        | 14                | 50                | 8 / 8              |
+| inclinaison-laterale-tronc-debout             | 0      | 0       | 0        | 0             | 0               | 1,2        | 16                | 57                | 11 / 11            |
 | retroversion-bassin-debout-mur                | 0      | 0       | 0        | 0             | 0               | 0          | 12                | 37                | 11 / 11            |
 | flechisseurs-profonds-cou-couche              | 0      | 1       | 0        | 1,3           | 1,2             | 0          | 18                | 67                | 0 / 0              |
-| rotation-cou-active                           | 1      | 0       | 0        | 1,4           | 0               | 0          | 56                | 199               | 0 / 0              |
+| rotation-cou-active                           | 0      | 0       | 0        | 1,4           | 0               | 0          | 50                | 177               | 0 / 0              |
 | inclinaison-cou-active                        | 0      | 0       | 0        | 1,4           | 0               | 0          | 30                | 107               | 0 / 0              |
 | flexion-extension-cou-active                  | 0      | 0       | 0        | 1,4           | 0               | 0          | 43                | 153               | 0 / 0              |
 | isometrique-cou-flexion                       | 0      | 0       | 0        | 1,4           | 0               | 0          | 102               | 323               | 167 / 0            |
 | isometrique-cou-lateral                       | 0      | 0       | 0        | 1,4           | 0               | 0          | 127               | 401               | 189 / 0            |
 | isometrique-cou-extension                     | 0      | 0       | 0        | 1,4           | 0               | 0          | 151               | 485               | 211 / 211          |
-| etirement-trapeze-superieur                   | 1      | 0       | 0        | 1,4           | 0               | 0          | 100               | 255               | 0 / 178            |
+| etirement-trapeze-superieur                   | 0      | 0       | 0        | 1,4           | 0               | 0          | 100               | 255               | 0 / 178            |
 | etirement-elevateur-scapula                   | 0      | 0       | 0        | 1,4           | 0               | 0          | 46                | 196               | 0 / 0              |
 | enroulements-epaules                          | 0      | 2       | 0        | 1,4           | 2,4             | 0          | 25                | 1507              | 15 / 15            |
 | serrage-omoplates-assis                       | 0      | 0       | 0        | 1,4           | 0               | 0          | 25                | 92                | 16 / 16            |
-| rotation-thoracique-assis                     | 3      | 2       | 0        | 1,4           | 0               | 3,1        | 23                | 82                | 0 / 0              |
-| livre-ouvert-couche-cote                      | 2      | 2       | 0        | 1,2           | 16,6            | 0          | 82                | 152               | 114 / 0            |
+| rotation-thoracique-assis                     | 0      | 0       | 0        | 1,4           | 0               | 1          | 23                | 82                | 0 / 0              |
+| livre-ouvert-couche-cote                      | 0      | 2       | 0        | 1,2           | 1,2             | 0          | 82                | 152               | 114 / 65           |
 | rotation-externe-couche-cote                  | 0      | 0       | 0        | 1,1           | 0               | 0          | 94                | 225               | 100 / 0            |
-| rotation-interne-elastique                    | 1      | 0       | 0        | 0             | 0               | 3,1        | 125               | 376               | 105 / 0            |
+| rotation-interne-elastique                    | 0      | 0       | 0        | 0             | 0               | 0          | 125               | 376               | 105 / 0            |
 | abduction-horizontale-ventre-rotation-externe | 0      | 0       | 0        | 0,9           | 0               | 0          | 59                | 141               | 72 / 0             |
 | elevation-bras-ventre-en-y                    | 0      | 0       | 0        | 0,8           | 0               | 0          | 52                | 163               | 50 / 50            |
 | extension-bras-sur-le-ventre                  | 0      | 0       | 0        | 0,9           | 0               | 0          | 30                | 72                | 42 / 0             |
 | flexion-bras-couche-cote                      | 0      | 0       | 0        | 1,1           | 0               | 0          | 120               | 232               | 160 / 0            |
 | elevation-plan-omoplate-pouce-haut            | 0      | 0       | 0        | 0             | 0               | 0          | 79                | 189               | 84 / 0             |
 | tirage-elastique-rowing                       | 0      | 0       | 0        | 0             | 0               | 0          | 94                | 225               | 209 / 209          |
-| pompes-mur-plus                               | 2      | 0       | 0        | 0             | 0               | 0          | 78                | 423               | 179 / 179          |
+| pompes-mur-plus                               | 0      | 0       | 0        | 0             | 0               | 0          | 78                | 423               | 179 / 179          |
 | coup-de-poing-plafond-couche                  | 0      | 0       | 0        | 1,3           | 0               | 0          | 26                | 92                | 18 / 0             |
 | elevation-laterale-bras                       | 0      | 0       | 0        | 0             | 0               | 0          | 77                | 184               | 82 / 82            |
 | elevation-frontale-bras                       | 0      | 0       | 0        | 0             | 0               | 0          | 84                | 202               | 90 / 0             |
@@ -383,14 +340,14 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | marche-des-doigts-mur                         | 0      | 0       | 0        | 0,3           | 0               | 0          | 63                | 685               | 98 / 0             |
 | flexion-epaule-baton-couche                   | 0      | 0       | 0        | 1,3           | 0               | 0          | 60                | 116               | 80 / 80            |
 | rotation-externe-baton                        | 0      | 0       | 0        | 0             | 0               | 0,7        | 47                | 112               | 50 / 50            |
-| glissement-table-epaule                       | 2      | 4       | 0        | 4             | 22,1            | 0          | 41                | 92                | 70 / 0             |
-| etirement-bras-croise                         | 1      | 1       | 0        | 0             | 0               | 3,9        | 48                | 126               | 48 / 35            |
+| glissement-table-epaule                       | 0      | 2       | 0        | 1,4           | 1,9             | 0          | 41                | 92                | 70 / 0             |
+| etirement-bras-croise                         | 0      | 1       | 0        | 0             | 0               | 2,3        | 85                | 615               | 48 / 135           |
 | rotation-interne-serviette-dos                | 0      | 0       | 0        | 0             | 0               | 1,4        | 39                | 87                | 50 / 35            |
 | etirement-pectoraux-porte                     | 0      | 0       | 0        | 0,4           | 0,9             | 0          | 78                | 1170              | 48 / 42            |
 | flexion-coude-poids                           | 0      | 0       | 0        | 0             | 0               | 0          | 152               | 469               | 132 / 0            |
 | extension-coude-poids-au-dessus-tete          | 0      | 0       | 0        | 1,4           | 0               | 0          | 117               | 281               | 125 / 0            |
 | extension-poignet-excentrique                 | 0      | 0       | 0        | 1,4           | 0,6             | 0          | 106               | 334               | 85 / 0             |
-| prono-supination-marteau                      | 1      | 0       | 0        | 1,4           | 5,7             | 0          | 88                | 110               | 70 / 0             |
+| prono-supination-marteau                      | 0      | 0       | 0        | 1,4           | 0,9             | 0          | 88                | 110               | 70 / 0             |
 | etirement-extenseurs-poignet                  | 0      | 2       | 0        | 0             | 0               | 2,9        | 70                | 184               | 70 / 12            |
 | etirement-flechisseurs-poignet                | 0      | 2       | 0        | 0             | 0               | 2,9        | 70                | 184               | 70 / 12            |
 | flexion-poignet-poids                         | 0      | 0       | 0        | 1,4           | 0,6             | 0          | 116               | 359               | 95 / 0             |
@@ -401,17 +358,17 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | marche-rapide                                 | 0      | 1       | 0        | 0             | 0               | 0          | 302               | 7975              | 159 / 138          |
 | marche-sur-place-dynamique                    | 0      | 4       | 0        | 0             | 0               | 0          | 403               | 7803              | 198 / 198          |
 | montees-escalier                              | 0      | 1       | 0        | 0,1           | 1               | 0          | 228               | 3162              | 149 / 87           |
-| montees-genoux-assis                          | 2      | 0       | 0        | 1,4           | 3               | 0          | 110               | 859               | 66 / 66            |
-| boxe-assise                                   | 4      | 4       | 0        | 1,4           | 0               | 0          | 681               | 7097              | 250 / 250          |
+| montees-genoux-assis                          | 0      | 0       | 0        | 1,4           | 0,5             | 0          | 110               | 859               | 66 / 66            |
+| boxe-assise                                   | 0      | 4       | 0        | 1,4           | 0               | 0          | 455               | 3151              | 250 / 250          |
 | equilibre-pieds-joints                        | 0      | 2       | 0        | 1,8           | 0,8             | 1,6        | 170               | 4006              | 45 / 64            |
 | transfert-poids-debout                        | 0      | 0       | 0        | 0             | 0,1             | 0          | 47                | 1289              | 83 / 83            |
-| marche-laterale-appui                         | 2      | 6       | 0        | 2             | 25              | 0          | 134               | 6162              | 55 / 55            |
+| marche-laterale-appui                         | 0      | 6       | 0        | 2             | 0,3             | 0          | 134               | 6162              | 55 / 55            |
 | marche-arriere-appui                          | 0      | 2       | 0,1      | 0             | 0               | 0          | 265               | 7952              | 128 / 99           |
 | demi-tour-sur-place                           | 0      | 9       | 0        | 0             | 1               | 1,7        | 517               | 8314              | 107 / 84           |
 | portee-avant-debout                           | 0      | 1       | 0        | 1,8           | 0               | 0          | 199               | 1190              | 127 / 179          |
 | pompes-sur-les-genoux                         | 0      | 0       | 0        | 1             | 0               | 1          | 112               | 1931              | 214 / 214          |
 | souleve-de-terre-jambes-tendues-poids         | 0      | 0       | 0        | 0             | 0               | 0          | 53                | 121               | 143 / 143          |
-| respiration-abdominale                        | 1      | 1       | 0        | 1,4           | 0               | 4          | 2                 | 4                 | 4 / 0              |
+| respiration-abdominale                        | 0      | 0       | 0        | 1,4           | 0               | 0          | 1                 | 2                 | 4 / 2              |
 | respiration-levres-pincees                    | 0      | 0       | 0        | 1,4           | 0               | 0          | 2                 | 4                 | 2 / 2              |
 | marche-avec-respiration-controlee             | 0      | 0       | 0        | 0             | 0               | 0          | 150               | 1647              | 126 / 114          |
 | position-de-recuperation-essoufflement        | 0      | 0       | 0        | 1,4           | 0               | 0          | 59                | 241               | 55 / 55            |

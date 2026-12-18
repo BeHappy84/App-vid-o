@@ -146,7 +146,10 @@ const rotationLombaire: ClipSpec = {
 				// Bras écartés en croix.
 				upperarm_l: [0, 0, 85],
 				upperarm_r: [0, 0, -85]
-			}
+			},
+			// Pieds posés à plat : ils restent en place pendant que les genoux descendent
+			// (C2 : ils glissaient de 6 cm avec les jambes).
+			lock: { foot_l: [0, 0, 0], foot_r: [0, 0, 0] }
 		};
 	},
 	props: matUnder()
@@ -367,8 +370,10 @@ function plankPose(
 			...(knees
 				? { calf_l: [t, 0, 0], calf_r: [t, 0, 0], foot_l: [60, 0, 0], foot_r: [60, 0, 0] }
 				: {
-						foot_l: [-20 + 30 * (1 - t / Math.max(e, 1)), 0, 0],
-						foot_r: [-20 + 30 * (1 - t / Math.max(e, 1)), 0, 0]
+						// Orteils repliés, cheville fixe : le pied pivote avec la jambe autour de
+						// l'avant-pied (C2 : la cheville qui bougeait faisait glisser les pieds de 7 cm).
+						foot_l: [-15, 0, 0],
+						foot_r: [-15, 0, 0]
 					})
 		}
 	};
@@ -400,6 +405,8 @@ const gainageVentral: ClipSpec = {
 		return plankPose(e, t, false);
 	},
 	ground: 'each',
+	// Avant-pieds et coudes immobiles en moyenne : le corps se tend entre ses appuis.
+	anchors: ['ball_l', 'ball_r', 'lowerarm_l', 'lowerarm_r'],
 	props: matUnder()
 };
 
@@ -598,8 +605,10 @@ const inclinaisonTronc: ClipSpec = {
 				...ARMS_RELAXED,
 				...spine(0, 0, -bend),
 				neck_01: [0, 0, -bend * 0.2],
-				upperarm_l: [0, 0, 6 + bend * 0.3],
-				upperarm_r: [0, 0, -6 + bend * 0.3]
+				// Les bras suivent l'inclinaison (40 %) : la main longe la cuisse sans y entrer
+				// (C2 : 3 cm d'interpénétration à 30 %).
+				upperarm_l: [0, 0, 6 + bend * 0.4],
+				upperarm_r: [0, 0, -6 + bend * 0.4]
 			}
 		};
 	},
@@ -661,7 +670,8 @@ function seatedHead(slug: string, pose: (a: number, b: number) => Bones, duratio
 }
 
 const rotationCou = seatedHead('rotation-cou-active', (a, b) => {
-	const r = 65 * (a - b);
+	// 58° : sous la borne AAOS de la rotation cervicale (60° ; C2 : 65°).
+	const r = 58 * (a - b);
 	return { neck_01: [0, r * 0.4, 0], head: [0, r * 0.6, 0] };
 });
 const inclinaisonCou = seatedHead('inclinaison-cou-active', (a, b) => {
@@ -735,7 +745,11 @@ const trapezeSuperieur: ClipSpec = {
 			}
 		};
 	},
-	props: chairUnderPelvis
+	props: chairUnderPelvis,
+	qc: {
+		rightSideMoves:
+			'étirement du trapèze GAUCHE (côté prescrit, miroir si le kiné choisit la droite) : la main gauche tient la chaise pour garder l’épaule basse, c’est la main droite qui se pose sur la tête (fiche)'
+	}
 };
 
 const elevateurScapula: ClipSpec = {
@@ -818,10 +832,12 @@ const rotationThoracique: ClipSpec = {
 				...SEATED,
 				...spine(0, r, 0, [0.2, 0.4, 0.4]),
 				neck_01: [0, r * 0.25, 0],
-				upperarm_l: [-35, -70, -8],
-				upperarm_r: [-35, 70, 8],
-				lowerarm_l: [-120, 0, 0],
-				lowerarm_r: [-120, 0, 0]
+				// Avant-bras croisés l'un AU-DESSUS de l'autre (gauche plus haut) et rotation
+				// interne sous 70° (C2 : avant-bras qui se traversaient de 3 cm).
+				upperarm_l: [-45, -66, -8],
+				upperarm_r: [-28, 66, 8],
+				lowerarm_l: [-110, 0, 0],
+				lowerarm_r: [-125, 0, 0]
 			}
 		};
 	},
@@ -845,7 +861,11 @@ const livreOuvert: ClipSpec = {
 				thigh_r: [-90, 0, 0],
 				calf_l: [90, 0, 0],
 				calf_r: [90, 0, 0],
-				upperarm_r: [-90, 0, 0],
+				// Bras du dessous immobile sur le tapis pendant que le thorax tourne au-dessus : la
+				// clavicule (omoplate) glisse vers l'avant de 30° et l'humérus compense la rotation
+				// du thorax (C2 : le bras du dessous suivait le thorax et glissait de 16 cm).
+				clavicle_r: [0, -30 * k, 0],
+				upperarm_r: thenAbout([0, 1, 0], -35 * k, limb(-90, 0, 0)),
 				lowerarm_r: [0, 0, 0],
 				// Le bras s'ouvre en tournant un peu vers l'intérieur (paume vers le plafond) :
 				// sans cela, l'ouverture horizontale vaudrait 110° de rotation externe (AAOS : 90°).

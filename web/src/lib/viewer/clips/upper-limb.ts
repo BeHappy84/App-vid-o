@@ -7,6 +7,7 @@
  * hand −X = extension du poignet, +X = flexion, ±Z = inclinaisons.
  * Les doigts ne sont pas articulés : les exercices des doigts n'ont pas d'animation.
  */
+import type { QcNotes } from '../qc/clip-qc.ts';
 import {
 	BODY,
 	pitched,
@@ -81,7 +82,9 @@ const tableUnderForearm =
 		return [
 			{
 				kind: 'table',
-				position: [wrist.x + 0.3, 0, (overhang ? wrist.z : wrist.z + 0.15) - 0.3],
+				// Pieds de table 5 cm à gauche de la cuisse (C2 : un pied entrait de 4 cm dans la
+				// cuisse quand la table était 5 cm plus à droite).
+				position: [wrist.x + 0.35, 0, (overhang ? wrist.z : wrist.z + 0.15) - 0.3],
 				height: Math.min(wrist.y, elbow.y) - 0.04
 			}
 		];
@@ -126,7 +129,9 @@ const rotationInterneElastique: ClipSpec = {
 		return {
 			bones: {
 				...ARMS_RELAXED,
-				upperarm_l: [0, 35 - 105 * k, 2],
+				// Coude décollé de 2 doigts (10° d'abduction) : l'avant-bras arrive devant le
+				// ventre sans y entrer (C2 : 3 cm dans le tronc avec le coude collé).
+				upperarm_l: [0, 35 - 105 * k, 10],
 				lowerarm_l: [-90, 0, 0],
 				hand_l: [0, 0, 0]
 			}
@@ -296,8 +301,9 @@ const pompesMurPlus: ClipSpec = {
 				upperarm_r: [-100, 0, 0],
 				lowerarm_l: [-20, 0, 0],
 				lowerarm_r: [-20, 0, 0],
-				hand_l: [-75, 0, 0],
-				hand_r: [-75, 0, 0],
+				// Poignet à 70° d'extension (borne AAOS ; C2 : 75°).
+				hand_l: [-70, 0, 0],
+				hand_r: [-70, 0, 0],
 				// « Plus » : le haut du dos s'arrondit (la protraction des omoplates, latérale,
 				// sortirait du plan de la cinématique inverse des bras).
 				spine_02: [6 * plus, 0, 0],
@@ -485,7 +491,15 @@ const glissementTable: ClipSpec = {
 			lock: { hand_l: [0, 0, 0.22 * k] }
 		};
 	},
-	props: seatedAtTable(false)
+	props: seatedAtTable(false),
+	qc: {
+		slides: [
+			{
+				bones: ['lowerarm_l', 'hand_l'],
+				reason: 'l’avant-bras glisse vers l’avant sur la table (exercice de glissement, fiche)'
+			}
+		]
+	}
 };
 
 const etirementBrasCroise: ClipSpec = {
@@ -501,8 +515,16 @@ const etirementBrasCroise: ClipSpec = {
 				lowerarm_l: [-5, 0, 0],
 				upperarm_r: thenAbout([0, 1, 0], 25 + 20 * k, limb(-50, -5, 0)),
 				lowerarm_r: [-110 + 15 * k, 0, 0]
-			}
+			},
+			// La main droite tient le bras gauche juste au-dessus du coude et le suit
+			// (C2 : les avant-bras se traversaient de 4 cm).
+			// (main sous le bras, devant, 4 cm au-dessus du coude)
+			reach: { hand_r: { bone: 'lowerarm_l', offset: [0.04, -0.05, 0.05] } }
 		};
+	},
+	qc: {
+		rightSideMoves:
+			'étirement du bras GAUCHE (côté prescrit, miroir si le kiné choisit la droite) : c’est la main droite qui le ramène vers l’épaule opposée (fiche)'
 	}
 };
 
@@ -625,6 +647,7 @@ function wristOnTable(
 		supination?: (k: number) => number;
 		weight?: boolean;
 		overhang?: boolean;
+		qc?: QcNotes;
 	} = {}
 ): ClipSpec {
 	return {
@@ -644,7 +667,8 @@ function wristOnTable(
 		props: withProps(
 			seatedAtTable(options.overhang ?? true),
 			options.weight ? dumbbells('hand_l') : undefined
-		)
+		),
+		qc: options.qc
 	};
 }
 
@@ -663,7 +687,19 @@ const pronoSupination = wristOnTable(
 	(p) => Math.sin(2 * Math.PI * p),
 	() => [0, 0, 0],
 	// Marteau « tête en haut » : avant-bras en position neutre (+90°), puis ±70° autour.
-	{ supination: (k) => 90 + 70 * k, weight: true }
+	{
+		supination: (k) => 90 + 70 * k,
+		weight: true,
+		qc: {
+			slides: [
+				{
+					bones: ['lowerarm_l'],
+					reason:
+						'l’avant-bras tourne sur son axe, posé sur la table : chez un vrai patient la peau reste sur place pendant que le radius tourne autour du cubitus ; l’avant-bras rigide du mannequin frotte forcément'
+				}
+			]
+		}
+	}
 );
 
 const etirementExtenseursPoignet: ClipSpec = {
