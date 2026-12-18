@@ -1584,3 +1584,47 @@ programmes à domicile (Physitrack, Wibbi) ; ACSM 2009 (déjà cité dans la bib
   entamé.
 - **Comment tester** : `git pull`, puis ouvrir `docs\relecture\index.html` dans le
   navigateur ; choisir une région, cocher, écrire une remarque, « Copier mes remarques ».
+
+## 18/12/2026 — Tâche A5 : performance sur téléphone modeste (pilote)
+
+- **Pourquoi** : beaucoup de patients (âgés notamment) ont des téléphones d'entrée de gamme
+  et un réseau moyen ; une séance qui met longtemps à s'ouvrir décourage dès le départ.
+- **Mesure** (script Playwright hors dépôt, première visite sans service worker, Chromium
+  mobile 390 px, processeur ralenti ×4, réseau « 3G rapide » : 563 ms d'aller-retour,
+  1,44 Mbit/s ; médiane de 3 essais, mêmes chiffres à 0,1 s près) :
+
+  | Étape                                    | Avant          | Après         |
+  | ---------------------------------------- | -------------- | ------------- |
+  | Page de connexion affichée               | 4,7 s (193 Ko) | 4,7 s (84 Ko) |
+  | Accueil patient après connexion          | 5,4 s (77 Ko)  | 3,4 s (37 Ko) |
+  | Écran « douleur avant » de la séance     | 3,9 s (72 Ko)  | 1,9 s (28 Ko) |
+  | Lecteur 3D prêt après « Commencer » (\*) | 6,8 s (697 Ko) | 2,6 s (30 Ko) |
+
+  (\*) mesuré avec 3 s passées sur l'écran de douleur (le patient lit et répond) ; sans cette
+  pause : 4,1 s. La valeur « avant » de l'accueil vient d'une première mesure à 5,4 s, puis
+  4,9 s une fois la compression seule ajoutée.
+
+- **1. Compression et cache** (`pb/pb_hooks/http.pb.js`, règles pures
+  `lib/http-rules.js`, 4 tests) : PocketBase n'envoyait rien compressé (le moteur 3D : 667 Ko
+  au lieu de ~170). Gzip pour l'app et l'API, dans tous les environnements (le mode « direct »
+  du VPS n'a pas de nginx pour le faire) ; jamais pour `/api/files/` (animations et vignettes
+  déjà compactes, lecture par morceaux conservée : vérifié, réponse 206), ni le temps réel, ni
+  les images. Cache d'un an pour `/_app/immutable/` (noms à empreinte), `no-cache` pour la
+  page et le service worker (une mise à jour arrive tout de suite). Derrière nginx/Caddy :
+  une réponse déjà compressée n'est pas recompressée.
+- **2. Un seul aller-retour pour les données patient** (`patient-data.ts`) : avant,
+  fiche patient → programme → exercices → séances, cinq attentes à la suite. Maintenant tout
+  part ensemble, filtré par le compte connecté (`patient.user = …`) ; le programme arrive avec
+  la fiche (`expand`). Les règles d'accès ne changent pas ; 3 tests de règles vérifient que
+  ce filtre ne montre rien d'un autre patient (ni à un kiné, le patient d'un autre kiné) ;
+  6 tests Vitest (requêtes parallèles, cas sans programme, exercices d'un seul programme).
+  Accueil, séance et historique en profitent.
+- **3. Moteur 3D préchargé** pendant l'écran « douleur avant » (seulement si une animation
+  est prévue) : rien n'est affiché ni décidé, le fichier est juste prêt plus tôt.
+- **Ce qui reste** : la page de connexion à la toute première visite (4,7 s) est limitée par
+  la chaîne de petits fichiers de SvelteKit (≈ 7 allers-retours) ; ensuite le service
+  worker (PWA) ou l'app native les ont sur le téléphone. Noté au backlog (A5b).
+- **Comment tester** : relancer PocketBase (nouveau hook) ; dans Chrome, outils de
+  développement → Réseau → « 3G rapide » et Performances → processeur ×4 ; se connecter avec
+  `leo`, ouvrir l'accueil puis la séance : colonne « Taille » plus petite, en-tête
+  `Content-Encoding: gzip` sur les fichiers JS.

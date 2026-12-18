@@ -95,6 +95,14 @@
 	});
 
 	onMount(() => {
+		// Téléphone modeste (A5) : le moteur 3D (le plus gros fichier de l'app) se télécharge
+		// pendant que le patient note sa douleur, pas après « Commencer ». Rien de plus.
+		if (data.items.some((i) => i.expand?.exercise?.animation)) {
+			void import('#lib/viewer/engine.ts').catch(() => undefined);
+		}
+	});
+
+	onMount(() => {
 		// L'écran reste allumé pendant la séance (le patient pose son téléphone).
 		let release: (() => void) | null = null;
 		let gone = false;
