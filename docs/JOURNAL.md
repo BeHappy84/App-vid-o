@@ -1555,3 +1555,32 @@ programmes à domicile (Physitrack, Wibbi) ; ACSM 2009 (déjà cité dans la bib
 - **Comment tester** : `npm run seed` ; Camille → Rose → programme : section « Fréquence
   cardiaque en fin de séance » ; `rose` → séance → écran de fin : champ pouls ; une valeur
   ≥ 130 crée l'alerte « Fréquence cardiaque élevée ».
+
+## 18/12/2026 — Tâche B4 : cahier de relecture des exercices (pilote)
+
+- **Pourquoi** : tout le contenu clinique (156 fiches, 148 animations) reste « à valider » ;
+  la relecture de Nathan (N1) est le goulot. Ouvrir chaque fiche dans l'app, une par une, est
+  long. Le cahier met sur une même page, par région, ce qu'il faut relire.
+- **Ce que c'est** : `docs/relecture/index.html` (sommaire) + une page par région principale
+  (première zone du corps de la fiche). Pour chaque fiche : 4 images capturées dans le vrai
+  lecteur 3D (face et profil, au départ et au moment clé = image la plus éloignée de la pose
+  de départ, même calcul que les vignettes), puis tout le texte (position de départ, déroulé,
+  respiration, erreurs, précautions, muscles, repère de dosage, sources) ; « aucune source :
+  à compléter » si une fiche n'en a pas ; « Pas d'animation » pour les 8 fiches sans clip.
+- **Relecture** : cases « Animation correcte » et « Texte correct » + remarque, gardées dans
+  le navigateur (localStorage, rien n'est envoyé) ; bouton « Copier mes remarques de cette
+  page » → lignes « slug — à revoir : animation — remarque » à coller dans un message.
+  Impression possible (navigation et boutons masqués).
+- **Décision : le cahier généré est commité** (~600 images JPEG, ~6 Mo) pour que Nathan
+  l'ouvre d'un double-clic après `git pull`, sans installer Playwright. À régénérer quand un
+  clip ou une fiche change : `node scripts/make-review-sheet.mjs` (PocketBase + build + seed
+  lancés) ou `--text-only` pour ne refaire que les pages.
+- **Code** : logique pure `web/src/lib/review-sheet.ts` (regroupement, HTML échappé, pages),
+  6 tests ; capture `web/scripts/make-review-sheet.mjs`. Accessibilité : `lang="fr"`, textes
+  alternatifs (« Pont fessier, Profil — moment clé »), étiquettes, cibles ≥ 44 px, contrastes
+  du thème clair de l'app.
+- **Limite connue** : l'image « départ » est prise quelques centièmes de seconde après le
+  début du clip (l'animation démarre seule) ; sur les clips rapides, le mouvement est à peine
+  entamé.
+- **Comment tester** : `git pull`, puis ouvrir `docs\relecture\index.html` dans le
+  navigateur ; choisir une région, cocher, écrire une remarque, « Copier mes remarques ».
