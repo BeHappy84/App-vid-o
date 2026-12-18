@@ -158,13 +158,24 @@ const basculeBassin: ClipSpec = {
 	frame(p): FramePose {
 		// Rétroversion (dos plaqué), relâché, légère antéversion (dos creusé), relâché.
 		const tilt = -10 * Math.sin(2 * Math.PI * p);
+		// Le bassin pivote autour de la charnière lombo-sacrée (base de spine_01, 10 cm au-dessus
+		// de l'origine du bassin) : on recale le bassin pour que cette charnière ne bouge pas
+		// (sinon le dos et la tête glissent sur le tapis). Repère couché : Z du corps = haut.
+		const t = (tilt * Math.PI) / 180;
+		const pelvis: V3 = [
+			SUPINE_PELVIS[0],
+			SUPINE_PELVIS[1] - 0.1 * Math.sin(t),
+			SUPINE_PELVIS[2] - 0.1 * (Math.cos(t) - 1)
+		];
 		return {
 			body: BODY.supine,
-			pelvis: SUPINE_PELVIS,
+			pelvis,
 			bones: {
 				...SUPINE_KNEES_BENT,
 				pelvis: [tilt, 0, 0],
-				spine_01: [-tilt * 0.8, 0, 0],
+				// Seul le bassin bascule : la colonne lombaire compense entièrement, le thorax et la
+				// tête restent posés (C2 : la tête s'enfonçait de 3 cm dans le tapis).
+				spine_01: [-tilt, 0, 0],
 				thigh_l: [-45 - tilt, 0, 0],
 				thigh_r: [-45 - tilt, 0, 0],
 				// Mains posées sur le ventre.
@@ -557,8 +568,8 @@ const postureEnfant: ClipSpec = {
 				neck_01: [-8 - 6 * k, 0, 0]
 			},
 			lock: {
-				hand_l: [-0.17 * k, 0, 0],
-				hand_r: [-0.17 * k, 0, 0],
+				hand_l: [-0.15 * k, 0, 0],
+				hand_r: [-0.15 * k, 0, 0],
 				foot_l: [0, 0, 0],
 				foot_r: [0, 0, 0]
 			}

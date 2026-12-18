@@ -22,6 +22,7 @@ import {
 	halves,
 	HANDS_ON_CHAIR,
 	heelRaise,
+	heelTiltFor,
 	LEFT_HAND_ON_CHAIR,
 	legTo,
 	limb,
@@ -46,6 +47,7 @@ import {
 	TREADMILL_QC,
 	walkPose,
 	relaxFoot,
+	ANKLE_Y,
 	peelOff,
 	liftLeg,
 	stepPath,
@@ -56,6 +58,8 @@ import {
 
 /** Hauteur d'une marche d'escalier (m). */
 const STEP = 0.17;
+const SHIN = 0.4;
+const RAD = Math.PI / 180;
 
 /** Phase d'une étape [a, b] de la boucle, lissée (0 avant, 1 après). */
 const span = (p: number, a: number, b: number): number => smooth((p - a) / (b - a));
@@ -211,24 +215,53 @@ function lunge(slug: string, forward: boolean): ClipSpec {
 			const out = p < 0.5 ? span(p, 0, 0.2) : 1 - span(p, 0.82, 1);
 			const down = p < 0.5 ? span(p, 0.2, 0.42) : 1 - span(p, 0.6, 0.82);
 			const length = 0.6 * out * (forward ? 1 : -1);
-			const arc = 0.07 * Math.sin(Math.PI * out) * (p < 0.2 || p > 0.82 ? 1 : 0);
 			const pelvis: V3 = [0, 0.92 - 0.1 * out - 0.26 * down, length / 2];
-			// Pied arrière : talon qui monte, l'avant du pied reste au sol.
-			const heel = 20 * out + 30 * down;
+			if (forward) {
+				// Pied avant : décolle, avance et se pose à plat sans frotter (peelOff).
+				const step = peelOff('l', out, [0, 0, 0.6], 0);
+				const air = p < 0.2 || p > 0.82 ? Math.sin(Math.PI * smooth((out - 0.15) / 0.85)) ** 2 : 0;
+				// Pied arrière : talon qui monte, l'avant du pied reste au sol (53° en bas : flexion
+				// dorsale en charge sous 40°, Bennell 1998).
+				const heel = 20 * out + 33 * down;
+				const [hy, hz] = heelRaise(heel);
+				return {
+					pelvis,
+					bones: {
+						...ARMS_OUT,
+						...relaxFoot(legTo('l', pelvis, step.at, { foot: step.foot }), 'l', air, 0),
+						...legTo('r', pelvis, ankle('r', hz, 0, hy), { foot: heel })
+					}
+				};
+			}
+			// Fente arrière : le pied droit décolle en pivotant sur l'avant-pied, recule, et se
+			// pose sur l'avant-pied talon levé de 40° (cheville sous 20° de flexion dorsale en
+			// l'air, C2 : 40° auparavant) ; le talon monte encore de 13° pendant la descente
+			// (flexion dorsale en charge sous 40°, Bennell 1998). Retour : même chemin à l'envers.
+			const land = heelRaise(LUNGE_HEEL);
+			const heel = LUNGE_HEEL + 13 * down;
 			const [hy, hz] = heelRaise(heel);
-			const front: V3 = forward ? ankle('l', length, 0, arc) : ankle('l');
-			const back: V3 = forward ? ankle('r', hz, 0, hy) : ankle('r', length + hz, 0, arc + hy);
+			const step = peelOff('r', out, [0, land[0], -0.6 + land[1]], LUNGE_HEEL);
+			const target: V3 = down > 0 ? ankle('r', -0.6 + hz, 0, hy) : step.at;
+			const air = p < 0.2 || p > 0.82 ? Math.sin(Math.PI * smooth((out - 0.15) / 0.85)) ** 2 : 0;
 			return {
 				pelvis,
 				bones: {
 					...ARMS_OUT,
-					...legTo('l', pelvis, front),
-					...legTo('r', pelvis, back, { foot: heel })
+					...legTo('l', pelvis, ankle('l')),
+					...relaxFoot(
+						legTo('r', pelvis, target, { foot: down > 0 ? heel : step.foot }),
+						'r',
+						air,
+						0
+					)
 				}
 			};
 		}
 	};
 }
+
+/** Talon arrière levé à la pose du pied (fente arrière). */
+const LUNGE_HEEL = 40;
 
 const fenteAvant = lunge('fente-avant', true);
 const fenteArriere = lunge('fente-arriere', false);
@@ -341,6 +374,11 @@ const squatUnipodal: ClipSpec = {
 		const k = upHoldDown(p, 0.33, 0.1, 0.37);
 		const pitch = 14 * k;
 		const pelvis: V3 = [0.05, 0.925 - 0.1 * k, -0.06 * k];
+		// Pied droit tenu en l'air, un peu en avant, à hauteur fixe (cheville à 20 cm du sol) :
+		// le genou droit plie pendant la descente, le pied ne touche jamais le sol. Le pied
+		// GAUCHE porte tout le poids (C2 : la jambe droite était posée et glissait de 25 cm, le
+		// pied gauche flottait à 3 cm du sol).
+		const free: V3 = [-0.04, ANKLE_Y + 0.12, 0.1 - 0.04 * k];
 		return {
 			body: pitched(BODY.standing, pitch),
 			pelvis,
@@ -348,10 +386,7 @@ const squatUnipodal: ClipSpec = {
 				...ARMS_RELAXED,
 				...LEFT_HAND_ON_CHAIR,
 				...legTo('l', pelvis, ankle('l'), { pitch }),
-				// Pied droit légèrement décollé, en avant (il suit la descente sans toucher le sol).
-				thigh_r: [-22 - 1.6 * pitch, 0, 0],
-				calf_r: [40 + 40 * k, 0, 0],
-				foot_r: [10, 0, 0]
+				...relaxFoot(legTo('r', pelvis, free, { pitch }), 'r', 1, 5)
 			},
 			// Main(s) posée(s) sur le dossier : elles ne glissent pas quand le corps bouge.
 			lock: { hand_l: [0, 0, 0] }
@@ -367,7 +402,14 @@ const extensionGenouElastique: ClipSpec = {
 		const k = upHoldDown(p, 0.3, 0.25, 0.4);
 		return {
 			pelvis: SEATED_PELVIS,
-			bones: { ...SEATED, calf_l: [95 - 92 * k, 0, 0], foot_l: [-5 - 12 * k, 0, 0] }
+			bones: {
+				...SEATED,
+				// La cuisse se soulève à peine (3°) au début, puis le genou s'étend : le pied
+				// quitte le sol au lieu de glisser vers l'avant (C2 : 13 cm).
+				thigh_l: [-90 - 3 * smooth(k / 0.2), 0, 0],
+				calf_l: [95 - 92 * smooth((k - 0.15) / 0.85), 0, 0],
+				foot_l: [-5 - 12 * k, 0, 0]
+			}
 		};
 	},
 	props: (at) => {
@@ -425,13 +467,28 @@ const flexionGenouGlisse: ClipSpec = {
 	frame(p): FramePose {
 		// Le pied glisse sous la chaise, tenue (« 5 s » raccourcies), retour vers l'avant.
 		const k = upHoldDown(p, 0.3, 0.35, 0.3);
+		// Cuisse immobile sur l'assise : seul le genou plie (25°), la cheville recule de 17 cm
+		// et monte un peu (2 cm), le talon se lève d'autant pour que l'avant-pied reste au sol.
+		// (C2 : la cuisse s'enfonçait de 3,4 cm dans la chaise quand la cheville était tirée
+		// vers l'arrière à hauteur fixe.)
+		const knee = 95 + 24.7 * k;
+		const rise = SHIN * (Math.cos(5 * RAD) - Math.cos((knee - 95 - 5) * RAD));
+		const tilt = heelTiltFor(rise);
 		return {
 			pelvis: SEATED_PELVIS,
-			bones: { ...SEATED },
-			lock: { foot_l: [0, 0, -0.17 * k] }
+			bones: { ...SEATED, calf_l: [knee, 0, 0], foot_l: [tilt - (knee - 90), 0, 0] }
 		};
 	},
-	props: chairUnderPelvis
+	props: chairUnderPelvis,
+	qc: {
+		slides: [
+			{
+				bones: ['foot_l'],
+				reason:
+					'le pied glisse vers l’arrière sur le sol (serviette ou chaussette sur sol lisse, fiche) ; le talon ne se lève qu’en fin de course'
+			}
+		]
+	}
 };
 
 const extensionPassive: ClipSpec = {
@@ -518,8 +575,10 @@ const pontIschioChaise: ClipSpec = {
 			pelvis: [SUPINE_PELVIS[0], SUPINE_PELVIS[1] + lift, SUPINE_PELVIS[2]],
 			bones: {
 				...legs,
+				// Nuque plus fléchie que dans le pont fessier (bassin plus haut, pieds sur la
+				// chaise) : la tête reste posée sur le tapis (C2 : elle s'y enfonçait de 3,3 cm).
 				spine_03: [0.3 * tilt, 0, 0],
-				neck_01: [0.7 * tilt, 0, 0],
+				neck_01: [0.9 * tilt, 0, 0],
 				head: [0.3 * tilt, 0, 0],
 				upperarm_l: [0.6 * tilt, 0, 8],
 				upperarm_r: [0.6 * tilt, 0, -8]
@@ -538,6 +597,11 @@ const pontIschioChaise: ClipSpec = {
 	}
 };
 
+/** Hauteur de l'origine du bassin au-dessus de l'axe des hanches. */
+const ISCHIA = 0.05;
+/** Rayon de la cuisse du mannequin (`mannequin.ts`) : la cuisse repose SUR l'assise. */
+const THIGH_RADIUS = 0.075;
+
 const ischioAssis: ClipSpec = {
 	slug: 'etirement-ischio-jambiers-assis',
 	duration: 6,
@@ -545,9 +609,13 @@ const ischioAssis: ClipSpec = {
 		// Penché en avant à partir des hanches, dos droit, tenue, redressement.
 		const k = upHoldDown(p, 0.25, 0.45, 0.25);
 		const lean = 28 * k;
+		// Bascule autour de l'axe des hanches (5 cm sous l'origine du bassin), pas autour du
+		// centre du bassin : les cuisses et les fesses ne glissent pas sur la chaise (C2 : 5,8 cm).
+		const t = lean * RAD;
+		const seat: V3 = [0, SEATED_PELVIS[1] - ISCHIA, 0.1];
 		return {
 			body: pitched(BODY.standing, lean),
-			pelvis: [0, SEATED_PELVIS[1], 0.1],
+			pelvis: [0, seat[1] + ISCHIA * Math.cos(t), seat[2] + ISCHIA * Math.sin(t)],
 			bones: {
 				...SEATED,
 				// Jambe gauche tendue devant, talon au sol, pointe vers le plafond.
@@ -564,7 +632,11 @@ const ischioAssis: ClipSpec = {
 			}
 		};
 	},
-	props: chairUnderPelvis
+	// Assis au bord de la chaise : le bord avant de l'assise est 2,5 cm derrière la hanche, la cuisse
+	// de la jambe tendue descend vers le sol sans traverser l'assise (C2 : 6,5 cm).
+	props: (at) => [
+		{ kind: 'chair', position: [0, 0, 0.1 - 0.025 - 0.21], height: at('thigh_l').y - THIGH_RADIUS }
+	]
 };
 
 const ischioCoucheServiette: ClipSpec = {
@@ -893,17 +965,17 @@ const genouxHauts: ClipSpec = {
 	frame(p): FramePose {
 		// Genou gauche, puis genou droit, comme une marche au ralenti.
 		const [l, r] = halves(p, (q) => upHoldDown(q, 0.4, 0.15, 0.4));
+		// Le bassin passe au-dessus du pied d'appui, qui reste fixe (jambe d'appui par IK) ; le
+		// pied qui monte décolle le talon puis la pointe, sans frotter (C2 : 10 cm de glissement).
+		const pelvis: V3 = [0.02 * (r - l), 0.948, 0];
+		const knee = { thigh: -88, calf: 92, foot: 10, brake: 0.25 };
 		return {
-			pelvis: [0.02 * (r - l), 0.95, 0],
+			pelvis,
 			bones: {
 				...ARMS_RELAXED,
 				...LEFT_HAND_ON_CHAIR,
-				thigh_l: [-88 * l, 0, 0],
-				calf_l: [92 * l, 0, 0],
-				foot_l: [10 * l, 0, 0],
-				thigh_r: [-88 * r, 0, 0],
-				calf_r: [92 * r, 0, 0],
-				foot_r: [10 * r, 0, 0]
+				...(l > 0 ? liftLeg('l', pelvis, l, knee) : legTo('l', pelvis, ankle('l'))),
+				...(r > 0 ? liftLeg('r', pelvis, r, knee) : legTo('r', pelvis, ankle('r')))
 			},
 			// Main(s) posée(s) sur le dossier : elles ne glissent pas quand le corps bouge.
 			lock: { hand_l: [0, 0, 0] }
@@ -980,19 +1052,27 @@ const papillon: ClipSpec = {
 	frame(p): FramePose {
 		// Les genoux descendent doucement vers le sol, tenue, relâchement.
 		const k = upHoldDown(p, 0.3, 0.4, 0.25);
-		// Plantes des pieds jointes devant le bassin, genoux ouverts qui descendent.
-		const flex = -115 + 15 * k;
-		const abd = 50 + 10 * k;
-		const roll = 55 + 20 * k;
+		// Plantes des pieds jointes devant le bassin, chevilles quasi fixes (à 1 cm près), genoux
+		// qui s'ouvrent et descendent (10 cm → 5 cm au-dessus des hanches). Poses cherchées en
+		// flexion / abduction / rotation (convention du contrôle qualité) : rotation externe
+		// 45° → 50°, sous la borne passive de 65° (C2 : 75°, pieds qui glissaient et se croisaient) ;
+		// chevilles à 16 cm l'une de l'autre : les plantes se touchent sans se traverser.
+		const flex = -135 + 5 * k;
+		const abd = 60 + 5 * k;
+		const roll = 45 + 5 * k;
+		const pelvis: V3 = [0, 0.13, 0];
+		const legs: Bones = {
+			thigh_l: limb(flex, abd, roll),
+			thigh_r: limb(flex, -abd, -roll),
+			calf_l: [150, 0, 0],
+			calf_r: [150, 0, 0],
+			foot_l: [0, 0, 0],
+			foot_r: [0, 0, 0]
+		};
 		return {
-			pelvis: [0, 0.13, 0],
+			pelvis,
 			bones: {
-				thigh_l: limb(flex, abd, roll),
-				thigh_r: limb(flex, -abd, -roll),
-				calf_l: [130, 0, 0],
-				calf_r: [130, 0, 0],
-				foot_l: [20, 0, 0],
-				foot_r: [20, 0, 0],
+				...legs,
 				// Mains sur les chevilles.
 				upperarm_l: [-45, 0, -4],
 				upperarm_r: [-45, 0, 4],
@@ -1016,14 +1096,25 @@ const essuieGlace: ClipSpec = {
 			pelvis: SUPINE_PELVIS,
 			bones: {
 				...SUPINE_ARMS,
-				thigh_l: [0, -r, 6],
-				thigh_r: [0, r, -6],
+				// Rotation autour de l'axe de la cuisse PUIS abduction de 6° (limb) : la jambe
+				// roule sur le tapis au lieu d'y pivoter (C2 : cuisses qui glissaient de 4,6 cm).
+				thigh_l: limb(0, 6, -r),
+				thigh_r: limb(0, -6, r),
 				foot_l: [10, 0, 0],
 				foot_r: [10, 0, 0]
 			}
 		};
 	},
-	props: matUnder()
+	props: matUnder(),
+	qc: {
+		slides: [
+			{
+				bones: ['thigh_l', 'thigh_r'],
+				reason:
+					'la jambe tourne sur son axe, posée sur le tapis : chez un vrai patient la peau et les muscles restent sur place pendant que le fémur tourne ; la cuisse rigide du mannequin (7,5 cm de rayon) frotte forcément'
+			}
+		]
+	}
 };
 
 // =============================================================================================
@@ -1094,7 +1185,8 @@ const flexionPlantaireElastique: ClipSpec = {
 
 const eversionElastique = longSitAnkle(
 	'eversion-cheville-elastique',
-	(k) => [5, 0, 25 * k],
+	// Éversion tenue à 15° (borne AAOS ; C2 : 25°).
+	(k) => [5, 0, 15 * k],
 	(at) => {
 		const ball = at('ball_l');
 		return [{ kind: 'band', position: [ball.x - 0.3, 0.06, ball.z + 0.05], attach: 'ball_l' }];
@@ -1115,13 +1207,16 @@ const cerclesCheville: ClipSpec = {
 	frame(p): FramePose {
 		// Un grand cercle dans un sens, puis un dans l'autre ; la jambe reste immobile.
 		const a = 2 * Math.PI * (p < 0.5 ? p * 2 : (1 - p) * 2);
-		const fade = Math.sin(Math.PI * (p < 0.5 ? p * 2 : (p - 0.5) * 2)) ** 0.3;
+		const fadeIn = Math.sin(Math.PI * (p < 0.5 ? p * 2 : (p - 0.5) * 2));
+		const fade = Math.abs(fadeIn) ** 0.3;
 		return {
 			pelvis: SEATED_PELVIS,
 			bones: {
 				...SEATED,
 				calf_l: [18, 0, 0],
-				foot_l: [8 + 22 * Math.sin(a) * fade, 0, 20 * (1 - Math.cos(a)) * 0.5 * fade]
+				// Le cercle passe par l'inversion (jusqu'à 24°) ET l'éversion (jusqu'à 12°, sous la
+				// borne AAOS de 15°) ; C2 : il n'allait que du côté de l'éversion, jusqu'à 20°.
+				foot_l: [8 + 22 * Math.sin(a) * fade, 0, (-6 - 18 * Math.cos(a)) * fadeIn ** 2]
 			}
 		};
 	},
@@ -1321,7 +1416,9 @@ const soleaireMur: ClipSpec = {
 	frame(p): FramePose {
 		// Les deux genoux plient, talon arrière (gauche) au sol, tenue, remontée.
 		const k = upHoldDown(p, 0.25, 0.45, 0.25);
-		const pelvis: V3 = [0, 0.875 - 0.09 * k, 0.03 * k];
+		// Genou arrière de 2° à 36° de flexion : flexion dorsale en charge sous 40° (Bennell 1998 ;
+		// C2 : 54°, bassin trop bas dès le départ).
+		const pelvis: V3 = [0, 0.92 - 0.06 * k, 0];
 		return {
 			body: pitched(BODY.standing, 6),
 			pelvis,
@@ -1330,9 +1427,11 @@ const soleaireMur: ClipSpec = {
 				upperarm_r: [-74, 0, -8],
 				lowerarm_l: [-30, 0, 0],
 				lowerarm_r: [-30, 0, 0],
-				hand_l: [-60, 0, 0],
-				hand_r: [-60, 0, 0],
-				...legTo('l', pelvis, ankle('l', -0.3), { pitch: 6 }),
+				// Mains à plat sur le mur, doigts vers le haut (C2 : les doigts entraient de 2 cm
+				// dans le mur avec 60° d'extension du poignet ; 70° = borne AAOS).
+				hand_l: [-70, 0, 0],
+				hand_r: [-70, 0, 0],
+				...legTo('l', pelvis, ankle('l', -0.28), { pitch: 6 }),
 				...legTo('r', pelvis, ankle('r', 0.2), { pitch: 6 })
 			},
 			lock: HANDS_LOCK
@@ -1351,14 +1450,23 @@ const fasciaPlantaire: ClipSpec = {
 			pelvis: SEATED_PELVIS,
 			bones: {
 				...SEATED,
-				thigh_l: limb(-130, 35, 60),
-				calf_l: [125, 0, 0],
+				// Cheville gauche posée SUR la cuisse droite, près du genou (pose cherchée :
+				// cheville 12 cm au-dessus de la hanche, 36 cm devant ; C2 : le pied traversait
+				// la cuisse droite de 4,6 cm).
+				thigh_l: limb(-135, 30, 60),
+				calf_l: [120, 0, 0],
 				foot_l: [-10 - 20 * k, 0, 0],
-				upperarm_l: [-45, 0, 10],
-				lowerarm_l: [-50, 0, 0],
-				upperarm_r: [-35, 0, 10],
+				upperarm_l: [-45, 0, 25],
+				lowerarm_l: [-70, 0, 0],
+				upperarm_r: [-45, 0, -10],
 				lowerarm_r: [-70, 0, 0],
 				spine_01: [8, 0, 0]
+			},
+			// La main droite tient les orteils et suit le pied ; la main gauche repose sur le
+			// genou gauche (C2 : les bras traversaient la jambe gauche).
+			reach: {
+				hand_r: { bone: 'ball_l', offset: [0, 0.06, 0.04] },
+				hand_l: { bone: 'calf_l', offset: [0, 0.1, -0.05] }
 			}
 		};
 	},

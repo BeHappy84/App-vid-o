@@ -3,7 +3,7 @@
 > Fichier généré par `cd web && npm run qc:clips` (module `web/src/lib/viewer/qc/`). Ne pas
 > modifier à la main. Mesures image par image (30 images/s) sur le mannequin de référence.
 
-**148 clips** — 74 sans défaut — **59 défaut(s) grave(s)**, 198 modéré(s).
+**148 clips** — 84 sans défaut — **33 défaut(s) grave(s)**, 166 modéré(s).
 
 ## Seuils
 
@@ -25,302 +25,245 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 
 ## Défauts par gravité
 
-### Graves (59)
+### Graves (33)
 
-| Clip                                 | Contrôle                  | Détail                                                                                                  | Valeur  | Seuil   | Instant |
-| ------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------- | ------- | ------- | ------- |
-| equilibre-unipodal                   | Glissement d'un appui     | foot_r glisse de 6.6 cm sur : sol, pendant l'appui                                                      | 6,6 cm  | 1 cm    | 4,73 s  |
-| fente-arriere                        | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 40° (borne 20°)                                                   | 40 °    | 20 °    | 0,67 s  |
-| fente-arriere                        | Glissement d'un appui     | foot_r glisse de 3.3 cm sur : sol, pendant l'appui                                                      | 3,3 cm  | 1 cm    | 2,33 s  |
-| squat-unipodal-assiste               | Amplitude hors normes     | Cheville — flexion dorsale gauche : 26° (borne 20°)                                                     | 26 °    | 20 °    | 1,5 s   |
-| squat-unipodal-assiste               | Glissement d'un appui     | foot_r glisse de 25.5 cm sur : sol, pendant l'appui                                                     | 25,5 cm | 1 cm    | 1,2 s   |
-| extension-genou-assis-elastique      | Glissement d'un appui     | foot_l glisse de 13.3 cm sur : sol, pendant l'appui                                                     | 13,3 cm | 1 cm    | 4,3 s   |
-| flexion-genou-assis-glisse           | Pénétration du matériel   | thigh_l entre de 3.4 cm dans : chaise                                                                   | 3,4 cm  | 1,5 cm  | 1,5 s   |
-| pont-ischio-pieds-sur-chaise         | Pénétration du matériel   | head entre de 3.3 cm dans : tapis                                                                       | 3,3 cm  | 1,5 cm  | 1,4 s   |
-| etirement-ischio-jambiers-assis      | Glissement d'un appui     | pelvis glisse de 5.8 cm sur : chaise, pendant l'appui                                                   | 5,8 cm  | 1 cm    | 1,5 s   |
-| etirement-ischio-jambiers-assis      | Pénétration du matériel   | thigh_l entre de 6.5 cm dans : chaise                                                                   | 6,5 cm  | 1,5 cm  | 4,77 s  |
-| marche-sur-place-genoux-hauts        | Glissement d'un appui     | foot_l glisse de 10.3 cm sur : sol, pendant l'appui                                                     | 10,3 cm | 1 cm    | 0,27 s  |
-| marche-sur-place-genoux-hauts        | Glissement d'un appui     | foot_r glisse de 10.3 cm sur : sol, pendant l'appui                                                     | 10,3 cm | 1 cm    | 2,77 s  |
-| etirement-adducteurs-papillon        | Amplitude hors normes     | Hanche — rotation externe gauche : 75° (borne en charge 65°)                                            | 75 °    | 65 °    | 1,8 s   |
-| etirement-adducteurs-papillon        | Amplitude hors normes     | Hanche — rotation externe droit(e) : 75° (borne en charge 65°)                                          | 75 °    | 65 °    | 1,8 s   |
-| etirement-adducteurs-papillon        | Glissement d'un appui     | foot_l glisse de 3.2 cm sur : sol, pendant l'appui                                                      | 3,2 cm  | 1 cm    | 1,8 s   |
-| etirement-adducteurs-papillon        | Glissement d'un appui     | foot_r glisse de 3.2 cm sur : sol, pendant l'appui                                                      | 3,2 cm  | 1 cm    | 1,8 s   |
-| etirement-adducteurs-papillon        | Interpénétration du corps | foot_l / foot_r s'interpénètrent de 3.5 cm                                                              | 3,5 cm  | 1,5 cm  | 4,93 s  |
-| rotations-hanche-couche-essuie-glace | Glissement d'un appui     | thigh_l glisse de 4.6 cm sur : tapis, pendant l'appui                                                   | 4,6 cm  | 1 cm    | 3 s     |
-| rotations-hanche-couche-essuie-glace | Glissement d'un appui     | thigh_r glisse de 4.6 cm sur : tapis, pendant l'appui                                                   | 4,6 cm  | 1 cm    | 3 s     |
-| inversion-cheville-elastique         | Amplitude hors normes     | Pied — éversion gauche : 28° (borne 15°)                                                                | 28 °    | 15 °    | 1,07 s  |
-| etirement-soleaire-mur               | Amplitude hors normes     | Cheville — flexion dorsale gauche : 54° (borne en charge 40°)                                           | 54 °    | 40 °    | 1,5 s   |
-| etirement-fascia-plantaire-assis     | Interpénétration du corps | foot_l / thigh_r s'interpénètrent de 4.6 cm                                                             | 4,6 cm  | 1,5 cm  | 0 s     |
-| rotation-lombaire-couche             | Glissement d'un appui     | foot_l glisse de 4.8 cm sur : tapis, pendant l'appui                                                    | 4,8 cm  | 1 cm    | 1,23 s  |
-| rotation-lombaire-couche             | Glissement d'un appui     | foot_l glisse de 5.8 cm sur : sol, pendant l'appui                                                      | 5,8 cm  | 1 cm    | 1,23 s  |
-| rotation-lombaire-couche             | Glissement d'un appui     | foot_r glisse de 5.7 cm sur : tapis, pendant l'appui                                                    | 5,7 cm  | 1 cm    | 4,73 s  |
-| rotation-lombaire-couche             | Glissement d'un appui     | foot_r glisse de 6.5 cm sur : sol, pendant l'appui                                                      | 6,5 cm  | 1 cm    | 4,73 s  |
-| bascule-bassin-couche                | Pénétration du matériel   | head entre de 3.1 cm dans : tapis                                                                       | 3,1 cm  | 1,5 cm  | 1,23 s  |
-| gainage-ventral                      | Glissement d'un appui     | foot_l glisse de 7.3 cm sur : tapis, pendant l'appui                                                    | 7,3 cm  | 1 cm    | 1,23 s  |
-| gainage-ventral                      | Glissement d'un appui     | foot_l glisse de 7.9 cm sur : sol, pendant l'appui                                                      | 7,9 cm  | 1 cm    | 1,23 s  |
-| gainage-ventral                      | Glissement d'un appui     | foot_r glisse de 7.3 cm sur : tapis, pendant l'appui                                                    | 7,3 cm  | 1 cm    | 1,23 s  |
-| gainage-ventral                      | Glissement d'un appui     | foot_r glisse de 7.9 cm sur : sol, pendant l'appui                                                      | 7,9 cm  | 1 cm    | 1,23 s  |
-| inclinaison-laterale-tronc-debout    | Interpénétration du corps | hand_l / thigh_l s'interpénètrent de 3.1 cm                                                             | 3,1 cm  | 1,5 cm  | 1,07 s  |
-| inclinaison-laterale-tronc-debout    | Interpénétration du corps | hand_r / thigh_r s'interpénètrent de 3.1 cm                                                             | 3,1 cm  | 1,5 cm  | 4,07 s  |
-| rotation-cou-active                  | Amplitude hors normes     | Cou — rotation : 65° (borne 60°)                                                                        | 65 °    | 60 °    | 1,07 s  |
-| etirement-trapeze-superieur          | Mauvais côté animé        | c'est le côté DROIT qui bouge : un exercice d'un seul côté s'anime à GAUCHE (le lecteur fait le miroir) | 178 °   | 0 °     | 0 s     |
-| rotation-thoracique-assis            | Interpénétration du corps | lowerarm_l / lowerarm_r s'interpénètrent de 3.1 cm                                                      | 3,1 cm  | 1,5 cm  | 2,4 s   |
-| rotation-thoracique-assis            | Interpénétration du corps | hand_r / lowerarm_l s'interpénètrent de 3.1 cm                                                          | 3,1 cm  | 1,5 cm  | 2,37 s  |
-| rotation-thoracique-assis            | Interpénétration du corps | hand_l / lowerarm_r s'interpénètrent de 3.1 cm                                                          | 3,1 cm  | 1,5 cm  | 3,17 s  |
-| livre-ouvert-couche-cote             | Glissement d'un appui     | upperarm_r glisse de 16 cm sur : tapis, pendant l'appui                                                 | 16 cm   | 1 cm    | 2,1 s   |
-| livre-ouvert-couche-cote             | Glissement d'un appui     | upperarm_r glisse de 16.6 cm sur : sol, pendant l'appui                                                 | 16,6 cm | 1 cm    | 2,1 s   |
-| rotation-interne-elastique           | Interpénétration du corps | lowerarm_l / spine_01 s'interpénètrent de 3.1 cm                                                        | 3,1 cm  | 1,5 cm  | 1,27 s  |
-| pompes-mur-plus                      | Amplitude hors normes     | Poignet — extension gauche : 75° (borne 70°)                                                            | 75 °    | 70 °    | 0 s     |
-| pompes-mur-plus                      | Amplitude hors normes     | Poignet — extension droit(e) : 75° (borne 70°)                                                          | 75 °    | 70 °    | 0 s     |
-| glissement-table-epaule              | Glissement d'un appui     | lowerarm_l glisse de 22.1 cm sur : table, pendant l'appui                                               | 22,1 cm | 1 cm    | 2 s     |
-| glissement-table-epaule              | Pénétration du matériel   | thigh_l entre de 4 cm dans : table                                                                      | 4 cm    | 1,5 cm  | 0 s     |
-| etirement-bras-croise                | Interpénétration du corps | lowerarm_l / lowerarm_r s'interpénètrent de 3.9 cm                                                      | 3,9 cm  | 1,5 cm  | 1,1 s   |
-| prono-supination-marteau             | Glissement d'un appui     | lowerarm_l glisse de 5.7 cm sur : table, pendant l'appui                                                | 5,7 cm  | 1 cm    | 3,13 s  |
-| marche-sur-place-dynamique           | Glissement d'un appui     | foot_l glisse de 7.4 cm sur : sol, pendant l'appui                                                      | 7,4 cm  | 1 cm    | 0,7 s   |
-| marche-sur-place-dynamique           | Glissement d'un appui     | foot_r glisse de 7.4 cm sur : sol, pendant l'appui                                                      | 7,4 cm  | 1 cm    | 2,8 s   |
-| marche-sur-place-dynamique           | Glissement d'un appui     | hand_l glisse de 6.6 cm sur : chaise, pendant l'appui                                                   | 6,6 cm  | 1 cm    | 1,73 s  |
-| montees-genoux-assis                 | Glissement d'un appui     | thigh_l glisse de 3 cm sur : chaise, pendant l'appui                                                    | 3 cm    | 1 cm    | 0,3 s   |
-| montees-genoux-assis                 | Glissement d'un appui     | thigh_r glisse de 3 cm sur : chaise, pendant l'appui                                                    | 3 cm    | 1 cm    | 3,2 s   |
-| boxe-assise                          | Saut / à-coup             | upperarm_l tourne à 681 °/s                                                                             | 681 °/s | 400 °/s | 1,33 s  |
-| boxe-assise                          | Saut / à-coup             | lowerarm_l tourne à 625 °/s                                                                             | 625 °/s | 400 °/s | 1,63 s  |
-| boxe-assise                          | Saut / à-coup             | upperarm_r tourne à 681 °/s                                                                             | 681 °/s | 400 °/s | 2,23 s  |
-| boxe-assise                          | Saut / à-coup             | lowerarm_r tourne à 625 °/s                                                                             | 625 °/s | 400 °/s | 0,73 s  |
-| marche-laterale-appui                | Glissement d'un appui     | hand_l glisse de 25 cm sur : table, pendant l'appui                                                     | 25 cm   | 1 cm    | 2,5 s   |
-| marche-laterale-appui                | Glissement d'un appui     | hand_r glisse de 25 cm sur : table, pendant l'appui                                                     | 25 cm   | 1 cm    | 2,5 s   |
-| respiration-abdominale               | Interpénétration du corps | hand_l / lowerarm_r s'interpénètrent de 4 cm                                                            | 4 cm    | 1,5 cm  | 5,13 s  |
+| Clip                              | Contrôle                  | Détail                                                                                                  | Valeur  | Seuil   | Instant |
+| --------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------- | ------- | ------- | ------- |
+| rotation-lombaire-couche          | Glissement d'un appui     | foot_l glisse de 4.8 cm sur : tapis, pendant l'appui                                                    | 4,8 cm  | 1 cm    | 1,23 s  |
+| rotation-lombaire-couche          | Glissement d'un appui     | foot_l glisse de 5.8 cm sur : sol, pendant l'appui                                                      | 5,8 cm  | 1 cm    | 1,23 s  |
+| rotation-lombaire-couche          | Glissement d'un appui     | foot_r glisse de 5.7 cm sur : tapis, pendant l'appui                                                    | 5,7 cm  | 1 cm    | 4,73 s  |
+| rotation-lombaire-couche          | Glissement d'un appui     | foot_r glisse de 6.5 cm sur : sol, pendant l'appui                                                      | 6,5 cm  | 1 cm    | 4,73 s  |
+| gainage-ventral                   | Glissement d'un appui     | foot_l glisse de 7.3 cm sur : tapis, pendant l'appui                                                    | 7,3 cm  | 1 cm    | 1,23 s  |
+| gainage-ventral                   | Glissement d'un appui     | foot_l glisse de 7.9 cm sur : sol, pendant l'appui                                                      | 7,9 cm  | 1 cm    | 1,23 s  |
+| gainage-ventral                   | Glissement d'un appui     | foot_r glisse de 7.3 cm sur : tapis, pendant l'appui                                                    | 7,3 cm  | 1 cm    | 1,23 s  |
+| gainage-ventral                   | Glissement d'un appui     | foot_r glisse de 7.9 cm sur : sol, pendant l'appui                                                      | 7,9 cm  | 1 cm    | 1,23 s  |
+| inclinaison-laterale-tronc-debout | Interpénétration du corps | hand_l / thigh_l s'interpénètrent de 3.1 cm                                                             | 3,1 cm  | 1,5 cm  | 1,07 s  |
+| inclinaison-laterale-tronc-debout | Interpénétration du corps | hand_r / thigh_r s'interpénètrent de 3.1 cm                                                             | 3,1 cm  | 1,5 cm  | 4,07 s  |
+| rotation-cou-active               | Amplitude hors normes     | Cou — rotation : 65° (borne 60°)                                                                        | 65 °    | 60 °    | 1,07 s  |
+| etirement-trapeze-superieur       | Mauvais côté animé        | c'est le côté DROIT qui bouge : un exercice d'un seul côté s'anime à GAUCHE (le lecteur fait le miroir) | 178 °   | 0 °     | 0 s     |
+| rotation-thoracique-assis         | Interpénétration du corps | lowerarm_l / lowerarm_r s'interpénètrent de 3.1 cm                                                      | 3,1 cm  | 1,5 cm  | 2,4 s   |
+| rotation-thoracique-assis         | Interpénétration du corps | hand_r / lowerarm_l s'interpénètrent de 3.1 cm                                                          | 3,1 cm  | 1,5 cm  | 2,37 s  |
+| rotation-thoracique-assis         | Interpénétration du corps | hand_l / lowerarm_r s'interpénètrent de 3.1 cm                                                          | 3,1 cm  | 1,5 cm  | 3,17 s  |
+| livre-ouvert-couche-cote          | Glissement d'un appui     | upperarm_r glisse de 16 cm sur : tapis, pendant l'appui                                                 | 16 cm   | 1 cm    | 2,1 s   |
+| livre-ouvert-couche-cote          | Glissement d'un appui     | upperarm_r glisse de 16.6 cm sur : sol, pendant l'appui                                                 | 16,6 cm | 1 cm    | 2,1 s   |
+| rotation-interne-elastique        | Interpénétration du corps | lowerarm_l / spine_01 s'interpénètrent de 3.1 cm                                                        | 3,1 cm  | 1,5 cm  | 1,27 s  |
+| pompes-mur-plus                   | Amplitude hors normes     | Poignet — extension gauche : 75° (borne 70°)                                                            | 75 °    | 70 °    | 0 s     |
+| pompes-mur-plus                   | Amplitude hors normes     | Poignet — extension droit(e) : 75° (borne 70°)                                                          | 75 °    | 70 °    | 0 s     |
+| glissement-table-epaule           | Glissement d'un appui     | lowerarm_l glisse de 22.1 cm sur : table, pendant l'appui                                               | 22,1 cm | 1 cm    | 2 s     |
+| glissement-table-epaule           | Pénétration du matériel   | thigh_l entre de 4 cm dans : table                                                                      | 4 cm    | 1,5 cm  | 0 s     |
+| etirement-bras-croise             | Interpénétration du corps | lowerarm_l / lowerarm_r s'interpénètrent de 3.9 cm                                                      | 3,9 cm  | 1,5 cm  | 1,1 s   |
+| prono-supination-marteau          | Glissement d'un appui     | lowerarm_l glisse de 5.7 cm sur : table, pendant l'appui                                                | 5,7 cm  | 1 cm    | 3,13 s  |
+| montees-genoux-assis              | Glissement d'un appui     | thigh_l glisse de 3 cm sur : chaise, pendant l'appui                                                    | 3 cm    | 1 cm    | 0,3 s   |
+| montees-genoux-assis              | Glissement d'un appui     | thigh_r glisse de 3 cm sur : chaise, pendant l'appui                                                    | 3 cm    | 1 cm    | 3,2 s   |
+| boxe-assise                       | Saut / à-coup             | upperarm_l tourne à 681 °/s                                                                             | 681 °/s | 400 °/s | 1,33 s  |
+| boxe-assise                       | Saut / à-coup             | lowerarm_l tourne à 625 °/s                                                                             | 625 °/s | 400 °/s | 1,63 s  |
+| boxe-assise                       | Saut / à-coup             | upperarm_r tourne à 681 °/s                                                                             | 681 °/s | 400 °/s | 2,23 s  |
+| boxe-assise                       | Saut / à-coup             | lowerarm_r tourne à 625 °/s                                                                             | 625 °/s | 400 °/s | 0,73 s  |
+| marche-laterale-appui             | Glissement d'un appui     | hand_l glisse de 25 cm sur : table, pendant l'appui                                                     | 25 cm   | 1 cm    | 2,5 s   |
+| marche-laterale-appui             | Glissement d'un appui     | hand_r glisse de 25 cm sur : table, pendant l'appui                                                     | 25 cm   | 1 cm    | 2,5 s   |
+| respiration-abdominale            | Interpénétration du corps | hand_l / lowerarm_r s'interpénètrent de 4 cm                                                            | 4 cm    | 1,5 cm  | 5,13 s  |
 
-### Modérés (198)
+### Modérés (166)
 
-| Clip                                   | Contrôle                  | Détail                                                            | Valeur     | Seuil     | Instant |
-| -------------------------------------- | ------------------------- | ----------------------------------------------------------------- | ---------- | --------- | ------- |
-| pont-fessier                           | Glissement d'un appui     | spine_03 glisse de 2.3 cm sur : tapis, pendant l'appui            | 2,3 cm     | 1 cm      | 5 s     |
-| pont-fessier                           | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm     | 1 cm      | 4,77 s  |
-| pont-fessier                           | Glissement d'un appui     | spine_03 glisse de 1.6 cm sur : sol, pendant l'appui              | 1,6 cm     | 1 cm      | 1,4 s   |
-| pont-fessier                           | Pénétration du matériel   | head entre de 2.5 cm dans : tapis                                 | 2,5 cm     | 1,5 cm    | 1,4 s   |
-| pont-fessier                           | Pénétration du sol        | head traverse le sol de 1.7 cm                                    | 1,7 cm     | 1,5 cm    | 1,4 s   |
-| assis-debout-chaise                    | Glissement d'un appui     | pelvis glisse de 2.4 cm sur : chaise, pendant l'appui             | 2,4 cm     | 1 cm      | 0,53 s  |
-| assis-debout-chaise                    | Glissement d'un appui     | thigh_l glisse de 2.3 cm sur : chaise, pendant l'appui            | 2,3 cm     | 1 cm      | 3,7 s   |
-| assis-debout-chaise                    | Glissement d'un appui     | thigh_r glisse de 2.3 cm sur : chaise, pendant l'appui            | 2,3 cm     | 1 cm      | 3,7 s   |
-| equilibre-unipodal                     | Saut / à-coup             | à-coup sur calf_r : 11135 °/s²                                    | 11135 °/s² | 6000 °/s² | 0,3 s   |
-| equilibre-unipodal                     | Glissement d'un appui     | hand_l glisse de 1.2 cm sur : chaise, pendant l'appui             | 1,2 cm     | 1 cm      | 4,4 s   |
-| equilibre-unipodal                     | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm     | 1,5 cm    | 0 s     |
-| quadrupedie-bras-jambe-opposes         | Saut / à-coup             | hand_l tourne à 404 °/s                                           | 404 °/s    | 400 °/s   | 2,83 s  |
-| quadrupedie-bras-jambe-opposes         | Saut / à-coup             | à-coup sur hand_l : 9783 °/s²                                     | 9783 °/s²  | 6000 °/s² | 0,1 s   |
-| quadrupedie-bras-jambe-opposes         | Saut / à-coup             | à-coup sur foot_l : 9804 °/s²                                     | 9804 °/s²  | 6000 °/s² | 3,6 s   |
-| quadrupedie-bras-jambe-opposes         | Saut / à-coup             | hand_r tourne à 404 °/s                                           | 404 °/s    | 400 °/s   | 6,33 s  |
-| quadrupedie-bras-jambe-opposes         | Saut / à-coup             | à-coup sur hand_r : 9783 °/s²                                     | 9783 °/s²  | 6000 °/s² | 3,6 s   |
-| quadrupedie-bras-jambe-opposes         | Saut / à-coup             | à-coup sur foot_r : 9804 °/s²                                     | 9804 °/s²  | 6000 °/s² | 0,1 s   |
-| quadrupedie-bras-jambe-opposes         | Glissement d'un appui     | calf_l glisse de 1.5 cm sur : tapis, pendant l'appui              | 1,5 cm     | 1 cm      | 3,57 s  |
-| quadrupedie-bras-jambe-opposes         | Glissement d'un appui     | calf_r glisse de 1.5 cm sur : tapis, pendant l'appui              | 1,5 cm     | 1 cm      | 0,07 s  |
-| quadrupedie-bras-jambe-opposes         | Pénétration du matériel   | foot_l entre de 1.9 cm dans : tapis                               | 1,9 cm     | 1,5 cm    | 3,6 s   |
-| quadrupedie-bras-jambe-opposes         | Pénétration du matériel   | foot_r entre de 1.9 cm dans : tapis                               | 1,9 cm     | 1,5 cm    | 0,1 s   |
-| dos-rond-dos-creux                     | Amplitude hors normes     | Cheville — flexion plantaire gauche : 72° (borne en charge 70°)   | 72 °       | 70 °      | 4,5 s   |
-| dos-rond-dos-creux                     | Amplitude hors normes     | Poignet — extension gauche : 94° (borne en charge 90°)            | 94 °       | 90 °      | 0,13 s  |
-| dos-rond-dos-creux                     | Amplitude hors normes     | Cheville — flexion plantaire droit(e) : 72° (borne en charge 70°) | 72 °       | 70 °      | 4,5 s   |
-| dos-rond-dos-creux                     | Amplitude hors normes     | Poignet — extension droit(e) : 94° (borne en charge 90°)          | 94 °       | 90 °      | 0,13 s  |
-| dos-rond-dos-creux                     | Glissement d'un appui     | hand_l glisse de 1.1 cm sur : tapis, pendant l'appui              | 1,1 cm     | 1 cm      | 1,5 s   |
-| dos-rond-dos-creux                     | Glissement d'un appui     | hand_r glisse de 1.1 cm sur : tapis, pendant l'appui              | 1,1 cm     | 1 cm      | 1,5 s   |
-| pendulaire-epaule                      | Pénétration du matériel   | hand_r entre de 1.7 cm dans : chaise                              | 1,7 cm     | 1,5 cm    | 0,03 s  |
-| fente-avant                            | Amplitude hors normes     | Cheville — flexion dorsale gauche : 24° (borne 20°)               | 24 °       | 20 °      | 5,13 s  |
-| fente-avant                            | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 43° (borne en charge 40°)   | 43 °       | 40 °      | 2,33 s  |
-| fente-avant                            | Glissement d'un appui     | foot_l glisse de 2.4 cm sur : sol, pendant l'appui                | 2,4 cm     | 1 cm      | 1,57 s  |
-| fente-avant                            | Glissement d'un appui     | foot_r glisse de 1.5 cm sur : sol, pendant l'appui                | 1,5 cm     | 1 cm      | 2,33 s  |
-| montee-marche-avant                    | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 21° (borne 20°)             | 21 °       | 20 °      | 2,23 s  |
-| montee-marche-laterale                 | Amplitude hors normes     | Cheville — flexion dorsale gauche : 23° (borne 20°)               | 23 °       | 20 °      | 0,63 s  |
-| montee-marche-laterale                 | Amplitude hors normes     | Pied — éversion gauche : 19° (borne 15°)                          | 19 °       | 15 °      | 0,77 s  |
-| montee-marche-laterale                 | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 25° (borne 20°)             | 25 °       | 20 °      | 2,3 s   |
-| montee-marche-laterale                 | Glissement d'un appui     | foot_l glisse de 1.1 cm sur : marche, pendant l'appui             | 1,1 cm     | 1 cm      | 4,4 s   |
-| squat-unipodal-assiste                 | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm     | 1,5 cm    | 3,13 s  |
-| flexion-genou-debout-elastique         | Glissement d'un appui     | foot_l glisse de 2.2 cm sur : sol, pendant l'appui                | 2,2 cm     | 1 cm      | 0,37 s  |
-| flexion-genou-sur-le-ventre            | Amplitude hors normes     | Cheville — flexion plantaire gauche : 55° (borne 50°)             | 55 °       | 50 °      | 0 s     |
-| flexion-genou-sur-le-ventre            | Interpénétration du corps | hand_l / hand_r s'interpénètrent de 2.7 cm                        | 2,7 cm     | 1,5 cm    | 0 s     |
-| flexion-genou-assis-glisse             | Glissement d'un appui     | thigh_l glisse de 2.2 cm sur : chaise, pendant l'appui            | 2,2 cm     | 1 cm      | 1,5 s   |
-| extension-passive-genou-talon-sureleve | Glissement d'un appui     | thigh_l glisse de 1.9 cm sur : chaise, pendant l'appui            | 1,9 cm     | 1 cm      | 1,8 s   |
-| extension-passive-genou-talon-sureleve | Pénétration du matériel   | thigh_l entre de 1.7 cm dans : chaise                             | 1,7 cm     | 1,5 cm    | 1,8 s   |
-| pont-ischio-pieds-sur-chaise           | Amplitude hors normes     | Cheville — flexion dorsale gauche : 24° (borne 20°)               | 24 °       | 20 °      | 1,4 s   |
-| pont-ischio-pieds-sur-chaise           | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 24° (borne 20°)             | 24 °       | 20 °      | 1,4 s   |
-| pont-ischio-pieds-sur-chaise           | Glissement d'un appui     | spine_02 glisse de 1.4 cm sur : tapis, pendant l'appui            | 1,4 cm     | 1 cm      | 5 s     |
-| pont-ischio-pieds-sur-chaise           | Glissement d'un appui     | spine_03 glisse de 1.8 cm sur : tapis, pendant l'appui            | 1,8 cm     | 1 cm      | 1,17 s  |
-| pont-ischio-pieds-sur-chaise           | Glissement d'un appui     | spine_03 glisse de 2.6 cm sur : sol, pendant l'appui              | 2,6 cm     | 1 cm      | 1,4 s   |
-| pont-ischio-pieds-sur-chaise           | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm     | 1 cm      | 0,63 s  |
-| pont-ischio-pieds-sur-chaise           | Glissement d'un appui     | calf_l glisse de 2.2 cm sur : chaise, pendant l'appui             | 2,2 cm     | 1 cm      | 0,67 s  |
-| pont-ischio-pieds-sur-chaise           | Glissement d'un appui     | calf_r glisse de 2.2 cm sur : chaise, pendant l'appui             | 2,2 cm     | 1 cm      | 0,67 s  |
-| pont-ischio-pieds-sur-chaise           | Pénétration du matériel   | spine_03 entre de 2.4 cm dans : tapis                             | 2,4 cm     | 1,5 cm    | 1,4 s   |
-| pont-ischio-pieds-sur-chaise           | Pénétration du sol        | head traverse le sol de 2.7 cm                                    | 2,7 cm     | 1,5 cm    | 1,4 s   |
-| etirement-ischio-jambiers-assis        | Glissement d'un appui     | thigh_l glisse de 2.4 cm sur : chaise, pendant l'appui            | 2,4 cm     | 1 cm      | 1,5 s   |
-| etirement-ischio-jambiers-assis        | Glissement d'un appui     | foot_l glisse de 2.3 cm sur : sol, pendant l'appui                | 2,3 cm     | 1 cm      | 1,5 s   |
-| etirement-ischio-jambiers-assis        | Glissement d'un appui     | thigh_r glisse de 2.4 cm sur : chaise, pendant l'appui            | 2,4 cm     | 1 cm      | 1,5 s   |
-| etirement-quadriceps-debout            | Glissement d'un appui     | foot_l glisse de 1.5 cm sur : sol, pendant l'appui                | 1,5 cm     | 1 cm      | 0,47 s  |
-| etirement-quadriceps-debout            | Pénétration du matériel   | hand_r entre de 1.8 cm dans : chaise                              | 1,8 cm     | 1,5 cm    | 4,67 s  |
-| pont-fessier-unipodal                  | Glissement d'un appui     | spine_03 glisse de 2.3 cm sur : tapis, pendant l'appui            | 2,3 cm     | 1 cm      | 0,93 s  |
-| pont-fessier-unipodal                  | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm     | 1 cm      | 4,87 s  |
-| pont-fessier-unipodal                  | Glissement d'un appui     | spine_03 glisse de 1.4 cm sur : sol, pendant l'appui              | 1,4 cm     | 1 cm      | 1,4 s   |
-| pont-fessier-unipodal                  | Pénétration du matériel   | head entre de 2.3 cm dans : tapis                                 | 2,3 cm     | 1,5 cm    | 1,4 s   |
-| pont-fessier-unipodal                  | Pénétration du sol        | head traverse le sol de 1.5 cm                                    | 1,5 cm     | 1,5 cm    | 1,4 s   |
-| marche-laterale-elastique              | Amplitude hors normes     | Cheville — flexion dorsale gauche : 24° (borne 20°)               | 24 °       | 20 °      | 4,57 s  |
-| marche-laterale-elastique              | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 23° (borne 20°)             | 23 °       | 20 °      | 2,07 s  |
-| marche-laterale-elastique              | Glissement d'un appui     | foot_l glisse de 1.9 cm sur : sol, pendant l'appui                | 1,9 cm     | 1 cm      | 3,03 s  |
-| marche-laterale-elastique              | Glissement d'un appui     | foot_r glisse de 2.3 cm sur : sol, pendant l'appui                | 2,3 cm     | 1 cm      | 4,47 s  |
-| abduction-hanche-debout                | Glissement d'un appui     | foot_l glisse de 1.3 cm sur : sol, pendant l'appui                | 1,3 cm     | 1 cm      | 3 s     |
-| abduction-hanche-debout-elastique      | Glissement d'un appui     | foot_l glisse de 1.1 cm sur : sol, pendant l'appui                | 1,1 cm     | 1 cm      | 3 s     |
-| extension-hanche-debout                | Glissement d'un appui     | foot_l glisse de 2.4 cm sur : sol, pendant l'appui                | 2,4 cm     | 1 cm      | 0,4 s   |
-| extension-hanche-sur-le-ventre         | Interpénétration du corps | hand_l / hand_r s'interpénètrent de 2.7 cm                        | 2,7 cm     | 1,5 cm    | 0 s     |
-| souleve-de-terre-unipodal              | Pénétration du matériel   | hand_l entre de 1.6 cm dans : chaise                              | 1,6 cm     | 1,5 cm    | 3,07 s  |
-| marche-sur-place-genoux-hauts          | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm     | 1,5 cm    | 1 s     |
-| etirement-adducteurs-papillon          | Glissement d'un appui     | foot_l glisse de 1.9 cm sur : tapis, pendant l'appui              | 1,9 cm     | 1 cm      | 1,8 s   |
-| etirement-adducteurs-papillon          | Glissement d'un appui     | foot_r glisse de 1.9 cm sur : tapis, pendant l'appui              | 1,9 cm     | 1 cm      | 1,8 s   |
-| etirement-adducteurs-papillon          | Glissement d'un appui     | pelvis glisse de 1.1 cm sur : tapis, pendant l'appui              | 1,1 cm     | 1 cm      | 1,27 s  |
-| etirement-adducteurs-papillon          | Glissement d'un appui     | calf_l glisse de 1.6 cm sur : tapis, pendant l'appui              | 1,6 cm     | 1 cm      | 1,8 s   |
-| etirement-adducteurs-papillon          | Glissement d'un appui     | calf_r glisse de 1.6 cm sur : tapis, pendant l'appui              | 1,6 cm     | 1 cm      | 1,8 s   |
-| etirement-adducteurs-papillon          | Glissement d'un appui     | thigh_l glisse de 1.2 cm sur : tapis, pendant l'appui             | 1,2 cm     | 1 cm      | 4,73 s  |
-| etirement-adducteurs-papillon          | Glissement d'un appui     | thigh_r glisse de 1.2 cm sur : tapis, pendant l'appui             | 1,2 cm     | 1 cm      | 4,73 s  |
-| rotations-hanche-couche-essuie-glace   | Glissement d'un appui     | foot_l glisse de 2 cm sur : tapis, pendant l'appui                | 2 cm       | 1 cm      | 3 s     |
-| rotations-hanche-couche-essuie-glace   | Glissement d'un appui     | foot_r glisse de 2 cm sur : tapis, pendant l'appui                | 2 cm       | 1 cm      | 3 s     |
-| rotations-hanche-couche-essuie-glace   | Glissement d'un appui     | calf_l glisse de 2.2 cm sur : tapis, pendant l'appui              | 2,2 cm     | 1 cm      | 2,9 s   |
-| rotations-hanche-couche-essuie-glace   | Glissement d'un appui     | calf_r glisse de 2.2 cm sur : tapis, pendant l'appui              | 2,2 cm     | 1 cm      | 2,9 s   |
-| rotations-hanche-couche-essuie-glace   | Glissement d'un appui     | thigh_l glisse de 2.1 cm sur : sol, pendant l'appui               | 2,1 cm     | 1 cm      | 3 s     |
-| rotations-hanche-couche-essuie-glace   | Glissement d'un appui     | thigh_r glisse de 2.1 cm sur : sol, pendant l'appui               | 2,1 cm     | 1 cm      | 3 s     |
-| rotations-hanche-couche-essuie-glace   | Glissement d'un appui     | foot_l glisse de 1.5 cm sur : sol, pendant l'appui                | 1,5 cm     | 1 cm      | 3 s     |
-| rotations-hanche-couche-essuie-glace   | Glissement d'un appui     | foot_r glisse de 1.5 cm sur : sol, pendant l'appui                | 1,5 cm     | 1 cm      | 3 s     |
-| rotations-hanche-couche-essuie-glace   | Glissement d'un appui     | calf_l glisse de 1.1 cm sur : sol, pendant l'appui                | 1,1 cm     | 1 cm      | 3 s     |
-| rotations-hanche-couche-essuie-glace   | Glissement d'un appui     | calf_r glisse de 1.1 cm sur : sol, pendant l'appui                | 1,1 cm     | 1 cm      | 3 s     |
-| flexion-plantaire-cheville-elastique   | Glissement d'un appui     | foot_l glisse de 1.3 cm sur : sol, pendant l'appui                | 1,3 cm     | 1 cm      | 1,07 s  |
-| genou-au-mur-flexion-dorsale           | Pénétration du matériel   | hand_l entre de 2 cm dans : mur                                   | 2 cm       | 1,5 cm    | 1,1 s   |
-| genou-au-mur-flexion-dorsale           | Pénétration du matériel   | hand_r entre de 2 cm dans : mur                                   | 2 cm       | 1,5 cm    | 1,1 s   |
-| equilibre-unipodal-yeux-fermes         | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm     | 1,5 cm    | 0,23 s  |
-| equilibre-pieds-en-tandem              | Glissement d'un appui     | foot_l glisse de 2.2 cm sur : sol, pendant l'appui                | 2,2 cm     | 1 cm      | 6 s     |
-| equilibre-pieds-en-tandem              | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm     | 1,5 cm    | 1,2 s   |
-| marche-talon-pointe                    | Interpénétration du corps | thigh_l / thigh_r s'interpénètrent de 1.9 cm                      | 1,9 cm     | 1,5 cm    | 0,1 s   |
-| marche-sur-les-talons                  | Amplitude hors normes     | Cheville — flexion dorsale gauche : 24° (borne 20°)               | 24 °       | 20 °      | 2,47 s  |
-| marche-sur-les-talons                  | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 24° (borne 20°)             | 24 °       | 20 °      | 1,17 s  |
-| excentrique-mollet-marche-genou-tendu  | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 21° (borne 20°)             | 21 °       | 20 °      | 4,63 s  |
-| excentrique-mollet-marche-genou-tendu  | Glissement d'un appui     | foot_l glisse de 1.9 cm sur : marche, pendant l'appui             | 1,9 cm     | 1 cm      | 4,77 s  |
-| excentrique-mollet-marche-genou-tendu  | Glissement d'un appui     | foot_r glisse de 1.6 cm sur : marche, pendant l'appui             | 1,6 cm     | 1 cm      | 5,17 s  |
-| excentrique-mollet-marche-genou-plie   | Glissement d'un appui     | foot_l glisse de 1.9 cm sur : marche, pendant l'appui             | 1,9 cm     | 1 cm      | 4,83 s  |
-| excentrique-mollet-marche-genou-plie   | Glissement d'un appui     | foot_r glisse de 1.9 cm sur : marche, pendant l'appui             | 1,9 cm     | 1 cm      | 5,17 s  |
-| etirement-soleaire-mur                 | Pénétration du matériel   | hand_l entre de 2 cm dans : mur                                   | 2 cm       | 1,5 cm    | 1,33 s  |
-| etirement-soleaire-mur                 | Pénétration du matériel   | hand_r entre de 2 cm dans : mur                                   | 2 cm       | 1,5 cm    | 1,33 s  |
-| genou-poitrine                         | Glissement d'un appui     | foot_l glisse de 1.2 cm sur : tapis, pendant l'appui              | 1,2 cm     | 1 cm      | 4,47 s  |
-| rotation-lombaire-couche               | Pénétration du matériel   | foot_l entre de 3 cm dans : tapis                                 | 3 cm       | 1,5 cm    | 1,23 s  |
-| rotation-lombaire-couche               | Pénétration du matériel   | foot_r entre de 3 cm dans : tapis                                 | 3 cm       | 1,5 cm    | 4,73 s  |
-| rotation-lombaire-couche               | Pénétration du sol        | foot_l traverse le sol de 1.9 cm                                  | 1,9 cm     | 1,5 cm    | 1,23 s  |
-| rotation-lombaire-couche               | Pénétration du sol        | foot_r traverse le sol de 1.9 cm                                  | 1,9 cm     | 1,5 cm    | 4,73 s  |
-| bascule-bassin-couche                  | Glissement d'un appui     | spine_03 glisse de 1.2 cm sur : tapis, pendant l'appui            | 1,2 cm     | 1 cm      | 2,3 s   |
-| bascule-bassin-couche                  | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm     | 1 cm      | 0,53 s  |
-| bascule-bassin-couche                  | Glissement d'un appui     | spine_02 glisse de 1.1 cm sur : tapis, pendant l'appui            | 1,1 cm     | 1 cm      | 2,1 s   |
-| bascule-bassin-couche                  | Glissement d'un appui     | spine_01 glisse de 1 cm sur : tapis, pendant l'appui              | 1 cm       | 1 cm      | 1,23 s  |
-| bascule-bassin-couche                  | Pénétration du matériel   | spine_03 entre de 2.4 cm dans : tapis                             | 2,4 cm     | 1,5 cm    | 1,23 s  |
-| bascule-bassin-couche                  | Pénétration du sol        | head traverse le sol de 2.4 cm                                    | 2,4 cm     | 1,5 cm    | 1,23 s  |
-| extension-lombaire-bras-tendus         | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm     | 1 cm      | 3,83 s  |
-| gainage-ventral-genoux                 | Glissement d'un appui     | thigh_l glisse de 1.3 cm sur : tapis, pendant l'appui             | 1,3 cm     | 1 cm      | 5,63 s  |
-| gainage-ventral-genoux                 | Glissement d'un appui     | calf_l glisse de 1.2 cm sur : tapis, pendant l'appui              | 1,2 cm     | 1 cm      | 1,2 s   |
-| gainage-ventral-genoux                 | Glissement d'un appui     | calf_l glisse de 1.2 cm sur : sol, pendant l'appui                | 1,2 cm     | 1 cm      | 1,2 s   |
-| gainage-ventral-genoux                 | Glissement d'un appui     | foot_l glisse de 1.2 cm sur : tapis, pendant l'appui              | 1,2 cm     | 1 cm      | 1,2 s   |
-| gainage-ventral-genoux                 | Glissement d'un appui     | foot_l glisse de 1.2 cm sur : sol, pendant l'appui                | 1,2 cm     | 1 cm      | 1,2 s   |
-| gainage-ventral-genoux                 | Glissement d'un appui     | thigh_r glisse de 1.3 cm sur : tapis, pendant l'appui             | 1,3 cm     | 1 cm      | 5,63 s  |
-| gainage-ventral-genoux                 | Glissement d'un appui     | calf_r glisse de 1.2 cm sur : tapis, pendant l'appui              | 1,2 cm     | 1 cm      | 1,2 s   |
-| gainage-ventral-genoux                 | Glissement d'un appui     | calf_r glisse de 1.2 cm sur : sol, pendant l'appui                | 1,2 cm     | 1 cm      | 1,2 s   |
-| gainage-ventral-genoux                 | Glissement d'un appui     | foot_r glisse de 1.2 cm sur : tapis, pendant l'appui              | 1,2 cm     | 1 cm      | 1,2 s   |
-| gainage-ventral-genoux                 | Glissement d'un appui     | foot_r glisse de 1.2 cm sur : sol, pendant l'appui                | 1,2 cm     | 1 cm      | 1,2 s   |
-| curl-up-modifie                        | Glissement d'un appui     | upperarm_l glisse de 2.3 cm sur : tapis, pendant l'appui          | 2,3 cm     | 1 cm      | 1 s     |
-| curl-up-modifie                        | Glissement d'un appui     | lowerarm_l glisse de 1.8 cm sur : tapis, pendant l'appui          | 1,8 cm     | 1 cm      | 1 s     |
-| curl-up-modifie                        | Glissement d'un appui     | upperarm_r glisse de 2.3 cm sur : tapis, pendant l'appui          | 2,3 cm     | 1 cm      | 1 s     |
-| curl-up-modifie                        | Glissement d'un appui     | lowerarm_r glisse de 1.8 cm sur : tapis, pendant l'appui          | 1,8 cm     | 1 cm      | 0,67 s  |
-| curl-up-modifie                        | Glissement d'un appui     | lowerarm_l glisse de 1.9 cm sur : sol, pendant l'appui            | 1,9 cm     | 1 cm      | 1 s     |
-| curl-up-modifie                        | Glissement d'un appui     | lowerarm_r glisse de 1.8 cm sur : sol, pendant l'appui            | 1,8 cm     | 1 cm      | 1 s     |
-| curl-up-modifie                        | Pénétration du matériel   | lowerarm_l entre de 1.6 cm dans : tapis                           | 1,6 cm     | 1,5 cm    | 1 s     |
-| curl-up-modifie                        | Pénétration du matériel   | lowerarm_r entre de 1.6 cm dans : tapis                           | 1,6 cm     | 1,5 cm    | 1 s     |
-| pont-fessier-marche                    | Glissement d'un appui     | spine_03 glisse de 2.3 cm sur : tapis, pendant l'appui            | 2,3 cm     | 1 cm      | 0,7 s   |
-| pont-fessier-marche                    | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm     | 1 cm      | 6,83 s  |
-| pont-fessier-marche                    | Glissement d'un appui     | spine_03 glisse de 1.4 cm sur : sol, pendant l'appui              | 1,4 cm     | 1 cm      | 1,07 s  |
-| pont-fessier-marche                    | Pénétration du matériel   | head entre de 2.3 cm dans : tapis                                 | 2,3 cm     | 1,5 cm    | 1,07 s  |
-| pont-fessier-marche                    | Pénétration du sol        | head traverse le sol de 1.5 cm                                    | 1,5 cm     | 1,5 cm    | 1,07 s  |
-| posture-enfant                         | Saut / à-coup             | à-coup sur lowerarm_l : 10503 °/s²                                | 10503 °/s² | 6000 °/s² | 1,8 s   |
-| posture-enfant                         | Saut / à-coup             | à-coup sur lowerarm_r : 10503 °/s²                                | 10503 °/s² | 6000 °/s² | 1,8 s   |
-| posture-enfant                         | Amplitude hors normes     | Hanche — flexion gauche : 142° (borne en charge 140°)             | 142 °      | 140 °     | 2,1 s   |
-| posture-enfant                         | Amplitude hors normes     | Hanche — flexion droit(e) : 142° (borne en charge 140°)           | 142 °      | 140 °     | 2,1 s   |
-| posture-enfant                         | Glissement d'un appui     | calf_l glisse de 1.5 cm sur : tapis, pendant l'appui              | 1,5 cm     | 1 cm      | 5,7 s   |
-| posture-enfant                         | Glissement d'un appui     | calf_r glisse de 1.5 cm sur : tapis, pendant l'appui              | 1,5 cm     | 1 cm      | 5,7 s   |
-| posture-enfant                         | Glissement d'un appui     | calf_l glisse de 1.6 cm sur : sol, pendant l'appui                | 1,6 cm     | 1 cm      | 1,6 s   |
-| posture-enfant                         | Glissement d'un appui     | calf_r glisse de 1.7 cm sur : sol, pendant l'appui                | 1,7 cm     | 1 cm      | 1,6 s   |
-| posture-enfant                         | Pénétration du matériel   | calf_l entre de 2.6 cm dans : tapis                               | 2,6 cm     | 1,5 cm    | 5,8 s   |
-| posture-enfant                         | Pénétration du matériel   | calf_r entre de 2.6 cm dans : tapis                               | 2,6 cm     | 1,5 cm    | 5,8 s   |
-| posture-enfant                         | Pénétration du sol        | calf_l traverse le sol de 1.5 cm                                  | 1,5 cm     | 1,5 cm    | 5,8 s   |
-| inclinaison-laterale-tronc-debout      | Interpénétration du corps | lowerarm_l / thigh_l s'interpénètrent de 2.7 cm                   | 2,7 cm     | 1,5 cm    | 1,07 s  |
-| inclinaison-laterale-tronc-debout      | Interpénétration du corps | lowerarm_r / thigh_r s'interpénètrent de 2.7 cm                   | 2,7 cm     | 1,5 cm    | 4,07 s  |
-| flechisseurs-profonds-cou-couche       | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm     | 1 cm      | 1 s     |
-| enroulements-epaules                   | Glissement d'un appui     | hand_l glisse de 2.4 cm sur : chaise, pendant l'appui             | 2,4 cm     | 1 cm      | 3 s     |
-| enroulements-epaules                   | Glissement d'un appui     | hand_r glisse de 2.4 cm sur : chaise, pendant l'appui             | 2,4 cm     | 1 cm      | 3 s     |
-| rotation-thoracique-assis              | Amplitude hors normes     | Épaule — rotation interne gauche : 71° (borne 70°)                | 71 °       | 70 °      | 0 s     |
-| rotation-thoracique-assis              | Amplitude hors normes     | Épaule — rotation interne droit(e) : 71° (borne 70°)              | 71 °       | 70 °      | 0 s     |
-| livre-ouvert-couche-cote               | Glissement d'un appui     | lowerarm_r glisse de 1.8 cm sur : tapis, pendant l'appui          | 1,8 cm     | 1 cm      | 5,43 s  |
-| livre-ouvert-couche-cote               | Glissement d'un appui     | lowerarm_r glisse de 1.2 cm sur : sol, pendant l'appui            | 1,2 cm     | 1 cm      | 0,33 s  |
-| glissement-table-epaule                | Glissement d'un appui     | spine_01 glisse de 2 cm sur : table, pendant l'appui              | 2 cm       | 1 cm      | 2 s     |
-| glissement-table-epaule                | Glissement d'un appui     | hand_r glisse de 1.9 cm sur : chaise, pendant l'appui             | 1,9 cm     | 1 cm      | 2 s     |
-| glissement-table-epaule                | Glissement d'un appui     | lowerarm_r glisse de 1.2 cm sur : chaise, pendant l'appui         | 1,2 cm     | 1 cm      | 2 s     |
-| glissement-table-epaule                | Pénétration du matériel   | spine_01 entre de 1.9 cm dans : table                             | 1,9 cm     | 1,5 cm    | 1,8 s   |
-| etirement-bras-croise                  | Interpénétration du corps | hand_r / lowerarm_l s'interpénètrent de 2.5 cm                    | 2,5 cm     | 1,5 cm    | 4,03 s  |
-| etirement-extenseurs-poignet           | Interpénétration du corps | hand_r / lowerarm_l s'interpénètrent de 2.9 cm                    | 2,9 cm     | 1,5 cm    | 1,5 s   |
-| etirement-extenseurs-poignet           | Interpénétration du corps | hand_l / hand_r s'interpénètrent de 1.8 cm                        | 1,8 cm     | 1,5 cm    | 1,5 s   |
-| etirement-flechisseurs-poignet         | Interpénétration du corps | hand_r / lowerarm_l s'interpénètrent de 2.9 cm                    | 2,9 cm     | 1,5 cm    | 1,5 s   |
-| etirement-flechisseurs-poignet         | Interpénétration du corps | hand_l / hand_r s'interpénètrent de 1.8 cm                        | 1,8 cm     | 1,5 cm    | 1,5 s   |
-| marche-rapide                          | Saut / à-coup             | à-coup sur calf_r : 7975 °/s²                                     | 7975 °/s²  | 6000 °/s² | 2,53 s  |
-| montees-escalier                       | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 21° (borne 20°)             | 21 °       | 20 °      | 2,23 s  |
-| boxe-assise                            | Saut / à-coup             | à-coup sur upperarm_l : 7097 °/s²                                 | 7097 °/s²  | 6000 °/s² | 1,5 s   |
-| boxe-assise                            | Saut / à-coup             | à-coup sur lowerarm_l : 6513 °/s²                                 | 6513 °/s²  | 6000 °/s² | 1,5 s   |
-| boxe-assise                            | Saut / à-coup             | à-coup sur upperarm_r : 7097 °/s²                                 | 7097 °/s²  | 6000 °/s² | 2,1 s   |
-| boxe-assise                            | Saut / à-coup             | à-coup sur lowerarm_r : 6513 °/s²                                 | 6513 °/s²  | 6000 °/s² | 0,9 s   |
-| equilibre-pieds-joints                 | Interpénétration du corps | calf_l / calf_r s'interpénètrent de 1.6 cm                        | 1,6 cm     | 1,5 cm    | 4,5 s   |
-| equilibre-pieds-joints                 | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm     | 1,5 cm    | 5,4 s   |
-| marche-laterale-appui                  | Saut / à-coup             | à-coup sur calf_l : 6162 °/s²                                     | 6162 °/s²  | 6000 °/s² | 5 s     |
-| marche-laterale-appui                  | Saut / à-coup             | à-coup sur calf_r : 6162 °/s²                                     | 6162 °/s²  | 6000 °/s² | 2,5 s   |
-| marche-laterale-appui                  | Amplitude hors normes     | Cheville — flexion dorsale gauche : 25° (borne 20°)               | 25 °       | 20 °      | 4,4 s   |
-| marche-laterale-appui                  | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 25° (borne 20°)             | 25 °       | 20 °      | 3,13 s  |
-| marche-laterale-appui                  | Pénétration du matériel   | hand_l entre de 2 cm dans : table                                 | 2 cm       | 1,5 cm    | 4,53 s  |
-| marche-laterale-appui                  | Pénétration du matériel   | hand_r entre de 2 cm dans : table                                 | 2 cm       | 1,5 cm    | 0,07 s  |
-| marche-arriere-appui                   | Saut / à-coup             | à-coup sur calf_l : 7952 °/s²                                     | 7952 °/s²  | 6000 °/s² | 1,9 s   |
-| marche-arriere-appui                   | Saut / à-coup             | à-coup sur calf_r : 7952 °/s²                                     | 7952 °/s²  | 6000 °/s² | 0,4 s   |
-| demi-tour-sur-place                    | Saut / à-coup             | thigh_l tourne à 519 °/s                                          | 519 °/s    | 400 °/s   | 1,8 s   |
-| demi-tour-sur-place                    | Saut / à-coup             | à-coup sur thigh_l : 8412 °/s²                                    | 8412 °/s²  | 6000 °/s² | 5,87 s  |
-| demi-tour-sur-place                    | Saut / à-coup             | à-coup sur foot_l : 6221 °/s²                                     | 6221 °/s²  | 6000 °/s² | 1,9 s   |
-| demi-tour-sur-place                    | Saut / à-coup             | thigh_r tourne à 508 °/s                                          | 508 °/s    | 400 °/s   | 5,3 s   |
-| demi-tour-sur-place                    | Saut / à-coup             | à-coup sur thigh_r : 8275 °/s²                                    | 8275 °/s²  | 6000 °/s² | 1,37 s  |
-| demi-tour-sur-place                    | Saut / à-coup             | à-coup sur foot_r : 6096 °/s²                                     | 6096 °/s²  | 6000 °/s² | 5,4 s   |
-| demi-tour-sur-place                    | Amplitude hors normes     | Cheville — flexion dorsale gauche : 24° (borne 20°)               | 24 °       | 20 °      | 0,93 s  |
-| demi-tour-sur-place                    | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 24° (borne 20°)             | 24 °       | 20 °      | 5,43 s  |
-| demi-tour-sur-place                    | Interpénétration du corps | thigh_l / thigh_r s'interpénètrent de 1.7 cm                      | 1,7 cm     | 1,5 cm    | 1,4 s   |
-| portee-avant-debout                    | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm     | 1,5 cm    | 2,2 s   |
-| respiration-abdominale                 | Amplitude hors normes     | Épaule — rotation interne gauche : 72° (borne 70°)                | 72 °       | 70 °      | 4,37 s  |
+| Clip                                   | Contrôle                  | Détail                                                            | Valeur    | Seuil     | Instant |
+| -------------------------------------- | ------------------------- | ----------------------------------------------------------------- | --------- | --------- | ------- |
+| pont-fessier                           | Glissement d'un appui     | spine_03 glisse de 2.3 cm sur : tapis, pendant l'appui            | 2,3 cm    | 1 cm      | 5 s     |
+| pont-fessier                           | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm    | 1 cm      | 4,77 s  |
+| pont-fessier                           | Glissement d'un appui     | spine_03 glisse de 1.6 cm sur : sol, pendant l'appui              | 1,6 cm    | 1 cm      | 1,4 s   |
+| pont-fessier                           | Pénétration du matériel   | head entre de 2.5 cm dans : tapis                                 | 2,5 cm    | 1,5 cm    | 1,4 s   |
+| pont-fessier                           | Pénétration du sol        | head traverse le sol de 1.7 cm                                    | 1,7 cm    | 1,5 cm    | 1,4 s   |
+| assis-debout-chaise                    | Glissement d'un appui     | pelvis glisse de 2.4 cm sur : chaise, pendant l'appui             | 2,4 cm    | 1 cm      | 0,53 s  |
+| assis-debout-chaise                    | Glissement d'un appui     | thigh_l glisse de 2.3 cm sur : chaise, pendant l'appui            | 2,3 cm    | 1 cm      | 3,7 s   |
+| assis-debout-chaise                    | Glissement d'un appui     | thigh_r glisse de 2.3 cm sur : chaise, pendant l'appui            | 2,3 cm    | 1 cm      | 3,7 s   |
+| quadrupedie-bras-jambe-opposes         | Saut / à-coup             | hand_l tourne à 404 °/s                                           | 404 °/s   | 400 °/s   | 2,83 s  |
+| quadrupedie-bras-jambe-opposes         | Saut / à-coup             | à-coup sur hand_l : 9783 °/s²                                     | 9783 °/s² | 6000 °/s² | 0,1 s   |
+| quadrupedie-bras-jambe-opposes         | Saut / à-coup             | à-coup sur foot_l : 9804 °/s²                                     | 9804 °/s² | 6000 °/s² | 3,6 s   |
+| quadrupedie-bras-jambe-opposes         | Saut / à-coup             | hand_r tourne à 404 °/s                                           | 404 °/s   | 400 °/s   | 6,33 s  |
+| quadrupedie-bras-jambe-opposes         | Saut / à-coup             | à-coup sur hand_r : 9783 °/s²                                     | 9783 °/s² | 6000 °/s² | 3,6 s   |
+| quadrupedie-bras-jambe-opposes         | Saut / à-coup             | à-coup sur foot_r : 9804 °/s²                                     | 9804 °/s² | 6000 °/s² | 0,1 s   |
+| quadrupedie-bras-jambe-opposes         | Glissement d'un appui     | calf_l glisse de 1.5 cm sur : tapis, pendant l'appui              | 1,5 cm    | 1 cm      | 3,57 s  |
+| quadrupedie-bras-jambe-opposes         | Glissement d'un appui     | calf_r glisse de 1.5 cm sur : tapis, pendant l'appui              | 1,5 cm    | 1 cm      | 0,07 s  |
+| quadrupedie-bras-jambe-opposes         | Pénétration du matériel   | foot_l entre de 1.9 cm dans : tapis                               | 1,9 cm    | 1,5 cm    | 3,6 s   |
+| quadrupedie-bras-jambe-opposes         | Pénétration du matériel   | foot_r entre de 1.9 cm dans : tapis                               | 1,9 cm    | 1,5 cm    | 0,1 s   |
+| dos-rond-dos-creux                     | Amplitude hors normes     | Cheville — flexion plantaire gauche : 72° (borne en charge 70°)   | 72 °      | 70 °      | 4,5 s   |
+| dos-rond-dos-creux                     | Amplitude hors normes     | Poignet — extension gauche : 94° (borne en charge 90°)            | 94 °      | 90 °      | 0,13 s  |
+| dos-rond-dos-creux                     | Amplitude hors normes     | Cheville — flexion plantaire droit(e) : 72° (borne en charge 70°) | 72 °      | 70 °      | 4,5 s   |
+| dos-rond-dos-creux                     | Amplitude hors normes     | Poignet — extension droit(e) : 94° (borne en charge 90°)          | 94 °      | 90 °      | 0,13 s  |
+| dos-rond-dos-creux                     | Glissement d'un appui     | hand_l glisse de 1.1 cm sur : tapis, pendant l'appui              | 1,1 cm    | 1 cm      | 1,5 s   |
+| dos-rond-dos-creux                     | Glissement d'un appui     | hand_r glisse de 1.1 cm sur : tapis, pendant l'appui              | 1,1 cm    | 1 cm      | 1,5 s   |
+| pendulaire-epaule                      | Pénétration du matériel   | hand_r entre de 1.7 cm dans : chaise                              | 1,7 cm    | 1,5 cm    | 0,03 s  |
+| fente-avant                            | Glissement d'un appui     | foot_l glisse de 1.4 cm sur : sol, pendant l'appui                | 1,4 cm    | 1 cm      | 5,2 s   |
+| fente-avant                            | Glissement d'un appui     | foot_r glisse de 1.6 cm sur : sol, pendant l'appui                | 1,6 cm    | 1 cm      | 2,33 s  |
+| fente-arriere                          | Glissement d'un appui     | foot_r glisse de 1.1 cm sur : sol, pendant l'appui                | 1,1 cm    | 1 cm      | 2,33 s  |
+| montee-marche-avant                    | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 21° (borne 20°)             | 21 °      | 20 °      | 2,23 s  |
+| montee-marche-laterale                 | Amplitude hors normes     | Cheville — flexion dorsale gauche : 23° (borne 20°)               | 23 °      | 20 °      | 0,63 s  |
+| montee-marche-laterale                 | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 25° (borne 20°)             | 25 °      | 20 °      | 2,3 s   |
+| montee-marche-laterale                 | Glissement d'un appui     | foot_l glisse de 1.1 cm sur : marche, pendant l'appui             | 1,1 cm    | 1 cm      | 4,4 s   |
+| squat-unipodal-assiste                 | Pénétration du matériel   | hand_l entre de 1.6 cm dans : chaise                              | 1,6 cm    | 1,5 cm    | 1,07 s  |
+| flexion-genou-sur-le-ventre            | Amplitude hors normes     | Cheville — flexion plantaire gauche : 55° (borne 50°)             | 55 °      | 50 °      | 0 s     |
+| flexion-genou-sur-le-ventre            | Interpénétration du corps | hand_l / hand_r s'interpénètrent de 2.7 cm                        | 2,7 cm    | 1,5 cm    | 0 s     |
+| extension-passive-genou-talon-sureleve | Glissement d'un appui     | thigh_l glisse de 1.9 cm sur : chaise, pendant l'appui            | 1,9 cm    | 1 cm      | 1,8 s   |
+| extension-passive-genou-talon-sureleve | Pénétration du matériel   | thigh_l entre de 1.7 cm dans : chaise                             | 1,7 cm    | 1,5 cm    | 1,8 s   |
+| pont-ischio-pieds-sur-chaise           | Amplitude hors normes     | Cheville — flexion dorsale gauche : 24° (borne 20°)               | 24 °      | 20 °      | 1,4 s   |
+| pont-ischio-pieds-sur-chaise           | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 24° (borne 20°)             | 24 °      | 20 °      | 1,4 s   |
+| pont-ischio-pieds-sur-chaise           | Glissement d'un appui     | spine_02 glisse de 1.4 cm sur : tapis, pendant l'appui            | 1,4 cm    | 1 cm      | 5 s     |
+| pont-ischio-pieds-sur-chaise           | Glissement d'un appui     | spine_03 glisse de 1.8 cm sur : tapis, pendant l'appui            | 1,8 cm    | 1 cm      | 1,17 s  |
+| pont-ischio-pieds-sur-chaise           | Glissement d'un appui     | spine_03 glisse de 2.6 cm sur : sol, pendant l'appui              | 2,6 cm    | 1 cm      | 1,4 s   |
+| pont-ischio-pieds-sur-chaise           | Glissement d'un appui     | head glisse de 1.3 cm sur : tapis, pendant l'appui                | 1,3 cm    | 1 cm      | 4,67 s  |
+| pont-ischio-pieds-sur-chaise           | Glissement d'un appui     | calf_l glisse de 2.2 cm sur : chaise, pendant l'appui             | 2,2 cm    | 1 cm      | 0,67 s  |
+| pont-ischio-pieds-sur-chaise           | Glissement d'un appui     | calf_r glisse de 2.2 cm sur : chaise, pendant l'appui             | 2,2 cm    | 1 cm      | 0,67 s  |
+| pont-ischio-pieds-sur-chaise           | Pénétration du matériel   | spine_03 entre de 2.4 cm dans : tapis                             | 2,4 cm    | 1,5 cm    | 1,4 s   |
+| pont-ischio-pieds-sur-chaise           | Pénétration du matériel   | head entre de 2.1 cm dans : tapis                                 | 2,1 cm    | 1,5 cm    | 1,4 s   |
+| etirement-quadriceps-debout            | Glissement d'un appui     | foot_l glisse de 1.5 cm sur : sol, pendant l'appui                | 1,5 cm    | 1 cm      | 0,47 s  |
+| etirement-quadriceps-debout            | Pénétration du matériel   | hand_r entre de 1.8 cm dans : chaise                              | 1,8 cm    | 1,5 cm    | 4,67 s  |
+| pont-fessier-unipodal                  | Glissement d'un appui     | spine_03 glisse de 2.3 cm sur : tapis, pendant l'appui            | 2,3 cm    | 1 cm      | 0,93 s  |
+| pont-fessier-unipodal                  | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm    | 1 cm      | 4,87 s  |
+| pont-fessier-unipodal                  | Glissement d'un appui     | spine_03 glisse de 1.4 cm sur : sol, pendant l'appui              | 1,4 cm    | 1 cm      | 1,4 s   |
+| pont-fessier-unipodal                  | Pénétration du matériel   | head entre de 2.3 cm dans : tapis                                 | 2,3 cm    | 1,5 cm    | 1,4 s   |
+| pont-fessier-unipodal                  | Pénétration du sol        | head traverse le sol de 1.5 cm                                    | 1,5 cm    | 1,5 cm    | 1,4 s   |
+| marche-laterale-elastique              | Amplitude hors normes     | Cheville — flexion dorsale gauche : 24° (borne 20°)               | 24 °      | 20 °      | 4,57 s  |
+| marche-laterale-elastique              | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 23° (borne 20°)             | 23 °      | 20 °      | 2,07 s  |
+| marche-laterale-elastique              | Glissement d'un appui     | foot_l glisse de 1.9 cm sur : sol, pendant l'appui                | 1,9 cm    | 1 cm      | 3,03 s  |
+| marche-laterale-elastique              | Glissement d'un appui     | foot_r glisse de 2.3 cm sur : sol, pendant l'appui                | 2,3 cm    | 1 cm      | 4,47 s  |
+| abduction-hanche-debout                | Glissement d'un appui     | foot_l glisse de 1.3 cm sur : sol, pendant l'appui                | 1,3 cm    | 1 cm      | 3 s     |
+| abduction-hanche-debout-elastique      | Glissement d'un appui     | foot_l glisse de 1.1 cm sur : sol, pendant l'appui                | 1,1 cm    | 1 cm      | 3 s     |
+| extension-hanche-debout                | Glissement d'un appui     | foot_l glisse de 2.4 cm sur : sol, pendant l'appui                | 2,4 cm    | 1 cm      | 0,4 s   |
+| extension-hanche-sur-le-ventre         | Interpénétration du corps | hand_l / hand_r s'interpénètrent de 2.7 cm                        | 2,7 cm    | 1,5 cm    | 0 s     |
+| souleve-de-terre-unipodal              | Pénétration du matériel   | hand_l entre de 1.6 cm dans : chaise                              | 1,6 cm    | 1,5 cm    | 3,07 s  |
+| marche-sur-place-genoux-hauts          | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm    | 1,5 cm    | 1 s     |
+| flexion-plantaire-cheville-elastique   | Glissement d'un appui     | foot_l glisse de 1.3 cm sur : sol, pendant l'appui                | 1,3 cm    | 1 cm      | 1,07 s  |
+| genou-au-mur-flexion-dorsale           | Pénétration du matériel   | hand_l entre de 2 cm dans : mur                                   | 2 cm      | 1,5 cm    | 1,1 s   |
+| genou-au-mur-flexion-dorsale           | Pénétration du matériel   | hand_r entre de 2 cm dans : mur                                   | 2 cm      | 1,5 cm    | 1,1 s   |
+| equilibre-unipodal-yeux-fermes         | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm    | 1,5 cm    | 0,23 s  |
+| equilibre-pieds-en-tandem              | Glissement d'un appui     | foot_l glisse de 2.2 cm sur : sol, pendant l'appui                | 2,2 cm    | 1 cm      | 6 s     |
+| equilibre-pieds-en-tandem              | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm    | 1,5 cm    | 1,2 s   |
+| marche-talon-pointe                    | Interpénétration du corps | thigh_l / thigh_r s'interpénètrent de 1.9 cm                      | 1,9 cm    | 1,5 cm    | 0,1 s   |
+| marche-sur-les-talons                  | Amplitude hors normes     | Cheville — flexion dorsale gauche : 24° (borne 20°)               | 24 °      | 20 °      | 2,47 s  |
+| marche-sur-les-talons                  | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 24° (borne 20°)             | 24 °      | 20 °      | 1,17 s  |
+| excentrique-mollet-marche-genou-tendu  | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 21° (borne 20°)             | 21 °      | 20 °      | 4,63 s  |
+| excentrique-mollet-marche-genou-tendu  | Glissement d'un appui     | foot_l glisse de 1.9 cm sur : marche, pendant l'appui             | 1,9 cm    | 1 cm      | 4,77 s  |
+| excentrique-mollet-marche-genou-tendu  | Glissement d'un appui     | foot_r glisse de 1.6 cm sur : marche, pendant l'appui             | 1,6 cm    | 1 cm      | 5,17 s  |
+| excentrique-mollet-marche-genou-plie   | Glissement d'un appui     | foot_l glisse de 1.9 cm sur : marche, pendant l'appui             | 1,9 cm    | 1 cm      | 4,83 s  |
+| excentrique-mollet-marche-genou-plie   | Glissement d'un appui     | foot_r glisse de 1.9 cm sur : marche, pendant l'appui             | 1,9 cm    | 1 cm      | 5,17 s  |
+| genou-poitrine                         | Glissement d'un appui     | foot_l glisse de 1.2 cm sur : tapis, pendant l'appui              | 1,2 cm    | 1 cm      | 4,47 s  |
+| rotation-lombaire-couche               | Pénétration du matériel   | foot_l entre de 3 cm dans : tapis                                 | 3 cm      | 1,5 cm    | 1,23 s  |
+| rotation-lombaire-couche               | Pénétration du matériel   | foot_r entre de 3 cm dans : tapis                                 | 3 cm      | 1,5 cm    | 4,73 s  |
+| rotation-lombaire-couche               | Pénétration du sol        | foot_l traverse le sol de 1.9 cm                                  | 1,9 cm    | 1,5 cm    | 1,23 s  |
+| rotation-lombaire-couche               | Pénétration du sol        | foot_r traverse le sol de 1.9 cm                                  | 1,9 cm    | 1,5 cm    | 4,73 s  |
+| bascule-bassin-couche                  | Glissement d'un appui     | pelvis glisse de 1.1 cm sur : tapis, pendant l'appui              | 1,1 cm    | 1 cm      | 3,73 s  |
+| extension-lombaire-bras-tendus         | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm    | 1 cm      | 3,83 s  |
+| gainage-ventral-genoux                 | Glissement d'un appui     | thigh_l glisse de 1.3 cm sur : tapis, pendant l'appui             | 1,3 cm    | 1 cm      | 5,63 s  |
+| gainage-ventral-genoux                 | Glissement d'un appui     | calf_l glisse de 1.2 cm sur : tapis, pendant l'appui              | 1,2 cm    | 1 cm      | 1,2 s   |
+| gainage-ventral-genoux                 | Glissement d'un appui     | calf_l glisse de 1.2 cm sur : sol, pendant l'appui                | 1,2 cm    | 1 cm      | 1,2 s   |
+| gainage-ventral-genoux                 | Glissement d'un appui     | foot_l glisse de 1.2 cm sur : tapis, pendant l'appui              | 1,2 cm    | 1 cm      | 1,2 s   |
+| gainage-ventral-genoux                 | Glissement d'un appui     | foot_l glisse de 1.2 cm sur : sol, pendant l'appui                | 1,2 cm    | 1 cm      | 1,2 s   |
+| gainage-ventral-genoux                 | Glissement d'un appui     | thigh_r glisse de 1.3 cm sur : tapis, pendant l'appui             | 1,3 cm    | 1 cm      | 5,63 s  |
+| gainage-ventral-genoux                 | Glissement d'un appui     | calf_r glisse de 1.2 cm sur : tapis, pendant l'appui              | 1,2 cm    | 1 cm      | 1,2 s   |
+| gainage-ventral-genoux                 | Glissement d'un appui     | calf_r glisse de 1.2 cm sur : sol, pendant l'appui                | 1,2 cm    | 1 cm      | 1,2 s   |
+| gainage-ventral-genoux                 | Glissement d'un appui     | foot_r glisse de 1.2 cm sur : tapis, pendant l'appui              | 1,2 cm    | 1 cm      | 1,2 s   |
+| gainage-ventral-genoux                 | Glissement d'un appui     | foot_r glisse de 1.2 cm sur : sol, pendant l'appui                | 1,2 cm    | 1 cm      | 1,2 s   |
+| curl-up-modifie                        | Glissement d'un appui     | upperarm_l glisse de 2.3 cm sur : tapis, pendant l'appui          | 2,3 cm    | 1 cm      | 1 s     |
+| curl-up-modifie                        | Glissement d'un appui     | lowerarm_l glisse de 1.8 cm sur : tapis, pendant l'appui          | 1,8 cm    | 1 cm      | 1 s     |
+| curl-up-modifie                        | Glissement d'un appui     | upperarm_r glisse de 2.3 cm sur : tapis, pendant l'appui          | 2,3 cm    | 1 cm      | 1 s     |
+| curl-up-modifie                        | Glissement d'un appui     | lowerarm_r glisse de 1.8 cm sur : tapis, pendant l'appui          | 1,8 cm    | 1 cm      | 0,67 s  |
+| curl-up-modifie                        | Glissement d'un appui     | lowerarm_l glisse de 1.9 cm sur : sol, pendant l'appui            | 1,9 cm    | 1 cm      | 1 s     |
+| curl-up-modifie                        | Glissement d'un appui     | lowerarm_r glisse de 1.8 cm sur : sol, pendant l'appui            | 1,8 cm    | 1 cm      | 1 s     |
+| curl-up-modifie                        | Pénétration du matériel   | lowerarm_l entre de 1.6 cm dans : tapis                           | 1,6 cm    | 1,5 cm    | 1 s     |
+| curl-up-modifie                        | Pénétration du matériel   | lowerarm_r entre de 1.6 cm dans : tapis                           | 1,6 cm    | 1,5 cm    | 1 s     |
+| pont-fessier-marche                    | Glissement d'un appui     | spine_03 glisse de 2.3 cm sur : tapis, pendant l'appui            | 2,3 cm    | 1 cm      | 0,7 s   |
+| pont-fessier-marche                    | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm    | 1 cm      | 6,83 s  |
+| pont-fessier-marche                    | Glissement d'un appui     | spine_03 glisse de 1.4 cm sur : sol, pendant l'appui              | 1,4 cm    | 1 cm      | 1,07 s  |
+| pont-fessier-marche                    | Pénétration du matériel   | head entre de 2.3 cm dans : tapis                                 | 2,3 cm    | 1,5 cm    | 1,07 s  |
+| pont-fessier-marche                    | Pénétration du sol        | head traverse le sol de 1.5 cm                                    | 1,5 cm    | 1,5 cm    | 1,07 s  |
+| posture-enfant                         | Amplitude hors normes     | Hanche — flexion gauche : 142° (borne en charge 140°)             | 142 °     | 140 °     | 2,1 s   |
+| posture-enfant                         | Amplitude hors normes     | Hanche — flexion droit(e) : 142° (borne en charge 140°)           | 142 °     | 140 °     | 2,1 s   |
+| posture-enfant                         | Glissement d'un appui     | calf_l glisse de 1.5 cm sur : tapis, pendant l'appui              | 1,5 cm    | 1 cm      | 5,7 s   |
+| posture-enfant                         | Glissement d'un appui     | calf_r glisse de 1.5 cm sur : tapis, pendant l'appui              | 1,5 cm    | 1 cm      | 5,7 s   |
+| posture-enfant                         | Glissement d'un appui     | calf_l glisse de 1.6 cm sur : sol, pendant l'appui                | 1,6 cm    | 1 cm      | 1,6 s   |
+| posture-enfant                         | Glissement d'un appui     | calf_r glisse de 1.7 cm sur : sol, pendant l'appui                | 1,7 cm    | 1 cm      | 1,6 s   |
+| posture-enfant                         | Pénétration du matériel   | calf_l entre de 2.6 cm dans : tapis                               | 2,6 cm    | 1,5 cm    | 5,8 s   |
+| posture-enfant                         | Pénétration du matériel   | calf_r entre de 2.6 cm dans : tapis                               | 2,6 cm    | 1,5 cm    | 5,8 s   |
+| posture-enfant                         | Pénétration du sol        | calf_l traverse le sol de 1.5 cm                                  | 1,5 cm    | 1,5 cm    | 5,8 s   |
+| inclinaison-laterale-tronc-debout      | Interpénétration du corps | lowerarm_l / thigh_l s'interpénètrent de 2.7 cm                   | 2,7 cm    | 1,5 cm    | 1,07 s  |
+| inclinaison-laterale-tronc-debout      | Interpénétration du corps | lowerarm_r / thigh_r s'interpénètrent de 2.7 cm                   | 2,7 cm    | 1,5 cm    | 4,07 s  |
+| flechisseurs-profonds-cou-couche       | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm    | 1 cm      | 1 s     |
+| enroulements-epaules                   | Glissement d'un appui     | hand_l glisse de 2.4 cm sur : chaise, pendant l'appui             | 2,4 cm    | 1 cm      | 3 s     |
+| enroulements-epaules                   | Glissement d'un appui     | hand_r glisse de 2.4 cm sur : chaise, pendant l'appui             | 2,4 cm    | 1 cm      | 3 s     |
+| rotation-thoracique-assis              | Amplitude hors normes     | Épaule — rotation interne gauche : 71° (borne 70°)                | 71 °      | 70 °      | 0 s     |
+| rotation-thoracique-assis              | Amplitude hors normes     | Épaule — rotation interne droit(e) : 71° (borne 70°)              | 71 °      | 70 °      | 0 s     |
+| livre-ouvert-couche-cote               | Glissement d'un appui     | lowerarm_r glisse de 1.8 cm sur : tapis, pendant l'appui          | 1,8 cm    | 1 cm      | 5,43 s  |
+| livre-ouvert-couche-cote               | Glissement d'un appui     | lowerarm_r glisse de 1.2 cm sur : sol, pendant l'appui            | 1,2 cm    | 1 cm      | 0,33 s  |
+| glissement-table-epaule                | Glissement d'un appui     | spine_01 glisse de 2 cm sur : table, pendant l'appui              | 2 cm      | 1 cm      | 2 s     |
+| glissement-table-epaule                | Glissement d'un appui     | hand_r glisse de 1.9 cm sur : chaise, pendant l'appui             | 1,9 cm    | 1 cm      | 2 s     |
+| glissement-table-epaule                | Glissement d'un appui     | lowerarm_r glisse de 1.2 cm sur : chaise, pendant l'appui         | 1,2 cm    | 1 cm      | 2 s     |
+| glissement-table-epaule                | Pénétration du matériel   | spine_01 entre de 1.9 cm dans : table                             | 1,9 cm    | 1,5 cm    | 1,8 s   |
+| etirement-bras-croise                  | Interpénétration du corps | hand_r / lowerarm_l s'interpénètrent de 2.5 cm                    | 2,5 cm    | 1,5 cm    | 4,03 s  |
+| etirement-extenseurs-poignet           | Interpénétration du corps | hand_r / lowerarm_l s'interpénètrent de 2.9 cm                    | 2,9 cm    | 1,5 cm    | 1,5 s   |
+| etirement-extenseurs-poignet           | Interpénétration du corps | hand_l / hand_r s'interpénètrent de 1.8 cm                        | 1,8 cm    | 1,5 cm    | 1,5 s   |
+| etirement-flechisseurs-poignet         | Interpénétration du corps | hand_r / lowerarm_l s'interpénètrent de 2.9 cm                    | 2,9 cm    | 1,5 cm    | 1,5 s   |
+| etirement-flechisseurs-poignet         | Interpénétration du corps | hand_l / hand_r s'interpénètrent de 1.8 cm                        | 1,8 cm    | 1,5 cm    | 1,5 s   |
+| marche-rapide                          | Saut / à-coup             | à-coup sur calf_r : 7975 °/s²                                     | 7975 °/s² | 6000 °/s² | 2,53 s  |
+| marche-sur-place-dynamique             | Saut / à-coup             | calf_l tourne à 403 °/s                                           | 403 °/s   | 400 °/s   | 1,47 s  |
+| marche-sur-place-dynamique             | Saut / à-coup             | à-coup sur calf_l : 7803 °/s²                                     | 7803 °/s² | 6000 °/s² | 1,4 s   |
+| marche-sur-place-dynamique             | Saut / à-coup             | calf_r tourne à 403 °/s                                           | 403 °/s   | 400 °/s   | 2,17 s  |
+| marche-sur-place-dynamique             | Saut / à-coup             | à-coup sur calf_r : 7803 °/s²                                     | 7803 °/s² | 6000 °/s² | 1,4 s   |
+| montees-escalier                       | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 21° (borne 20°)             | 21 °      | 20 °      | 2,23 s  |
+| boxe-assise                            | Saut / à-coup             | à-coup sur upperarm_l : 7097 °/s²                                 | 7097 °/s² | 6000 °/s² | 1,5 s   |
+| boxe-assise                            | Saut / à-coup             | à-coup sur lowerarm_l : 6513 °/s²                                 | 6513 °/s² | 6000 °/s² | 1,5 s   |
+| boxe-assise                            | Saut / à-coup             | à-coup sur upperarm_r : 7097 °/s²                                 | 7097 °/s² | 6000 °/s² | 2,1 s   |
+| boxe-assise                            | Saut / à-coup             | à-coup sur lowerarm_r : 6513 °/s²                                 | 6513 °/s² | 6000 °/s² | 0,9 s   |
+| equilibre-pieds-joints                 | Interpénétration du corps | calf_l / calf_r s'interpénètrent de 1.6 cm                        | 1,6 cm    | 1,5 cm    | 4,5 s   |
+| equilibre-pieds-joints                 | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm    | 1,5 cm    | 5,4 s   |
+| marche-laterale-appui                  | Saut / à-coup             | à-coup sur calf_l : 6162 °/s²                                     | 6162 °/s² | 6000 °/s² | 5 s     |
+| marche-laterale-appui                  | Saut / à-coup             | à-coup sur calf_r : 6162 °/s²                                     | 6162 °/s² | 6000 °/s² | 2,5 s   |
+| marche-laterale-appui                  | Amplitude hors normes     | Cheville — flexion dorsale gauche : 25° (borne 20°)               | 25 °      | 20 °      | 4,4 s   |
+| marche-laterale-appui                  | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 25° (borne 20°)             | 25 °      | 20 °      | 3,13 s  |
+| marche-laterale-appui                  | Pénétration du matériel   | hand_l entre de 2 cm dans : table                                 | 2 cm      | 1,5 cm    | 4,53 s  |
+| marche-laterale-appui                  | Pénétration du matériel   | hand_r entre de 2 cm dans : table                                 | 2 cm      | 1,5 cm    | 0,07 s  |
+| marche-arriere-appui                   | Saut / à-coup             | à-coup sur calf_l : 7952 °/s²                                     | 7952 °/s² | 6000 °/s² | 1,9 s   |
+| marche-arriere-appui                   | Saut / à-coup             | à-coup sur calf_r : 7952 °/s²                                     | 7952 °/s² | 6000 °/s² | 0,4 s   |
+| demi-tour-sur-place                    | Saut / à-coup             | thigh_l tourne à 517 °/s                                          | 517 °/s   | 400 °/s   | 1,8 s   |
+| demi-tour-sur-place                    | Saut / à-coup             | à-coup sur thigh_l : 8314 °/s²                                    | 8314 °/s² | 6000 °/s² | 1,73 s  |
+| demi-tour-sur-place                    | Saut / à-coup             | à-coup sur foot_l : 6219 °/s²                                     | 6219 °/s² | 6000 °/s² | 1,9 s   |
+| demi-tour-sur-place                    | Saut / à-coup             | thigh_r tourne à 517 °/s                                          | 517 °/s   | 400 °/s   | 5,3 s   |
+| demi-tour-sur-place                    | Saut / à-coup             | à-coup sur thigh_r : 8313 °/s²                                    | 8313 °/s² | 6000 °/s² | 5,23 s  |
+| demi-tour-sur-place                    | Saut / à-coup             | à-coup sur foot_r : 6088 °/s²                                     | 6088 °/s² | 6000 °/s² | 5,4 s   |
+| demi-tour-sur-place                    | Amplitude hors normes     | Cheville — flexion dorsale gauche : 24° (borne 20°)               | 24 °      | 20 °      | 0,93 s  |
+| demi-tour-sur-place                    | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 24° (borne 20°)             | 24 °      | 20 °      | 4,43 s  |
+| demi-tour-sur-place                    | Interpénétration du corps | thigh_l / thigh_r s'interpénètrent de 1.7 cm                      | 1,7 cm    | 1,5 cm    | 1,4 s   |
+| portee-avant-debout                    | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm    | 1,5 cm    | 2,2 s   |
+| respiration-abdominale                 | Amplitude hors normes     | Épaule — rotation interne gauche : 72° (borne 70°)                | 72 °      | 70 °      | 4,37 s  |
 
 ## Exceptions déclarées
 
 Écrites dans le clip (`qc`) ou déduites d’un appui que le clip déplace exprès ; chacune
 a sa raison. À relire : une exception injustifiée cache un défaut.
 
-| Clip                                   | Exception                                                                                                                                     |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| flexion-extension-genou-assis          | glissement voulu (foot_l, ball_l) : le pied glisse au sol pour replier le genou sous la chaise (fiche)                                        |
-| glissement-talon                       | glissement voulu (foot_l, ball_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                             |
-| equilibre-unipodal                     | côté droit qui bouge : équilibre sur la jambe GAUCHE (côté travaillé, miroir si le kiné prescrit la droite) : c'est le pied droit qui se lève |
-| quadrupedie-bras-jambe-opposes         | glissement voulu (foot_r, ball_r, hand_l, foot_l, ball_l, hand_r) : appui déplacé volontairement par le clip (décalage de `lock`)             |
-| flexion-genou-assis-glisse             | glissement voulu (foot_l, ball_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                             |
-| extension-passive-genou-talon-sureleve | glissement voulu (foot_l, ball_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                             |
-| equilibre-unipodal-yeux-fermes         | côté droit qui bouge : appui sur la jambe gauche : la jambe droite se lève                                                                    |
-| marche-talon-pointe                    | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol              |
-| marche-sur-les-talons                  | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol              |
-| marche-sur-la-pointe-des-pieds         | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol              |
-| excentrique-mollet-marche-genou-tendu  | côté droit qui bouge : jambe droite levée : le mollet gauche travaille seul                                                                   |
-| excentrique-mollet-marche-genou-plie   | côté droit qui bouge : jambe droite levée : le mollet gauche travaille seul                                                                   |
-| extension-lombaire-sur-coudes          | amplitude passive (trunk.extension) : extension du dos portée par les avant-bras, dos et fesses détendus (fiche)                              |
-| extension-lombaire-bras-tendus         | amplitude passive (trunk.extension) : extension du dos poussée par les bras, dos détendu (fiche, méthode McKenzie)                            |
-| pont-fessier-marche                    | glissement voulu (foot_l, ball_l, foot_r, ball_r) : appui déplacé volontairement par le clip (décalage de `lock`)                             |
-| posture-enfant                         | glissement voulu (hand_l, hand_r, lowerarm_l, lowerarm_r) : les mains glissent vers l’avant sur le tapis (bras allongés devant soi, fiche)    |
-| posture-enfant                         | glissement voulu (hand_l, hand_r) : appui déplacé volontairement par le clip (décalage de `lock`)                                             |
-| marche-des-doigts-mur                  | glissement voulu (hand_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                                     |
-| glissement-table-epaule                | glissement voulu (hand_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                                     |
-| marche-rapide                          | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol              |
-| marche-arriere-appui                   | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol              |
-| marche-avec-respiration-controlee      | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol              |
+| Clip                                   | Exception                                                                                                                                                                                                                                            |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| flexion-extension-genou-assis          | glissement voulu (foot_l, ball_l) : le pied glisse au sol pour replier le genou sous la chaise (fiche)                                                                                                                                               |
+| glissement-talon                       | glissement voulu (foot_l, ball_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                                    |
+| equilibre-unipodal                     | côté droit qui bouge : équilibre sur la jambe GAUCHE (côté travaillé, miroir si le kiné prescrit la droite) : c'est le pied droit qui se lève                                                                                                        |
+| quadrupedie-bras-jambe-opposes         | glissement voulu (foot_r, ball_r, hand_l, foot_l, ball_l, hand_r) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                    |
+| flexion-genou-assis-glisse             | glissement voulu (foot_l) : le pied glisse vers l’arrière sur le sol (serviette ou chaussette sur sol lisse, fiche) ; le talon ne se lève qu’en fin de course                                                                                        |
+| extension-passive-genou-talon-sureleve | glissement voulu (foot_l, ball_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                                    |
+| rotations-hanche-couche-essuie-glace   | glissement voulu (thigh_l, thigh_r) : la jambe tourne sur son axe, posée sur le tapis : chez un vrai patient la peau et les muscles restent sur place pendant que le fémur tourne ; la cuisse rigide du mannequin (7,5 cm de rayon) frotte forcément |
+| equilibre-unipodal-yeux-fermes         | côté droit qui bouge : appui sur la jambe gauche : la jambe droite se lève                                                                                                                                                                           |
+| marche-talon-pointe                    | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                     |
+| marche-sur-les-talons                  | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                     |
+| marche-sur-la-pointe-des-pieds         | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                     |
+| excentrique-mollet-marche-genou-tendu  | côté droit qui bouge : jambe droite levée : le mollet gauche travaille seul                                                                                                                                                                          |
+| excentrique-mollet-marche-genou-plie   | côté droit qui bouge : jambe droite levée : le mollet gauche travaille seul                                                                                                                                                                          |
+| extension-lombaire-sur-coudes          | amplitude passive (trunk.extension) : extension du dos portée par les avant-bras, dos et fesses détendus (fiche)                                                                                                                                     |
+| extension-lombaire-bras-tendus         | amplitude passive (trunk.extension) : extension du dos poussée par les bras, dos détendu (fiche, méthode McKenzie)                                                                                                                                   |
+| pont-fessier-marche                    | glissement voulu (foot_l, ball_l, foot_r, ball_r) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                    |
+| posture-enfant                         | glissement voulu (hand_l, hand_r, lowerarm_l, lowerarm_r) : les mains glissent vers l’avant sur le tapis (bras allongés devant soi, fiche)                                                                                                           |
+| posture-enfant                         | glissement voulu (hand_l, hand_r) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                                    |
+| marche-des-doigts-mur                  | glissement voulu (hand_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                                            |
+| glissement-table-epaule                | glissement voulu (hand_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                                                                                                                                            |
+| marche-rapide                          | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                     |
+| marche-arriere-appui                   | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                     |
+| marche-avec-respiration-controlee      | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                     |
 
 ## Mesures par clip
 
@@ -334,7 +277,7 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | contraction-statique-quadriceps               | 0      | 0       | 0,1      | 1,1           | 0               | 0          | 45                | 267               | 28 / 0             |
 | glissement-talon                              | 0      | 0       | 0,1      | 1,1           | 0,2             | 0          | 129               | 3280              | 194 / 0            |
 | elevation-talons-debout                       | 0      | 0       | 0,1      | 0             | 1               | 0          | 57                | 251               | 32 / 32            |
-| equilibre-unipodal                            | 1      | 3       | 0        | 1,8           | 6,6             | 0          | 371               | 11135             | 32 / 116           |
+| equilibre-unipodal                            | 0      | 0       | 0        | 1,2           | 0,3             | 0          | 298               | 5318              | 72 / 120           |
 | abduction-hanche-couche-cote                  | 0      | 0       | 0        | 0             | 0               | 0          | 28                | 78                | 25 / 0             |
 | quadrupedie-bras-jambe-opposes                | 0      | 10      | 0,8      | 1,9           | 1,5             | 0          | 404               | 9804              | 426 / 426          |
 | dos-rond-dos-creux                            | 0      | 6       | 0        | 1             | 1,1             | 0          | 91                | 2734              | 104 / 104          |
@@ -345,20 +288,20 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | squat-dos-au-mur                              | 0      | 0       | 0        | 0             | 0               | 0          | 46                | 255               | 90 / 90            |
 | mini-squat-appui-chaise                       | 0      | 0       | 0        | 0             | 0               | 0          | 81                | 810               | 216 / 216          |
 | squat-poids-du-corps                          | 0      | 0       | 0        | 0             | 0,3             | 0          | 106               | 1797              | 212 / 212          |
-| fente-avant                                   | 0      | 4       | 0,2      | 0             | 2,4             | 0          | 105               | 897               | 153 / 128          |
-| fente-arriere                                 | 2      | 0       | 0,2      | 0             | 3,3             | 0          | 117               | 1023              | 153 / 128          |
+| fente-avant                                   | 0      | 2       | 0,2      | 0             | 1,6             | 0          | 174               | 3829              | 159 / 127          |
+| fente-arriere                                 | 0      | 1       | 0,2      | 0             | 1,1             | 0          | 204               | 3949              | 153 / 142          |
 | montee-marche-avant                           | 0      | 1       | 0        | 0,1           | 1               | 0          | 228               | 3162              | 149 / 87           |
-| montee-marche-laterale                        | 0      | 4       | 0        | 0             | 1,1             | 0          | 227               | 2657              | 128 / 90           |
+| montee-marche-laterale                        | 0      | 3       | 0        | 0             | 1,1             | 0          | 227               | 2657              | 128 / 90           |
 | descente-marche-controlee                     | 0      | 0       | 0        | 0             | 0,4             | 0          | 66                | 1842              | 112 / 20           |
-| squat-unipodal-assiste                        | 2      | 1       | 1,1      | 1,8           | 25,5            | 0          | 68                | 1829              | 184 / 62           |
-| extension-genou-assis-elastique               | 1      | 0       | 0        | 1,4           | 13,3            | 0          | 102               | 288               | 104 / 0            |
-| flexion-genou-debout-elastique                | 0      | 1       | 0        | 0             | 2,2             | 0          | 192               | 2824              | 143 / 0            |
+| squat-unipodal-assiste                        | 0      | 1       | 0        | 1,6           | 0,3             | 0          | 68                | 1829              | 184 / 49           |
+| extension-genou-assis-elastique               | 0      | 0       | 0        | 1,4           | 0,9             | 0          | 179               | 633               | 107 / 0            |
+| flexion-genou-debout-elastique                | 0      | 0       | 0        | 0             | 0,9             | 0          | 201               | 3161              | 146 / 0            |
 | flexion-genou-sur-le-ventre                   | 0      | 2       | 0        | 0,9           | 0               | 2,7        | 101               | 227               | 155 / 0            |
-| flexion-genou-assis-glisse                    | 1      | 1       | 0        | 3,4           | 2,2             | 0          | 25                | 67                | 51 / 0             |
+| flexion-genou-assis-glisse                    | 0      | 0       | 0        | 1,4           | 0               | 0          | 25                | 174               | 39 / 0             |
 | extension-passive-genou-talon-sureleve        | 0      | 2       | 0        | 1,7           | 1,9             | 0          | 16                | 77                | 26 / 0             |
 | presse-jambe-elastique-couche                 | 0      | 0       | 0        | 1,3           | 0               | 0          | 131               | 376               | 177 / 0            |
-| pont-ischio-pieds-sur-chaise                  | 1      | 10      | 2,7      | 3,3           | 2,6             | 0          | 29                | 128               | 72 / 72            |
-| etirement-ischio-jambiers-assis               | 2      | 3       | 0        | 6,5           | 5,8             | 0          | 28                | 71                | 36 / 36            |
+| pont-ischio-pieds-sur-chaise                  | 0      | 10      | 1,3      | 2,4           | 2,6             | 0          | 29                | 128               | 72 / 72            |
+| etirement-ischio-jambiers-assis               | 0      | 0       | 0        | 0             | 0,8             | 0          | 28                | 71                | 36 / 36            |
 | etirement-ischio-jambiers-couche-serviette    | 0      | 0       | 0        | 1,3           | 0               | 0          | 52                | 133               | 95 / 35            |
 | etirement-quadriceps-debout                   | 0      | 2       | 0        | 1,8           | 1,5             | 0          | 203               | 2658              | 255 / 27           |
 | clam-coquillage                               | 0      | 0       | 0        | 0             | 0               | 0          | 50                | 157               | 40 / 0             |
@@ -372,16 +315,16 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | souleve-de-terre-unipodal                     | 0      | 1       | 0        | 1,6           | 0,2             | 0          | 60                | 185               | 241 / 107          |
 | fente-laterale                                | 0      | 0       | 0        | 0             | 0,5             | 0,7        | 191               | 2762              | 127 / 103          |
 | adduction-hanche-couche-cote                  | 0      | 0       | 0        | 0             | 0               | 0          | 17                | 50                | 14 / 0             |
-| marche-sur-place-genoux-hauts                 | 2      | 1       | 0,1      | 1,8           | 10,3            | 0          | 138               | 774               | 226 / 190          |
+| marche-sur-place-genoux-hauts                 | 0      | 1       | 0,1      | 1,8           | 0,8             | 0          | 233               | 4844              | 219 / 183          |
 | etirement-flechisseurs-hanche-genou-au-sol    | 0      | 0       | 0        | 1,1           | 0,5             | 0          | 21                | 56                | 37 / 39            |
 | etirement-fessier-figure-4                    | 0      | 0       | 0,1      | 1,1           | 0               | 0          | 30                | 76                | 50 / 50            |
-| etirement-adducteurs-papillon                 | 5      | 7       | 0,1      | 0,7           | 3,2             | 3,5        | 15                | 41                | 15 / 15            |
-| rotations-hanche-couche-essuie-glace          | 2      | 10      | 0,3      | 1,4           | 4,6             | 0          | 44                | 69                | 28 / 28            |
+| etirement-adducteurs-papillon                 | 0      | 0       | 0        | 0,8           | 0,8             | 0          | 6                 | 14                | 6 / 6              |
+| rotations-hanche-couche-essuie-glace          | 0      | 0       | 0,1      | 1,1           | 0               | 0          | 44                | 69                | 28 / 28            |
 | flexion-dorsale-cheville-elastique            | 0      | 0       | 0        | 0             | 0               | 0          | 57                | 204               | 40 / 0             |
 | flexion-plantaire-cheville-elastique          | 0      | 1       | 0,1      | 0             | 1,3             | 0          | 64                | 229               | 45 / 0             |
-| eversion-cheville-elastique                   | 0      | 0       | 0        | 0             | 0               | 0          | 36                | 127               | 25 / 0             |
-| inversion-cheville-elastique                  | 1      | 0       | 0        | 0             | 0               | 0          | 40                | 143               | 28 / 0             |
-| mobilisation-cheville-cercles                 | 0      | 0       | 0        | 1,4           | 0               | 0          | 46                | 1010              | 23 / 0             |
+| eversion-cheville-elastique                   | 0      | 0       | 0        | 0             | 0               | 0          | 21                | 76                | 15 / 0             |
+| inversion-cheville-elastique                  | 0      | 0       | 0        | 0             | 0               | 0          | 40                | 143               | 28 / 0             |
+| mobilisation-cheville-cercles                 | 0      | 0       | 0        | 1,4           | 0               | 0          | 46                | 1011              | 20 / 0             |
 | genou-au-mur-flexion-dorsale                  | 0      | 2       | 0        | 2             | 0,3             | 0          | 64                | 1311              | 186 / 142          |
 | equilibre-unipodal-yeux-fermes                | 0      | 1       | 0        | 1,8           | 0,7             | 0          | 251               | 3929              | 16 / 131           |
 | equilibre-pieds-en-tandem                     | 0      | 2       | 0        | 1,8           | 2,2             | 0,2        | 180               | 5409              | 101 / 37           |
@@ -391,12 +334,12 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | elevation-talons-unipodale                    | 0      | 0       | 0,1      | 0             | 0,9             | 0          | 45                | 168               | 30 / 0             |
 | excentrique-mollet-marche-genou-tendu         | 0      | 3       | 0        | 1             | 1,9             | 0          | 337               | 4403              | 33 / 122           |
 | excentrique-mollet-marche-genou-plie          | 0      | 2       | 0        | 1             | 1,9             | 0          | 300               | 4165              | 32 / 109           |
-| etirement-soleaire-mur                        | 1      | 2       | 0        | 2             | 0               | 0          | 30                | 121               | 101 / 101          |
-| etirement-fascia-plantaire-assis              | 1      | 0       | 0        | 1,4           | 0               | 4,6        | 20                | 51                | 20 / 0             |
+| etirement-soleaire-mur                        | 0      | 0       | 0        | 0,9           | 0,4             | 0          | 151               | 4522              | 85 / 85            |
+| etirement-fascia-plantaire-assis              | 0      | 0       | 0        | 1,4           | 0               | 1          | 20                | 51                | 20 / 5             |
 | genou-poitrine                                | 0      | 1       | 0        | 1,3           | 1,2             | 0          | 90                | 273               | 195 / 98           |
 | deux-genoux-poitrine                          | 0      | 0       | 0,1      | 1,3           | 1               | 0          | 144               | 676               | 200 / 200          |
 | rotation-lombaire-couche                      | 4      | 4       | 1,9      | 3             | 6,5             | 0          | 32                | 98                | 0 / 0              |
-| bascule-bassin-couche                         | 1      | 6       | 2,4      | 3,1           | 1,2             | 0          | 14                | 18                | 12 / 12            |
+| bascule-bassin-couche                         | 0      | 1       | 0        | 1,3           | 1,1             | 0          | 16                | 21                | 16 / 16            |
 | extension-lombaire-sur-coudes                 | 0      | 0       | 0        | 1,1           | 0,2             | 0          | 17                | 138               | 12 / 12            |
 | extension-lombaire-bras-tendus                | 0      | 1       | 0        | 1             | 1,2             | 0          | 38                | 106               | 36 / 36            |
 | gainage-ventral-genoux                        | 0      | 10      | 0        | 1,4           | 1,3             | 0          | 23                | 74                | 37 / 37            |
@@ -407,7 +350,7 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | insecte-mort-dead-bug                         | 0      | 0       | 0,1      | 1,1           | 0               | 0          | 108               | 333               | 233 / 233          |
 | superman-alterne-ventre                       | 0      | 0       | 0        | 0,8           | 0               | 0          | 28                | 136               | 26 / 26            |
 | pont-fessier-marche                           | 0      | 5       | 1,5      | 2,3           | 2,3             | 0          | 68                | 253               | 85 / 85            |
-| posture-enfant                                | 0      | 11      | 1,5      | 2,6           | 1,7             | 1,1        | 350               | 10503             | 345 / 345          |
+| posture-enfant                                | 0      | 9       | 1,5      | 2,6           | 1,7             | 1,1        | 152               | 4570              | 349 / 349          |
 | inclinaison-laterale-tronc-debout             | 2      | 2       | 0        | 0             | 0               | 3,1        | 14                | 50                | 8 / 8              |
 | retroversion-bassin-debout-mur                | 0      | 0       | 0        | 0             | 0               | 0          | 12                | 37                | 11 / 11            |
 | flechisseurs-profonds-cou-couche              | 0      | 1       | 0        | 1,3           | 1,2             | 0          | 18                | 67                | 0 / 0              |
@@ -456,15 +399,15 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | inclinaisons-poignet-active                   | 0      | 0       | 0        | 1,4           | 0               | 0          | 44                | 471               | 28 / 0             |
 | glissement-nerf-median                        | 0      | 0       | 0        | 0             | 0               | 0          | 330               | 1618              | 319 / 0            |
 | marche-rapide                                 | 0      | 1       | 0        | 0             | 0               | 0          | 302               | 7975              | 159 / 138          |
-| marche-sur-place-dynamique                    | 3      | 0       | 0        | 0,1           | 7,4             | 0          | 379               | 3361              | 201 / 201          |
+| marche-sur-place-dynamique                    | 0      | 4       | 0        | 0             | 0               | 0          | 403               | 7803              | 198 / 198          |
 | montees-escalier                              | 0      | 1       | 0        | 0,1           | 1               | 0          | 228               | 3162              | 149 / 87           |
 | montees-genoux-assis                          | 2      | 0       | 0        | 1,4           | 3               | 0          | 110               | 859               | 66 / 66            |
 | boxe-assise                                   | 4      | 4       | 0        | 1,4           | 0               | 0          | 681               | 7097              | 250 / 250          |
 | equilibre-pieds-joints                        | 0      | 2       | 0        | 1,8           | 0,8             | 1,6        | 170               | 4006              | 45 / 64            |
-| transfert-poids-debout                        | 0      | 0       | 0        | 0             | 0,6             | 0          | 173               | 5222              | 63 / 63            |
+| transfert-poids-debout                        | 0      | 0       | 0        | 0             | 0,1             | 0          | 47                | 1289              | 83 / 83            |
 | marche-laterale-appui                         | 2      | 6       | 0        | 2             | 25              | 0          | 134               | 6162              | 55 / 55            |
 | marche-arriere-appui                          | 0      | 2       | 0,1      | 0             | 0               | 0          | 265               | 7952              | 128 / 99           |
-| demi-tour-sur-place                           | 0      | 9       | 0        | 0             | 1               | 1,7        | 519               | 8412              | 107 / 82           |
+| demi-tour-sur-place                           | 0      | 9       | 0        | 0             | 1               | 1,7        | 517               | 8314              | 107 / 84           |
 | portee-avant-debout                           | 0      | 1       | 0        | 1,8           | 0               | 0          | 199               | 1190              | 127 / 179          |
 | pompes-sur-les-genoux                         | 0      | 0       | 0        | 1             | 0               | 1          | 112               | 1931              | 214 / 214          |
 | souleve-de-terre-jambes-tendues-poids         | 0      | 0       | 0        | 0             | 0               | 0          | 53                | 121               | 143 / 143          |

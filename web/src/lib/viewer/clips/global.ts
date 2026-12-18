@@ -25,6 +25,7 @@ import {
 	HANDS_ON_CHAIR,
 	LEFT_HAND_ON_CHAIR,
 	legTo,
+	relaxFoot,
 	limb,
 	matUnder,
 	NORMAL_WALK,
@@ -97,15 +98,17 @@ const marcheSurPlaceDynamique: ClipSpec = {
 		// Genoux qui montent en rythme, bras qui balancent (la chaise est à portée de main).
 		const [l, r] = halves(p, (q) => Math.sin(Math.PI * q) ** 2);
 		const swing = 30 * Math.sin(2 * Math.PI * p);
+		// Les deux jambes par IK : pied d'appui fixe ; le pied qui monte suit un chemin qui part
+		// et revient à la verticale (avancée en u^1,5 contre montée en u), sans glisser au sol
+		// (C2 : 7 cm de glissement, angles bruts et bassin qui sautait).
+		const pelvis: V3 = [0, 0.948, 0];
+		const leg = (side: 'l' | 'r', u: number) =>
+			relaxFoot(legTo(side, pelvis, ankle(side, 0.2 * u ** 1.5, 0, 0.3 * u)), side, u, 15);
 		return {
-			pelvis: [0, 0.95 + 0.015 * (l + r), 0],
+			pelvis,
 			bones: {
-				thigh_l: [-72 * l, 0, 0],
-				calf_l: [85 * l, 0, 0],
-				foot_l: [15 * l, 0, 0],
-				thigh_r: [-72 * r, 0, 0],
-				calf_r: [85 * r, 0, 0],
-				foot_r: [15 * r, 0, 0],
+				...leg('l', l),
+				...leg('r', r),
 				upperarm_l: [swing, 0, 8],
 				upperarm_r: [-swing, 0, -8],
 				lowerarm_l: [-70, 0, 0],
@@ -114,7 +117,11 @@ const marcheSurPlaceDynamique: ClipSpec = {
 		};
 	},
 	ground: 'each',
-	props: chairAtLeftHand
+	// Chaise à portée de main mais hors du balancement du bras (C2 : la main la frôlait).
+	props: (at) => {
+		const hand = at('hand_l');
+		return [{ kind: 'chair', position: [hand.x + 0.32, 0, hand.z], yaw: 90, height: 0.45 }];
+	}
 };
 
 const monteesEscalier = stepUp('montees-escalier', false);
@@ -152,11 +159,12 @@ const marcheLateraleAppui: ClipSpec = {
 /**
  * Demi-tour par petits pas sur place, puis retour dans l'autre sens. Chaque pied posé garde
  * son orientation au sol pendant que le corps tourne (la hanche tourne sous lui) ; il prend la
- * nouvelle orientation pendant qu'il est en l'air. 8 cycles de pas par boucle : à chaque appui,
- * le corps tourne d'au plus ≈ 25° par rapport au pied (rotation de hanche, borne AAOS 45°).
+ * nouvelle orientation pendant qu'il est en l'air. 7 cycles de pas par boucle de 7 s (durée maximale
+ * d'une répétition) ; le corps tourne pendant 46 % de la boucle dans chaque sens. À chaque appui,
+ * la rotation du corps par rapport au pied reste sous la borne AAOS de 45° (contrôle qualité).
  */
-const TURN_CYCLES = 8;
-const turnAngle = (p: number): number => 180 * upHoldDown(((p % 1) + 1) % 1, 0.4, 0.1, 0.4);
+const TURN_CYCLES = 7;
+const turnAngle = (p: number): number => 180 * upHoldDown(((p % 1) + 1) % 1, 0.46, 0.04, 0.46);
 /** Orientation (degrés) du pied d'un côté : celle du corps au milieu de l'appui en cours. */
 function turnFootYaw(p: number, side: 'l' | 'r'): number {
 	const phase = TURN_CYCLES * p + (side === 'r' ? 0.5 : 0);
@@ -170,7 +178,7 @@ function turnFootYaw(p: number, side: 'l' | 'r'): number {
 
 const demiTour: ClipSpec = {
 	slug: 'demi-tour-sur-place',
-	duration: 8,
+	duration: 7,
 	frame(p): FramePose {
 		const turn = turnAngle(p);
 		const steps = walkPose(
@@ -229,6 +237,10 @@ const transfertPoids: ClipSpec = {
 			pelvis,
 			bones: {
 				...HANDS_ON_CHAIR,
+				// Coudes un peu plus fléchis : quand le poids passe sur les talons (bassin 4 cm en
+				// arrière), les bras atteignent encore le dossier.
+				lowerarm_l: [-40, 0, 0],
+				lowerarm_r: [-40, 0, 0],
 				...legTo('l', pelvis, ankle('l')),
 				...legTo('r', pelvis, ankle('r'))
 			},

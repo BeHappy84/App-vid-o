@@ -62,6 +62,12 @@ export interface FramePose {
 	 * (talon qui se décolle pendant une fente, pied qui se pose sur une marche…).
 	 */
 	free?: Effector[];
+	/**
+	 * Mains (ou pieds) qui VONT vers un os du corps, recalculé à chaque image après la mise au
+	 * sol : main sur la cheville, doigts sur les orteils… `offset` : décalage monde (mètres)
+	 * depuis cet os. Le coude garde le plan de la pose donnée ; l'orientation de la main aussi.
+	 */
+	reach?: Partial<Record<Effector, { bone: string; offset?: V3 }>>;
 }
 
 export type PropKind =
@@ -351,6 +357,22 @@ export function buildClip(spec: ClipSpec): BuiltClip {
 			}
 		}
 		rig.model.updateMatrixWorld(true);
+
+		// 5. Extrémités qui vont vers un os du corps (main sur la cheville…).
+		for (const [name, goalSpec] of Object.entries(pose.reach ?? {}) as [
+			Effector,
+			{ bone: string; offset?: V3 }
+		][]) {
+			const goal = worldPos(rig, goalSpec.bone).add(
+				new THREE.Vector3(...(goalSpec.offset ?? [0, 0, 0]))
+			);
+			const aim = goal.clone();
+			for (let i = 0; i < 4; i++) {
+				solveTwoBone(rig, name, aim);
+				aim.add(goal.clone().sub(worldPos(rig, name)));
+			}
+			rig.model.updateMatrixWorld(true);
+		}
 
 		rootPos.push(...rig.root.position.toArray());
 		for (const [name, bone] of rig.bones) {

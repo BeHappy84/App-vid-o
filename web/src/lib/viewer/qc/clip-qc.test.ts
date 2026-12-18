@@ -187,6 +187,16 @@ describe('angles anatomiques', () => {
 		expect(a.get('knee.flexion|l')).toBeCloseTo(60, 0);
 	});
 
+	it('cheville : bord externe du pied qui monte = éversion, gauche comme droite', () => {
+		// Pied gauche (+X = dehors) : +Z lève le bord externe ; pied droit : symétrique.
+		const ev = angles({ foot_l: [0, 0, 20], foot_r: [0, 0, -20] });
+		const inv = angles({ foot_l: [0, 0, -20], foot_r: [0, 0, 20] });
+		for (const s of ['l', 'r']) {
+			expect(ev.get(`ankle.eversion|${s}`)).toBeCloseTo(20, 0);
+			expect(inv.get(`ankle.inversion|${s}`)).toBeCloseTo(20, 0);
+		}
+	});
+
 	it('bornes : la cheville en appui a la borne « en charge », l’hyperextension jamais assouplie', () => {
 		const sinceContact = new Map([['foot_l', 0]]);
 		const ctx = { stretch: false, sinceContact };

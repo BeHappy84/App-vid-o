@@ -341,15 +341,18 @@ export function peelOff(
 	const t0 = pivot * smooth(k / 0.2);
 	const [py, pz] = heelRaise(t0);
 	const g = smooth((k - 0.15) / 0.85);
+	// Déplacement horizontal (et inclinaison) commencé APRÈS le décollage et terminé AVANT la
+	// pose : le pied monte et se pose à la verticale, sans glisser sur le sol (C2).
+	const h = smooth((k - 0.25) / 0.65);
 	const rest = ankle(side);
 	return {
 		at: [
-			rest[0] + to[0] * g,
+			rest[0] + to[0] * h,
 			// + bosse de 4 cm : la pointe reste au-dessus du sol pendant que le pied se déplace.
 			rest[1] + py * (1 - g) + to[1] * g + 0.04 * Math.sin(Math.PI * g),
-			rest[2] + pz * (1 - g) + to[2] * g
+			rest[2] + pz * (1 - h) + to[2] * h
 		],
-		foot: t0 * (1 - g) + tilt * g
+		foot: t0 * (1 - h) + tilt * h
 	};
 }
 
@@ -369,6 +372,7 @@ export function liftLeg(
 		abd?: number;
 		hipLift?: number;
 		bump?: number;
+		brake?: number;
 	},
 	pivot = 30
 ): Bones {
@@ -399,10 +403,15 @@ export function liftLeg(
 	];
 	// Jambe encore « au repos » au début : on vise la cheville au sol (pas de dérive du bassin).
 	const w0 = 1 - smooth(k / 0.15);
+	// `brake` : près du sol, le déplacement horizontal est freiné (décollage du talon et bosse
+	// non freinés) : le pied décolle et se repose presque à la verticale. Utile quand la jambe
+	// monte loin devant (montée de genou, C2 : 3 cm de glissement à la pose).
+	const hs = pose.brake ? smooth(g / pose.brake) : 1;
+	const base: V3 = [hip[0] + knee.x + shin.x, hip[1] + knee.y + shin.y, hip[2] + knee.z + shin.z];
 	const target: V3 = [
-		at[0] + (rest[0] - (hip[0] + knee.x + shin.x)) * w0,
-		at[1] + (rest[1] - (hip[1] + knee.y + shin.y)) * w0,
-		at[2] + (rest[2] - (hip[2] + knee.z + shin.z)) * w0
+		rest[0] + (base[0] - rest[0]) * (1 - w0) * hs + (at[0] - base[0]),
+		rest[1] + (base[1] - rest[1]) * (1 - w0) + (at[1] - base[1]),
+		rest[2] + (base[2] - rest[2]) * (1 - w0) * hs + (at[2] - base[2])
 	];
 	const foot = t0 * (1 - g) + (pose.thigh * g + pose.calf * gKnee + pose.foot * g) - hipLift;
 	// Une fois décollé, le pied suit la jambe (pas d'éversion forcée pour rester à plat).
@@ -418,6 +427,18 @@ export function stepPath(k: number, height: number, clearance = 0.05): [number, 
 	// Avancée terminée à k = 0,85, AVANT la pose verticale (pas de glissement à l'atterrissage).
 	const up = (height + clearance) * smooth(k / 0.5) - clearance * smooth((k - 0.65) / 0.35);
 	return [smooth((k - 0.3) / 0.55), up];
+}
+
+/** Inclinaison du pied (degrés, talon levé) qui monte la cheville de `rise` (inverse de `heelRaise`). */
+export function heelTiltFor(rise: number): number {
+	let lo = 0;
+	let hi = 80;
+	for (let i = 0; i < 30; i++) {
+		const mid = (lo + hi) / 2;
+		if (heelRaise(mid)[0] < rise) lo = mid;
+		else hi = mid;
+	}
+	return (lo + hi) / 2;
 }
 
 /**

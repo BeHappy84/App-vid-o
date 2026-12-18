@@ -26,6 +26,7 @@ import {
 	ankle,
 	ARMS_RELAXED,
 	legTo,
+	relaxFoot,
 	chairUnderPelvis,
 	matUnder,
 	QUAD_BODY,
@@ -265,8 +266,13 @@ const equilibreUnipodal: ClipSpec = {
 		const k = upHoldDown(p, 0.2, 0.55, 0.2);
 		// Le poids passe d'abord sur la jambe gauche, puis le pied monte, puis part en arrière :
 		// il ne frotte pas le sol (C2).
-		const pelvis: V3 = [0.045 * smooth(k / 0.3), 0.95, 0];
-		const lift = 0.19 * smooth((k - 0.2) / 0.5);
+		// Les deux jambes vont à leur cible (IK) : le bassin se déplace vraiment au-dessus du
+		// pied gauche, et le pied droit reste sur place tant qu'il est au sol (C2 : il glissait
+		// de 4,5 cm avec le bassin). Genou d'appui légèrement déverrouillé (bassin 5 mm plus bas).
+		const shift = smooth(k / 0.3);
+		const pelvis: V3 = [0.045 * shift, 0.95 - 0.005 * shift, 0];
+		const lifted = smooth((k - 0.2) / 0.5);
+		const lift = 0.19 * lifted;
 		const back = -0.16 * smooth((k - 0.3) / 0.7);
 		return {
 			pelvis,
@@ -274,9 +280,9 @@ const equilibreUnipodal: ClipSpec = {
 				...ARMS_RELAXED,
 				upperarm_l: [0, 0, 22], // main au-dessus du dossier, sans appui
 				lowerarm_l: [-20, 0, 0],
-				...legTo('r', pelvis, ankle('r', back, 0, lift)),
-				foot_r: [10 * k, 0, 0], // pied détendu (légère flexion plantaire)
-				calf_l: [4 * k, 0, 0], // genou d'appui légèrement déverrouillé
+				...legTo('l', pelvis, ankle('l')),
+				// Pied détendu (légère flexion plantaire) une fois décollé seulement.
+				...relaxFoot(legTo('r', pelvis, ankle('r', back, 0, lift)), 'r', lifted, 10),
 				spine_01: [0, 0, -2 * k]
 			},
 			lock: { hand_l: [0, 0, 0] }
@@ -286,7 +292,8 @@ const equilibreUnipodal: ClipSpec = {
 	anchors: ['ball_l'],
 	props: (at) => {
 		const hand = at('hand_l');
-		return [{ kind: 'chair', position: [hand.x + 0.24, 0, hand.z], yaw: 90, height: 0.45 }];
+		// Dossier à 2 cm des doigts : la main « au-dessus, sans appui » ne le traverse pas.
+		return [{ kind: 'chair', position: [hand.x + 0.26, 0, hand.z], yaw: 90, height: 0.45 }];
 	},
 	qc: {
 		rightSideMoves:
