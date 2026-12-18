@@ -14,6 +14,7 @@
 	import EffortScale from '#lib/components/EffortScale.svelte';
 	import HeartRateField from '#lib/components/HeartRateField.svelte';
 	import Spo2Field from '#lib/components/Spo2Field.svelte';
+	import SafetyNote from '#lib/components/SafetyNote.svelte';
 	import { DYSPNEA_LEVELS } from '#lib/breathing.ts';
 	import ExerciseStep from '#lib/components/ExerciseStep.svelte';
 	import PainScale from '#lib/components/PainScale.svelte';
@@ -254,6 +255,7 @@
 	<section class="stack">
 		<p class="counter">Avant de commencer</p>
 		<h1>Comment te sens-tu ?</h1>
+		<SafetyNote note={program.safety_note ?? ''} />
 		<PainScale bind:value={draft.painBefore} legend="Ta douleur en ce moment" />
 		<div><VoiceGuideToggle userId={user.id} /></div>
 		<button
@@ -297,6 +299,7 @@
 		<p class="counter">Fin de séance</p>
 		<h1>Bravo, c’est presque fini !</h1>
 		<p>Exercices faits : <strong>{doneCount}</strong> sur {items.length}.</p>
+		<SafetyNote note={program.safety_note ?? ''} />
 
 		<PainScale bind:value={draft.painAfter} legend="Ta douleur maintenant" />
 		{#if painAfterHigh}

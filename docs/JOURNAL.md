@@ -1704,3 +1704,20 @@ programmes à domicile (Physitrack, Wibbi) ; ACSM 2009 (déjà cité dans la bib
   avant, 39,5 / 44,2 / 41,7 après (écart dans le bruit de mesure) ; aucune erreur JS.
 - **Non refait** : les vignettes (`assets-3d/exercices/*.jpg`) n'ont pas l'ombre de contact ;
   à régénérer si Nathan le souhaite (`node scripts/make-thumbnails.mjs --all`).
+
+## 18/12/2026 — Tâche A14 : consigne de sécurité écrite par le kiné (pilote)
+
+- **Pourquoi** : avec B11/B12, le patient note pouls, essoufflement et saturation, mais
+  l'app ne lui dit volontairement rien sur ces valeurs (règle 3). Il lui faut pourtant SA
+  consigne de sécurité sous les yeux au moment de la séance : c'est le kiné qui l'écrit.
+- **Fait** : migration `1797050000_safety_note.js` (aller-retour vérifié) : `programs.safety_note`
+  (300 caractères) ; section « Consigne de sécurité pour ce patient » dans l'éditeur (aucun
+  texte proposé, l'aide dit seulement « ce qui doit le faire arrêter, et qui prévenir ») ;
+  composant `SafetyNote` sur l'écran « douleur avant » et l'écran de fin, encadré à bord
+  épais, pictogramme et titre écrit « Consigne de ton kiné » (l'importance ne tient pas à
+  la couleur) ; ligne dans la fiche programme imprimée. Démo (seed) : Léo.
+- **Tests** : `program-draft.test.ts` (+1 : facultative, 300 au plus) ; test de règles (+1) :
+  seul le kiné du patient l'écrit, le patient la lit, 301 caractères refusés.
+- **Vérifié** (Playwright) : encadré au début et à la fin de la séance de Léo, éditeur,
+  fiche imprimée ; axe sur l'écran de début : 0 défaut en clair et en sombre ; aucune
+  erreur JS.

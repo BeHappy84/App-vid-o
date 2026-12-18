@@ -175,6 +175,8 @@ export interface Program extends RecordModel {
 	pause_end: PbDate;
 	/** Mot du kiné affiché au patient pendant la pause. */
 	pause_note: string;
+	/** Consigne de sécurité écrite par le kiné (A14), montrée au début et à la fin des séances. */
+	safety_note: string;
 	/** FC de fin demandée au patient (B11) ; fourchette visée et seuil d'alerte du kiné, 0 = aucun. */
 	ask_heart_rate: boolean;
 	hr_target_min: number;

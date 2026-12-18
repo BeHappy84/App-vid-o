@@ -31,7 +31,8 @@ const fields: ProgramFields = {
 	ask_dyspnea: false,
 	dyspnea_alert: 0,
 	ask_spo2: false,
-	spo2_alert: 0
+	spo2_alert: 0,
+	safety_note: ''
 };
 
 const exercise = (id: string) => ({ id, title: id, status: 'valide' as const });
@@ -255,5 +256,15 @@ describe('essoufflement et saturation dans le programme (B12)', () => {
 			/Entre 70 et 99/
 		);
 		expect(validateDraft({ ...ok, ask_dyspnea: false }, []).program.dyspnea_alert).toMatch(/Coche/);
+	});
+});
+
+describe('consigne de sécurité du kiné (A14)', () => {
+	it('facultative, 300 caractères au plus', () => {
+		expect(validateDraft({ ...fields, safety_note: '' }, []).program).toEqual({});
+		expect(validateDraft({ ...fields, safety_note: 'x'.repeat(300) }, []).program).toEqual({});
+		expect(validateDraft({ ...fields, safety_note: 'x'.repeat(301) }, []).program.safety_note).toBe(
+			'300 caractères au plus.'
+		);
 	});
 });
