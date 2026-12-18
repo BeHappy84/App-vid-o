@@ -1837,3 +1837,22 @@ tests de règles, lint et build verts sur le résultat de la fusion.
   bornes AAOS restent **à valider** (C1).
 - **Tester** : `cd web && npm run qc:clips` (0 grave), `npx vitest run src/lib/viewer` ;
   captures avant/après : `docs/captures/c2-*.png`.
+
+## 18/12/2026 — Tâche C3 : main posée SUR le dossier de la chaise (pilote)
+
+- **Avant** : dans 9 clips debout avec une main sur une chaise, la main pendait le long du
+  montant du dossier et y entrait de 1,8 cm (défaut modéré resté après C2).
+- **Fait** : fabrique commune `chairUnderHand(côté)` (`clips/common.ts`) : la chaise est
+  placée de côté pour que la barre du dossier soit sous la PAUME (1 cm vers l'intérieur du
+  poignet) et son haut 2,5 cm sous l'axe du poignet ; la hauteur d'assise suit la main au
+  début du clip (≈ 0,42 m, hauteur courante d'une chaise). Poignet en extension de 65°
+  (`LEFT_HAND_ON_CHAIR.hand_l`, sous la borne AAOS de 70°) : main à plat, doigts vers
+  l'avant. Appliqué aux 8 clips « main gauche sur la chaise » et à l'étirement du
+  quadriceps debout (main droite, même fabrique en miroir).
+- **Réglage** (mesuré, pas deviné) : extension 60, 65, 70° × hauteur 2 / 2,5 / 3 cm ×
+  décalage 17 / 18 / 19 cm. 70° dépasse la borne du poignet dans « pieds en tandem » ;
+  19 cm laisse 1,5 cm de pénétration dans 3 clips ; 65° / 2,5 cm / 18 cm : 0.
+- **Résultat** : plus aucune pénétration main / chaise ; 0 grave, clips sans défaut 95 → 100.
+  Restent (modérés, sans lien) : pieds en tandem (pied qui glisse de 2,2 cm en fin de
+  boucle), pieds joints (mollets qui se touchent : normal pieds joints).
+- **Tester** : `cd web && npm run qc:clips` ; captures avant/après `docs/captures/c3-*.png`.

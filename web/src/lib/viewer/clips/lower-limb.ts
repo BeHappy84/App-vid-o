@@ -17,6 +17,7 @@ import {
 	ankle,
 	ARMS_RELAXED,
 	chairAtLeftHand,
+	chairUnderHand,
 	chairInFront,
 	chairUnderPelvis,
 	halves,
@@ -96,11 +97,8 @@ const wallAtHands: ClipSpec['props'] = (at) => [
 	{ kind: 'wall', position: [0, 0, at('hand_l').z + 0.04] }
 ];
 
-/** Chaise à droite du patient, dossier sous la main droite. */
-const chairAtRightHand: ClipSpec['props'] = (at) => {
-	const hand = at('hand_r');
-	return [{ kind: 'chair', position: [hand.x - 0.24, 0, hand.z], yaw: -90, height: 0.45 }];
-};
+/** Chaise à droite du patient, dossier sous la paume droite. */
+const chairAtRightHand = chairUnderHand('r');
 
 /** Élastique en boucle autour des deux chevilles. */
 const bandAnkles: ClipSpec['props'] = (at) => {
@@ -684,6 +682,7 @@ const quadricepsDebout: ClipSpec = {
 				// Main droite sur le dossier, main gauche qui tient la cheville.
 				upperarm_r: [0, 0, -22],
 				lowerarm_r: [-20, 0, 0],
+				hand_r: LEFT_HAND_ON_CHAIR.hand_l,
 				// Talon vers la fesse : le pied se décolle talon d'abord, sans frotter (liftLeg).
 				...liftLeg('l', pelvis, k, { thigh: 2, calf: 140, foot: 35, hipLift: 25 }, 40),
 				// Jambe d'appui : le pied reste en place quand le bassin se décale.
@@ -884,6 +883,7 @@ const souleveTerreUnipodal: ClipSpec = {
 				// Main gauche qui glisse sur le dossier, main droite libre.
 				upperarm_l: [-pitch * 0.8, 0, 22],
 				lowerarm_l: [-20, 0, 0],
+				hand_l: LEFT_HAND_ON_CHAIR.hand_l,
 				upperarm_r: [-pitch * 0.9, 0, -8],
 				lowerarm_r: [-10, 0, 0],
 				neck_01: [-pitch * 0.4, 0, 0]
@@ -1262,6 +1262,7 @@ const unipodalYeuxFermes: ClipSpec = {
 				...ARMS_RELAXED,
 				upperarm_l: [0, 0, 22],
 				lowerarm_l: [-20, 0, 0],
+				hand_l: LEFT_HAND_ON_CHAIR.hand_l,
 				upperarm_r: [0, 0, -6 - 10 * k],
 				// Pied droit décollé talon d'abord, sans frotter le sol (liftLeg).
 				...liftLeg('r', pelvis, k, { thigh: -22, calf: 75, foot: 15 }),

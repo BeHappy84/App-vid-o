@@ -3,7 +3,7 @@
 > Fichier généré par `cd web && npm run qc:clips` (module `web/src/lib/viewer/qc/`). Ne pas
 > modifier à la main. Mesures image par image (30 images/s) sur le mannequin de référence.
 
-**148 clips** — 95 sans défaut — **0 défaut(s) grave(s)**, 155 modéré(s).
+**148 clips** — 100 sans défaut — **0 défaut(s) grave(s)**, 147 modéré(s).
 
 ## Seuils
 
@@ -25,7 +25,7 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 
 ## Défauts par gravité
 
-### Modérés (155)
+### Modérés (147)
 
 | Clip                                   | Contrôle                  | Détail                                                            | Valeur    | Seuil     | Instant |
 | -------------------------------------- | ------------------------- | ----------------------------------------------------------------- | --------- | --------- | ------- |
@@ -61,7 +61,6 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | montee-marche-laterale                 | Amplitude hors normes     | Cheville — flexion dorsale gauche : 23° (borne 20°)               | 23 °      | 20 °      | 0,63 s  |
 | montee-marche-laterale                 | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 25° (borne 20°)             | 25 °      | 20 °      | 2,3 s   |
 | montee-marche-laterale                 | Glissement d'un appui     | foot_l glisse de 1.1 cm sur : marche, pendant l'appui             | 1,1 cm    | 1 cm      | 4,4 s   |
-| squat-unipodal-assiste                 | Pénétration du matériel   | hand_l entre de 1.6 cm dans : chaise                              | 1,6 cm    | 1,5 cm    | 1,07 s  |
 | flexion-genou-sur-le-ventre            | Amplitude hors normes     | Cheville — flexion plantaire gauche : 55° (borne 50°)             | 55 °      | 50 °      | 0 s     |
 | flexion-genou-sur-le-ventre            | Interpénétration du corps | hand_l / hand_r s'interpénètrent de 2.7 cm                        | 2,7 cm    | 1,5 cm    | 0 s     |
 | extension-passive-genou-talon-sureleve | Glissement d'un appui     | thigh_l glisse de 1.9 cm sur : chaise, pendant l'appui            | 1,9 cm    | 1 cm      | 1,8 s   |
@@ -77,7 +76,6 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | pont-ischio-pieds-sur-chaise           | Pénétration du matériel   | spine_03 entre de 2.4 cm dans : tapis                             | 2,4 cm    | 1,5 cm    | 1,4 s   |
 | pont-ischio-pieds-sur-chaise           | Pénétration du matériel   | head entre de 2.1 cm dans : tapis                                 | 2,1 cm    | 1,5 cm    | 1,4 s   |
 | etirement-quadriceps-debout            | Glissement d'un appui     | foot_l glisse de 1.5 cm sur : sol, pendant l'appui                | 1,5 cm    | 1 cm      | 0,47 s  |
-| etirement-quadriceps-debout            | Pénétration du matériel   | hand_r entre de 1.8 cm dans : chaise                              | 1,8 cm    | 1,5 cm    | 4,67 s  |
 | pont-fessier-unipodal                  | Glissement d'un appui     | spine_03 glisse de 2.3 cm sur : tapis, pendant l'appui            | 2,3 cm    | 1 cm      | 0,93 s  |
 | pont-fessier-unipodal                  | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm    | 1 cm      | 4,87 s  |
 | pont-fessier-unipodal                  | Glissement d'un appui     | spine_03 glisse de 1.4 cm sur : sol, pendant l'appui              | 1,4 cm    | 1 cm      | 1,4 s   |
@@ -91,14 +89,10 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | abduction-hanche-debout-elastique      | Glissement d'un appui     | foot_l glisse de 1.1 cm sur : sol, pendant l'appui                | 1,1 cm    | 1 cm      | 3 s     |
 | extension-hanche-debout                | Glissement d'un appui     | foot_l glisse de 2.4 cm sur : sol, pendant l'appui                | 2,4 cm    | 1 cm      | 0,4 s   |
 | extension-hanche-sur-le-ventre         | Interpénétration du corps | hand_l / hand_r s'interpénètrent de 2.7 cm                        | 2,7 cm    | 1,5 cm    | 0 s     |
-| souleve-de-terre-unipodal              | Pénétration du matériel   | hand_l entre de 1.6 cm dans : chaise                              | 1,6 cm    | 1,5 cm    | 3,07 s  |
-| marche-sur-place-genoux-hauts          | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm    | 1,5 cm    | 1 s     |
 | flexion-plantaire-cheville-elastique   | Glissement d'un appui     | foot_l glisse de 1.3 cm sur : sol, pendant l'appui                | 1,3 cm    | 1 cm      | 1,07 s  |
 | genou-au-mur-flexion-dorsale           | Pénétration du matériel   | hand_l entre de 2 cm dans : mur                                   | 2 cm      | 1,5 cm    | 1,1 s   |
 | genou-au-mur-flexion-dorsale           | Pénétration du matériel   | hand_r entre de 2 cm dans : mur                                   | 2 cm      | 1,5 cm    | 1,1 s   |
-| equilibre-unipodal-yeux-fermes         | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm    | 1,5 cm    | 0,23 s  |
 | equilibre-pieds-en-tandem              | Glissement d'un appui     | foot_l glisse de 2.2 cm sur : sol, pendant l'appui                | 2,2 cm    | 1 cm      | 6 s     |
-| equilibre-pieds-en-tandem              | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm    | 1,5 cm    | 1,2 s   |
 | marche-talon-pointe                    | Interpénétration du corps | thigh_l / thigh_r s'interpénètrent de 1.9 cm                      | 1,9 cm    | 1,5 cm    | 0,1 s   |
 | marche-sur-les-talons                  | Amplitude hors normes     | Cheville — flexion dorsale gauche : 24° (borne 20°)               | 24 °      | 20 °      | 2,47 s  |
 | marche-sur-les-talons                  | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 24° (borne 20°)             | 24 °      | 20 °      | 1,17 s  |
@@ -165,7 +159,6 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | boxe-assise                            | Saut / à-coup             | upperarm_r tourne à 455 °/s                                       | 455 °/s   | 400 °/s   | 2,9 s   |
 | boxe-assise                            | Saut / à-coup             | lowerarm_r tourne à 417 °/s                                       | 417 °/s   | 400 °/s   | 1,1 s   |
 | equilibre-pieds-joints                 | Interpénétration du corps | calf_l / calf_r s'interpénètrent de 1.6 cm                        | 1,6 cm    | 1,5 cm    | 4,5 s   |
-| equilibre-pieds-joints                 | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm    | 1,5 cm    | 5,4 s   |
 | marche-laterale-appui                  | Saut / à-coup             | à-coup sur calf_l : 6162 °/s²                                     | 6162 °/s² | 6000 °/s² | 5 s     |
 | marche-laterale-appui                  | Saut / à-coup             | à-coup sur calf_r : 6162 °/s²                                     | 6162 °/s² | 6000 °/s² | 2,5 s   |
 | marche-laterale-appui                  | Amplitude hors normes     | Cheville — flexion dorsale gauche : 25° (borne 20°)               | 25 °      | 20 °      | 4,4 s   |
@@ -183,7 +176,6 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | demi-tour-sur-place                    | Amplitude hors normes     | Cheville — flexion dorsale gauche : 24° (borne 20°)               | 24 °      | 20 °      | 0,93 s  |
 | demi-tour-sur-place                    | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 24° (borne 20°)             | 24 °      | 20 °      | 4,43 s  |
 | demi-tour-sur-place                    | Interpénétration du corps | thigh_l / thigh_r s'interpénètrent de 1.7 cm                      | 1,7 cm    | 1,5 cm    | 1,4 s   |
-| portee-avant-debout                    | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm    | 1,5 cm    | 2,2 s   |
 
 ## Exceptions déclarées
 
@@ -250,7 +242,7 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | montee-marche-avant                           | 0      | 1       | 0        | 0,1           | 1               | 0          | 228               | 3162              | 149 / 87           |
 | montee-marche-laterale                        | 0      | 3       | 0        | 0             | 1,1             | 0          | 227               | 2657              | 128 / 90           |
 | descente-marche-controlee                     | 0      | 0       | 0        | 0             | 0,4             | 0          | 66                | 1842              | 112 / 20           |
-| squat-unipodal-assiste                        | 0      | 1       | 0        | 1,6           | 0,3             | 0          | 68                | 1829              | 184 / 49           |
+| squat-unipodal-assiste                        | 0      | 0       | 0        | 0,9           | 0,3             | 0          | 68                | 1829              | 184 / 49           |
 | extension-genou-assis-elastique               | 0      | 0       | 0        | 1,4           | 0,9             | 0          | 179               | 633               | 107 / 0            |
 | flexion-genou-debout-elastique                | 0      | 0       | 0        | 0             | 0,9             | 0          | 201               | 3161              | 146 / 0            |
 | flexion-genou-sur-le-ventre                   | 0      | 2       | 0        | 0,9           | 0               | 2,7        | 101               | 227               | 155 / 0            |
@@ -260,7 +252,7 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | pont-ischio-pieds-sur-chaise                  | 0      | 10      | 1,3      | 2,4           | 2,6             | 0          | 29                | 128               | 72 / 72            |
 | etirement-ischio-jambiers-assis               | 0      | 0       | 0        | 0             | 0,8             | 0          | 28                | 71                | 36 / 36            |
 | etirement-ischio-jambiers-couche-serviette    | 0      | 0       | 0        | 1,3           | 0               | 0          | 52                | 133               | 95 / 35            |
-| etirement-quadriceps-debout                   | 0      | 2       | 0        | 1,8           | 1,5             | 0          | 203               | 2658              | 255 / 27           |
+| etirement-quadriceps-debout                   | 0      | 1       | 0        | 0,9           | 1,5             | 0          | 203               | 2658              | 255 / 27           |
 | clam-coquillage                               | 0      | 0       | 0        | 0             | 0               | 0          | 50                | 157               | 40 / 0             |
 | clam-elastique                                | 0      | 0       | 0        | 0             | 0               | 0          | 50                | 157               | 40 / 0             |
 | pont-fessier-unipodal                         | 0      | 5       | 1,5      | 2,3           | 2,3             | 0          | 51                | 151               | 85 / 39            |
@@ -269,10 +261,10 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | abduction-hanche-debout-elastique             | 0      | 1       | 0        | 0             | 1,1             | 0          | 191               | 2936              | 119 / 17           |
 | extension-hanche-debout                       | 0      | 1       | 0        | 0             | 2,4             | 0          | 191               | 3149              | 96 / 5             |
 | extension-hanche-sur-le-ventre                | 0      | 1       | 0        | 0,9           | 0               | 2,7        | 19                | 62                | 14 / 0             |
-| souleve-de-terre-unipodal                     | 0      | 1       | 0        | 1,6           | 0,2             | 0          | 60                | 185               | 241 / 107          |
+| souleve-de-terre-unipodal                     | 0      | 0       | 0        | 0,9           | 0,2             | 0          | 60                | 185               | 241 / 107          |
 | fente-laterale                                | 0      | 0       | 0        | 0             | 0,5             | 0,7        | 191               | 2762              | 127 / 103          |
 | adduction-hanche-couche-cote                  | 0      | 0       | 0        | 0             | 0               | 0          | 17                | 50                | 14 / 0             |
-| marche-sur-place-genoux-hauts                 | 0      | 1       | 0,1      | 1,8           | 0,8             | 0          | 233               | 4844              | 219 / 183          |
+| marche-sur-place-genoux-hauts                 | 0      | 0       | 0,1      | 0,9           | 0,8             | 0          | 233               | 4844              | 219 / 183          |
 | etirement-flechisseurs-hanche-genou-au-sol    | 0      | 0       | 0        | 1,1           | 0,5             | 0          | 21                | 56                | 37 / 39            |
 | etirement-fessier-figure-4                    | 0      | 0       | 0,1      | 1,1           | 0               | 0          | 30                | 76                | 50 / 50            |
 | etirement-adducteurs-papillon                 | 0      | 0       | 0        | 0,8           | 0,8             | 0          | 6                 | 14                | 6 / 6              |
@@ -283,8 +275,8 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | inversion-cheville-elastique                  | 0      | 0       | 0        | 0             | 0               | 0          | 40                | 143               | 28 / 0             |
 | mobilisation-cheville-cercles                 | 0      | 0       | 0        | 1,4           | 0               | 0          | 46                | 1011              | 20 / 0             |
 | genou-au-mur-flexion-dorsale                  | 0      | 2       | 0        | 2             | 0,3             | 0          | 64                | 1311              | 186 / 142          |
-| equilibre-unipodal-yeux-fermes                | 0      | 1       | 0        | 1,8           | 0,7             | 0          | 251               | 3929              | 16 / 131           |
-| equilibre-pieds-en-tandem                     | 0      | 2       | 0        | 1,8           | 2,2             | 0,2        | 180               | 5409              | 101 / 37           |
+| equilibre-unipodal-yeux-fermes                | 0      | 0       | 0        | 0,9           | 0,7             | 0          | 251               | 3929              | 16 / 131           |
+| equilibre-pieds-en-tandem                     | 0      | 1       | 0        | 0,9           | 2,2             | 0,2        | 180               | 5409              | 101 / 37           |
 | marche-talon-pointe                           | 0      | 1       | 0        | 0             | 0               | 1,9        | 117               | 2902              | 117 / 105          |
 | marche-sur-les-talons                         | 0      | 2       | 0        | 0             | 0               | 0          | 140               | 2472              | 109 / 117          |
 | marche-sur-la-pointe-des-pieds                | 0      | 0       | 0        | 0             | 0               | 0          | 117               | 1592              | 109 / 89           |
@@ -360,12 +352,12 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | montees-escalier                              | 0      | 1       | 0        | 0,1           | 1               | 0          | 228               | 3162              | 149 / 87           |
 | montees-genoux-assis                          | 0      | 0       | 0        | 1,4           | 0,5             | 0          | 110               | 859               | 66 / 66            |
 | boxe-assise                                   | 0      | 4       | 0        | 1,4           | 0               | 0          | 455               | 3151              | 250 / 250          |
-| equilibre-pieds-joints                        | 0      | 2       | 0        | 1,8           | 0,8             | 1,6        | 170               | 4006              | 45 / 64            |
+| equilibre-pieds-joints                        | 0      | 1       | 0        | 0,9           | 0,8             | 1,6        | 170               | 4006              | 45 / 64            |
 | transfert-poids-debout                        | 0      | 0       | 0        | 0             | 0,1             | 0          | 47                | 1289              | 83 / 83            |
 | marche-laterale-appui                         | 0      | 6       | 0        | 2             | 0,3             | 0          | 134               | 6162              | 55 / 55            |
 | marche-arriere-appui                          | 0      | 2       | 0,1      | 0             | 0               | 0          | 265               | 7952              | 128 / 99           |
 | demi-tour-sur-place                           | 0      | 9       | 0        | 0             | 1               | 1,7        | 517               | 8314              | 107 / 84           |
-| portee-avant-debout                           | 0      | 1       | 0        | 1,8           | 0               | 0          | 199               | 1190              | 127 / 179          |
+| portee-avant-debout                           | 0      | 0       | 0        | 0,9           | 0               | 0          | 199               | 1190              | 127 / 179          |
 | pompes-sur-les-genoux                         | 0      | 0       | 0        | 1             | 0               | 1          | 112               | 1931              | 214 / 214          |
 | souleve-de-terre-jambes-tendues-poids         | 0      | 0       | 0        | 0             | 0               | 0          | 53                | 121               | 143 / 143          |
 | respiration-abdominale                        | 0      | 0       | 0        | 1,4           | 0               | 0          | 1                 | 2                 | 4 / 2              |

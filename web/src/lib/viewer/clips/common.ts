@@ -135,11 +135,32 @@ export const withProps =
 	(at) =>
 		makers.flatMap((make) => make?.(at) ?? []);
 
-/** Chaise de côté (à gauche du patient debout), dossier sous la main gauche. */
-export const chairAtLeftHand: ClipSpec['props'] = (at) => {
-	const hand = at('hand_l');
-	return [{ kind: 'chair', position: [hand.x + 0.24, 0, hand.z], yaw: 90, height: 0.45 }];
-};
+/** Barre du dossier : 0,19 m derrière le centre de l'assise, haut à assise + 0,405 m (props.ts). */
+const BACKREST_X = 0.18; // barre 1 cm vers l'intérieur du poignet : sous la paume
+const BACKREST_TOP = 0.405;
+/** Haut du dossier 2,5 cm sous l'axe du poignet : la paume (rayon 3,6 cm) repose dessus. */
+const PALM_Y = 0.025;
+
+/**
+ * Chaise de côté, dossier sous la PAUME de la main posée à plat dessus (poignet en extension,
+ * `LEFT_HAND_ON_CHAIR.hand_l`). La hauteur d'assise suit la main au début du clip (≈ 0,42 m).
+ * C3 : avant, la main pendait le long du montant et y entrait de 1,8 cm.
+ */
+export function chairUnderHand(side: 'l' | 'r', gap = 0): NonNullable<ClipSpec['props']> {
+	const sign = side === 'l' ? 1 : -1;
+	return (at) => {
+		const hand = at(`hand_${side}`);
+		return [
+			{
+				kind: 'chair',
+				position: [hand.x + sign * BACKREST_X, 0, hand.z],
+				yaw: sign * 90,
+				height: hand.y - PALM_Y - BACKREST_TOP - gap
+			}
+		];
+	};
+}
+export const chairAtLeftHand = chairUnderHand('l');
 
 /** Chaise devant le patient debout, dossier sous les deux mains. */
 export const chairInFront: ClipSpec['props'] = (at) => {
@@ -156,7 +177,12 @@ export const HANDS_ON_CHAIR: Bones = {
 };
 
 /** Main gauche posée sur un dossier à côté de soi (bras légèrement écarté). */
-export const LEFT_HAND_ON_CHAIR: Bones = { upperarm_l: [0, 0, 22], lowerarm_l: [-20, 0, 0] };
+export const LEFT_HAND_ON_CHAIR: Bones = {
+	upperarm_l: [0, 0, 22],
+	lowerarm_l: [-20, 0, 0],
+	// Poignet en extension : la main à plat sur le haut du dossier, doigts vers l'avant.
+	hand_l: [-65, 0, 0]
+};
 
 /**
  * Deux temps égaux dans une boucle (ex. jambe gauche puis jambe droite) : renvoie la

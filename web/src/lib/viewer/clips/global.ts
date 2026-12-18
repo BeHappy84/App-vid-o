@@ -277,6 +277,7 @@ const porteeAvant: ClipSpec = {
 				...legTo('r', pelvis, ankle('r'), { pitch }),
 				upperarm_l: [-pitch, 0, 22],
 				lowerarm_l: [-20, 0, 0],
+				hand_l: LEFT_HAND_ON_CHAIR.hand_l,
 				upperarm_r: limb(-(90 + pitch) * smooth(Math.min(1, 2.5 * k)), -4),
 				lowerarm_r: [-5, 0, 0],
 				neck_01: [-pitch * 0.5, 0, 0]
