@@ -2086,8 +2086,8 @@ programmes à domicile (Physitrack, Wibbi) ; ACSM 2009 (déjà cité dans la bib
   4. interpénétration de deux pièces du corps (au-delà de leur recouvrement au repos) ;
   5. vitesse et accélération angulaires de chaque os, vitesse du bassin ;
   6. boucle (première image = dernière) ; 7. côté animé (gauche pour un exercice d'un côté).
-  Seuils et raisons dans `QC_THRESHOLDS` et en tête du rapport. `npm run qc:clips` écrit
-  `docs/QUALITE_CLIPS.md` (défauts classés par gravité + mesures de chaque clip).
+     Seuils et raisons dans `QC_THRESHOLDS` et en tête du rapport. `npm run qc:clips` écrit
+     `docs/QUALITE_CLIPS.md` (défauts classés par gravité + mesures de chaque clip).
 - **Décisions** (Nathan peut revenir dessus) :
   - **amplitude active ≠ amplitude en charge ou en étirement**. Les bornes AAOS sont des
     amplitudes actives ; une main à plat sous l'épaule (quatre pattes) est à 90° d'extension
@@ -2165,9 +2165,9 @@ programmes à domicile (Physitrack, Wibbi) ; ACSM 2009 (déjà cité dans la bib
     3,5 cm (fentes, soulevés de terre, équilibre), glissement sur table ;
   - 4 amplitudes (poignets à 90° en quatre pattes sur `dos-rond-dos-creux`, chevilles en
     fente) et 3 entrées dans la table (`glissement-table-epaule`).
-  La liste `known-grave-defects.json` a été réécrite (`--write-known`) : elle décrit l'état
-  réel du nouveau corps ; rien n'est masqué (détail dans `docs/QUALITE_CLIPS.md`). C2 part de
-  ces 243.
+    La liste `known-grave-defects.json` a été réécrite (`--write-known`) : elle décrit l'état
+    réel du nouveau corps ; rien n'est masqué (détail dans `docs/QUALITE_CLIPS.md`). C2 part de
+    ces 243.
 - **Clip Blender `pont-fessier`** : `qc:clips` ne lit que les clips du code, pas
   `assets-3d/exercices-blender/` (à ajouter). Contrôlé une fois à la main (même `checkClip`,
   .glb chargé, tapis lu dans le fichier) : 0 défaut grave, 9 modérés (glissements de 1,5 à
@@ -2179,5 +2179,31 @@ programmes à domicile (Physitrack, Wibbi) ; ACSM 2009 (déjà cité dans la bib
 - **Vérifié** : `npm run check` (0 erreur), `npm test` (2074 tests), `npm run test:rules`
   (148), Prettier (`--end-of-line auto` : sur ce PC Windows, `core.autocrlf` donne des fins de
   ligne CRLF que `npm run lint` refuse sur TOUS les fichiers, y compris non touchés), `npm run
-  build`. Non vérifié à l'écran (Playwright non lancé) : rendu de la charte en clair, audit
+build`. Non vérifié à l'écran (Playwright non lancé) : rendu de la charte en clair, audit
   A4 en clair et en sombre à rejouer.
+
+## 18/12/2026 — Fin de l'intégration `animations-blender` (points ouverts a à d)
+
+- **(c) main** : les 2 commits d'`origin/main` (déploiement lançable par le pilote) intégrés
+  sans conflit.
+- **(b) Lint sous Windows** : `.gitattributes` passe à `* text=auto eol=lf` (CRLF seulement
+  pour .bat/.cmd/.ps1). Raison : avec `core.autocrlf=true`, Git écrivait des CRLF sur le disque
+  et `prettier --check` refusait tous les fichiers ; relâcher Prettier (`endOfLine: auto`)
+  aurait caché le problème et laissé des CRLF dans les scripts bash (qui cassent sur le VPS).
+  Les 366 fichiers en CRLF sur le disque ont été réécrits depuis l'index (tous propres, aucun
+  fichier non suivi touché). `npm run lint` passe maintenant sur ce PC sans option.
+- **(d) Clips Blender dans le contrôle qualité** : `viewer/qc/blender-qc.ts` lit chaque
+  `assets-3d/exercices-blender/<slug>.glb` comme le lecteur (prepareClip, matériel = nœuds
+  `prop_*`) et le passe au même `checkClip`. Rapport et clés de défauts : `<slug>@blender` (le
+  clip généré du même exercice reste contrôlé : c'est le secours). Exceptions reprises : seules
+  celles écrites dans `spec.qc` du même exercice. Test `library-qc-blender.test.ts`, même règle
+  que les autres (la liste connue ne fait que rétrécir). `pont-fessier@blender` : 0 grave,
+  9 modérés (identique au contrôle manuel). Total inchangé : **243 graves**.
+- **(a) Thème (décision du pilote)** : **sombre « Club » par défaut** gardé, clair et
+  automatique au choix dans les réglages. Raison : c'est le choix de Nathan du 12/12 ; les deux
+  palettes passent les seuils WCAG (texte 4,5:1, contours et tracés 3:1) calculés depuis
+  app.css par `theme-contrast.test.ts` ; la personne âgée ou malvoyante qui lit mieux en clair
+  garde le réglage « clair » (mémorisé). Non vérifié : l'audit axe (`a11y-audit.mjs` clair et
+  `--dark`) n'a pas pu être rejoué, Playwright et axe-core ne sont pas installés sur ce PC
+  (téléchargement de Chromium non lancé) : à rejouer avant de clore B1b.
+- **Vérifié** : check (0 erreur), test (2076), test:rules (148), lint, build.

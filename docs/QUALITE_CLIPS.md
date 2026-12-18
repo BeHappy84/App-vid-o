@@ -3,7 +3,7 @@
 > Fichier généré par `cd web && npm run qc:clips` (module `web/src/lib/viewer/qc/`). Ne pas
 > modifier à la main. Mesures image par image (30 images/s) sur le mannequin de référence.
 
-**148 clips** — 46 sans défaut — **243 défaut(s) grave(s)**, 237 modéré(s).
+**149 clips** — 46 sans défaut — **243 défaut(s) grave(s)**, 246 modéré(s).
 
 ## Seuils
 
@@ -273,7 +273,7 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | ouverture-thoracique-bras                     | Glissement d'un appui     | hand_l glisse de 3.1 cm sur : chaise, pendant l'appui                                                   | 3,1 cm     | 1 cm      | 0,37 s  |
 | ouverture-thoracique-bras                     | Glissement d'un appui     | hand_r glisse de 3.1 cm sur : chaise, pendant l'appui                                                   | 3,1 cm     | 1 cm      | 0,37 s  |
 
-### Modérés (237)
+### Modérés (246)
 
 | Clip                                          | Contrôle                  | Détail                                                            | Valeur    | Seuil     | Instant |
 | --------------------------------------------- | ------------------------- | ----------------------------------------------------------------- | --------- | --------- | ------- |
@@ -514,6 +514,15 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | marche-avec-respiration-controlee             | Saut / à-coup             | à-coup sur calf_r : 6250 °/s²                                     | 6250 °/s² | 6000 °/s² | 1,3 s   |
 | position-de-recuperation-essoufflement        | Interpénétration du corps | spine_01 / thigh_l s'interpénètrent de 1.6 cm                     | 1,6 cm    | 1,5 cm    | 1,2 s   |
 | position-de-recuperation-essoufflement        | Interpénétration du corps | spine_01 / thigh_r s'interpénètrent de 1.6 cm                     | 1,6 cm    | 1,5 cm    | 1,2 s   |
+| pont-fessier@blender                          | Glissement d'un appui     | spine_03 glisse de 1.9 cm sur : tapis, pendant l'appui            | 1,9 cm    | 1 cm      | 5 s     |
+| pont-fessier@blender                          | Glissement d'un appui     | head glisse de 1.5 cm sur : tapis, pendant l'appui                | 1,5 cm    | 1 cm      | 1,23 s  |
+| pont-fessier@blender                          | Glissement d'un appui     | upperarm_l glisse de 1.5 cm sur : tapis, pendant l'appui          | 1,5 cm    | 1 cm      | 3,4 s   |
+| pont-fessier@blender                          | Glissement d'un appui     | lowerarm_l glisse de 1.6 cm sur : tapis, pendant l'appui          | 1,6 cm    | 1 cm      | 3,4 s   |
+| pont-fessier@blender                          | Glissement d'un appui     | lowerarm_l glisse de 1.6 cm sur : sol, pendant l'appui            | 1,6 cm    | 1 cm      | 3,4 s   |
+| pont-fessier@blender                          | Glissement d'un appui     | upperarm_r glisse de 1.5 cm sur : tapis, pendant l'appui          | 1,5 cm    | 1 cm      | 3,4 s   |
+| pont-fessier@blender                          | Glissement d'un appui     | lowerarm_r glisse de 1.6 cm sur : tapis, pendant l'appui          | 1,6 cm    | 1 cm      | 3,4 s   |
+| pont-fessier@blender                          | Glissement d'un appui     | lowerarm_r glisse de 1.6 cm sur : sol, pendant l'appui            | 1,6 cm    | 1 cm      | 3,4 s   |
+| pont-fessier@blender                          | Pénétration du matériel   | head entre de 1.7 cm dans : tapis                                 | 1,7 cm    | 1,5 cm    | 0 s     |
 
 ## Mesures par clip
 
@@ -667,3 +676,4 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | position-de-recuperation-essoufflement        | 0      | 2       | 0        | 0,5           | 0               | 1,6        | 59                | 241               | 55 / 55            |
 | ouverture-thoracique-bras                     | 2      | 0       | 0        | 0,5           | 3,1             | 1,5        | 44                | 56                | 91 / 91            |
 | expiration-forcee-huff                        | 0      | 0       | 0        | 0,5           | 0               | 1,5        | 17                | 484               | 2 / 2              |
+| pont-fessier@blender                          | 0      | 9       | 0,8      | 1,7           | 1,9             | 0          | 48                | 374               | 83 / 83            |

@@ -53,6 +53,7 @@ Il fusionne aussi dans `main` quand toutes les vérifications passent ; ses limi
 ## Commandes utiles
 
 Nathan est sous **Windows** (PowerShell) ; les équivalents Linux/Mac sont dans le README.
+Fins de ligne : LF partout (`.gitattributes`, `eol=lf`), CRLF seulement pour .bat/.cmd/.ps1.
 
 ```bash
 # Télécharger PocketBase (version de pb/VERSION, SHA-256 vérifié)
@@ -95,7 +96,8 @@ région dans `viewer/clips/` (poses et aides communes : `clips/common.ts` — `l
 `limb`, `thenAbout`, `walkPose`) ; moteur (IK, sol, appuis fixes, `floor` pour une marche,
 `free`) `viewer/clip-builder.ts`, `npm run make:clips` → `assets-3d/exercices/` (réécrit tout). Clips faits
 dans Blender : `assets-3d/exercices-blender/<slug>.glb`, jamais écrits par un script, prioritaires pour le
-seed et les vignettes (`scripts/exercise-assets.js`), vérifiés par `viewer/blender-clips.test.ts` ; retouche
+seed et les vignettes (`scripts/exercise-assets.js`), vérifiés par `viewer/blender-clips.test.ts` et par
+`npm run qc:clips` (rapport `<slug>@blender`, `viewer/qc/blender-qc.ts`) ; retouche
 d'un clip : `assets-3d/scripts/import_clip.py` (aller-retour vérifié par `compare_clips.py`). Matériel =
 nœuds vides `prop_<type>` dans le .glb (chaise, tapis, élastique, marche, haltère, bâton,
 table, mur), dessinés par `viewer/props.ts`. Piège : un membre « bloqué » (lock) ne doit pas
