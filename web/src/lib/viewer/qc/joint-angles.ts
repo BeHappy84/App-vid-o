@@ -68,12 +68,15 @@ export function anatomicalAngles(rot: LocalRotations): AngleSample[] {
 		push('knee.hyperextension', side, -kx);
 		push('knee.varusValgus', side, Math.abs(kz));
 		push('knee.rotation', side, Math.abs(ky));
-		// Cheville (Z = axe long du pied : + à gauche = bord externe qui monte = inversion)
+		// Cheville (Z = axe long du pied). À gauche (+X = dehors), une rotation + autour de Z
+		// lève le bord EXTERNE du pied (X → Y) : la plante regarde en dehors = ÉVERSION.
+		// (C2 : le signe était inversé, l'inversion de 28° du clip d'inversion était lue comme
+		// une éversion au-delà de 15°.)
 		const [ax, , az] = xzy(rot(`foot_${side}`));
 		push('ankle.plantarflexion', side, ax);
 		push('ankle.dorsiflexion', side, -ax);
-		push('ankle.inversion', side, sign * az);
-		push('ankle.eversion', side, -sign * az);
+		push('ankle.eversion', side, sign * az);
+		push('ankle.inversion', side, -sign * az);
 		// Épaule : humérus / thorax
 		const hum = rot(`clavicle_${side}`)
 			.clone()

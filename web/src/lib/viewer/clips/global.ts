@@ -25,6 +25,7 @@ import {
 	HANDS_ON_CHAIR,
 	LEFT_HAND_ON_CHAIR,
 	legTo,
+	relaxFoot,
 	limb,
 	matUnder,
 	NORMAL_WALK,
@@ -32,6 +33,7 @@ import {
 	SEATED,
 	SEATED_PELVIS,
 	smooth,
+	TREADMILL_QC,
 	walkPose,
 	type Bones,
 	type WalkStyle
@@ -46,7 +48,13 @@ const span = (p: number, a: number, b: number): number => smooth((p - a) / (b - 
 /** Marche sur place (`cycles` × deux pas par boucle), dans un style donné. */
 function walk(slug: string, style: Partial<WalkStyle>, duration: number, cycles = 1): ClipSpec {
 	const s: WalkStyle = { ...NORMAL_WALK, ...style };
-	return { slug, duration, frame: (p) => walkPose(cycles * p, s), ground: 'each' };
+	return {
+		slug,
+		duration,
+		frame: (p) => walkPose(cycles * p, s),
+		ground: 'each',
+		qc: TREADMILL_QC
+	};
 }
 
 /** Répète un mouvement `n` fois dans la boucle (rythmes rapides : boucle ≥ 2 s). */
@@ -90,15 +98,17 @@ const marcheSurPlaceDynamique: ClipSpec = {
 		// Genoux qui montent en rythme, bras qui balancent (la chaise est à portée de main).
 		const [l, r] = halves(p, (q) => Math.sin(Math.PI * q) ** 2);
 		const swing = 30 * Math.sin(2 * Math.PI * p);
+		// Les deux jambes par IK : pied d'appui fixe ; le pied qui monte suit un chemin qui part
+		// et revient à la verticale (avancée en u^1,5 contre montée en u), sans glisser au sol
+		// (C2 : 7 cm de glissement, angles bruts et bassin qui sautait).
+		const pelvis: V3 = [0, 0.948, 0];
+		const leg = (side: 'l' | 'r', u: number) =>
+			relaxFoot(legTo(side, pelvis, ankle(side, 0.2 * u ** 1.5, 0, 0.3 * u)), side, u, 15);
 		return {
-			pelvis: [0, 0.95 + 0.015 * (l + r), 0],
+			pelvis,
 			bones: {
-				thigh_l: [-72 * l, 0, 0],
-				calf_l: [85 * l, 0, 0],
-				foot_l: [15 * l, 0, 0],
-				thigh_r: [-72 * r, 0, 0],
-				calf_r: [85 * r, 0, 0],
-				foot_r: [15 * r, 0, 0],
+				...leg('l', l),
+				...leg('r', r),
 				upperarm_l: [swing, 0, 8],
 				upperarm_r: [-swing, 0, -8],
 				lowerarm_l: [-70, 0, 0],
@@ -107,7 +117,11 @@ const marcheSurPlaceDynamique: ClipSpec = {
 		};
 	},
 	ground: 'each',
-	props: chairAtLeftHand
+	// Chaise à portée de main mais hors du balancement du bras (C2 : la main la frôlait).
+	props: (at) => {
+		const hand = at('hand_l');
+		return [{ kind: 'chair', position: [hand.x + 0.32, 0, hand.z], yaw: 90, height: 0.45 }];
+	}
 };
 
 const monteesEscalier = stepUp('montees-escalier', false);
@@ -139,16 +153,48 @@ const marcheLateraleAppui: ClipSpec = {
 		const hand = at('hand_l');
 		// Plan de travail (table) devant soi, sous les mains.
 		return [{ kind: 'table', position: [0.12, 0, hand.z + 0.27], height: hand.y - 0.03 }];
+	},
+	qc: {
+		slides: [
+			{
+				bones: ['hand_l', 'hand_r'],
+				reason:
+					'les mains posées sur le plan de travail glissent le long du bord pendant les pas de côté (fiche : mains posées dessus, marche le long du plan)'
+			}
+		]
 	}
 };
 
+/**
+ * Demi-tour par petits pas sur place, puis retour dans l'autre sens. Chaque pied posé garde
+ * son orientation au sol pendant que le corps tourne (la hanche tourne sous lui) ; il prend la
+ * nouvelle orientation pendant qu'il est en l'air. 7 cycles de pas par boucle de 7 s (durée maximale
+ * d'une répétition) ; le corps tourne pendant 46 % de la boucle dans chaque sens. À chaque appui,
+ * la rotation du corps par rapport au pied reste sous la borne AAOS de 45° (contrôle qualité).
+ */
+const TURN_CYCLES = 7;
+const turnAngle = (p: number): number => 180 * upHoldDown(((p % 1) + 1) % 1, 0.46, 0.04, 0.46);
+/** Orientation (degrés) du pied d'un côté : celle du corps au milieu de l'appui en cours. */
+function turnFootYaw(p: number, side: 'l' | 'r'): number {
+	const phase = TURN_CYCLES * p + (side === 'r' ? 0.5 : 0);
+	const cycle = Math.floor(phase);
+	const f = phase - cycle;
+	const midStance = (c: number) => turnAngle((c + 0.3 - (side === 'r' ? 0.5 : 0)) / TURN_CYCLES);
+	if (f < 0.6) return midStance(cycle);
+	// Le pied ne tourne qu'une fois décollé (pas de vrille de l'avant-pied au sol).
+	return midStance(cycle) + (midStance(cycle + 1) - midStance(cycle)) * smooth((f - 0.7) / 0.2);
+}
+
 const demiTour: ClipSpec = {
 	slug: 'demi-tour-sur-place',
-	duration: 6,
+	duration: 7,
 	frame(p): FramePose {
-		// Demi-tour en petits pas sur place, puis demi-tour dans l'autre sens.
-		const turn = 180 * upHoldDown(p, 0.4, 0.1, 0.4);
-		const steps = walkPose(4 * p, { ...NORMAL_WALK, stride: 0, lift: 0.05, pelvisY: 0.935 });
+		const turn = turnAngle(p);
+		const steps = walkPose(
+			TURN_CYCLES * p,
+			{ ...NORMAL_WALK, stride: 0, lift: 0.07, narrow: -0.05, pelvisY: 0.93 },
+			{ l: turnFootYaw(p, 'l') - turn, r: turnFootYaw(p, 'r') - turn }
+		);
 		return {
 			body: new THREE.Quaternion()
 				.setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn * RAD)
@@ -180,7 +226,9 @@ const equilibrePiedsJoints: ClipSpec = {
 				...LEFT_HAND_ON_CHAIR,
 				...legTo('l', pelvis, ankle('l')),
 				...legTo('r', pelvis, ankle('r', 0, 0.09 * k, arc))
-			}
+			},
+			// Main(s) posée(s) sur le dossier : elles ne glissent pas quand le corps bouge.
+			lock: { hand_l: [0, 0, 0] }
 		};
 	},
 	props: chairAtLeftHand
@@ -198,12 +246,23 @@ const transfertPoids: ClipSpec = {
 			pelvis,
 			bones: {
 				...HANDS_ON_CHAIR,
+				// Coudes un peu plus fléchis (30°) : quand le poids passe sur les talons (bassin
+				// 4 cm en arrière), les bras atteignent encore le dossier.
+				lowerarm_l: [-30, 0, 0],
+				lowerarm_r: [-30, 0, 0],
 				...legTo('l', pelvis, ankle('l')),
 				...legTo('r', pelvis, ankle('r'))
-			}
+			},
+			// Main(s) posée(s) sur le dossier : elles ne glissent pas quand le corps bouge.
+			lock: { hand_l: [0, 0, 0], hand_r: [0, 0, 0] }
 		};
 	},
-	props: chairInFront
+	// Chaise dont le dossier arrive sous les paumes (coudes fléchis de 30°) : assise à
+	// ≈ 51 cm. C2 bis : avec la chaise standard, les mains flottaient 6 cm au-dessus.
+	props: (at) => {
+		const hand = at('hand_l');
+		return [{ kind: 'chair', position: [0, 0, hand.z + 0.27], height: 0.45 + hand.y - 0.989 }];
+	}
 };
 
 const porteeAvant: ClipSpec = {
@@ -223,10 +282,13 @@ const porteeAvant: ClipSpec = {
 				...legTo('r', pelvis, ankle('r'), { pitch }),
 				upperarm_l: [-pitch, 0, 22],
 				lowerarm_l: [-20, 0, 0],
+				hand_l: LEFT_HAND_ON_CHAIR.hand_l,
 				upperarm_r: limb(-(90 + pitch) * smooth(Math.min(1, 2.5 * k)), -4),
 				lowerarm_r: [-5, 0, 0],
 				neck_01: [-pitch * 0.5, 0, 0]
-			}
+			},
+			// Main(s) posée(s) sur le dossier : elles ne glissent pas quand le corps bouge.
+			lock: { hand_l: [0, 0, 0] }
 		};
 	},
 	props: chairAtLeftHand
@@ -327,12 +389,23 @@ const monteesGenouxAssis: ClipSpec = {
 			}
 		};
 	},
-	props: chairUnderPelvis
+	props: chairUnderPelvis,
+	qc: {
+		slides: [
+			{
+				bones: ['thigh_l', 'thigh_r'],
+				reason:
+					'la cuisse pivote autour de la hanche, posée sur l’assise : chez un vrai patient les muscles sous la cuisse restent sur la chaise pendant que le fémur tourne ; la cuisse rigide du mannequin (axe 7,5 cm au-dessus de l’assise) frotte forcément'
+			}
+		]
+	}
 };
 
 const boxeAssise: ClipSpec = {
 	slug: 'boxe-assise',
-	duration: 2.4,
+	// 3,6 s pour 4 coups : gestes vifs mais contrôlés, lisibles à l'écran (C2 : 2,4 s,
+	// bras à 680 °/s).
+	duration: 3.6,
 	frame(p): FramePose {
 		// Garde (poings devant le menton) ; coup de poing gauche, droit, puis vers le haut.
 		const guard = (side: 'l' | 'r', punch: number, up: number): Bones => {
@@ -382,6 +455,12 @@ const respirationAbdominale: ClipSpec = {
 				...HANDS_ON_BELLY_CHEST,
 				upperarm_l: limb(-22 - 4 * b, 0, -72),
 				spine_01: [-2 * b, 0, 0]
+			},
+			// Poignets de part et d'autre de la ligne médiane : la main gauche couvre le ventre,
+			// la droite la poitrine, sans se croiser (C2 : 4 cm d'interpénétration).
+			reach: {
+				hand_l: { bone: 'spine_01', offset: [0.08, 0.1, 0.15] },
+				hand_r: { bone: 'spine_03', offset: [-0.08, 0, 0.15] }
 			}
 		};
 	},

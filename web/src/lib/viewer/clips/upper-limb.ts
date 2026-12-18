@@ -7,6 +7,7 @@
  * hand −X = extension du poignet, +X = flexion, ±Z = inclinaisons.
  * Les doigts ne sont pas articulés : les exercices des doigts n'ont pas d'animation.
  */
+import type { QcNotes } from '../qc/clip-qc.ts';
 import {
 	BODY,
 	pitched,
@@ -23,6 +24,7 @@ import {
 	dumbbells,
 	legTo,
 	limb,
+	armPose,
 	matUnder,
 	PRONE,
 	PRONE_ARMS_UNDER_HEAD,
@@ -42,6 +44,7 @@ import {
 } from './common.ts';
 
 const RAD = Math.PI / 180;
+const DEG = 180 / Math.PI;
 
 /** Élastique fixé à un point (porte, poignée…) et tenu par une main. */
 const bandTo =
@@ -79,7 +82,9 @@ const tableUnderForearm =
 		return [
 			{
 				kind: 'table',
-				position: [wrist.x + 0.3, 0, (overhang ? wrist.z : wrist.z + 0.15) - 0.3],
+				// Pieds de table 5 cm à gauche de la cuisse (C2 : un pied entrait de 4 cm dans la
+				// cuisse quand la table était 5 cm plus à droite).
+				position: [wrist.x + 0.35, 0, (overhang ? wrist.z : wrist.z + 0.15) - 0.3],
 				height: Math.min(wrist.y, elbow.y) - 0.04
 			}
 		];
@@ -124,7 +129,9 @@ const rotationInterneElastique: ClipSpec = {
 		return {
 			bones: {
 				...ARMS_RELAXED,
-				upperarm_l: [0, 35 - 105 * k, 2],
+				// Coude décollé de 2 doigts (10° d'abduction) : l'avant-bras arrive devant le
+				// ventre sans y entrer (C2 : 3 cm dans le tronc avec le coude collé).
+				upperarm_l: [0, 35 - 105 * k, 10],
 				lowerarm_l: [-90, 0, 0],
 				hand_l: [0, 0, 0]
 			}
@@ -147,7 +154,9 @@ const abductionHorizontaleVentre: ClipSpec = {
 			bones: {
 				...PRONE_LEGS,
 				...PRONE_RIGHT_ARM_UNDER_HEAD,
-				upperarm_l: thenAbout([0, 1, 0], -4 + 28 * k, limb(0, 88, 70 * k)),
+				// Pouce vers le plafond : 55° de rotation externe (+ ≈ 30° apportés par l'ouverture),
+				// sous les 90° de l'AAOS.
+				upperarm_l: thenAbout([0, 1, 0], -4 + 28 * k, limb(0, 88, 55 * k)),
 				clavicle_l: [0, 10 * k, 0]
 			}
 		};
@@ -161,14 +170,17 @@ const elevationBrasY: ClipSpec = {
 	frame(p): FramePose {
 		// Bras en Y au-dessus de la tête : ils décollent de quelques centimètres.
 		const k = upHoldDown(p, 0.3, 0.3, 0.3);
-		const flex = -170 - 14 * k;
+		// Bras à ≈ 140° d'élévation, un peu en avant du plan frontal (le « Y »), pouces vers le
+		// plafond (rotation externe 40°) ; ils montent en passant en arrière du plan frontal.
+		const elevation = 140;
+		const plane = 12 - 22 * k;
 		return {
 			body: PRONE,
 			pelvis: PRONE_PELVIS,
 			bones: {
 				...PRONE_LEGS,
-				upperarm_l: limb(flex, 40, 60),
-				upperarm_r: limb(flex, -40, -60),
+				upperarm_l: armPose('l', elevation, plane, 40),
+				upperarm_r: armPose('r', elevation, plane, 40),
 				clavicle_l: [0, 6 * k, -6 * k],
 				clavicle_r: [0, -6 * k, 6 * k],
 				neck_01: [12, 0, 0]
@@ -289,8 +301,9 @@ const pompesMurPlus: ClipSpec = {
 				upperarm_r: [-100, 0, 0],
 				lowerarm_l: [-20, 0, 0],
 				lowerarm_r: [-20, 0, 0],
-				hand_l: [-75, 0, 0],
-				hand_r: [-75, 0, 0],
+				// Poignet à 70° d'extension (borne AAOS ; C2 : 75°).
+				hand_l: [-70, 0, 0],
+				hand_r: [-70, 0, 0],
 				// « Plus » : le haut du dos s'arrondit (la protraction des omoplates, latérale,
 				// sortirait du plan de la cinématique inverse des bras).
 				spine_02: [6 * plus, 0, 0],
@@ -478,7 +491,15 @@ const glissementTable: ClipSpec = {
 			lock: { hand_l: [0, 0, 0.22 * k] }
 		};
 	},
-	props: seatedAtTable(false)
+	props: seatedAtTable(false),
+	qc: {
+		slides: [
+			{
+				bones: ['lowerarm_l', 'hand_l'],
+				reason: 'l’avant-bras glisse vers l’avant sur la table (exercice de glissement, fiche)'
+			}
+		]
+	}
 };
 
 const etirementBrasCroise: ClipSpec = {
@@ -494,10 +515,26 @@ const etirementBrasCroise: ClipSpec = {
 				lowerarm_l: [-5, 0, 0],
 				upperarm_r: thenAbout([0, 1, 0], 25 + 20 * k, limb(-50, -5, 0)),
 				lowerarm_r: [-110 + 15 * k, 0, 0]
-			}
+			},
+			// La main droite tient le bras gauche juste au-dessus du coude et le suit
+			// (C2 : les avant-bras se traversaient de 4 cm).
+			// (main sous le bras, devant, 4 cm au-dessus du coude)
+			reach: { hand_r: { bone: 'lowerarm_l', offset: [0.04, -0.05, 0.05] } }
 		};
+	},
+	qc: {
+		rightSideMoves:
+			'étirement du bras GAUCHE (côté prescrit, miroir si le kiné choisit la droite) : c’est la main droite qui le ramène vers l’épaule opposée (fiche)'
 	}
 };
+
+// Serviette dans le dos : la main passe derrière le dos par l'extension (50°) et
+// l'abduction (20°) de l'épaule, pas par une rotation interne extrême (l'ancienne
+// pose mesurait 137° de rotation interne, au-delà de la borne passive de 90°).
+// Contrôle C2 : rotation interne sous 90°, main et avant-bras hors du tronc.
+const TOWEL_EXT = 50;
+const TOWEL_ABD = 20;
+const TOWEL_ROLL = -75;
 
 const rotationInterneServiette: ClipSpec = {
 	slug: 'rotation-interne-serviette-dos',
@@ -508,7 +545,9 @@ const rotationInterneServiette: ClipSpec = {
 		const k = upHoldDown(p, 0.35, 0.3, 0.35);
 		return {
 			bones: {
-				upperarm_l: limb(22, 10, -120 - 15 * k),
+				// Rotation interne tenue sous 90° (borne passive : AAOS 70° + 20°) : la main monte
+				// dans le dos surtout par la flexion du coude.
+				upperarm_l: limb(TOWEL_EXT, TOWEL_ABD, TOWEL_ROLL - 5 * k),
 				lowerarm_l: [-80 - 45 * k, 0, 0],
 				upperarm_r: limb(-165 + 10 * k, -10, 10),
 				lowerarm_r: [-145 + 25 * k, 0, 0]
@@ -522,10 +561,14 @@ const etirementPectorauxPorte: ClipSpec = {
 	duration: 5,
 	frame(p): FramePose {
 		// Avant-bras contre l'encadrement, coudes à hauteur d'épaule, pied gauche devant : le
-		// buste avance, les bras restent en arrière (étirement à l'avant des épaules).
+		// buste avance de 8 cm, les coudes restent posés (étirement à l'avant des épaules).
+		// Coude fixe : abduction horizontale θ = asin(avancée / longueur du bras), si bien que le
+		// coude garde sa distance au montant (il glisse seulement de 29·(1 − cos θ) ≈ 1 cm vers
+		// l'intérieur, le long du montant).
 		const k = upHoldDown(p, 0.3, 0.4, 0.3);
-		const pelvis: V3 = [0, 0.92, 0.06 + 0.1 * k];
-		const back = 28 * k;
+		const forward = 0.08 * k;
+		const pelvis: V3 = [0, 0.92, 0.06 + forward];
+		const back = Math.asin(forward / 0.29) * DEG;
 		return {
 			pelvis,
 			bones: {
@@ -540,10 +583,13 @@ const etirementPectorauxPorte: ClipSpec = {
 	},
 	ground: 'each',
 	props: (at) => {
-		const z = at('lowerarm_l').z - 0.04;
+		// Montants de porte (0,9 m de large) juste DEVANT les coudes (rayon du bras : 4,6 cm),
+		// bord intérieur 2 cm en dedans du coude.
+		const z = at('lowerarm_l').z + 0.046;
+		const inner = Math.abs(at('lowerarm_l').x) - 0.02;
 		return [
-			{ kind: 'wall', position: [at('upperarm_l').x + 0.5, 0, z], yaw: 0 },
-			{ kind: 'wall', position: [at('upperarm_r').x - 0.5, 0, z], yaw: 0 }
+			{ kind: 'wall', position: [inner + 0.45, 0, z], yaw: 0 },
+			{ kind: 'wall', position: [-inner - 0.45, 0, z], yaw: 0 }
 		];
 	}
 };
@@ -601,6 +647,7 @@ function wristOnTable(
 		supination?: (k: number) => number;
 		weight?: boolean;
 		overhang?: boolean;
+		qc?: QcNotes;
 	} = {}
 ): ClipSpec {
 	return {
@@ -620,7 +667,8 @@ function wristOnTable(
 		props: withProps(
 			seatedAtTable(options.overhang ?? true),
 			options.weight ? dumbbells('hand_l') : undefined
-		)
+		),
+		qc: options.qc
 	};
 }
 
@@ -639,7 +687,19 @@ const pronoSupination = wristOnTable(
 	(p) => Math.sin(2 * Math.PI * p),
 	() => [0, 0, 0],
 	// Marteau « tête en haut » : avant-bras en position neutre (+90°), puis ±70° autour.
-	{ supination: (k) => 90 + 70 * k, weight: true }
+	{
+		supination: (k) => 90 + 70 * k,
+		weight: true,
+		qc: {
+			slides: [
+				{
+					bones: ['lowerarm_l'],
+					reason:
+						'l’avant-bras tourne sur son axe, posé sur la table : chez un vrai patient la peau reste sur place pendant que le radius tourne autour du cubitus ; l’avant-bras rigide du mannequin frotte forcément'
+				}
+			]
+		}
+	}
 );
 
 const etirementExtenseursPoignet: ClipSpec = {

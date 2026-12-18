@@ -187,11 +187,30 @@ describe('angles anatomiques', () => {
 		expect(a.get('knee.flexion|l')).toBeCloseTo(60, 0);
 	});
 
+	it('cheville : bord externe du pied qui monte = éversion, gauche comme droite', () => {
+		// Pied gauche (+X = dehors) : +Z lève le bord externe ; pied droit : symétrique.
+		const ev = angles({ foot_l: [0, 0, 20], foot_r: [0, 0, -20] });
+		const inv = angles({ foot_l: [0, 0, -20], foot_r: [0, 0, 20] });
+		for (const s of ['l', 'r']) {
+			expect(ev.get(`ankle.eversion|${s}`)).toBeCloseTo(20, 0);
+			expect(inv.get(`ankle.inversion|${s}`)).toBeCloseTo(20, 0);
+		}
+	});
+
 	it('bornes : la cheville en appui a la borne « en charge », l’hyperextension jamais assouplie', () => {
-		const touching = new Set(['foot_l']);
-		expect(limitFor('ankle.dorsiflexion', 'l', { stretch: false, touching })?.max).toBe(40);
-		expect(limitFor('ankle.dorsiflexion', 'r', { stretch: false, touching })?.max).toBe(20);
-		expect(limitFor('knee.hyperextension', 'l', { stretch: true, touching })?.max).toBe(5);
-		expect(limitFor('hip.flexion', 'l', { stretch: true, touching: new Set() })?.max).toBe(140);
+		const sinceContact = new Map([['foot_l', 0]]);
+		const ctx = { stretch: false, sinceContact };
+		expect(limitFor('ankle.dorsiflexion', 'l', ctx)?.max).toBe(40);
+		expect(limitFor('ankle.dorsiflexion', 'r', ctx)?.max).toBe(20);
+		expect(limitFor('knee.hyperextension', 'l', { ...ctx, stretch: true })?.max).toBe(5);
+		expect(limitFor('hip.flexion', 'l', { stretch: true, sinceContact: new Map() })?.max).toBe(140);
+		// Pied qui vient de quitter le sol : la borne revient à l'amplitude active en 0,25 s.
+		const lifted = (since: number) =>
+			limitFor('ankle.dorsiflexion', 'l', {
+				stretch: false,
+				sinceContact: new Map([['foot_l', since]])
+			})?.max;
+		expect(lifted(0.125)).toBe(30);
+		expect(lifted(0.3)).toBe(20);
 	});
 });

@@ -86,6 +86,12 @@ export interface QcNotes {
 	slides?: { bones: string[]; reason: string }[];
 	/** Le côté droit bouge plus que le gauche, et c'est voulu (appui unipodal gauche…). */
 	rightSideMoves?: string;
+	/**
+	 * Mouvements amenés PASSIVEMENT par l'exercice (ex. extension du dos poussée par les bras,
+	 * dos détendu) : bornes passives (borne active + 20°) pour ces mouvements seulement.
+	 * Clés de `JOINT_LIMITS` (ex. `trunk.extension`). Toujours avec la raison (fiche).
+	 */
+	passive?: { motions: string[]; reason: string };
 }
 
 export interface QcInput {
@@ -118,6 +124,8 @@ export interface QcReport {
 	duration: number;
 	frames: number;
 	defects: Defect[];
+	/** Exceptions déclarées (et leur raison), à relire par le kiné avec le rapport. */
+	exceptions: string[];
 	metrics: QcMetrics;
 }
 
@@ -488,6 +496,9 @@ export function checkClip(input: QcInput): QcReport {
 	const tmp = new THREE.Vector3();
 	const inv = new THREE.Matrix4();
 	const partWorld: THREE.Vector3[][] = parts.map(() => []);
+	/** Secondes depuis le dernier appui de chaque os (bornes « en charge », joint-limits.ts). */
+	const sinceContact = new Map<string, number>();
+	const passiveMotions = new Set(input.notes?.passive?.motions ?? []);
 	const angleMax = new Map<
 		string,
 		{ excess: number; value: number; limit: number; context: string; time: number }
@@ -501,6 +512,8 @@ export function checkClip(input: QcInput): QcReport {
 
 		// Sommets monde de chaque pièce ; os en appui (sur le sol ou le matériel) à cette image.
 		const touching = new Set<string>();
+		for (const [bone, since] of sinceContact)
+			sinceContact.set(bone, since + (f > 0 ? times[f] - times[f - 1] : 0));
 		let vertexIndex = 0;
 		parts.forEach((part, pi) => {
 			const m = sampler.bones.get(part.bone)!.matrixWorld;
@@ -523,7 +536,10 @@ export function checkClip(input: QcInput): QcReport {
 						if (d >= -T.contactBand && support < 0) support = ci + 1;
 					}
 				});
-				if (support >= 0) touching.add(part.bone);
+				if (support >= 0) {
+					touching.add(part.bone);
+					sinceContact.set(part.bone, 0);
+				}
 				const run = runs.get(vertexIndex);
 				if (support < 0) runs.delete(vertexIndex);
 				else if (!run || run.support !== support)
@@ -582,7 +598,10 @@ export function checkClip(input: QcInput): QcReport {
 		// 3. Amplitudes
 		const q = quats[f];
 		for (const s of anatomicalAngles((bone) => q.get(bone)!)) {
-			const lim = limitFor(s.motion, s.side, { stretch: !!input.stretch, touching });
+			const lim = limitFor(s.motion, s.side, {
+				stretch: !!input.stretch || passiveMotions.has(s.motion),
+				sinceContact
+			});
 			if (!lim) continue;
 			const key = `${s.motion}|${s.side ?? ''}`;
 			const excess = s.value - lim.max;
@@ -799,11 +818,20 @@ export function checkClip(input: QcInput): QcReport {
 
 	const order = { grave: 0, modéré: 1 };
 	defects.sort((a, b) => order[a.severity] - order[b.severity] || a.check.localeCompare(b.check));
+	const notes = input.notes ?? {};
+	const exceptions = [
+		...(notes.slides ?? []).map((s) => `glissement voulu (${s.bones.join(', ')}) : ${s.reason}`),
+		...(notes.rightSideMoves ? [`côté droit qui bouge : ${notes.rightSideMoves}`] : []),
+		...(notes.passive
+			? [`amplitude passive (${notes.passive.motions.join(', ')}) : ${notes.passive.reason}`]
+			: [])
+	];
 	return {
 		slug: input.slug,
 		duration,
 		frames,
 		defects,
+		exceptions,
 		metrics: {
 			maxPenetration: cm(maxPenetration),
 			maxPropPenetration: cm(maxPropPenetration),

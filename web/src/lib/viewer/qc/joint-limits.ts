@@ -130,23 +130,38 @@ const STRICT = new Set([
 ]);
 
 /**
+ * Délai (secondes) pour revenir de l'amplitude « en charge » à l'amplitude active quand le
+ * segment quitte son appui : une articulation ne passe pas d'une borne à l'autre en une image
+ * (à 150 °/s, 20° de retour prennent 0,13 s ; marge × 2). Choix technique, voir le journal.
+ */
+export const UNLOAD_TIME = 0.25;
+
+/**
  * Borne applicable à un mouvement, selon le contexte de l'image (étirement, os en appui).
- * `null` si le mouvement n'a pas de borne.
+ * `sinceContact` : secondes depuis le dernier appui de chaque os (0 = en appui à cette image,
+ * absent = jamais). `null` si le mouvement n'a pas de borne.
  */
 export function limitFor(
 	motion: string,
 	side: 'l' | 'r' | null,
-	ctx: { stretch: boolean; touching: ReadonlySet<string> }
+	ctx: { stretch: boolean; sinceContact: ReadonlyMap<string, number> }
 ): { max: number; context: string } | null {
 	const limit = JOINT_LIMITS[motion];
 	if (!limit) return null;
 	if (STRICT.has(motion)) return { max: limit.max, context: '' };
 	const joint = motion.split('.')[0];
+	const active = ctx.stretch ? limit.max + PASSIVE_EXTRA : limit.max;
+	const activeContext = ctx.stretch ? 'passive' : '';
+	if (side === null) return { max: active, context: activeContext };
+	// Part « en charge » : 1 en appui, puis décroît jusqu'à 0 en UNLOAD_TIME secondes.
+	let load = 0;
+	for (const b of LOADED_BY[joint] ?? []) {
+		const since = ctx.sinceContact.get(`${b}_${side}`);
+		if (since !== undefined) load = Math.max(load, 1 - since / UNLOAD_TIME);
+	}
+	if (load <= 0) return { max: active, context: activeContext };
 	const loaded =
-		side !== null && (LOADED_BY[joint] ?? []).some((b) => ctx.touching.has(`${b}_${side}`));
-	if (loaded && motion === 'ankle.dorsiflexion')
-		return { max: WEIGHT_BEARING_DORSIFLEXION, context: 'en charge' };
-	if (loaded) return { max: limit.max + PASSIVE_EXTRA, context: 'en charge' };
-	if (ctx.stretch) return { max: limit.max + PASSIVE_EXTRA, context: 'passive' };
-	return { max: limit.max, context: '' };
+		motion === 'ankle.dorsiflexion' ? WEIGHT_BEARING_DORSIFLEXION : limit.max + PASSIVE_EXTRA;
+	const max = active + (Math.max(loaded, active) - active) * load;
+	return { max: Math.round(max * 10) / 10, context: load >= 1 ? 'en charge' : 'après appui' };
 }

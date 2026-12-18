@@ -18,6 +18,7 @@ import {
 	chairUnderPelvis,
 	halves,
 	legTo,
+	limb,
 	matUnder,
 	PRONE,
 	PRONE_ARMS_UNDER_HEAD,
@@ -32,6 +33,7 @@ import {
 	SIDE_LYING_LEFT,
 	SIDE_PELVIS,
 	smooth,
+	swivel,
 	SUPINE_ARMS,
 	SUPINE_KNEES_BENT,
 	SUPINE_PELVIS,
@@ -144,7 +146,10 @@ const rotationLombaire: ClipSpec = {
 				// Bras écartés en croix.
 				upperarm_l: [0, 0, 85],
 				upperarm_r: [0, 0, -85]
-			}
+			},
+			// Pieds posés à plat : ils restent en place pendant que les genoux descendent
+			// (C2 : ils glissaient de 6 cm avec les jambes).
+			lock: { foot_l: [0, 0, 0], foot_r: [0, 0, 0] }
 		};
 	},
 	props: matUnder()
@@ -156,20 +161,40 @@ const basculeBassin: ClipSpec = {
 	frame(p): FramePose {
 		// Rétroversion (dos plaqué), relâché, légère antéversion (dos creusé), relâché.
 		const tilt = -10 * Math.sin(2 * Math.PI * p);
+		// Le bassin pivote autour de la charnière lombo-sacrée (base de spine_01, 10 cm au-dessus
+		// de l'origine du bassin) : on recale le bassin pour que cette charnière ne bouge pas
+		// (sinon le dos et la tête glissent sur le tapis). Repère couché : Z du corps = haut.
+		const t = (tilt * Math.PI) / 180;
+		const pelvis: V3 = [
+			SUPINE_PELVIS[0],
+			SUPINE_PELVIS[1] - 0.1 * Math.sin(t),
+			SUPINE_PELVIS[2] - 0.1 * (Math.cos(t) - 1)
+		];
 		return {
 			body: BODY.supine,
-			pelvis: SUPINE_PELVIS,
+			pelvis,
 			bones: {
 				...SUPINE_KNEES_BENT,
 				pelvis: [tilt, 0, 0],
-				spine_01: [-tilt * 0.8, 0, 0],
+				// Seul le bassin bascule : la colonne lombaire compense entièrement, le thorax et la
+				// tête restent posés (C2 : la tête s'enfonçait de 3 cm dans le tapis).
+				spine_01: [-tilt, 0, 0],
 				thigh_l: [-45 - tilt, 0, 0],
 				thigh_r: [-45 - tilt, 0, 0],
 				// Mains posées sur le ventre.
 				upperarm_l: [-25, -30, 18],
 				upperarm_r: [-25, 30, -18],
 				lowerarm_l: [-95, 0, 0],
-				lowerarm_r: [-95, 0, 0]
+				lowerarm_r: [-95, 0, 0],
+				// Poignets fléchis (75°, borne AAOS 80°) : la paume à plat sur le ventre.
+				hand_l: [75, 0, 0],
+				hand_r: [75, 0, 0]
+			},
+			// Mains vraiment posées sur le ventre, poignets écartés de 26 cm (les doigts ne se
+			// croisent pas) ; avant C2 bis, les avant-bras restaient dressés vers le plafond.
+			reach: {
+				hand_l: { bone: 'spine_01', offset: [0.12, 0.13, 0.13] },
+				hand_r: { bone: 'spine_01', offset: [0.12, 0.13, -0.13] }
 			},
 			lock: FEET_LOCK
 		};
@@ -184,9 +209,12 @@ const basculeBassin: ClipSpec = {
 const EXT_WEIGHTS: [number, number, number] = [0.45, 0.33, 0.22];
 
 /** Épaule (x, y), monde, avant la mise au sol, pour une extension totale `e` (degrés). */
-function proneShoulder(e: number): [number, number] {
-	const a1 = e * EXT_WEIGHTS[0] * RAD;
-	const a2 = a1 + e * EXT_WEIGHTS[1] * RAD;
+function proneShoulder(
+	e: number,
+	weights: readonly [number, number, number] = EXT_WEIGHTS
+): [number, number] {
+	const a1 = e * weights[0] * RAD;
+	const a2 = a1 + e * weights[1] * RAD;
 	const a3 = e * RAD;
 	const x = PRONE_PELVIS[0] - 0.1 - 0.12 * (Math.cos(a1) + Math.cos(a2) + Math.cos(a3));
 	const y = PRONE_PELVIS[1] + 0.12 * (Math.sin(a1) + Math.sin(a2) + Math.sin(a3));
@@ -213,7 +241,8 @@ function proneArm(shoulder: [number, number], hand: [number, number], e: number)
 }
 
 /** Extension bras tendus : la main reste posée à côté de l'épaule de départ. */
-const PRESS_UP: [number, number] = [6, 62];
+// 45° au plus : borne passive d'extension du tronc (AAOS 25° + 20°, contrôle C2).
+const PRESS_UP: [number, number] = [6, 45];
 const PRESS_HAND: [number, number] = [proneShoulder(PRESS_UP[0])[0] + 0.06, 0.05];
 
 const extensionBrasTendus: ClipSpec = {
@@ -239,15 +268,55 @@ const extensionBrasTendus: ClipSpec = {
 			}
 		};
 	},
+	// Fiche : « le dos détendu (seuls les bras travaillent) ».
+	qc: {
+		passive: {
+			motions: ['trunk.extension'],
+			reason: 'extension du dos poussée par les bras, dos détendu (fiche, méthode McKenzie)'
+		}
+	},
 	props: matUnder()
 };
 
 /**
- * Sphinx : le buste se redresse sur les avant-bras, qui restent à plat. Le coude reste à
- * 29 cm sous l'épaule : il se replace sous l'épaule à mesure que le buste monte (le bassin,
- * lui, ne bouge pas).
+ * Sphinx : le buste se redresse sur les avant-bras, qui restent POSÉS (coudes fixes au sol, le
+ * bassin ne bouge pas). Épaule-coude = longueur du bras (29 cm) à tout instant : la courbure se
+ * répartit différemment le long du dos selon la hauteur (d'abord le bas du dos, puis le haut),
+ * ce qui garde l'épaule à la bonne distance du coude. Coude choisi une fois pour toutes pour que
+ * cela tienne sur toute l'amplitude (écart < 1 mm).
  */
-const SPHINX: [number, number] = [22, 40];
+const SPHINX: [number, number] = [28, 40];
+const UPPER_ARM = 0.29;
+const ELBOW_Y = 0.045;
+/** Répartition de l'extension sur spine_01/02/03 : t = 0 bas du dos, t = 1 haut du dos. */
+const sphinxWeights = (t: number): [number, number, number] => [
+	0.6 - 0.4 * t,
+	0.3 + 0.05 * t,
+	0.1 + 0.35 * t
+];
+const armGap = (e: number, t: number, elbowX: number): number => {
+	const [x, y] = proneShoulder(e, sphinxWeights(t));
+	return Math.hypot(x - elbowX, y - ELBOW_Y) - UPPER_ARM;
+};
+/** Répartition (t) qui met l'épaule à 29 cm du coude, la plus proche possible. */
+function sphinxSpread(e: number, elbowX: number): number {
+	let best = 0;
+	for (let i = 0; i <= 200; i++) {
+		const t = i / 200;
+		if (Math.abs(armGap(e, t, elbowX)) < Math.abs(armGap(e, best, elbowX))) best = t;
+	}
+	return best;
+}
+const SPHINX_ELBOW_X = (() => {
+	let best = { x: 0, worst: Infinity };
+	for (let x = PRONE_PELVIS[0] - 0.9; x <= PRONE_PELVIS[0] - 0.3; x += 0.0025) {
+		let worst = 0;
+		for (let e = SPHINX[0]; e <= SPHINX[1]; e += 1)
+			worst = Math.max(worst, Math.abs(armGap(e, sphinxSpread(e, x), x)));
+		if (worst < best.worst) best = { x, worst };
+	}
+	return best.x;
+})();
 
 const extensionCoudes: ClipSpec = {
 	slug: 'extension-lombaire-sur-coudes',
@@ -255,16 +324,15 @@ const extensionCoudes: ClipSpec = {
 	frame(p): FramePose {
 		const k = upHoldDown(p, 0.25, 0.45, 0.25);
 		const e = SPHINX[0] + (SPHINX[1] - SPHINX[0]) * k;
-		const shoulder = proneShoulder(e);
-		const drop = Math.min(shoulder[1] - 0.045, 0.2899);
-		const elbow: [number, number] = [shoulder[0] - Math.sqrt(0.29 ** 2 - drop ** 2), 0.045];
-		const dir = Math.atan2(elbow[1] - shoulder[1], elbow[0] - shoulder[0]) * DEG;
+		const t = sphinxSpread(e, SPHINX_ELBOW_X);
+		const shoulder = proneShoulder(e, sphinxWeights(t));
+		const dir = Math.atan2(ELBOW_Y - shoulder[1], SPHINX_ELBOW_X - shoulder[0]) * DEG;
 		return {
 			body: PRONE,
 			pelvis: PRONE_PELVIS,
 			bones: {
 				...PRONE_LEGS,
-				...spine(-e, 0, 0, EXT_WEIGHTS),
+				...spine(-e, 0, 0, sphinxWeights(t)),
 				neck_01: [6 - 6 * k, 0, 0],
 				upperarm_l: [dir + e, 0, 0],
 				upperarm_r: [dir + e, 0, 0],
@@ -272,6 +340,13 @@ const extensionCoudes: ClipSpec = {
 				lowerarm_r: [-180 - dir, 0, 0]
 			}
 		};
+	},
+	// Fiche : « fesses détendues », le buste est porté par les avant-bras.
+	qc: {
+		passive: {
+			motions: ['trunk.extension'],
+			reason: 'extension du dos portée par les avant-bras, dos et fesses détendus (fiche)'
+		}
 	},
 	props: matUnder()
 };
@@ -304,8 +379,10 @@ function plankPose(
 			...(knees
 				? { calf_l: [t, 0, 0], calf_r: [t, 0, 0], foot_l: [60, 0, 0], foot_r: [60, 0, 0] }
 				: {
-						foot_l: [-20 + 30 * (1 - t / Math.max(e, 1)), 0, 0],
-						foot_r: [-20 + 30 * (1 - t / Math.max(e, 1)), 0, 0]
+						// Orteils repliés, cheville fixe : le pied pivote avec la jambe autour de
+						// l'avant-pied (C2 : la cheville qui bougeait faisait glisser les pieds de 7 cm).
+						foot_l: [-15, 0, 0],
+						foot_r: [-15, 0, 0]
 					})
 		}
 	};
@@ -337,6 +414,8 @@ const gainageVentral: ClipSpec = {
 		return plankPose(e, t, false);
 	},
 	ground: 'each',
+	// Avant-pieds et coudes immobiles en moyenne : le corps se tend entre ses appuis.
+	anchors: ['ball_l', 'ball_r', 'lowerarm_l', 'lowerarm_r'],
 	props: matUnder()
 };
 
@@ -525,8 +604,10 @@ const inclinaisonTronc: ClipSpec = {
 				...ARMS_RELAXED,
 				...spine(0, 0, -bend),
 				neck_01: [0, 0, -bend * 0.2],
-				upperarm_l: [0, 0, 6 + bend * 0.3],
-				upperarm_r: [0, 0, -6 + bend * 0.3]
+				// Les bras suivent l'inclinaison (40 %) : la main longe la cuisse sans y entrer
+				// (C2 : 3 cm d'interpénétration à 30 %).
+				upperarm_l: [0, 0, 6 + bend * 0.4],
+				upperarm_r: [0, 0, -6 + bend * 0.4]
 			}
 		};
 	},
@@ -588,7 +669,8 @@ function seatedHead(slug: string, pose: (a: number, b: number) => Bones, duratio
 }
 
 const rotationCou = seatedHead('rotation-cou-active', (a, b) => {
-	const r = 65 * (a - b);
+	// 58° : sous la borne AAOS de la rotation cervicale (60° ; C2 : 65°).
+	const r = 58 * (a - b);
 	return { neck_01: [0, r * 0.4, 0], head: [0, r * 0.6, 0] };
 });
 const inclinaisonCou = seatedHead('inclinaison-cou-active', (a, b) => {
@@ -633,9 +715,12 @@ const isoLateral = isometric('isometrique-cou-lateral', {
 	lowerarm_l: [-140, 0, 0],
 	hand_l: [-20, 0, 0]
 });
+// Mains croisées derrière la tête : bras pivotés autour de l'axe épaule → poignet (les mains
+// ne bougent pas) pour rester sous 90° de rotation externe (AAOS ; contrôle C2).
+const ISO_EXT_SWIVEL = -25;
 const isoExtension = isometric('isometrique-cou-extension', {
-	upperarm_l: [-135, 0, 55],
-	upperarm_r: [-135, 0, -55],
+	upperarm_l: swivel([-135, 0, 55], [-130, 0, 0], ISO_EXT_SWIVEL, [0.29, 0.26]),
+	upperarm_r: swivel([-135, 0, -55], [-130, 0, 0], -ISO_EXT_SWIVEL, [0.29, 0.26]),
 	lowerarm_l: [-130, 0, 0],
 	lowerarm_r: [-130, 0, 0]
 });
@@ -659,7 +744,11 @@ const trapezeSuperieur: ClipSpec = {
 			}
 		};
 	},
-	props: chairUnderPelvis
+	props: chairUnderPelvis,
+	qc: {
+		rightSideMoves:
+			'étirement du trapèze GAUCHE (côté prescrit, miroir si le kiné choisit la droite) : la main gauche tient la chaise pour garder l’épaule basse, c’est la main droite qui se pose sur la tête (fiche)'
+	}
 };
 
 const elevateurScapula: ClipSpec = {
@@ -742,16 +831,19 @@ const rotationThoracique: ClipSpec = {
 				...SEATED,
 				...spine(0, r, 0, [0.2, 0.4, 0.4]),
 				neck_01: [0, r * 0.25, 0],
-				upperarm_l: [-35, -70, -8],
-				upperarm_r: [-35, 70, 8],
-				lowerarm_l: [-120, 0, 0],
-				lowerarm_r: [-120, 0, 0]
+				// Avant-bras croisés l'un AU-DESSUS de l'autre (gauche plus haut) et rotation
+				// interne sous 70° (C2 : avant-bras qui se traversaient de 3 cm).
+				upperarm_l: [-45, -66, -8],
+				upperarm_r: [-28, 66, 8],
+				lowerarm_l: [-110, 0, 0],
+				lowerarm_r: [-125, 0, 0]
 			}
 		};
 	},
 	props: chairUnderPelvis
 };
 
+const LIVRE_ROLL = -25;
 const livreOuvert: ClipSpec = {
 	slug: 'livre-ouvert-couche-cote',
 	duration: 6,
@@ -768,18 +860,31 @@ const livreOuvert: ClipSpec = {
 				thigh_r: [-90, 0, 0],
 				calf_l: [90, 0, 0],
 				calf_r: [90, 0, 0],
-				upperarm_r: [-90, 0, 0],
+				// Bras du dessous posé sur le tapis (main bloquée) pendant que le thorax tourne
+				// au-dessus : l'épaule du dessous avance (protraction de l'omoplate, portée ici par
+				// la clavicule du mannequin : 52°, soit ~13 cm à l'épaule) pour que le bras ne
+				// glisse pas. C2 bis : la version C2 (sol recalculé à chaque image) soulevait tout
+				// le corps de 21 cm au-dessus du tapis, défaut que les chiffres ne voyaient pas.
+				clavicle_r: [0, -52 * k, 0],
+				upperarm_r: limb(-90, 0, 0),
 				lowerarm_r: [0, 0, 0],
-				upperarm_l: thenAbout([0, 1, 0], open * 0.75, [-90, 0, 0]),
+				// Le bras s'ouvre en tournant un peu vers l'intérieur (paume vers le plafond) :
+				// sans cela, l'ouverture horizontale vaudrait 110° de rotation externe (AAOS : 90°).
+				upperarm_l: thenAbout([0, 1, 0], open * 0.75, limb(-90, 0, LIVRE_ROLL * k)),
 				lowerarm_l: [0, 0, 0],
 				...spine(0, open * 0.3, 0, [0.1, 0.4, 0.5]),
 				neck_01: [0, open * 0.12, -12],
 				head: [0, open * 0.1, 0]
-			}
+			},
+			lock: { hand_r: [0, 0, 0] }
 		};
 	},
-	ground: 'each',
-	props: matUnder()
+	// Tapis décalé vers l'avant : couché sur le côté, genoux et main tendue dépassent de 40 cm
+	// devant le bassin ; centré sur le bassin, les pieds sortaient du tapis (vu à l'image).
+	props: (at) => {
+		const pelvis = at('pelvis');
+		return [{ kind: 'mat', position: [pelvis.x + 0.05, 0, pelvis.z + 0.12], yaw: 0 }];
+	}
 };
 
 // =============================================================================================

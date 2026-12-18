@@ -75,6 +75,21 @@ export function renderQcReport(reports: readonly QcReport[]): string {
 			);
 		lines.push('');
 	}
+	const withExceptions = reports.filter((r) => r.exceptions.length);
+	if (withExceptions.length) {
+		lines.push(
+			'## Exceptions déclarées',
+			'',
+			'Écrites dans le clip (`qc`) ou déduites d’un appui que le clip déplace exprès ; chacune',
+			'a sa raison. À relire : une exception injustifiée cache un défaut.',
+			'',
+			'| Clip | Exception |',
+			'| --- | --- |'
+		);
+		for (const r of withExceptions)
+			for (const e of r.exceptions) lines.push(`| ${r.slug} | ${e.replace(/\|/g, '\\|')} |`);
+		lines.push('');
+	}
 	lines.push(
 		'## Mesures par clip',
 		'',

@@ -113,4 +113,54 @@ describe('repères des exercices unilatéraux', () => {
 		expect(Math.abs(mid.y - start.y)).toBeLessThan(0.015);
 		expect(mid.x - start.x).toBeGreaterThan(0.3);
 	});
+
+	it('flexion du genou debout : la cuisse reste verticale (le genou n’avance pas)', () => {
+		// Fractions de la répétition (4 s) : montée, et tenue.
+		for (const t of [0.05, 0.1, 0.15, 0.2, 0.3]) {
+			const knee = at('flexion-genou-debout-elastique', 'calf_l', t);
+			const hip = at('flexion-genou-debout-elastique', 'thigh_l', t);
+			expect(Math.abs(knee.z - hip.z)).toBeLessThan(0.1);
+		}
+		const heel = at('flexion-genou-debout-elastique', 'foot_l', 0.33);
+		expect(heel.y).toBeGreaterThan(0.45);
+	});
+
+	it('livre ouvert : le corps reste posé sur le tapis (il ne flotte pas)', () => {
+		const b = built.find((x) => x.spec.slug === 'livre-ouvert-couche-cote')!;
+		const y0 = b.samples[0].positions.get('spine_03')!.y;
+		for (const s of b.samples) {
+			expect(
+				Math.abs(s.positions.get('pelvis')!.y - b.samples[0].positions.get('pelvis')!.y)
+			).toBeLessThan(0.02);
+			expect(Math.abs(s.positions.get('spine_03')!.y - y0)).toBeLessThan(0.03);
+		}
+	});
+
+	it('abduction et extension de hanche debout : la jambe reste presque tendue', () => {
+		for (const slug of ['abduction-hanche-debout', 'extension-hanche-debout']) {
+			const b = built.find((x) => x.spec.slug === slug)!;
+			let worst = 0;
+			for (const s of b.samples) {
+				const hip = s.positions.get('thigh_l')!;
+				const knee = s.positions.get('calf_l')!;
+				const ankle = s.positions.get('foot_l')!;
+				const a = knee.clone().sub(hip).angleTo(ankle.clone().sub(knee));
+				worst = Math.max(worst, (a * 180) / Math.PI);
+			}
+			// Genou plié 25° au plus, un instant, pour décoller le pied (avant : 55°).
+			expect(worst).toBeLessThan(30);
+		}
+	});
+
+	it('étirement du quadriceps : la main gauche tient le pied pendant la tenue', () => {
+		const hand = at('etirement-quadriceps-debout', 'hand_l', 0.42);
+		const foot = at('etirement-quadriceps-debout', 'foot_l', 0.42);
+		// Paume (17 cm sous le poignet) le long du bord externe du pied.
+		expect(Math.hypot(hand.x - foot.x, hand.z - foot.z)).toBeLessThan(0.09);
+		expect(hand.y - foot.y).toBeGreaterThan(0);
+		expect(hand.y - foot.y).toBeLessThan(0.17);
+		const knee = at('etirement-quadriceps-debout', 'calf_l', 0.1);
+		const hip = at('etirement-quadriceps-debout', 'thigh_l', 0.1);
+		expect(Math.abs(knee.z - hip.z)).toBeLessThan(0.1);
+	});
 });

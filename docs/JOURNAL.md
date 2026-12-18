@@ -2114,6 +2114,182 @@ programmes à domicile (Physitrack, Wibbi) ; ACSM 2009 (déjà cité dans la bib
 - **Tester** : `cd web && npm run qc:clips` puis ouvrir `docs/QUALITE_CLIPS.md` ;
   `npx vitest run src/lib/viewer/qc`.
 
+**Fusion de C1 dans `main`** (18/12, commit `c4a0a83`, notée ici après coup) : check, tests,
+tests de règles, lint et build verts sur le résultat de la fusion.
+
+## 18/12/2026 — Tâche C2 : correction des 148 clips d'après le contrôle qualité (pilote)
+
+- **Résultat** (`docs/QUALITE_CLIPS.md`, régénéré) : **237 défauts graves → 0** ; clips sans
+  aucun défaut 57 → 95 ; 155 défauts modérés restent (listés, aucun ne dépasse le seuil
+  grave). `known-grave-defects.json` est vide : tout nouveau défaut grave fait échouer les
+  tests. **Aucun seuil n'a été relâché.** Les exceptions sont déclarées clip par clip, avec
+  leur raison, et listées dans une nouvelle section « Exceptions déclarées » du rapport.
+- **Moteur** (`clip-builder.ts`, `clips/common.ts`) :
+  - IK à deux os en 3D (le genou ou le coude garde le plan de la pose) ;
+  - `legTo` exact : abduction calculée (plus seulement le plan sagittal), pied posé à plat
+    par la plus petite rotation (`flatFoot`), genou dans l'axe du pied (pivot autour de
+    l'axe hanche-cheville, option `yaw` pour un pied tourné). L'ancien piège « un membre
+    bloqué ne doit pas avoir d'écart latéral » disparaît ;
+  - pieds qui quittent ou retrouvent le sol sans frotter : `peelOff` (talon d'abord, puis
+    déplacement commencé après le décollage et fini avant la pose), `liftLeg` (pose en angles,
+    option `brake` qui freine l'horizontale près du sol), `stepPath` (marche : monter, avancer,
+    poser), `relaxFoot` (cheville détendue en l'air, par interpolation de rotations) ;
+  - `armPose` : bras décrit comme en clinique (élévation, plan, rotation), même convention
+    que le contrôle ; `heelTiltFor` (inverse de `heelRaise`) ;
+  - `reach` (nouveau dans `FramePose`) : une main va vers un os du corps à chaque image
+    (main sur les orteils, sur le genou, sur le bras, sur le ventre) ;
+  - marches sur place : envol d'Hermite (vitesse d'appui conservée), roulé du pied.
+- **Contrôle** : hystérésis d'appui (`UNLOAD_TIME` 0,25 s : la borne « en charge » reste
+  0,25 s après le décollage), `seek()` du lecteur pour les captures, notes `qc.passive`
+  (amplitude passive d'une fiche d'extension McKenzie / sphinx). **Erreur corrigée** :
+  inversion et éversion du pied étaient inversées (le clip « inversion » lu comme une
+  éversion de 28°) ; test ajouté. Conséquence : l'éversion est ramenée à 15° (AAOS) dans
+  « éversion élastique » et le cercle de cheville passe maintenant par l'inversion.
+- **Décisions prises seul** (Nathan peut revenir dessus) :
+  - **marches sur place** (6 clips) : le pied d'appui recule au sol comme sur un tapis
+    roulant ; c'est une exception déclarée (le vrai déplacement demanderait de faire
+    avancer le corps dans la scène : idée C4 au backlog) ;
+  - **tissus mous** : une jambe qui tourne sur son axe au sol (essuie-glace), un avant-bras
+    en prono-supination sur la table, une cuisse qui se lève d'une chaise : chez un patient
+    la peau reste sur place, la capsule rigide du mannequin frotte forcément. Déclarés, pas
+    corrigés ;
+  - glissements qui SONT l'exercice (flexion de genou pied glissé, glissement sur table,
+    mains le long du plan de travail, mains de la posture de l'enfant) : déclarés avec la
+    phrase de la fiche ;
+  - « côté droit qui bouge » accepté quand la fiche le veut : équilibre sur la jambe gauche,
+    excentrique du mollet gauche, étirement du trapèze et du bras gauches (c'est la main
+    droite qui aide) ;
+  - amplitudes ramenées sous les bornes AAOS : rotation du cou 65° → 58°, poignet des
+    pompes au mur 75° → 70°, flexion dorsale du soléaire 54° → sous 40° en charge,
+    rotation externe du papillon 75° → 50°, rotation interne de la serviette dans le dos
+    137° → sous 90° (la main monte par l'extension et l'abduction de l'épaule) ;
+  - boxe assise ralentie (2,4 → 3,6 s, bras à 680 °/s → 455 °/s) ; demi-tour en 7 s
+    (durée maximale d'une répétition testée) ;
+  - livre ouvert : l'omoplate du bras du dessous glisse (clavicule 30°) pour que le bras
+    reste posé pendant que le thorax tourne ;
+  - quelques clips ont gagné des défauts **modérés** en perdant leurs défauts graves
+    (demi-tour 0 → 9, quadrupédie 4 → 10, marche dynamique 0 → 4) : à-coups et vitesses
+    juste au-dessus de 400 °/s, listés dans le rapport.
+- **Reste visible (modéré)** : la main posée sur le dossier d'une chaise entre de 1,8 cm
+  dans le montant (9 clips, même pose `LEFT_HAND_ON_CHAIR`) : la main pend le long du
+  dossier au lieu d'être posée dessus. Idée C3 au backlog.
+- **Contenu clinique** : aucune fiche modifiée ; les poses suivent le texte des fiches. Les
+  bornes AAOS restent **à valider** (C1).
+- **Tester** : `cd web && npm run qc:clips` (0 grave), `npx vitest run src/lib/viewer` ;
+  captures avant/après : `docs/captures/c2-avant-apres-p01.jpg` à `p13.jpg` (74 clips, profil et face, état final après C2 bis, C3 et C5).
+
+## 18/12/2026 — Tâche C3 : main posée SUR le dossier de la chaise (pilote)
+
+- **Avant** : dans 9 clips debout avec une main sur une chaise, la main pendait le long du
+  montant du dossier et y entrait de 1,8 cm (défaut modéré resté après C2).
+- **Fait** : fabrique commune `chairUnderHand(côté)` (`clips/common.ts`) : la chaise est
+  placée de côté pour que la barre du dossier soit sous la PAUME (1 cm vers l'intérieur du
+  poignet) et son haut 2,5 cm sous l'axe du poignet ; la hauteur d'assise suit la main au
+  début du clip (≈ 0,42 m, hauteur courante d'une chaise). Poignet en extension de 65°
+  (`LEFT_HAND_ON_CHAIR.hand_l`, sous la borne AAOS de 70°) : main à plat, doigts vers
+  l'avant. Appliqué aux 8 clips « main gauche sur la chaise » et à l'étirement du
+  quadriceps debout (main droite, même fabrique en miroir).
+- **Réglage** (mesuré, pas deviné) : extension 60, 65, 70° × hauteur 2 / 2,5 / 3 cm ×
+  décalage 17 / 18 / 19 cm. 70° dépasse la borne du poignet dans « pieds en tandem » ;
+  19 cm laisse 1,5 cm de pénétration dans 3 clips ; 65° / 2,5 cm / 18 cm : 0.
+- **Résultat** : plus aucune pénétration main / chaise ; 0 grave, clips sans défaut 95 → 100.
+  Restent (modérés, sans lien) : pieds en tandem (pied qui glisse de 2,2 cm en fin de
+  boucle), pieds joints (mollets qui se touchent : normal pieds joints).
+- **Tester** : `cd web && npm run qc:clips` ; captures avant/après `docs/captures/c3-*.png`.
+
+## 18/12/2026 — Tâche C5 : accessoires bien posés dans le lecteur (pilote)
+
+- **Trouvé** en regardant les captures de C2 (étape 3 de la consigne : vérifier à l'image,
+  pas seulement par les chiffres) : dans « contraction statique du quadriceps », la
+  serviette roulée était DEBOUT à côté du genou. Cause dans le lecteur (`engine.ts`,
+  depuis le 10/12) : la position du nœud était copiée dans la forme puis remise à zéro, ce
+  qui effaçait aussi la pose propre de la forme. Conséquences à l'écran : serviette debout,
+  marche (step) à moitié dans le sol, mur coupé à 0,9 m de haut. Le contrôle qualité (C1)
+  posait déjà les formes correctement : c'est pour ça que les chiffres ne le voyaient pas.
+- **Fait** : `placeProp(nœud, forme)` dans `props.ts` (un support prend la place du nœud, la
+  forme garde sa pose), utilisé par le lecteur. Test « mise en place » : serviette couchée
+  de 0 à 9 cm et 36 cm en travers, marche de 0 à 17 cm, mur de 0 à 1,8 m ; il **échoue avec
+  l'ancien code** (vérifié en le remettant le temps d'un essai).
+- **Effet** : 16 clips mieux affichés (2 avec serviette, 6 avec marche, 8 avec mur), aucun
+  fichier .glb changé. Les vignettes sont à régénérer (faites dans la foulée).
+- **Tester** : `npx vitest run src/lib/viewer/props.test.ts` ; ouvrir « Squat dos au mur »
+  ou « Montée de marche avant » : le mur monte jusqu'à 1,8 m, la marche est entière ;
+  captures `docs/captures/c5-accessoires-poses-1.jpg` et `-2.jpg` (avant / après).
+
+## 18/12/2026 — C2 bis : talon-fesse debout, cuisse verticale ; main qui tient vraiment le pied (pilote)
+
+- **Trouvé** en relisant les captures de C2 image par image : dans « flexion du genou debout
+  avec élastique » et « étirement du quadriceps debout », le genou partait de 20 à 30 cm
+  en avant (hanche fléchie jusqu'à 40°) au début du mouvement, puis revenait. Cause : mon
+  changement de C2 dans `peelOff`/`liftLeg` (le pied monte d'abord à la verticale pour ne
+  pas glisser) ; pour un talon-fesse, monter le pied à la verticale impose d'avancer le
+  genou. Aucun seuil du contrôle n'était franchi : c'est l'œil qui l'a vu.
+- **Fait** : aide commune `curlLeg` (`clips/common.ts`) : la cheville suit l'arc autour du
+  genou, cuisse verticale ; le pied quitte le sol de 2,5 cm à la verticale (le genou avance
+  de 9 cm au plus, un instant) et reste à plat dans l'espace avant de tendre la pointe.
+  Utilisée par les deux clips.
+- **Défaut ancien corrigé au passage** : dans l'étirement du quadriceps, la main gauche
+  restait à 26 cm sur le côté du pied qu'elle est censée tenir. Nouveau réglage du moteur :
+  `reach` accepte un `weight` (0 → 1) pour que la main rejoigne le pied quand il arrive. Le
+  bras du mannequin est au bout de sa longueur : le poignet reste 15 cm au-dessus de la
+  cheville, la paume descend le long du bord externe du pied.
+- **Tests ajoutés** (échouent avec l'ancien code) : cuisse verticale (genou à moins de 10 cm
+  devant la hanche) pendant la montée ; main au contact du pied pendant la tenue.
+- **Contrôle** : 0 grave, 101 clips sans défaut. Captures `docs/captures/c2bis-talon-fesse.jpg`.
+- **Suite (même revue image par image)** : abduction et extension de hanche debout (3 clips)
+  — le genou pliait jusqu'à 54° et la hanche fléchissait de 28° pour « décoller » le pied
+  (`liftLeg`, bosse de 6 cm) alors que la fiche demande une jambe tendue. Nouvelle aide
+  locale `straightLift` : le pied quitte le sol de 2 cm à la verticale (genou à 25° au plus,
+  un instant : minimum pour décoller un pied sans hausser le bassin), puis la jambe tendue
+  décrit son arc autour de la hanche ; tenue genou tendu. Test « jambe presque tendue »
+  (< 30°, échoue avec l'ancien code : 54°). Capture `docs/captures/c2bis-hanche-jambe-tendue.jpg`.
+  Contrôle : 0 grave, 104 clips sans défaut.
+- **Bascule du bassin couché** : la fiche dit « mains sur le ventre », les avant-bras étaient
+  dressés vers le plafond (défaut ancien, non vu par les chiffres). `reach` des deux poignets
+  sur le ventre (écartés de 26 cm : les doigts ne se croisent pas), poignets fléchis à 75°
+  (borne AAOS 80°) pour poser la paume. Capture `docs/captures/c2bis-bascule-mains-ventre.jpg`.
+- **Livre ouvert couché sur le côté** : défaut que **j'avais introduit en C2** et que les
+  chiffres ne voyaient pas — le sol recalculé à chaque image soulevait tout le corps de 21 cm
+  au-dessus du tapis (le bras du dessous servait de béquille). Corrigé : sol fixé au départ,
+  main du dessous bloquée, l'épaule du dessous avance (clavicule du mannequin à 52°, ≈ 13 cm :
+  la protraction de l'omoplate) pendant que le thorax tourne. Test « le corps ne flotte pas »
+  (échoue avec la version C2). Capture `docs/captures/c2bis-livre-ouvert-pose.jpg`.
+  **Leçon** : le contrôle C1 ne détecte pas un corps qui flotte ; idée C6 au backlog.
+
+## 18/12/2026 — Déploiement lançable par le pilote (note)
+
+- Déploiement lançable par le pilote depuis le PC de Nathan, règle sudoers limitée à
+  `apply-release.sh`, documentée avec son risque (commit `3f1b3ab`, fusionné dans `main` par
+  la session de coordination ; voir docs/DEPLOIEMENT.md et `.claude/agents/pilote.md`). Depuis
+  le cloud, le pilote n'a toujours aucun accès au VPS.
+- **Transfert de poids debout** (défaut introduit par C2) : les coudes fléchis pour garder
+  les mains bloquées faisaient flotter les mains 6 cm au-dessus du dossier. Coudes à 30° et
+  chaise dont le dossier arrive sous les paumes (assise ≈ 51 cm). Capture
+  `docs/captures/c2bis-transfert-poids.jpg`.
+
+## 18/12/2026 — Fin de la session animations : vignettes, captures, lecture de l'ancienne branche, étude C7 (pilote)
+
+- **Serviette de la contraction statique du quadriceps** : vue sur la vignette (C5 l'a enfin
+  couchée), elle était décalée de 16 cm vers l'extérieur et dépassait surtout hors de la
+  jambe ; ramenée à 8 cm (centrée sous le genou gauche, s'arrête avant le droit).
+- **Vignettes** : les 148 refaites (`make-thumbnails.mjs --all`, lecteur corrigé par C5 :
+  murs, marches et serviettes enfin bien posés). **Cahier de relecture B4** régénéré.
+- **Captures C2** : `docs/captures/c2-avant-apres-p01.jpg` … `p13.jpg` (74 clips, profil et
+  face, avant C2 / état final). Revue faite image par image : elle a trouvé les défauts
+  corrigés en C2 bis et C5, que le contrôle chiffré ne voyait pas.
+- **Ancienne branche `origin/animations-blender`** (14/12, 31 commits, lue sans fusion) :
+  elle change l'avatar ET les proportions du squelette (MPFB) — à ne pas fusionner (règle :
+  aucun changement d'avatar dans `main` sans Nathan). À reprendre : l'outillage Blender
+  (`import_clip.py`, `compare_clips.py`, dossier `exercices-blender/` protégé de
+  `make:clips`, tests) → tâche **C8**. Le pont fessier refait dans Blender est calé sur le
+  squelette MPFB : à refaire, pas à copier.
+- **Étude C7** (mise à jour à chaud de l'app Android, demande de Nathan) :
+  `docs/MISE_A_JOUR_A_CHAUD.md`. Recommandation : `@capawesome/capacitor-live-update` (MIT)
+  auto-hébergé sur le VPS, archive signée. **Aucune dépendance ajoutée, rien de codé** :
+  Nathan choisit d'abord. Sites non joignables depuis le cloud (capgo.app,
+  support.google.com, play.google.com, ionic.zendesk.com) : points marqués « non vérifié en
+  direct » dans l'étude.
+
 ## 18/12/2026 — Fusion de la branche `animations-blender` dans `main`
 
 - **Quoi** : `origin/animations-blender` (31 commits, 11 → 14/12 : avatar MPFB et squelette à
@@ -2207,3 +2383,40 @@ build`. Non vérifié à l'écran (Playwright non lancé) : rendu de la charte e
   `--dark`) n'a pas pu être rejoué, Playwright et axe-core ne sont pas installés sur ce PC
   (téléchargement de Chromium non lancé) : à rejouer avant de clore B1b.
 - **Vérifié** : check (0 erreur), test (2076), test:rules (148), lint, build.
+
+## 18/12/2026 — Pilote : `main` (avatar MPFB) intégré dans la branche des clips (C2, C2 bis, C3, C5)
+
+- **Contexte** : pendant C2/C3/C5, `main` a reçu l'intégration d'`animations-blender` (6224b22 :
+  avatar MPFB aux proportions différentes, `bodyScale`, clips Blender contrôlés, 243 défauts
+  graves connus). La fusion directe dans `main` donnait des conflits sur tous les clips : `main`
+  a donc d'abord été fusionné DANS la branche.
+- **Résolution** : fichiers binaires (`.glb`, vignettes, cahier B4) pris de `main` puis tous les
+  clips régénérés (`make:clips`) sur le nouveau squelette ; `clip-builder.ts` garde
+  `bodyScale` de `main` et l'applique aussi aux décalages de `reach` ; `clip-qc.ts` = version de
+  `main` + l'option `--only` détaillée ; CLAUDE.md : les deux listes d'aides réunies.
+- **Deux clips recalés sur le nouveau corps** (tests « appuis bloqués » et « sol » en échec,
+  seuils inchangés) : posture de l'enfant = version de `main` (la mienne entrait de 3 cm dans le
+  tapis avec les jambes MPFB) ; quadrupédie = trajet de la main mesuré sur le bras MPFB
+  (épaule → poignet 0,437 m au lieu de 0,548 × `bodyScale` = 0,475 : la main ne pouvait pas
+  suivre sa cible, écart 1,55 cm pour 1,5 permis).
+- **Défauts graves connus : 243 → 45** (liste réécrite par `--write-known`, aucune borne ni
+  tolérance touchée). Les 45 viennent tous de poses mesurées sur l'ancien squelette (poignets
+  à plat à 90° en quadrupédie, pieds qui glissent sur la marche, tronc / cuisses en posture de
+  l'enfant, chevilles en fente) : nouvelle tâche **C9** au backlog.
+- **C8** : déjà fait par l'intégration (outillage `import_clip.py` / `compare_clips.py`, dossier
+  `exercices-blender/` prioritaire, contrôle `<slug>@blender`).
+- **Vérifié** sur le résultat : check (0 erreur), test (62 fichiers, 2082), test:rules (148),
+  lint, build. Vignettes et cahier B4 : ceux de `main`, à régénérer (commit suivant).
+
+## 18/12/2026 — Vignettes et cahier B4 refaits sur la fusion (avatar gris « salle »)
+
+- Les vignettes de `main` dataient d'avant la charte « Club » (avatar habillé, sol clair) et
+  des clips C2/C3/C5 : les 148 sont refaites (`make-thumbnails.mjs --all`, avatar gris de la
+  salle), puis le cahier de relecture B4 (148 fiches, 9 régions).
+- **Livre ouvert** : vu à l'image, les genoux et les pieds sortaient du tapis (couchée sur le
+  côté, ils dépassent de 40 cm devant le bassin). Tapis décalé de 12 cm vers l'avant pour ce
+  clip seulement ; contrôle qualité inchangé (0 grave). Sur la vignette en vue plongeante, la
+  jambe du dessus (30 cm au-dessus du sol, c'est la position voulue) donne une impression de
+  corps qui flotte : vérifié de profil, le bassin et l'épaule du dessous touchent le tapis.
+- Vérifié : qc:clips (45 graves connus, 0 nouveau), check, test (2082), test:rules (148),
+  lint, build.

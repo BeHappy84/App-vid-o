@@ -92,17 +92,20 @@ précédent (femme Mixamo) : `import-mixamo.ts`, sources `assets-3d/sources/femm
 mannequin MakeHuman : `npm run make:avatar -- <clone makehuman>`. Noms d'os = `viewer/skeleton.ts` (style « Game engine ») ; guide Blender : docs/PIPELINE_3D.md.
 Exercice d'un seul côté : animé à GAUCHE, miroir automatique si le kiné prescrit le côté droit.
 Clips de démo générés par le code : 15 de base dans `viewer/exercise-clips.ts`, les autres par
-région dans `viewer/clips/` (poses et aides communes : `clips/common.ts` — `legTo` jambe par IK,
-`limb`, `thenAbout`, `walkPose`) ; moteur (IK, sol, appuis fixes, `floor` pour une marche,
-`free`) `viewer/clip-builder.ts`, `npm run make:clips` → `assets-3d/exercices/` (réécrit tout). Clips faits
-dans Blender : `assets-3d/exercices-blender/<slug>.glb`, jamais écrits par un script, prioritaires pour le
-seed et les vignettes (`scripts/exercise-assets.js`), vérifiés par `viewer/blender-clips.test.ts` et par
-`npm run qc:clips` (rapport `<slug>@blender`, `viewer/qc/blender-qc.ts`) ; retouche
-d'un clip : `assets-3d/scripts/import_clip.py` (aller-retour vérifié par `compare_clips.py`). Matériel =
-nœuds vides `prop_<type>` dans le .glb (chaise, tapis, élastique, marche, haltère, bâton,
-table, mur), dessinés par `viewer/props.ts`. Piège : un membre « bloqué » (lock) ne doit pas
-avoir d'écart latéral (Z), l'IK ne travaille que dans le plan sagittal. Vignettes :
-`web/scripts/make-thumbnails.mjs` (lecteur réel, PocketBase + seed lancés ; `--all`, `--floor`).
+région dans `viewer/clips/` (poses et aides communes : `clips/common.ts` — `legTo` jambe par IK
+exacte (abduction, pied à plat, option `yaw`), `liftLeg`/`peelOff`/`stepPath` (pied qui quitte ou
+retrouve le sol sans frotter), `curlLeg` (talon-fesse, cuisse verticale), `chairUnderHand`,
+`relaxFoot`, `limb`, `armPose`, `thenAbout`, `swivel`, `walkPose`) ; moteur (IK 3D, sol, appuis
+fixes `lock`, `free`, `reach` = main vers un os du corps avec `weight`, `floor` pour une marche ;
+positions des specs × `bodyScale`) `viewer/clip-builder.ts`, `npm run make:clips` →
+`assets-3d/exercices/` (réécrit tout). Clips faits dans Blender : `assets-3d/exercices-blender/<slug>.glb`,
+jamais écrits par un script, prioritaires pour le seed et les vignettes (`scripts/exercise-assets.js`),
+vérifiés par `viewer/blender-clips.test.ts` et par `npm run qc:clips` (rapport `<slug>@blender`,
+`viewer/qc/blender-qc.ts`) ; retouche d'un clip : `assets-3d/scripts/import_clip.py` (aller-retour
+vérifié par `compare_clips.py`). Matériel = nœuds vides `prop_<type>` dans le .glb (chaise, tapis,
+élastique, marche, haltère, bâton, table, mur), dessinés par `viewer/props.ts` et posés par
+`placeProp` (la forme garde sa pose locale). Vignettes : `web/scripts/make-thumbnails.mjs`
+(lecteur réel, PocketBase + seed lancés ; `--all`, `--floor`).
 Contenu des exercices de démo : `scripts/exercise-library.js` (15 fiches animées) + `scripts/exercises/`
 (fiches par région, références vérifiées dans `refs.js`, cohérence testée par `web/src/lib/exercise-library.test.ts`) — **toute info clinique (muscles,
 dosage, consignes) doit citer une source vérifiable** (champ `sources`) ; `dosage_reference` est
@@ -157,9 +160,11 @@ Animations en natif : cache-first dans `viewer/file-cache.ts` (le service worker
 Contrôle qualité des clips (C1) : `viewer/qc/` (sol, matériel, glissement des appuis, amplitudes
 sourcées `joint-limits.ts`, interpénétration, à-coups, boucle, côté), `npm run qc:clips` →
 docs/QUALITE_CLIPS.md ; défauts graves restants listés dans `qc/known-grave-defects.json` (ne
-s'allonge jamais sans raison dans le journal) ; exceptions voulues d'un clip : `spec.qc` (avec raison).
-Le mannequin du contrôle suit `skeleton.ts` (proportions MPFB). Limite : `qc:clips` ne contrôle que les clips
-du code, PAS ceux de `assets-3d/exercices-blender/` (à ajouter).
+s'allonge jamais sans raison dans le journal) ; exceptions voulues d'un clip : `spec.qc` (`slides`,
+`rightSideMoves`, `passive`, toujours avec raison, listées dans le rapport). Le mannequin du contrôle
+suit `skeleton.ts` (proportions MPFB). Tout clip modifié : `npm run qc:clips` sans défaut grave, PUIS
+vérification à l'image (le contrôle ne voit ni un corps qui flotte ni un geste parasite, idée C6),
+`make:clips`, vignettes, cahier B4.
 Ombre de contact (B2) : `viewer/contact-shadow.ts` (ellipse des os à moins de 30 cm du sol), recalculée à chaque image.
 FC de fin de séance (B11) : `sessions.heart_rate` (0 = vide), réglages kiné `programs.ask_heart_rate`,
 `hr_target_min/max`, `hr_alert` ; logique pure `heart-rate.ts` ; aucune zone calculée par l'app.

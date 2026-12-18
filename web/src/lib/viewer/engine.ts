@@ -24,6 +24,7 @@ import { ClipBonesError, prepareClip } from './clip.ts';
 import {
 	BandUpdater,
 	createPropMesh,
+	placeProp,
 	HELD_PROPS,
 	readPropData,
 	type PropMaterials
@@ -468,15 +469,8 @@ export class ViewerEngine {
 			const data = readPropData(node);
 			if (!data) return;
 			const mats = this.materials();
-			const mesh = createPropMesh(data, mats);
-			node.matrixWorld.decompose(mesh.position, mesh.quaternion, new THREE.Vector3());
 			// Les formes posées par createPropMesh gardent leur propre décalage local.
-			const holder = new THREE.Group();
-			holder.position.copy(mesh.position);
-			holder.quaternion.copy(mesh.quaternion);
-			mesh.position.set(0, 0, 0);
-			mesh.quaternion.identity();
-			holder.add(mesh);
+			const holder = placeProp(node, createPropMesh(data, mats));
 			const hand = data.attach ? bones.get(data.attach) : undefined;
 			if (HELD_PROPS.includes(data.kind) && hand) {
 				// Tenu en main : suit l'os de la main (au creux de la paume).
@@ -598,6 +592,21 @@ export class ViewerEngine {
 	pause(): void {
 		this.playing = false;
 		this.dirty = true;
+	}
+
+	/**
+	 * Met l'animation en pause à l'instant `seconds` de la répétition (captures d'écran exactes :
+	 * vignettes, cahier de relecture, contrôle visuel des clips).
+	 */
+	seek(seconds: number): void {
+		if (!this.action || !this.mixer) return;
+		this.playing = false;
+		this.action.time = seconds;
+		this.mixer.update(0);
+		this.updateBands();
+		this.updateContactShadow();
+		this.dirty = true;
+		this.updateLoop();
 	}
 
 	get isPlaying(): boolean {
