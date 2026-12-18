@@ -1449,3 +1449,35 @@ l'exercice.
   côté, comme à l'ouverture du lecteur.
 - **Comment voir** : `npm run seed` (renvoie les vignettes), bibliothèque du kiné, filtre
   « Tronc » ou « Hanche ».
+
+## 18/12/2026 — Tâche B3 : guide vocal de la séance (pilote)
+
+Pourquoi : pendant un exercice au sol ou debout loin du téléphone, le patient ne voit pas
+l'écran ; il se relève pour lire le dosage, compte mal ses séries, oublie la fin du repos. Une
+voix qui annonce les moments clés lui permet de poser le téléphone. Utile aussi aux personnes
+malvoyantes ou qui lisent mal le français. _Inspiration : applis de programmes à domicile
+(Physitrack, Wibbi) qui lisent les consignes ; WCAG 1.3.3 (ne pas dépendre de la vue seule)._
+
+- **Interrupteur « Guide vocal »** (`VoiceGuideToggle.svelte`) sur l'écran de douleur avant
+  la séance et en haut de chaque exercice ; état écrit (activé / désactivé) ; **désactivé par
+  défaut** (une voix qui parle sans prévenir surprend, en salle d'attente par exemple) ;
+  mémorisé pour ce patient sur ce téléphone (`display-prefs.svelte.ts`).
+- **Ce qui est dit** (`voice-guide.ts`, logique pure, 6 tests) : à l'arrivée sur un exercice,
+  rang, nom, dosage prescrit en mots simples (mêmes phrases que la lecture facile) et côté ;
+  « Série 1 sur 3 faite. Repose-toi 45 secondes. » ; à la fin du repos « Repos terminé. C'est
+  reparti : série 2 sur 3. » (en plus de la vibration) ; chrono de maintien « Tiens la
+  position 5 secondes » / « Tu peux relâcher » ; à la douleur au seuil, le message d'arrêt de
+  l'écran. **Rien d'autre** : la voix ne dit que ce que l'écran affiche, aucun conseil ajouté.
+  Pas de symbole mal lu par les voix (« × », « s », « rép. ») : testé.
+- **Arrêt de la voix** : en coupant le guide (tout de suite), en changeant d'exercice ; une
+  annonce coupe la précédente. Si le patient passe le repos, pas d'annonce de fin.
+- **App native** : nouvelle dépendance `@capacitor-community/text-to-speech` 9.0.0, **licence
+  MIT** (délégation de Nathan), raison : la webview Android n'a pas de synthèse vocale
+  fiable ; moteur de synthèse du téléphone, gratuit et hors ligne (voix installées). Chargé à
+  la demande, seulement en natif. Le bouton « Écouter » de la lecture facile (B8) marche donc
+  aussi dans l'app installée. Projets Android et iOS mis à jour (`npx cap update`).
+- **Vérifié** (Playwright, voix remplacée par un enregistreur) : suite exacte des annonces sur
+  le premier exercice de Léo, fin de repos réelle après 45 s, rien quand le guide est coupé,
+  réglage retenu ; audit A4 rejoué : 21 écrans, 0 défaut ; aucune erreur JS.
+- **Non vérifié** : la vraie voix (pas de haut-parleur ici) et l'app native. À tester par
+  Nathan : séance avec le guide activé dans Chrome sur le téléphone, puis dans l'app Android.

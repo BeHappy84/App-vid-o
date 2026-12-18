@@ -217,16 +217,23 @@ describe('lecture à voix haute (lecture facile)', () => {
 		expect(calls).toEqual(['cancel', 'fr-FR:Bonjour', 'cancel']);
 	});
 
-	it('sans synthèse vocale, ou dans l’app native : bouton absent, aucun appel', () => {
-		expect(createPlatform({}).canSpeak).toBe(false);
+	it('sans synthèse vocale : bouton absent, aucun appel', () => {
+		const p = createPlatform({});
+		expect(p.canSpeak).toBe(false);
+		const ended = vi.fn();
+		p.speak('x', ended);
+		expect(ended).toHaveBeenCalledOnce(); // l'écran ne reste pas en « lecture en cours »
+	});
+
+	it('dans l’app native (B3) : la voix du téléphone, comme dans le navigateur', () => {
 		const speak = vi.fn();
 		const native = createPlatform({
 			speech: { speak, cancel: vi.fn() },
 			capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' }
 		});
-		expect(native.canSpeak).toBe(false);
+		expect(native.canSpeak).toBe(true);
 		native.speak('x');
-		expect(speak).not.toHaveBeenCalled();
+		expect(speak).toHaveBeenCalledWith('x', 'fr-FR', expect.any(Function));
 	});
 
 	it('une voix qui plante ne casse pas l’app', () => {

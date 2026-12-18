@@ -162,8 +162,8 @@ export interface Platform {
 	/** Appelé quand le patient touche une notification de rappel. */
 	onReminderOpened(listener: () => void): void;
 	/**
-	 * Lecture à voix haute des consignes (bouton « Écouter »). Seulement dans le navigateur :
-	 * la webview Android n'a pas de synthèse vocale fiable (il faudrait un plugin, voir B3).
+	 * Lecture à voix haute (bouton « Écouter », guide vocal de séance B3) : speechSynthesis
+	 * dans le navigateur, moteur du téléphone (plugin) dans l'app native.
 	 */
 	readonly canSpeak: boolean;
 	/** Lit le texte en français (coupe d'abord une lecture en cours) ; `onend` à la fin ou en cas d'échec. */
@@ -391,9 +391,9 @@ export function createPlatform(env: PlatformEnv = {}): Platform {
 				throw err;
 			}
 		},
-		canSpeak: !isNative && env.speech !== undefined,
+		canSpeak: env.speech !== undefined,
 		speak(text, onend = () => undefined) {
-			if (isNative || !env.speech) return onend();
+			if (!env.speech) return onend();
 			try {
 				env.speech.cancel();
 				env.speech.speak(text, 'fr-FR', onend);
@@ -444,6 +444,27 @@ export function plainBackend(plugin: ReminderBackend): ReminderBackend {
 	};
 }
 
+/**
+ * Synthèse vocale de l'app native (plugin text-to-speech, MIT), chargée au premier usage.
+ * `speak` du plugin se termine à la fin de la phrase (ou quand elle est coupée) : c'est notre
+ * `onend`. On ne garde jamais le plugin dans une promesse (voir plainBackend).
+ */
+function nativeSpeech(): SpeechBackend {
+	const plugin = () => import('@capacitor-community/text-to-speech');
+	return {
+		speak(text, lang, onend) {
+			plugin()
+				.then(({ TextToSpeech }) => TextToSpeech.speak({ text, lang, rate: 0.9 }))
+				.then(onend, onend);
+		},
+		cancel() {
+			plugin()
+				.then(({ TextToSpeech }) => TextToSpeech.stop())
+				.catch(() => undefined);
+		}
+	};
+}
+
 /** Lit l'environnement réel (navigateur ou webview native). Sans `window` (tests, build) : env vide. */
 function readBrowserEnv(): PlatformEnv {
 	if (typeof window === 'undefined') return {};
@@ -476,8 +497,11 @@ function readBrowserEnv(): PlatformEnv {
 			setTimeout(() => URL.revokeObjectURL(url), 10_000);
 		},
 		caches: 'caches' in window ? window.caches : undefined,
-		speech:
-			'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'
+		// Voix : en natif, moteur de synthèse du téléphone (plugin, B3) ; dans le navigateur,
+		// speechSynthesis. Gratuit et sans réseau dans les deux cas (voix installées).
+		speech: capacitor?.isNativePlatform?.()
+			? nativeSpeech()
+			: 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'
 				? {
 						speak(text, lang, onend) {
 							const utterance = new SpeechSynthesisUtterance(text);

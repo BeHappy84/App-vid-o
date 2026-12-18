@@ -125,7 +125,9 @@ Mesures de suivi (A8) : `assessments` (kiné écrit, patient lit), définitions 
 dans `assessments.ts`, jamais d'interprétation (pas de norme ni de couleur de jugement).
 Lecture facile (B8) : réglage par appareil `display-prefs.svelte.ts` (classe `easy-read` sur
 `<html>`), découpage pur `easy-read.ts` (le texte de la fiche est réorganisé, jamais réécrit),
-voix via `platform.speak` (navigateur seulement).
+voix via `platform.speak` (navigateur : speechSynthesis ; natif : plugin text-to-speech).
+Guide vocal de séance (B3) : phrases pures `voice-guide.ts` (ne disent que ce que l'écran affiche),
+réglage `voiceGuide` dans `display-prefs.svelte.ts`, branché dans `ExerciseStep.svelte`.
 Couleurs (B1b) : toute couleur d'interface = variable de `app.css` (jamais de couleur en dur) ;
 mode sombre = `:root[data-theme='dark']` (écran seulement), réglage `theme.svelte.ts` ; contrastes
 testés par `theme-contrast.test.ts` ; graphiques : `recolorChart` ; audit sombre : `a11y-audit.mjs --dark`.

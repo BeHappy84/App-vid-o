@@ -14,6 +14,7 @@
 	import EffortScale from '#lib/components/EffortScale.svelte';
 	import ExerciseStep from '#lib/components/ExerciseStep.svelte';
 	import PainScale from '#lib/components/PainScale.svelte';
+	import VoiceGuideToggle from '#lib/components/VoiceGuideToggle.svelte';
 	import { parsePbDate } from '#lib/dates.ts';
 	import { newRecordId } from '#lib/ids.ts';
 	import { FEELING_LABELS } from '#lib/labels.ts';
@@ -243,6 +244,7 @@
 		<p class="counter">Avant de commencer</p>
 		<h1>Comment te sens-tu ?</h1>
 		<PainScale bind:value={draft.painBefore} legend="Ta douleur en ce moment" />
+		<div><VoiceGuideToggle userId={user.id} /></div>
 		<button
 			class="btn btn-big"
 			type="button"
@@ -261,6 +263,7 @@
 	{#if index === resumedAt}
 		<p class="notice notice-info" role="status">Tu reprends ta séance là où tu l’avais laissée.</p>
 	{/if}
+	<div class="voice"><VoiceGuideToggle userId={user.id} /></div>
 	{#key items[index].id}
 		<ExerciseStep
 			item={items[index]}
@@ -364,6 +367,10 @@
 		width: 100%;
 		min-height: 64px;
 		font-size: 1.25rem;
+	}
+
+	.voice {
+		margin-bottom: 0.75rem;
 	}
 
 	.quit {

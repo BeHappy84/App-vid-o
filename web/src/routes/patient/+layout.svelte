@@ -6,7 +6,12 @@
 	import { page } from '$app/state';
 	import { onMount, untrack } from 'svelte';
 	import { auth } from '#lib/auth.svelte.ts';
-	import { easyRead, loadEasyRead, setEasyRead } from '#lib/display-prefs.svelte.ts';
+	import {
+		easyRead,
+		loadEasyRead,
+		loadVoiceGuide,
+		setEasyRead
+	} from '#lib/display-prefs.svelte.ts';
 	import { reminderSync } from '#lib/reminder-sync.ts';
 	import ThemeSelect from '#lib/components/ThemeSelect.svelte';
 	import type { LayoutProps } from './$types';
@@ -20,7 +25,10 @@
 
 	// Lecture facile (B8) : réglage de ce patient sur ce téléphone ; agrandit tout le texte
 	// (classe sur <html>, les tailles sont en rem) et simplifie les consignes de séance.
-	untrack(() => loadEasyRead(data.user.id));
+	untrack(() => {
+		loadEasyRead(data.user.id);
+		loadVoiceGuide(data.user.id); // guide vocal de séance (B3)
+	});
 	$effect(() => {
 		const root = document.documentElement;
 		root.classList.toggle('easy-read', easyRead.on);
