@@ -33,6 +33,7 @@
 		planProgramSave,
 		validateDraft,
 		type DraftErrors,
+		SAFETY_NOTE_MAX,
 		type DraftItem,
 		type ProgramFields
 	} from '#lib/program-draft.ts';
@@ -78,6 +79,8 @@
 	let pauseStart = $state(init.program ? pbToDay(init.program.pause_start ?? '') : '');
 	let pauseEnd = $state(init.program ? pbToDay(init.program.pause_end ?? '') : '');
 	let pauseNote = $state(init.program?.pause_note ?? '');
+	// Consigne de sécurité (A14) : texte du kiné, montré au début et à la fin des séances.
+	let safetyNote = $state(init.program?.safety_note ?? '');
 	// Fréquence cardiaque de fin (B11) : demandée seulement si le kiné le choisit ; fourchette et
 	// seuil vides = non précisés (l'app ne propose aucun chiffre).
 	let askHeartRate = $state(init.program?.ask_heart_rate ?? false);
@@ -125,6 +128,7 @@
 			pause_start: dayToPb(pauseStart),
 			pause_end: dayToPb(pauseEnd),
 			pause_note: pauseNote.trim(),
+			safety_note: safetyNote.trim(),
 			// Case décochée : fourchette et seuil effacés avec elle.
 			ask_heart_rate: askHeartRate,
 			hr_target_min: askHeartRate ? num(hrTargetMin) : 0,
@@ -392,6 +396,28 @@
 				<input type="checkbox" bind:checked={autoPause} />
 				Mettre automatiquement en pause un exercice dont la douleur atteint le seuil
 			</label>
+		</section>
+
+		<!-- Consigne de sécurité (A14) -->
+		<section class="card stack" aria-labelledby="safety-title">
+			<h2 id="safety-title">Consigne de sécurité pour ce patient</h2>
+			<div>
+				<label for="safety_note">
+					Ta consigne <span class="muted">(facultatif, {SAFETY_NOTE_MAX} caractères au plus)</span>
+				</label>
+				<textarea
+					id="safety_note"
+					rows="3"
+					maxlength={SAFETY_NOTE_MAX}
+					bind:value={safetyNote}
+					aria-invalid={!!errors.program.safety_note}
+					aria-describedby="safety-hint safety-error"></textarea>
+				<span id="safety-hint" class="muted small">
+					Montrée au patient au début et à la fin de chaque séance, et sur la fiche imprimée : ce
+					qui doit le faire arrêter, et qui prévenir. L’app n’écrit rien à ta place.
+				</span>
+				<FieldError id="safety-error" message={errors.program.safety_note} />
+			</div>
 		</section>
 
 		<!-- Fréquence cardiaque de fin (B11) -->

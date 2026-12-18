@@ -236,7 +236,7 @@ const PATIENTS = [
  * @typedef {{ patient: number, title: string, goal: string, sessions_per_week: number,
  *   effort_threshold?: number, activity_goal_minutes?: number, pause?: [number, number, string],
  *   walks?: Array<[number, number]>, items: Array<[number, ItemSettings]>,
- *   heart_rate?: [number, number, number], breathing?: [number, number],
+ *   heart_rate?: [number, number, number], breathing?: [number, number], safety_note?: string,
  *   sessions: Array<[number, number, number, number?, number?, number?, number?, number?]> }} ProgramSeed
  */
 
@@ -255,6 +255,9 @@ const PROGRAMS = [
 	{
 		patient: 1,
 		title: 'Genou droit — phase 2',
+		// Consigne de sécurité écrite par la kiné (A14), montrée au début et à la fin des séances.
+		safety_note:
+			'Si une douleur inhabituelle apparaît, arrête la séance et appelle-moi au cabinet (démo).',
 		goal: 'Retrouver la marche sans boiterie et monter les escaliers (démo).',
 		sessions_per_week: 3,
 		items: [
@@ -558,7 +561,8 @@ export async function seed({
 			ask_dyspnea: Boolean(prog.breathing),
 			dyspnea_alert: prog.breathing?.[0] ?? 0,
 			ask_spo2: Boolean(prog.breathing),
-			spo2_alert: prog.breathing?.[1] ?? 0
+			spo2_alert: prog.breathing?.[1] ?? 0,
+			safety_note: prog.safety_note ?? ''
 		});
 		counts.programs++;
 

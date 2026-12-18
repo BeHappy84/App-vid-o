@@ -12,6 +12,9 @@ import { validateBreathingSettings } from './breathing.ts';
 import { validateHeartRateSettings } from './heart-rate.ts';
 import type { Exercise, ItemStatus, Program, ProgramItem, Side } from './types.ts';
 
+/** Longueur maximale de la consigne de sécurité (même borne que la migration). */
+export const SAFETY_NOTE_MAX = 300;
+
 export type ProgramFields = Pick<
 	Program,
 	| 'title'
@@ -28,6 +31,7 @@ export type ProgramFields = Pick<
 	| 'pause_start'
 	| 'pause_end'
 	| 'pause_note'
+	| 'safety_note'
 	| 'ask_heart_rate'
 	| 'hr_target_min'
 	| 'hr_target_max'
@@ -124,6 +128,9 @@ export function validateDraft(fields: ProgramFields, items: DraftItem[]): DraftE
 		program.activity_goal_minutes = 'Entre 1 et 3000 minutes, ou vide pour aucun objectif.';
 	Object.assign(program, validateHeartRateSettings(fields));
 	Object.assign(program, validateBreathingSettings(fields));
+	if (fields.safety_note.length > SAFETY_NOTE_MAX) {
+		program.safety_note = `${SAFETY_NOTE_MAX} caractères au plus.`;
+	}
 	Object.assign(
 		program,
 		validatePause(pbToDay(fields.pause_start), pbToDay(fields.pause_end), fields.pause_note)

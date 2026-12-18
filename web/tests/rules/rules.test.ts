@@ -1190,6 +1190,25 @@ describe('essoufflement et saturation de fin de séance (B12)', () => {
 	});
 });
 
+describe('consigne de sécurité du kiné (A14)', () => {
+	it('écrite par le kiné du patient seulement, lue par le patient, 300 caractères au plus', async () => {
+		const note = 'Arrête et appelle-moi si tu as mal à la poitrine (test).';
+		await expectDenied(leo.collection('programs').update(ID.programLeo, { safety_note: 'x' }));
+		await expectDenied(
+			dominique.collection('programs').update(ID.programLeo, { safety_note: 'x' })
+		);
+		await expectDenied(
+			camille.collection('programs').update(ID.programLeo, { safety_note: 'x'.repeat(301) })
+		);
+		await camille.collection('programs').update(ID.programLeo, { safety_note: note });
+		try {
+			expect((await leo.collection('programs').getOne(ID.programLeo)).safety_note).toBe(note);
+		} finally {
+			await camille.collection('programs').update(ID.programLeo, { safety_note: '' });
+		}
+	});
+});
+
 describe('effort perçu et durée de séance (B5)', () => {
 	const base = { patient: ID.patientLeo, program: ID.programLeo, pain_before: 2, pain_after: 2 };
 

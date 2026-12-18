@@ -42,6 +42,9 @@
 				arrête-le et contacte ton kiné.
 			</strong>
 		</p>
+		{#if data.program.safety_note}
+			<p class="safety"><strong>Consigne de ton kiné :</strong> {data.program.safety_note}</p>
+		{/if}
 	</header>
 
 	{#each active as item, n (item.id)}
