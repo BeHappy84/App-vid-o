@@ -1856,3 +1856,22 @@ tests de règles, lint et build verts sur le résultat de la fusion.
   Restent (modérés, sans lien) : pieds en tandem (pied qui glisse de 2,2 cm en fin de
   boucle), pieds joints (mollets qui se touchent : normal pieds joints).
 - **Tester** : `cd web && npm run qc:clips` ; captures avant/après `docs/captures/c3-*.png`.
+
+## 18/12/2026 — Tâche C5 : accessoires bien posés dans le lecteur (pilote)
+
+- **Trouvé** en regardant les captures de C2 (étape 3 de la consigne : vérifier à l'image,
+  pas seulement par les chiffres) : dans « contraction statique du quadriceps », la
+  serviette roulée était DEBOUT à côté du genou. Cause dans le lecteur (`engine.ts`,
+  depuis le 10/12) : la position du nœud était copiée dans la forme puis remise à zéro, ce
+  qui effaçait aussi la pose propre de la forme. Conséquences à l'écran : serviette debout,
+  marche (step) à moitié dans le sol, mur coupé à 0,9 m de haut. Le contrôle qualité (C1)
+  posait déjà les formes correctement : c'est pour ça que les chiffres ne le voyaient pas.
+- **Fait** : `placeProp(nœud, forme)` dans `props.ts` (un support prend la place du nœud, la
+  forme garde sa pose), utilisé par le lecteur. Test « mise en place » : serviette couchée
+  de 0 à 9 cm et 36 cm en travers, marche de 0 à 17 cm, mur de 0 à 1,8 m ; il **échoue avec
+  l'ancien code** (vérifié en le remettant le temps d'un essai).
+- **Effet** : 16 clips mieux affichés (2 avec serviette, 6 avec marche, 8 avec mur), aucun
+  fichier .glb changé. Les vignettes sont à régénérer (faites dans la foulée).
+- **Tester** : `npx vitest run src/lib/viewer/props.test.ts` ; ouvrir « Squat dos au mur »
+  ou « Montée de marche avant » : le mur monte jusqu'à 1,8 m, la marche est entière ;
+  captures `docs/captures/c5-accessoires-poses-1.jpg` et `-2.jpg` (avant / après).

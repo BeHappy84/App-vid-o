@@ -24,6 +24,7 @@ import { ClipBonesError, prepareClip } from './clip.ts';
 import {
 	BandUpdater,
 	createPropMesh,
+	placeProp,
 	HELD_PROPS,
 	readPropData,
 	type PropMaterials
@@ -430,15 +431,8 @@ export class ViewerEngine {
 			const data = readPropData(node);
 			if (!data) return;
 			const mats = this.materials();
-			const mesh = createPropMesh(data, mats);
-			node.matrixWorld.decompose(mesh.position, mesh.quaternion, new THREE.Vector3());
 			// Les formes posées par createPropMesh gardent leur propre décalage local.
-			const holder = new THREE.Group();
-			holder.position.copy(mesh.position);
-			holder.quaternion.copy(mesh.quaternion);
-			mesh.position.set(0, 0, 0);
-			mesh.quaternion.identity();
-			holder.add(mesh);
+			const holder = placeProp(node, createPropMesh(data, mats));
 			const hand = data.attach ? bones.get(data.attach) : undefined;
 			if (HELD_PROPS.includes(data.kind) && hand) {
 				// Tenu en main : suit l'os de la main (au creux de la paume).

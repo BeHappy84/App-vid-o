@@ -186,6 +186,20 @@ export function createPropMesh(data: PropData, mats: PropMaterials): THREE.Objec
 }
 
 /**
+ * Place la forme d'un accessoire là où est son nœud dans le clip : un support (`holder`) prend
+ * la position et l'orientation du nœud, la forme garde SA propre pose locale (serviette
+ * couchée en travers, mur et marche posés sur le sol). Avant le 18/12/2026, le lecteur
+ * effaçait cette pose : serviette debout, marche et mur à moitié sous le sol.
+ */
+export function placeProp(node: THREE.Object3D, shape: THREE.Object3D): THREE.Group {
+	node.updateWorldMatrix(true, false);
+	const holder = new THREE.Group();
+	node.matrixWorld.decompose(holder.position, holder.quaternion, new THREE.Vector3());
+	holder.add(shape);
+	return holder;
+}
+
+/**
  * Brin d'élastique entre une attache fixe et un os (la main), mis à jour à chaque image.
  * Sert aussi au bâton (entre les deux mains, plus épais et dépassant un peu de chaque côté).
  */
