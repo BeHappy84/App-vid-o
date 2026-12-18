@@ -1,5 +1,7 @@
 import { buildPatientRows } from '#lib/dashboard.ts';
 import { pb } from '#lib/pocketbase.ts';
+import { localDay } from '#lib/session-flow.ts';
+import { loadDueStages } from '#lib/stages-api.ts';
 import type { Alert, Invitation, Patient, Program, Session } from '#lib/types.ts';
 import type { PageLoad } from './$types';
 
@@ -8,7 +10,7 @@ export const load: PageLoad = async ({ depends }) => {
 	const now = new Date();
 
 	// Les règles d'accès limitent déjà chaque liste aux patients de ce kiné.
-	const [patients, activePrograms, sessions, alerts, invitations] = await Promise.all([
+	const [patients, activePrograms, sessions, alerts, invitations, dueStages] = await Promise.all([
 		pb.collection('patients').getFullList<Patient>({ sort: 'last_name,first_name' }),
 		pb.collection('programs').getFullList<Program>({ filter: 'active = true' }),
 		// Dernière séance de chaque patient + séances récentes : seuls 2 champs sont utiles.
@@ -23,11 +25,14 @@ export const load: PageLoad = async ({ depends }) => {
 		}),
 		pb.collection('invitations').getFullList<Invitation>({
 			filter: pb.filter('used = false && expires_at > {:now}', { now })
-		})
+		}),
+		// Paliers de progression arrivés à leur date (B7) : un rappel, rien n'est appliqué.
+		loadDueStages(localDay(now))
 	]);
 
 	return {
 		alerts,
+		dueStages,
 		rows: buildPatientRows(
 			{ patients, activePrograms, sessions, unreadAlerts: alerts, invitations },
 			now

@@ -524,3 +524,82 @@ describe('assessments (mesures de suivi, A8)', () => {
 		await camille.collection('assessments').delete(createdId);
 	});
 });
+
+describe('item_stages (paliers de progression, B7)', () => {
+	const due = ID.stage(1); // Léo, élévation jambe tendue, prêt depuis hier
+	let createdId = '';
+	const data = {
+		item: ID.itemLeo1,
+		due_day: '2099-01-05',
+		sets: 4,
+		reps: 10,
+		rest_seconds: 45,
+		note: 'grille B7'
+	};
+
+	it('liste / lecture : le kiné du programme seulement ; ni le patient, ni un autre kiné', async () => {
+		expect(await listed(camille, 'item_stages', due)).toBe(true);
+		expect(await listed(dominique, 'item_stages', due)).toBe(false);
+		expect(await listed(leo, 'item_stages', due)).toBe(false);
+		expect(await leo.collection('item_stages').getFullList()).toEqual([]);
+		await camille.collection('item_stages').getOne(due);
+		await expectDenied(dominique.collection('item_stages').getOne(due));
+		await expectDenied(leo.collection('item_stages').getOne(due));
+		await expectDenied(client().collection('item_stages').getOne(due));
+	});
+
+	it('création : le kiné du programme ; ni le patient, ni un autre kiné, ni une date mal écrite', async () => {
+		await expectDenied(leo.collection('item_stages').create(data));
+		await expectDenied(dominique.collection('item_stages').create(data));
+		await expectDenied(
+			camille.collection('item_stages').create({ ...data, due_day: '05/01/2099' })
+		);
+		await expectDenied(camille.collection('item_stages').create({ ...data, sets: 0 }));
+		createdId = (await camille.collection('item_stages').create(data)).id;
+	});
+
+	it('modification : le kiné change la date ou le dosage, jamais l’exercice ; personne d’autre', async () => {
+		const updated = await camille.collection('item_stages').update(createdId, { reps: 12 });
+		expect(updated.reps).toBe(12);
+		await expectDenied(camille.collection('item_stages').update(createdId, { item: ID.itemRose1 }));
+		await expectDenied(leo.collection('item_stages').update(createdId, { reps: 50 }));
+		await expectDenied(dominique.collection('item_stages').update(createdId, { reps: 50 }));
+	});
+
+	it('suppression : le kiné du programme seulement', async () => {
+		await expectDenied(leo.collection('item_stages').delete(createdId));
+		await expectDenied(dominique.collection('item_stages').delete(createdId));
+		await camille.collection('item_stages').delete(createdId);
+	});
+
+	it('règle 3 : un palier arrivé à sa date ne change PAS le programme tout seul', async () => {
+		const stage = await camille.collection('item_stages').getOne(due);
+		expect(stage.applied_at).toBe('');
+		expect(stage.due_day <= new Date().toISOString().slice(0, 10)).toBe(true);
+		// Le dosage vu par le patient reste celui d'avant, tant que le kiné n'a rien fait.
+		const item = await leo.collection('program_items').getOne(ID.itemLeo1);
+		expect([item.sets, item.reps]).toEqual([3, 10]);
+		expect(stage.reps).toBe(12);
+	});
+
+	it('application par le kiné : dosage et palier changés ensemble (transaction), puis remis', async () => {
+		const batch = camille.createBatch();
+		batch.collection('program_items').update(ID.itemLeo1, { reps: 12 });
+		batch
+			.collection('item_stages')
+			.update(due, { applied_at: '2026-12-18 09:00:00.000Z', previous: { sets: 3, reps: 10 } });
+		await batch.send();
+		expect((await leo.collection('program_items').getOne(ID.itemLeo1)).reps).toBe(12);
+		// Un autre kiné ne peut pas appliquer (ni l'un ni l'autre).
+		const other = dominique.createBatch();
+		other.collection('program_items').update(ID.itemLeo1, { reps: 20 });
+		other.collection('item_stages').update(due, { applied_at: '' });
+		await expectDenied(other.send());
+		// Remise en état (la grille laisse la base comme elle l'a trouvée).
+		const undo = camille.createBatch();
+		undo.collection('program_items').update(ID.itemLeo1, { reps: 10 });
+		undo.collection('item_stages').update(due, { applied_at: '', previous: null });
+		await undo.send();
+		expect((await leo.collection('program_items').getOne(ID.itemLeo1)).reps).toBe(10);
+	});
+});

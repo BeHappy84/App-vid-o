@@ -190,6 +190,35 @@ export interface ProgramItem extends RecordModel {
 	expand?: { exercise?: Exercise };
 }
 
+/** Dosage d'un exercice (programme ou palier) : 0 = non utilisé, comme program_items. */
+export interface Dosage {
+	sets: number;
+	reps: number;
+	hold_seconds: number;
+	rest_seconds: number;
+	load: string;
+}
+
+/**
+ * Palier de progression planifié par le kiné (B7) : dosage visé à partir de `due_day`.
+ * Lisible par le kiné du programme seulement ; jamais appliqué automatiquement.
+ */
+export interface ItemStage extends RecordModel, Dosage {
+	item: string;
+	/** Premier jour du palier, « AAAA-MM-JJ ». */
+	due_day: string;
+	note: string;
+	/** Quand le kiné l'a appliqué ; "" = pas encore. */
+	applied_at: PbDate;
+	/** Dosage remplacé au moment de l'application (historique). */
+	previous: Dosage | null;
+	expand?: {
+		item?: ProgramItem & {
+			expand?: { exercise?: Exercise; program?: Program & { expand?: { patient?: Patient } } };
+		};
+	};
+}
+
 export interface Session extends RecordModel {
 	patient: string;
 	program: string;

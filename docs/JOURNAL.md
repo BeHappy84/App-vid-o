@@ -1481,3 +1481,42 @@ malvoyantes ou qui lisent mal le français. _Inspiration : applis de programmes 
   réglage retenu ; audit A4 rejoué : 21 écrans, 0 défaut ; aucune erreur JS.
 - **Non vérifié** : la vraie voix (pas de haut-parleur ici) et l'app native. À tester par
   Nathan : séance avec le guide activé dans Chrome sur le téléphone, puis dans l'app Android.
+
+## 18/12/2026 — Tâche B7 : paliers de progression planifiés par le kiné (pilote)
+
+Pourquoi : en réentraînement à l'effort et en renforcement, la progression se fait par
+paliers (surcharge progressive, ACSM 2009). Aujourd'hui le kiné doit se souvenir, séance après
+séance, de quand augmenter. Il peut maintenant préparer la progression au moment du bilan, et
+l'app la lui rappelle le jour venu. _Inspiration : progressions programmées des applis de
+programmes à domicile (Physitrack, Wibbi) ; ACSM 2009 (déjà cité dans la bibliothèque)._
+
+- **Règle 3, au cœur de la conception** : l'app **rappelle**, le kiné **applique**. Aucun hook
+  sur la collection, aucune bascule automatique ; un test de règles vérifie qu'un palier
+  arrivé à sa date ne change pas le dosage vu par le patient. Le kiné peut aussi appliquer
+  plus tôt (« Appliquer maintenant »), modifier ou supprimer un palier.
+- **Modèle** (migration `1797020000_item_stages.js`, aller-retour vérifié) : collection
+  `item_stages` — exercice du programme (supprimé avec lui), premier jour (« AAAA-MM-JJ »),
+  dosage visé (mêmes champs et bornes que `program_items`), note, `applied_at`, `previous`
+  (dosage remplacé, pour l'historique « 2 × 12 → 2 × 15 »).
+- **Décision : le patient ne voit pas les paliers à venir**, seulement le dosage en cours
+  (comme avant) : un plan futur affiché trop tôt pousse à en faire plus que prescrit, et le
+  kiné garde la main pour ne pas appliquer si la douleur ne le permet pas.
+- **Application** : une seule transaction (dosage de l'exercice + palier marqué appliqué),
+  jamais l'un sans l'autre (`stages-api.ts`) ; confirmation qui montre « avant → après » et
+  prévient que le patient verra le nouveau dosage à sa prochaine séance.
+- **Écrans kiné** : carte « Paliers de progression » dans la fiche patient, juste après le
+  programme (prêts en tête avec pastille écrite « Prêt à appliquer » et bord épais, prévus,
+  historique repliable ; changements champ par champ ; « semaine N du programme »
+  calculée) ; formulaire prérempli depuis le dernier palier prévu de l'exercice ; refuse un
+  palier qui ne changerait rien au dosage d'avant. Tableau de bord : « Paliers prêts à
+  appliquer » (rappel avec lien vers la fiche), seulement s'il y en a.
+- **Tests** : `stages.test.ts` (10 : statut, rappel sans effet de bord, comparaison,
+  changements, résumé, semaine du programme au changement d'heure, validation, dosage d'avant,
+  écritures d'application) ; `coverage.test.ts` (+6 : liste/lecture, création, modification
+  sans changer d'exercice, suppression, rien d'automatique, application en transaction et
+  refus pour un autre kiné). Démo (seed) : Léo, un palier prêt, un prévu, un appliqué.
+- **Vérifié** (Playwright) : rappel au tableau de bord, erreur « ne change rien » avec focus
+  sur le champ, enregistrement, application → le programme affiche 3 × 12 ; audit A4 en
+  clair et en sombre : 21 écrans, 0 défaut ; aucune erreur JS.
+- **Comment tester** : `npm run seed` ; Camille → tableau de bord « Paliers prêts » → Léo →
+  « Appliquer » ; puis `leo` → séance : 3 séries × 12.
