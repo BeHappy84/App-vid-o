@@ -396,14 +396,12 @@
 				<input type="checkbox" bind:checked={autoPause} />
 				Mettre automatiquement en pause un exercice dont la douleur atteint le seuil
 			</label>
-		</section>
-
-		<!-- Consigne de sécurité (A14) -->
-		<section class="card stack" aria-labelledby="safety-title">
-			<h2 id="safety-title">Consigne de sécurité pour ce patient</h2>
+			<!-- Consigne de sécurité (A14) -->
 			<div>
 				<label for="safety_note">
-					Ta consigne <span class="muted">(facultatif, {SAFETY_NOTE_MAX} caractères au plus)</span>
+					Ta consigne de sécurité pour ce patient <span class="muted">
+						(facultatif, {SAFETY_NOTE_MAX} caractères au plus)
+					</span>
 				</label>
 				<textarea
 					id="safety_note"
