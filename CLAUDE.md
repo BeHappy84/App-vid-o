@@ -134,6 +134,8 @@ Couleurs (B1b) : toute couleur d'interface = variable de `app.css` (jamais de co
 mode sombre = `:root[data-theme='dark']` (écran seulement), réglage `theme.svelte.ts` ; contrastes
 testés par `theme-contrast.test.ts` ; graphiques : `recolorChart` ; audit sombre : `a11y-audit.mjs --dark`.
 Animations en natif : cache-first dans `viewer/file-cache.ts` (le service worker le fait en PWA).
+FC de fin de séance (B11) : `sessions.heart_rate` (0 = vide), réglages kiné `programs.ask_heart_rate`,
+`hr_target_min/max`, `hr_alert` ; logique pure `heart-rate.ts` ; aucune zone calculée par l'app.
 
 ## Phases (détail : section 13 du cahier des charges)
 

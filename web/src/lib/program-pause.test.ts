@@ -129,7 +129,11 @@ describe('saisie du kiné', () => {
 			activity_goal_minutes: 0,
 			pause_start: pb('2026-12-27'),
 			pause_end: pb('2026-12-20'),
-			pause_note: ''
+			pause_note: '',
+			ask_heart_rate: false,
+			hr_target_min: 0,
+			hr_target_max: 0,
+			hr_alert: 0
 		};
 		expect(Object.keys(validateDraft(fields, []).program)).toEqual(['pause_end']);
 		expect(validateDraft({ ...fields, pause_end: pb('2026-12-30') }, []).program).toEqual({});

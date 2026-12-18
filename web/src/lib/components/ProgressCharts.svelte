@@ -1,11 +1,13 @@
 <!--
 	Suivi d'un programme : courbe de douleur (avant/après, seuil du kiné), séances par semaine
-	(objectif du programme), effort ressenti (CR10) et charge de séance (effort × durée). Utilisé sur la fiche patient et dans le rapport imprimable.
+	(objectif du programme), effort ressenti (CR10), charge de séance (effort × durée) et FC de fin
+	(B11, si le kiné la demande). Utilisé sur la fiche patient et dans le rapport imprimable.
 -->
 <script lang="ts">
 	import ChartCanvas from './ChartCanvas.svelte';
 	import {
 		effortChartConfig,
+		heartRateChartConfig,
 		painChartConfig,
 		painSeries,
 		weeklyChartConfig,
@@ -13,6 +15,7 @@
 		weeklyLoadChartConfig
 	} from '#lib/charts.ts';
 	import { effortLabel, effortSeries, weeklyLoad } from '#lib/effort.ts';
+	import { heartRateSeries, heartRateSummary } from '#lib/heart-rate.ts';
 	import { parsePbDate } from '#lib/dates.ts';
 	import type { Program, Session } from '#lib/types.ts';
 
@@ -60,6 +63,14 @@
 			(effortThreshold > 0 ? `Seuil fixé : ${effortThreshold}/10.` : 'Pas de seuil fixé.')
 		);
 	});
+	// ---------- Fréquence cardiaque de fin (B11) ----------
+	const heartRates = $derived(heartRateSeries(sessions));
+	const hrSettings = $derived({
+		hr_target_min: program.hr_target_min ?? 0,
+		hr_target_max: program.hr_target_max ?? 0,
+		hr_alert: program.hr_alert ?? 0
+	});
+
 	const loadSummary = $derived(
 		loads.map((w) => `${w.label} : ${w.load} UA, ${w.minutes} min`).join(', ') + '.'
 	);
@@ -185,6 +196,36 @@
 			Charge de séance = effort ressenti × durée en minutes (méthode de Foster, 2001), en unités
 			arbitraires (UA). Une information pour toi : l'app n'en tire aucune conclusion.
 		</p>
+	{/if}
+
+	{#if heartRates.length > 0}
+		<ChartCanvas
+			title="Fréquence cardiaque en fin de séance"
+			summary={heartRateSummary(heartRates, hrSettings)}
+			config={heartRateChartConfig(heartRates, hrSettings)}
+		>
+			<table>
+				<thead>
+					<tr>
+						<th scope="col">Séance</th>
+						<th scope="col">FC de fin</th>
+						<th scope="col">Effort</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each heartRates as p, i (i)}
+						<tr>
+							<td>{p.label}</td>
+							<td>
+								{p.heartRate}/min{#if hrSettings.hr_alert > 0 && p.heartRate >= hrSettings.hr_alert}
+									<strong> (≥ seuil)</strong>{/if}
+							</td>
+							<td>{p.effort === null ? '—' : `${p.effort}/10`}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</ChartCanvas>
 	{/if}
 </div>
 

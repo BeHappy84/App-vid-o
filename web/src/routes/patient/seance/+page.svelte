@@ -12,6 +12,7 @@
 	import { onMount, untrack } from 'svelte';
 	import DurationPicker from '#lib/components/DurationPicker.svelte';
 	import EffortScale from '#lib/components/EffortScale.svelte';
+	import HeartRateField from '#lib/components/HeartRateField.svelte';
 	import ExerciseStep from '#lib/components/ExerciseStep.svelte';
 	import PainScale from '#lib/components/PainScale.svelte';
 	import VoiceGuideToggle from '#lib/components/VoiceGuideToggle.svelte';
@@ -298,6 +299,14 @@
 
 		<DurationPicker bind:value={draft.durationMinutes} measured={measuredDurationShown} />
 
+		{#if program.ask_heart_rate}
+			<HeartRateField
+				bind:value={draft.heartRate}
+				targetMin={program.hr_target_min ?? 0}
+				targetMax={program.hr_target_max ?? 0}
+			/>
+		{/if}
+
 		<fieldset class="feelings">
 			<legend>Comment c’était ?</legend>
 			<div role="radiogroup" use:radioGroup aria-label="Comment c’était ?" class="feeling-grid">
@@ -332,7 +341,9 @@
 		</button>
 		{#if !canSubmit(draft)}
 			<p class="muted small">
-				Pour envoyer, choisis ta douleur, ton effort, la durée et ton ressenti.
+				Pour envoyer, choisis ta douleur, ton effort, la durée et ton ressenti{program.ask_heart_rate
+					? ' (et corrige ton pouls, ou laisse-le vide)'
+					: ''}.
 			</p>
 		{/if}
 		{#if items.length > 0}

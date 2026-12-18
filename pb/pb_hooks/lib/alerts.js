@@ -82,7 +82,9 @@ function processSession(app, sessionId) {
 		hasUnreadRisingAlert,
 		effort: rules.parseEffort(session.getString('effort_rpe')),
 		effortThreshold: program.getInt('effort_threshold'),
-		durationMinutes: session.getInt('duration_minutes')
+		durationMinutes: session.getInt('duration_minutes'),
+		heartRate: session.getInt('heart_rate'),
+		hrAlert: program.getInt('hr_alert')
 	});
 
 	app.runInTransaction((txApp) => {

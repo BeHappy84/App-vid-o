@@ -188,7 +188,8 @@ describe('envoi', () => {
 			feeling: 'adapte',
 			comment: 'RAS',
 			effort_rpe: '4',
-			duration_minutes: 25
+			duration_minutes: 25,
+			heart_rate: 0
 		});
 		expect(payload.items).toEqual([
 			{ session: 'sess00000000001', program_item: 'a', done: true, sets_done: 3, pain: null },
@@ -251,12 +252,63 @@ describe('kineWillBeAlerted (message « ton kiné a été prévenu »)', () => {
 		comment: '',
 		startedAt: null,
 		effort: null,
-		durationMinutes: null
+		durationMinutes: null,
+		heartRate: null
 	});
 
 	it('suit la règle du serveur (≥ seuil, pendant un exercice ou après)', () => {
 		expect(kineWillBeAlerted(draft(5, [null, 5]), 6)).toBe(false);
 		expect(kineWillBeAlerted(draft(6, [null, null]), 6)).toBe(true);
 		expect(kineWillBeAlerted(draft(2, [null, 7]), 6)).toBe(true);
+	});
+});
+
+describe('fréquence cardiaque de fin (B11)', () => {
+	const ready = (heartRate: number | null) => ({
+		...newDraft({
+			sessionId: 'sess00000000001',
+			userId: 'u',
+			patientId: 'p',
+			programId: 'prog',
+			items: [],
+			now: new Date(2026, 11, 18, 10)
+		}),
+		painBefore: 2,
+		painAfter: 2,
+		effort: 4,
+		durationMinutes: 20,
+		feeling: 'adapte' as const,
+		heartRate
+	});
+
+	it('facultative : envoyée telle quelle, 0 si non donnée', () => {
+		expect(buildPayload(ready(112)).session.heart_rate).toBe(112);
+		expect(buildPayload(ready(null)).session.heart_rate).toBe(0);
+	});
+
+	it('une valeur mal écrite bloque l’envoi (pas de perte silencieuse)', () => {
+		expect(canSubmit(ready(Number.NaN))).toBe(false);
+		expect(canSubmit(ready(112))).toBe(true);
+	});
+
+	it('brouillon ancien sans FC, ou FC mal écrite : repris sans FC', () => {
+		const now = new Date(2026, 11, 18, 11);
+		const base = ready(null);
+		const { heartRate: _drop, ...old } = base;
+		void _drop;
+		const restored = restoreDraft(JSON.stringify(old), {
+			userId: 'u',
+			programId: 'prog',
+			items: [],
+			now
+		});
+		expect(restored?.heartRate).toBeNull();
+		const bad = restoreDraft(JSON.stringify({ ...base, heartRate: 999 }), {
+			userId: 'u',
+			programId: 'prog',
+			items: [],
+			now
+		});
+		expect(bad?.heartRate).toBeNull();
 	});
 });

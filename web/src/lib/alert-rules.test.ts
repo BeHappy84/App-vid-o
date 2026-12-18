@@ -22,6 +22,8 @@ interface Rules {
 		effort?: number | null;
 		effortThreshold?: number;
 		durationMinutes?: number;
+		heartRate?: number;
+		hrAlert?: number;
 	}): {
 		alerts: { type: string; programItem: string; message: string }[];
 		pauses: { programItem: string; reason: string }[];
@@ -144,6 +146,32 @@ describe('douleur en hausse', () => {
 	it('hausse ET seuil atteint : les deux alertes', () => {
 		const r = rules.evaluateSession({ ...base, painAfter: 6, painAfterHistory: [4, 5, 6] });
 		expect(r.alerts.map((a) => a.type)).toEqual(['douleur_elevee', 'douleur_en_hausse']);
+	});
+});
+
+describe('fréquence cardiaque de fin (seuil fixé par le kiné, B11)', () => {
+	it('pas de seuil (0 ou absent), ou FC non donnée : jamais d’alerte', () => {
+		expect(rules.evaluateSession({ ...base, heartRate: 190 }).alerts).toEqual([]);
+		expect(rules.evaluateSession({ ...base, heartRate: 190, hrAlert: 0 }).alerts).toEqual([]);
+		expect(rules.evaluateSession({ ...base, heartRate: 0, hrAlert: 120 }).alerts).toEqual([]);
+		expect(rules.evaluateSession({ ...base, heartRate: 119, hrAlert: 120 }).alerts).toEqual([]);
+	});
+
+	it('au seuil (≥) : alerte d’information, sans pause, avec l’effort s’il est connu', () => {
+		const r = rules.evaluateSession({ ...base, heartRate: 120, hrAlert: 120, effort: 6 });
+		expect(r.pauses).toEqual([]);
+		expect(r.alerts).toEqual([
+			{
+				type: 'fc_elevee',
+				programItem: '',
+				message:
+					'Fréquence cardiaque de fin 120/min lors de la séance du 10/12, effort ressenti 6/10 ' +
+					'(seuil fixé : 120/min).'
+			}
+		]);
+		expect(rules.evaluateSession({ ...base, heartRate: 135, hrAlert: 120 }).alerts[0].message).toBe(
+			'Fréquence cardiaque de fin 135/min lors de la séance du 10/12 (seuil fixé : 120/min).'
+		);
 	});
 });
 

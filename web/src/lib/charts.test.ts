@@ -5,6 +5,7 @@ import {
 	recolorChart,
 	activityChartConfig,
 	effortChartConfig,
+	heartRateChartConfig,
 	painChartConfig,
 	painSeries,
 	weeklyChartConfig,
@@ -163,5 +164,38 @@ describe('graphiques en mode sombre (B1b)', () => {
 		for (const key of Object.keys(CHART_COLORS) as (keyof typeof CHART_COLORS)[]) {
 			expect(CHART_COLORS_DARK[key]).not.toBe(CHART_COLORS[key]);
 		}
+	});
+});
+
+describe('fréquence cardiaque de fin (B11)', () => {
+	const points = [
+		{ date: new Date(2026, 11, 10), label: '10/12', heartRate: 112, effort: 4 },
+		{ date: new Date(2026, 11, 12), label: '12/12', heartRate: 126, effort: null }
+	];
+
+	it('sans réglage du kiné : la courbe seule, aucune zone inventée', () => {
+		const config = heartRateChartConfig(points, {
+			hr_target_min: 0,
+			hr_target_max: 0,
+			hr_alert: 0
+		});
+		expect(config.data.datasets).toHaveLength(1);
+		expect(config.data.datasets[0].data).toEqual([112, 126]);
+	});
+
+	it('fourchette et seuil du kiné en pointillés, échelle autour des valeurs', () => {
+		const config = heartRateChartConfig(points, {
+			hr_target_min: 100,
+			hr_target_max: 120,
+			hr_alert: 130
+		});
+		expect(config.data.datasets.map((d) => d.label)).toEqual([
+			'FC de fin de séance (/min)',
+			'Fourchette visée : bas (100)',
+			'Fourchette visée : haut (120)',
+			"Seuil d'alerte (130)"
+		]);
+		const y = (config.options?.scales as { y: { suggestedMin: number; suggestedMax: number } }).y;
+		expect([y.suggestedMin, y.suggestedMax]).toEqual([90, 140]);
 	});
 });

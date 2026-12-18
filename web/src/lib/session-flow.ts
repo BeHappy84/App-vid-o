@@ -8,6 +8,7 @@
  * Rien ici ne modifie le programme : l'app enregistre ce que le patient a fait, c'est tout.
  */
 import { effortField, isValidDuration, measuredDuration } from './effort.ts';
+import { isValidHeartRate } from './heart-rate.ts';
 import type { Feeling, ProgramItem, Side } from './types.ts';
 
 export type ItemOutcome = 'pending' | 'done' | 'not_done';
@@ -47,6 +48,8 @@ export interface SessionDraft {
 	effort: number | null;
 	/** Durée en minutes (proposée d'après la mesure, ajustable), `null` = pas encore connue. */
 	durationMinutes: number | null;
+	/** FC de fin (B11, si le kiné la demande) : `null` = pas donnée, `NaN` = mal écrite. */
+	heartRate: number | null;
 }
 
 /** Exercices proposés pendant la séance : seulement ceux « actifs », dans l'ordre du kiné. */
@@ -91,7 +94,8 @@ export function newDraft(params: {
 		comment: '',
 		startedAt: params.now.toISOString(),
 		effort: null,
-		durationMinutes: null
+		durationMinutes: null,
+		heartRate: null
 	};
 }
 
@@ -127,7 +131,8 @@ export function restoreDraft(
 		...draft,
 		startedAt: typeof draft.startedAt === 'string' ? draft.startedAt : null,
 		effort: typeof draft.effort === 'number' ? draft.effort : null,
-		durationMinutes: typeof draft.durationMinutes === 'number' ? draft.durationMinutes : null
+		durationMinutes: typeof draft.durationMinutes === 'number' ? draft.durationMinutes : null,
+		heartRate: isValidHeartRate(draft.heartRate) ? draft.heartRate : null
 	};
 }
 
@@ -217,7 +222,9 @@ export function canSubmit(draft: SessionDraft): boolean {
 		draft.painAfter !== null &&
 		draft.feeling !== null &&
 		draft.effort !== null &&
-		isValidDuration(draft.durationMinutes)
+		isValidDuration(draft.durationMinutes) &&
+		// FC facultative, mais une valeur mal écrite bloque (le patient la corrige ou l'efface).
+		(draft.heartRate === null || isValidHeartRate(draft.heartRate))
 	);
 }
 
@@ -233,6 +240,7 @@ export interface SessionPayload {
 		/** Absents des séances mises en attente par une ancienne version de l'app. */
 		effort_rpe?: string;
 		duration_minutes?: number;
+		heart_rate?: number;
 	};
 	items: {
 		session: string;
@@ -256,7 +264,8 @@ export function buildPayload(draft: SessionDraft): SessionPayload {
 			feeling: draft.feeling!,
 			comment: draft.comment.trim().slice(0, 1000),
 			effort_rpe: effortField(draft.effort!),
-			duration_minutes: draft.durationMinutes!
+			duration_minutes: draft.durationMinutes!,
+			heart_rate: draft.heartRate ?? 0
 		},
 		items: draft.items.map((i) => ({
 			session: draft.sessionId,

@@ -1520,3 +1520,38 @@ programmes à domicile (Physitrack, Wibbi) ; ACSM 2009 (déjà cité dans la bib
   clair et en sombre : 21 écrans, 0 défaut ; aucune erreur JS.
 - **Comment tester** : `npm run seed` ; Camille → tableau de bord « Paliers prêts » → Léo →
   « Appliquer » ; puis `leo` → séance : 3 séries × 12.
+
+## 18/12/2026 — Tâche B11 : fréquence cardiaque de fin de séance (pilote)
+
+- **Pourquoi** : en réentraînement à l'effort (cardiaque, respiratoire, déconditionnement),
+  le kiné suit l'intensité par l'effort perçu (B5, déjà là) **et** la fréquence cardiaque.
+  Idée nouvelle, inspirée de la prise de position EAPC : Hansen D. et al., « Exercise
+  intensity assessment and prescription in cardiovascular rehabilitation and beyond: why and
+  how », Eur J Prev Cardiol 2022;29(1):230-245, doi:10.1093/eurjpc/zwab007 (référence
+  vérifiée en ligne : titre, revue, pages et DOI ; contenu « à valider » par Nathan).
+- **Règle 3** : l'app **ne calcule aucune zone** (ni « 220 − âge », ni Karvonen) et
+  n'interprète pas la valeur. Le kiné coche « Demander la fréquence cardiaque », fixe s'il le
+  veut une fourchette visée (affichée telle quelle au patient : « Ton kiné vise entre 100 et
+  120 battements par minute ») et un seuil d'alerte (0 = aucun).
+- **Modèle** (migration `1797030000_heart_rate.js`, aller-retour vérifié) :
+  `sessions.heart_rate` (0 = non renseigné, 30 à 250 sinon), `programs.ask_heart_rate`,
+  `hr_target_min`, `hr_target_max`, `hr_alert` ; type d'alerte `fc_elevee`.
+- **Patient** : champ facultatif en fin de séance (« Ton pouls à la fin de la séance »),
+  seulement si le kiné l'a demandé ; une valeur hors 30-250 bloque l'envoi avec un message
+  clair (faute de frappe), le vide est accepté. Fonctionne hors ligne (file d'envoi).
+- **Alerte** (règle pure `heartRateAtAlert` dans `alert-rules.js`) : FC ≥ seuil du kiné →
+  alerte « Fréquence cardiaque élevée » avec la valeur, l'effort ressenti et le seuil.
+  **Décision : aucun message automatique au patient** sur sa FC (ce serait interpréter) ;
+  c'est le kiné qui rappelle les consignes de sécurité qu'il a données.
+- **Kiné** : graphique « FC de fin de séance » (résumé et tableau ; fourchette visée
+  et seuil en lignes pointillées nommées dans la légende, pas seulement par la couleur), colonne « FC de fin (/min) » dans l'export CSV.
+- **Tests** : `heart-rate.test.ts`, `alert-rules.test.ts`, `session-flow.test.ts`,
+  `program-draft.test.ts`, `charts.test.ts`, `csv-export.test.ts` ; tests de règles (+4) :
+  alerte au seuil seulement (rien sans seuil, rien en dessous, pas de pause, invisible au
+  patient), FC lue par le kiné et non modifiable après coup, FC impossible refusée, réglages
+  réservés au kiné du patient.
+- **Vérifié** (Playwright) : erreur de fourchette dans l'éditeur, enregistrement, erreur
+  « Écris un nombre entre 30 et 250 » côté patient pour « 29 », aucune erreur JS.
+- **Comment tester** : `npm run seed` ; Camille → Rose → programme : section « Fréquence
+  cardiaque en fin de séance » ; `rose` → séance → écran de fin : champ pouls ; une valeur
+  ≥ 130 crée l'alerte « Fréquence cardiaque élevée ».

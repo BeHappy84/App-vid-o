@@ -41,7 +41,8 @@ export const ALERT_TYPES = [
 	'douleur_elevee',
 	'douleur_en_hausse',
 	'inactivite',
-	'effort_eleve'
+	'effort_eleve',
+	'fc_elevee'
 ] as const;
 
 export type Role = (typeof ROLES)[number];
@@ -172,6 +173,11 @@ export interface Program extends RecordModel {
 	pause_end: PbDate;
 	/** Mot du kiné affiché au patient pendant la pause. */
 	pause_note: string;
+	/** FC de fin demandée au patient (B11) ; fourchette visée et seuil d'alerte du kiné, 0 = aucun. */
+	ask_heart_rate: boolean;
+	hr_target_min: number;
+	hr_target_max: number;
+	hr_alert: number;
 }
 
 export interface ProgramItem extends RecordModel {
@@ -231,6 +237,8 @@ export interface Session extends RecordModel {
 	effort_rpe: string;
 	/** Durée en minutes, 0 = non renseignée. */
 	duration_minutes: number;
+	/** FC de fin saisie par le patient (B11), 0 = non donnée. */
+	heart_rate: number;
 }
 
 export interface SessionItem extends RecordModel {

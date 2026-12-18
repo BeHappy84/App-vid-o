@@ -236,7 +236,8 @@ const PATIENTS = [
  * @typedef {{ patient: number, title: string, goal: string, sessions_per_week: number,
  *   effort_threshold?: number, activity_goal_minutes?: number, pause?: [number, number, string],
  *   walks?: Array<[number, number]>, items: Array<[number, ItemSettings]>,
- *   sessions: Array<[number, number, number, number?, number?]> }} ProgramSeed
+ *   heart_rate?: [number, number, number],
+ *   sessions: Array<[number, number, number, number?, number?, number?]> }} ProgramSeed
  */
 
 /**
@@ -244,6 +245,8 @@ const PATIENTS = [
  * `sessions` = jours écoulés depuis chaque séance, avec douleur avant/après, puis effort
  * ressenti (CR10) et durée en minutes (absents = séance d'avant l'effort perçu).
  * `effort_threshold` = seuil d'effort fixé par le kiné (absent = pas d'alerte d'effort).
+ * `heart_rate` = FC de fin demandée (B11) : [bas, haut de la fourchette, seuil d'alerte] fixés
+ * par le kiné ; 6e valeur d'une séance = FC de fin notée par le patient.
  */
 /** @type {ProgramSeed[]} */
 const PROGRAMS = [
@@ -300,13 +303,15 @@ const PROGRAMS = [
 		],
 		// Douleur en hausse : la kiné a mis le programme en pause (B10), du jour même à J+6.
 		pause: [0, 6, 'Repos jusqu’à notre consultation de contrôle (démo).'],
+		// FC de fin demandée par la kiné (B11) : fourchette 100-120, alerte à partir de 130.
+		heart_rate: [100, 120, 130],
 		// Douleur après en hausse : utile pour tester les alertes de la phase 5.
 		sessions: [
-			[12, 3, 2, 3, 20],
-			[8, 3, 3, 4, 20],
-			[5, 3, 4, 5, 25],
-			[3, 4, 5, 6, 25],
-			[1, 4, 6, 6, 15]
+			[12, 3, 2, 3, 20, 108],
+			[8, 3, 3, 4, 20, 112],
+			[5, 3, 4, 5, 25, 118],
+			[3, 4, 5, 6, 25, 121],
+			[1, 4, 6, 6, 15, 124]
 		]
 	},
 	{
@@ -540,7 +545,11 @@ export async function seed({
 			activity_goal_minutes: prog.activity_goal_minutes ?? 0,
 			pause_start: prog.pause ? localDayPb(now, prog.pause[0]) : '',
 			pause_end: prog.pause ? localDayPb(now, prog.pause[1]) : '',
-			pause_note: prog.pause ? prog.pause[2] : ''
+			pause_note: prog.pause ? prog.pause[2] : '',
+			ask_heart_rate: Boolean(prog.heart_rate),
+			hr_target_min: prog.heart_rate?.[0] ?? 0,
+			hr_target_max: prog.heart_rate?.[1] ?? 0,
+			hr_alert: prog.heart_rate?.[2] ?? 0
 		});
 		counts.programs++;
 
@@ -579,7 +588,10 @@ export async function seed({
 			counts.items++;
 		}
 
-		for (const [s, [days, painBefore, painAfter, effort, minutes]] of prog.sessions.entries()) {
+		for (const [
+			s,
+			[days, painBefore, painAfter, effort, minutes, heartRate]
+		] of prog.sessions.entries()) {
 			const sessionId = ids.session(++sessionN);
 			await pb.upsert('sessions', sessionId, {
 				patient: ids.patient(patient.n),
@@ -590,7 +602,8 @@ export async function seed({
 				feeling: painAfter >= 5 ? 'difficile' : s % 3 === 0 ? 'facile' : 'adapte',
 				comment: s === 0 ? 'Première séance à la maison (démo).' : '',
 				effort_rpe: effort === undefined ? '' : String(effort),
-				duration_minutes: minutes ?? 0
+				duration_minutes: minutes ?? 0,
+				heart_rate: heartRate ?? 0
 			});
 			counts.sessions++;
 			for (const [k, itemId] of itemIds.entries()) {
