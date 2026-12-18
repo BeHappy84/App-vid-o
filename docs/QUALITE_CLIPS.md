@@ -3,7 +3,7 @@
 > Fichier généré par `cd web && npm run qc:clips` (module `web/src/lib/viewer/qc/`). Ne pas
 > modifier à la main. Mesures image par image (30 images/s) sur le mannequin de référence.
 
-**148 clips** — 101 sans défaut — **0 défaut(s) grave(s)**, 146 modéré(s).
+**148 clips** — 104 sans défaut — **0 défaut(s) grave(s)**, 143 modéré(s).
 
 ## Seuils
 
@@ -25,7 +25,7 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 
 ## Défauts par gravité
 
-### Modérés (146)
+### Modérés (143)
 
 | Clip                                   | Contrôle                  | Détail                                                            | Valeur    | Seuil     | Instant |
 | -------------------------------------- | ------------------------- | ----------------------------------------------------------------- | --------- | --------- | ------- |
@@ -84,9 +84,6 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | marche-laterale-elastique              | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 23° (borne 20°)             | 23 °      | 20 °      | 2,07 s  |
 | marche-laterale-elastique              | Glissement d'un appui     | foot_l glisse de 1.9 cm sur : sol, pendant l'appui                | 1,9 cm    | 1 cm      | 3,03 s  |
 | marche-laterale-elastique              | Glissement d'un appui     | foot_r glisse de 2.3 cm sur : sol, pendant l'appui                | 2,3 cm    | 1 cm      | 4,47 s  |
-| abduction-hanche-debout                | Glissement d'un appui     | foot_l glisse de 1.3 cm sur : sol, pendant l'appui                | 1,3 cm    | 1 cm      | 3 s     |
-| abduction-hanche-debout-elastique      | Glissement d'un appui     | foot_l glisse de 1.1 cm sur : sol, pendant l'appui                | 1,1 cm    | 1 cm      | 3 s     |
-| extension-hanche-debout                | Glissement d'un appui     | foot_l glisse de 2.4 cm sur : sol, pendant l'appui                | 2,4 cm    | 1 cm      | 0,4 s   |
 | extension-hanche-sur-le-ventre         | Interpénétration du corps | hand_l / hand_r s'interpénètrent de 2.7 cm                        | 2,7 cm    | 1,5 cm    | 0 s     |
 | flexion-plantaire-cheville-elastique   | Glissement d'un appui     | foot_l glisse de 1.3 cm sur : sol, pendant l'appui                | 1,3 cm    | 1 cm      | 1,07 s  |
 | genou-au-mur-flexion-dorsale           | Pénétration du matériel   | hand_l entre de 2 cm dans : mur                                   | 2 cm      | 1,5 cm    | 1,1 s   |
@@ -256,9 +253,9 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | clam-elastique                                | 0      | 0       | 0        | 0             | 0               | 0          | 50                | 157               | 40 / 0             |
 | pont-fessier-unipodal                         | 0      | 5       | 1,5      | 2,3           | 2,3             | 0          | 51                | 151               | 85 / 39            |
 | marche-laterale-elastique                     | 0      | 4       | 0        | 0             | 2,3             | 0          | 66                | 2002              | 34 / 34            |
-| abduction-hanche-debout                       | 0      | 1       | 0        | 0             | 1,3             | 0          | 191               | 2938              | 120 / 17           |
-| abduction-hanche-debout-elastique             | 0      | 1       | 0        | 0             | 1,1             | 0          | 191               | 2936              | 119 / 17           |
-| extension-hanche-debout                       | 0      | 1       | 0        | 0             | 2,4             | 0          | 191               | 3149              | 96 / 5             |
+| abduction-hanche-debout                       | 0      | 0       | 0        | 0             | 1               | 0          | 146               | 2171              | 91 / 17            |
+| abduction-hanche-debout-elastique             | 0      | 0       | 0        | 0             | 1               | 0          | 146               | 2171              | 88 / 17            |
+| extension-hanche-debout                       | 0      | 0       | 0        | 0             | 1               | 0          | 146               | 2171              | 68 / 5             |
 | extension-hanche-sur-le-ventre                | 0      | 1       | 0        | 0,9           | 0               | 2,7        | 19                | 62                | 14 / 0             |
 | souleve-de-terre-unipodal                     | 0      | 0       | 0        | 0,9           | 0,2             | 0          | 60                | 185               | 241 / 107          |
 | fente-laterale                                | 0      | 0       | 0        | 0             | 0,5             | 0,7        | 191               | 2762              | 127 / 103          |

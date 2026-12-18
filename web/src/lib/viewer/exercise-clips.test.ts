@@ -125,6 +125,22 @@ describe('repères des exercices unilatéraux', () => {
 		expect(heel.y).toBeGreaterThan(0.45);
 	});
 
+	it('abduction et extension de hanche debout : la jambe reste presque tendue', () => {
+		for (const slug of ['abduction-hanche-debout', 'extension-hanche-debout']) {
+			const b = built.find((x) => x.spec.slug === slug)!;
+			let worst = 0;
+			for (const s of b.samples) {
+				const hip = s.positions.get('thigh_l')!;
+				const knee = s.positions.get('calf_l')!;
+				const ankle = s.positions.get('foot_l')!;
+				const a = knee.clone().sub(hip).angleTo(ankle.clone().sub(knee));
+				worst = Math.max(worst, (a * 180) / Math.PI);
+			}
+			// Genou plié 25° au plus, un instant, pour décoller le pied (avant : 55°).
+			expect(worst).toBeLessThan(30);
+		}
+	});
+
 	it('étirement du quadriceps : la main gauche tient le pied pendant la tenue', () => {
 		const hand = at('etirement-quadriceps-debout', 'hand_l', 0.42);
 		const foot = at('etirement-quadriceps-debout', 'foot_l', 0.42);

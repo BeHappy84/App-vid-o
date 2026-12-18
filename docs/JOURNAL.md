@@ -1896,3 +1896,11 @@ tests de règles, lint et build verts sur le résultat de la fusion.
 - **Tests ajoutés** (échouent avec l'ancien code) : cuisse verticale (genou à moins de 10 cm
   devant la hanche) pendant la montée ; main au contact du pied pendant la tenue.
 - **Contrôle** : 0 grave, 101 clips sans défaut. Captures `docs/captures/c2bis-talon-fesse.jpg`.
+- **Suite (même revue image par image)** : abduction et extension de hanche debout (3 clips)
+  — le genou pliait jusqu'à 54° et la hanche fléchissait de 28° pour « décoller » le pied
+  (`liftLeg`, bosse de 6 cm) alors que la fiche demande une jambe tendue. Nouvelle aide
+  locale `straightLift` : le pied quitte le sol de 2 cm à la verticale (genou à 25° au plus,
+  un instant : minimum pour décoller un pied sans hausser le bassin), puis la jambe tendue
+  décrit son arc autour de la hanche ; tenue genou tendu. Test « jambe presque tendue »
+  (< 30°, échoue avec l'ancien code : 54°). Capture `docs/captures/c2bis-hanche-jambe-tendue.jpg`.
+  Contrôle : 0 grave, 104 clips sans défaut.

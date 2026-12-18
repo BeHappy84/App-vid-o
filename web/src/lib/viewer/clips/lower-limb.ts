@@ -802,6 +802,40 @@ const marcheLaterale: ClipSpec = {
 	props: bandAnkles
 };
 
+/**
+ * Jambe gauche TENDUE qui s'écarte ou part en arrière (abduction, extension de hanche
+ * debout). C2 bis : `liftLeg` faisait d'abord monter le pied de 6 cm, le genou pliait jusqu'à
+ * 55° et la hanche fléchissait de 28° avant que la jambe s'écarte. Ici le pied quitte le sol
+ * de 2 cm à la verticale (genou ≈ 25° un instant : c'est le minimum pour décoller un pied
+ * sans hausser le bassin), puis la jambe tendue décrit son arc autour de la hanche ; au
+ * retour, le pied se repose à la verticale (aucun glissement au sol).
+ */
+function straightLift(
+	pelvis: V3,
+	k: number,
+	pose: { thigh: number; foot: number; abd?: number }
+): Bones {
+	const h = smooth((k - 0.12) / 0.88);
+	// Décollage de 2 cm, rendu une fois la jambe écartée (elle monte alors d'elle-même).
+	const lift = 0.02 * smooth(k / 0.12) * (1 - smooth((k - 0.6) / 0.4));
+	// Jambe tendue (0,82 m) tournée de `thigh` (X, + = extension) puis `abd` (Z) : cheville.
+	const L = 0.82;
+	const ax = pose.thigh * h * RAD;
+	const az = (pose.abd ?? 0) * h * RAD;
+	const target: V3 = [
+		pelvis[0] + 0.09 + L * Math.sin(az),
+		pelvis[1] - 0.05 - L * Math.cos(az) * Math.cos(ax) + lift,
+		pelvis[2] - L * Math.cos(az) * Math.sin(ax)
+	];
+	// Une fois décollé, le pied suit la jambe (pas d'inversion forcée pour rester à plat).
+	return relaxFoot(
+		legTo('l', pelvis, target, { foot: (pose.thigh + pose.foot) * h }),
+		'l',
+		smooth((k - 0.5) / 0.5),
+		pose.foot
+	);
+}
+
 /** Debout derrière une chaise, en appui sur la jambe droite, la gauche travaille. */
 function standingHip(
 	slug: string,
@@ -819,8 +853,7 @@ function standingHip(
 			const pelvis: V3 = [-0.01 * smooth(3 * k), 0.95, 0];
 			return {
 				pelvis,
-				// Le pied gauche se décolle talon d'abord, sans frotter le sol (liftLeg).
-				bones: { ...HANDS_ON_CHAIR, ...liftLeg('l', pelvis, k, pose), ...extra(k) },
+				bones: { ...HANDS_ON_CHAIR, ...straightLift(pelvis, k, pose), ...extra(k) },
 				lock: HANDS_LOCK
 			};
 		},
