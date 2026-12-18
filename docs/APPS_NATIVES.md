@@ -18,6 +18,9 @@ propre téléphone**, gratuitement, sans passer par les stores.
 - Le bouton « retour » d'Android revient à la page précédente et ne ferme plus l'app au milieu
   d'une séance.
 - Rien n'est copié dans les sauvegardes Google (connexion, séances en attente).
+- **Export CSV** (espace kiné) : le fichier est créé dans l'app puis la feuille de partage du
+  téléphone s'ouvre (Drive, e-mail, Sheets…), car une app installée ne « télécharge » pas.
+- **Mode sombre** : la barre d'état passe en icônes claires quand l'app est en sombre.
 
 ## 0. Une fois : préparer ton PC (Windows)
 
@@ -127,6 +130,11 @@ source. C'est une version de **test**, signée avec ta clé de débogage : elle 
       10 secondes plus tard. Touche-la : l'app s'ouvre sur l'accueil patient.
 - [ ] Le bouton retour d'Android revient à la page précédente.
 - [ ] Après « Se déconnecter », les rappels sont supprimés du téléphone.
+- [ ] **Export CSV** (A10) : en kiné, fiche d'un patient → « Séances (CSV) » : la feuille de
+      partage s'ouvre ; choisis Drive ou Sheets : le fichier s'ouvre avec les accents et les
+      colonnes justes. Fermer la feuille sans choisir n'affiche aucune erreur.
+- [ ] **Mode sombre** (B1b) : téléphone en sombre → l'app est en sombre, icônes de la barre
+      d'état lisibles.
 
 ## Mettre à jour l'app
 

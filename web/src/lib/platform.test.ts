@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createPlatform, STORAGE_PREFIX } from './platform.ts';
+import { createPlatform, isShareCancel, safeFileName, STORAGE_PREFIX } from './platform.ts';
 
 function fakeStorage() {
 	const data = new Map<string, string>();
@@ -153,19 +153,53 @@ describe('vibration et écran allumé', () => {
 });
 
 describe('export de fichiers (CSV)', () => {
-	it('dans le navigateur oui, dans l’app native non', () => {
+	const android = { isNativePlatform: () => true, getPlatform: () => 'android' };
+
+	it('dans le navigateur : téléchargement', async () => {
 		const files: string[] = [];
 		const download = (name: string) => void files.push(name);
-		const web = createPlatform({ download });
+		const web = createPlatform({ download, shareFile: vi.fn() });
 		expect(web.canDownload).toBe(true);
-		web.download('a.csv', 'x', 'text/csv');
-		const native = createPlatform({
-			download,
-			capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' }
-		});
-		expect(native.canDownload).toBe(false);
-		native.download('b.csv', 'x', 'text/csv');
+		await web.download('a.csv', 'x', 'text/csv');
 		expect(files).toEqual(['a.csv']);
+	});
+
+	it('dans l’app native (A10) : fichier partagé, jamais téléchargé', async () => {
+		const download = vi.fn();
+		const shareFile = vi.fn().mockResolvedValue(undefined);
+		const native = createPlatform({ download, shareFile, capacitor: android });
+		expect(native.canDownload).toBe(true);
+		await native.download('kinesuivi_léo-fictif_séances.csv', '\uFEFFa;b', 'text/csv');
+		expect(download).not.toHaveBeenCalled();
+		expect(shareFile).toHaveBeenCalledWith('kinesuivi_leo-fictif_seances.csv', '\uFEFFa;b');
+	});
+
+	it('dans l’app native sans les plugins : pas d’export proposé', () => {
+		expect(createPlatform({ download: vi.fn(), capacitor: android }).canDownload).toBe(false);
+	});
+
+	it('feuille de partage fermée : rien ; vraie erreur : remontée', async () => {
+		const shareFile = vi
+			.fn()
+			.mockRejectedValueOnce(new Error('Share canceled'))
+			.mockRejectedValueOnce(new Error('Disk full'));
+		const native = createPlatform({ shareFile, capacitor: android });
+		await expect(native.download('a.csv', 'x', 'text/csv')).resolves.toBeUndefined();
+		await expect(native.download('a.csv', 'x', 'text/csv')).rejects.toThrow('Disk full');
+	});
+
+	it('nom de fichier sûr : sans accent, sans dossier, jamais vide', () => {
+		expect(safeFileName('kinesuivi_rosé-imaginaire_mesures_2026-12-18.csv')).toBe(
+			'kinesuivi_rose-imaginaire_mesures_2026-12-18.csv'
+		);
+		expect(safeFileName('../../etc/passwd')).toBe('_.._etc_passwd');
+		expect(safeFileName('')).toBe('export.csv');
+	});
+
+	it('reconnaît l’annulation du partage (Android, iOS)', () => {
+		expect(isShareCancel(new Error('Share canceled'))).toBe(true);
+		expect(isShareCancel('User cancelled')).toBe(true);
+		expect(isShareCancel(new Error('Permission denied'))).toBe(false);
 	});
 });
 

@@ -97,7 +97,7 @@ déroulé de séance = logique pure dans `session-flow.ts`, envoi/file hors lign
 Alertes (section 7.3) : décisions pures dans `pb/pb_hooks/lib/alert-rules.js` (testées par
 `web/src/lib/alert-rules.test.ts`), accès base dans `lib/alerts.js`, branchement dans `alerts.pb.js`.
 Graphiques : Chart.js chargé à la demande (`ChartCanvas.svelte`), toujours avec résumé + tableau.
-Export CSV (kiné) : `csv-export.ts` (`;`, BOM, heure de Paris, anti-injection), fichier via `platform.download()` (navigateur seulement pour l'instant).
+Export CSV (kiné) : `csv-export.ts` (`;`, BOM, heure de Paris, anti-injection), fichier via `platform.download()` (navigateur : téléchargement ; natif : fichier dans le cache puis feuille de partage, plugins Filesystem + Share).
 Accessibilité : groupes de choix faits main (`role="radiogroup"`) → `use:radioGroup` (`radio-group.ts`, flèches + un seul arrêt de tabulation) ; audit rejouable `web/scripts/a11y-audit.mjs` (rapport : docs/AUDIT_ACCESSIBILITE.md).
 Vues du lecteur 3D (`viewer/views.ts`) : vue de départ = `exercises.default_view` choisie par le kiné ; en miroir la caméra passe de l'autre côté ; tronc horizontal (allongé, quatre pattes) : vues tournées par `bodyYaw` pour que « Profil » reste sur le côté du corps.
 Effort perçu (CR10 de Borg, version séance de Foster) et durée : logique pure `effort.ts` ;

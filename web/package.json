@@ -45,8 +45,10 @@
 	"dependencies": {
 		"@capacitor/android": "^9.1.1",
 		"@capacitor/core": "^9.1.1",
+		"@capacitor/filesystem": "^9.0.0",
 		"@capacitor/ios": "^9.1.1",
 		"@capacitor/local-notifications": "^9.0.0",
+		"@capacitor/share": "^9.0.2",
 		"@capacitor/splash-screen": "^9.0.2",
 		"chart.js": "^4.6.3",
 		"pocketbase": "^0.29.0",
