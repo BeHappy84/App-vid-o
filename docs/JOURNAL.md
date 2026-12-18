@@ -1431,3 +1431,21 @@ le navigateur.
 - **Non vérifié** : sur un vrai téléphone (pas d'Android ici). À tester par Nathan : voir la
   liste de `docs/APPS_NATIVES.md` (section 3). Il faut relancer `npm run android` (la
   synchronisation installe les deux plugins).
+
+## 18/12/2026 — Vignettes des exercices au sol régénérées (pilote)
+
+Pourquoi : depuis A3 (17/12), le lecteur ouvre les exercices au sol (allongé, à quatre pattes,
+gainage) avec des vues relatives au corps ; leurs vignettes avaient été prises avec l'ancien
+trois-quarts et ne ressemblaient plus à l'animation que le patient voit en ouvrant
+l'exercice.
+
+- `web/scripts/make-thumbnails.mjs` : nouvelle option `--floor` (seulement les exercices dont
+  le tronc est horizontal à la pose de départ, même calcul `bodyYaw` que le lecteur) ; le
+  bouton attendu s'appelle désormais « Pause » (nom aligné sur le texte visible en A9, le
+  script ne trouvait plus « Mettre en pause ») ; capture toujours en thème clair (B1b).
+- **44 vignettes** refaites (sur 148), dans le vrai lecteur 3D ; les 104 autres (debout,
+  assis) n'ont pas bougé. Contrôle visuel avant/après de 4 exercices (pont fessier,
+  quadrupédie, gainage latéral, flexion du bras couché sur le côté) : le corps est vu de
+  côté, comme à l'ouverture du lecteur.
+- **Comment voir** : `npm run seed` (renvoie les vignettes), bibliothèque du kiné, filtre
+  « Tronc » ou « Hanche ».
