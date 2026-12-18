@@ -1406,3 +1406,28 @@ une salle peu éclairée.
   clairs ; choix « clair » retenu après rechargement ; aucune erreur JS.
 - **Comment tester** : téléphone en mode sombre → ouvrir l'app ; ou en bas de l'accueil
   patient « Couleurs de l'écran » → Sombre ; côté kiné : barre du haut.
+
+## 18/12/2026 — Tâche A10 : export CSV dans l'app native (pilote)
+
+Pourquoi : un kiné qui utilise l'app installée sur sa tablette ne pouvait pas exporter les
+séances ni les mesures (la webview n'enregistre pas les téléchargements) ; il devait passer par
+le navigateur.
+
+- **Dépendances ajoutées** (délégation de Nathan du 17/12) : `@capacitor/filesystem` 9.0.0 et
+  `@capacitor/share` 9.0.2, **licence MIT**, plugins officiels Capacitor ; raison : écrire le
+  fichier puis ouvrir la feuille de partage du téléphone. Chargés à la demande, seulement dans
+  l'app native (morceau de code séparé, rien de plus dans la PWA). `npx cap update` a ajouté
+  les deux plugins aux projets Android (Gradle) et iOS (Swift Package Manager).
+- **Fonctionnement** : `platform.download()` (même appel qu'avant pour les trois exports) →
+  navigateur : téléchargement inchangé ; natif : fichier écrit dans le cache de l'app
+  (`exports/`, effacé par le système si besoin, partagé via le FileProvider déjà déclaré),
+  puis feuille de partage. Nom de fichier assaini (`safeFileName` : sans accent ni dossier).
+  Fermer la feuille sans choisir n'est pas une erreur ; une vraie erreur (stockage plein)
+  s'affiche « Le fichier n'a pas pu être créé ».
+- La note « Export CSV : disponible depuis le navigateur… » de la fiche patient est retirée.
+- **Tests** : `platform.test.ts` (+5 : navigateur, natif, natif sans plugin, annulation /
+  vraie erreur, nom de fichier). Build natif essayé ici (`vite build --mode native` avec une
+  adresse HTTPS factice) : il passe, le code des plugins est dans un morceau à part.
+- **Non vérifié** : sur un vrai téléphone (pas d'Android ici). À tester par Nathan : voir la
+  liste de `docs/APPS_NATIVES.md` (section 3). Il faut relancer `npm run android` (la
+  synchronisation installe les deux plugins).

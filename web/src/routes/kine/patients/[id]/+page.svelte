@@ -80,11 +80,22 @@
 	// ---------- Export CSV (tâche A2) ----------
 	const CSV = 'text/csv;charset=utf-8';
 
+	// Navigateur : téléchargement ; app native : feuille de partage (A10). Une erreur (stockage
+	// plein…) s'affiche comme les autres.
+	async function saveFile(fileName: string, content: string) {
+		error = null;
+		try {
+			await platform.download(fileName, content, CSV);
+		} catch (err) {
+			console.error(err);
+			error = 'Le fichier n’a pas pu être créé. Réessaie.';
+		}
+	}
+
 	function exportSessions() {
-		platform.download(
+		void saveFile(
 			csvFileName(fullName, 'seances', new Date()),
-			sessionsCsv(data.sessions, data.sessionItems, data.programs),
-			CSV
+			sessionsCsv(data.sessions, data.sessionItems, data.programs)
 		);
 	}
 
@@ -97,11 +108,7 @@
 			count: w.count,
 			target: program.sessions_per_week
 		}));
-		platform.download(
-			csvFileName(fullName, 'assiduite', new Date()),
-			weeklyCsv(program.title, weeks),
-			CSV
-		);
+		void saveFile(csvFileName(fullName, 'assiduite', new Date()), weeklyCsv(program.title, weeks));
 	}
 
 	// ---------- Actions ----------
@@ -365,12 +372,6 @@
 					{/if}
 				{/if}
 			</header>
-			{#if !platform.canDownload}
-				<p class="muted small">
-					Export CSV : disponible depuis le navigateur (ordinateur ou tablette), pas dans l’app
-					installée.
-				</p>
-			{/if}
 			{#if data.sessions.length === 0}
 				<p class="empty">Aucune séance enregistrée.</p>
 			{:else}

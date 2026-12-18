@@ -107,12 +107,18 @@
 	}
 
 	// Export CSV (A12), même format que les autres exports (A2).
-	function exportCsv() {
-		platform.download(
-			csvFileName(`${patient.first_name} ${patient.last_name}`, 'mesures', new Date()),
-			assessmentsCsv(assessments),
-			'text/csv;charset=utf-8'
-		);
+	async function exportCsv() {
+		error = null;
+		try {
+			await platform.download(
+				csvFileName(`${patient.first_name} ${patient.last_name}`, 'mesures', new Date()),
+				assessmentsCsv(assessments),
+				'text/csv;charset=utf-8'
+			);
+		} catch (err) {
+			console.error(err);
+			error = 'Le fichier n’a pas pu être créé. Réessaie.';
+		}
 	}
 
 	async function remove(a: Assessment) {

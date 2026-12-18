@@ -97,6 +97,11 @@ export interface PlatformEnv {
 	speech?: SpeechBackend;
 	/** Chargement du plugin de notifications locales (natif seulement). */
 	loadReminderBackend?: () => Promise<ReminderBackend>;
+	/**
+	 * Écrit un fichier texte (UTF-8) dans le cache de l'app puis ouvre la feuille de partage
+	 * (natif seulement, plugins Filesystem + Share).
+	 */
+	shareFile?: (fileName: string, content: string) => Promise<void>;
 	/** Style des barres système (natif seulement) : 'DARK' = icônes claires sur fond sombre. */
 	setSystemBarsStyle?: (style: 'LIGHT' | 'DARK') => Promise<void>;
 }
@@ -131,11 +136,13 @@ export interface Platform {
 	readonly canPrint: boolean;
 	print(): void;
 	/**
-	 * Enregistrer un fichier (export CSV) : dans le navigateur oui ; dans l'app native non (la
-	 * webview n'enregistre pas les téléchargements ; il faudrait les plugins Filesystem + Share).
+	 * Enregistrer un fichier (export CSV). Navigateur : téléchargement. App native (A10) : la
+	 * webview n'enregistre pas les téléchargements, donc le fichier est écrit dans le cache de
+	 * l'app puis la feuille de partage du téléphone s'ouvre (Drive, e-mail, tableur…).
+	 * Rejette seulement sur une vraie erreur : si le kiné ferme la feuille de partage, rien.
 	 */
 	readonly canDownload: boolean;
-	download(fileName: string, content: string, mimeType: string): void;
+	download(fileName: string, content: string, mimeType: string): Promise<void>;
 	/**
 	 * Cache des fichiers d'exercices tenu par l'app elle-même : seulement en natif (dans la PWA,
 	 * c'est le service worker qui garde les animations).
@@ -167,6 +174,25 @@ export interface Platform {
 	 * elles seraient invisibles sur le bandeau sombre). Sans effet dans le navigateur.
 	 */
 	setSystemBarsDark(dark: boolean): void;
+}
+
+/**
+ * Nom de fichier sans risque pour le système de fichiers du téléphone : lettres sans accent,
+ * chiffres, point, tiret et soulignés seulement ; jamais de dossier (« / ») ni de nom vide.
+ */
+export function safeFileName(name: string): string {
+	const clean = name
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.replace(/[^\w.-]+/g, '_')
+		.replace(/^[.]+/, '');
+	return clean || 'export.csv';
+}
+
+/** Le patient (ou le kiné) a fermé la feuille de partage sans choisir : Android et iOS. */
+export function isShareCancel(err: unknown): boolean {
+	const message = err instanceof Error ? err.message : String(err);
+	return /cancel/i.test(message);
 }
 
 /** Préfixe de toutes nos clés de stockage, pour ne pas se mélanger avec d'autres données. */
@@ -354,9 +380,16 @@ export function createPlatform(env: PlatformEnv = {}): Platform {
 		print() {
 			if (!isNative) env.print?.();
 		},
-		canDownload: !isNative && env.download !== undefined,
-		download(fileName, content, mimeType) {
-			if (!isNative) env.download?.(fileName, content, mimeType);
+		canDownload: isNative ? env.shareFile !== undefined : env.download !== undefined,
+		async download(fileName, content, mimeType) {
+			if (!isNative) return env.download?.(fileName, content, mimeType);
+			if (!env.shareFile) return;
+			try {
+				await env.shareFile(safeFileName(fileName), content);
+			} catch (err) {
+				if (isShareCancel(err)) return; // feuille de partage fermée : pas une erreur
+				throw err;
+			}
 		},
 		canSpeak: !isNative && env.speech !== undefined,
 		speak(text, onend = () => undefined) {
@@ -461,6 +494,24 @@ function readBrowserEnv(): PlatformEnv {
 		loadReminderBackend: capacitor?.isNativePlatform?.()
 			? () =>
 					import('@capacitor/local-notifications').then((m) => plainBackend(m.LocalNotifications))
+			: undefined,
+		// Export CSV en natif (A10) : chargés seulement dans l'app native ; on ne garde jamais le
+		// plugin lui-même dans une promesse (voir plainBackend).
+		shareFile: capacitor?.isNativePlatform?.()
+			? async (fileName, content) => {
+					const [{ Filesystem, Directory, Encoding }, { Share }] = await Promise.all([
+						import('@capacitor/filesystem'),
+						import('@capacitor/share')
+					]);
+					const { uri } = await Filesystem.writeFile({
+						path: `exports/${fileName}`,
+						data: content,
+						directory: Directory.Cache,
+						encoding: Encoding.UTF8,
+						recursive: true
+					});
+					await Share.share({ title: fileName, files: [uri], dialogTitle: 'Envoyer le fichier' });
+				}
 			: undefined,
 		// Plugin intégré à @capacitor/core : on n'en garde qu'une fonction (voir plainBackend).
 		setSystemBarsStyle: capacitor?.isNativePlatform?.()
