@@ -125,6 +125,17 @@ describe('repères des exercices unilatéraux', () => {
 		expect(heel.y).toBeGreaterThan(0.45);
 	});
 
+	it('livre ouvert : le corps reste posé sur le tapis (il ne flotte pas)', () => {
+		const b = built.find((x) => x.spec.slug === 'livre-ouvert-couche-cote')!;
+		const y0 = b.samples[0].positions.get('spine_03')!.y;
+		for (const s of b.samples) {
+			expect(
+				Math.abs(s.positions.get('pelvis')!.y - b.samples[0].positions.get('pelvis')!.y)
+			).toBeLessThan(0.02);
+			expect(Math.abs(s.positions.get('spine_03')!.y - y0)).toBeLessThan(0.03);
+		}
+	});
+
 	it('abduction et extension de hanche debout : la jambe reste presque tendue', () => {
 		for (const slug of ['abduction-hanche-debout', 'extension-hanche-debout']) {
 			const b = built.find((x) => x.spec.slug === slug)!;

@@ -3,7 +3,7 @@
 > Fichier généré par `cd web && npm run qc:clips` (module `web/src/lib/viewer/qc/`). Ne pas
 > modifier à la main. Mesures image par image (30 images/s) sur le mannequin de référence.
 
-**148 clips** — 104 sans défaut — **0 défaut(s) grave(s)**, 143 modéré(s).
+**148 clips** — 105 sans défaut — **0 défaut(s) grave(s)**, 141 modéré(s).
 
 ## Seuils
 
@@ -25,7 +25,7 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 
 ## Défauts par gravité
 
-### Modérés (143)
+### Modérés (141)
 
 | Clip                                   | Contrôle                  | Détail                                                            | Valeur    | Seuil     | Instant |
 | -------------------------------------- | ------------------------- | ----------------------------------------------------------------- | --------- | --------- | ------- |
@@ -135,8 +135,6 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | flechisseurs-profonds-cou-couche       | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm    | 1 cm      | 1 s     |
 | enroulements-epaules                   | Glissement d'un appui     | hand_l glisse de 2.4 cm sur : chaise, pendant l'appui             | 2,4 cm    | 1 cm      | 3 s     |
 | enroulements-epaules                   | Glissement d'un appui     | hand_r glisse de 2.4 cm sur : chaise, pendant l'appui             | 2,4 cm    | 1 cm      | 3 s     |
-| livre-ouvert-couche-cote               | Glissement d'un appui     | upperarm_r glisse de 1.2 cm sur : tapis, pendant l'appui          | 1,2 cm    | 1 cm      | 0,53 s  |
-| livre-ouvert-couche-cote               | Glissement d'un appui     | lowerarm_r glisse de 1.2 cm sur : tapis, pendant l'appui          | 1,2 cm    | 1 cm      | 4,97 s  |
 | glissement-table-epaule                | Glissement d'un appui     | hand_r glisse de 1.9 cm sur : chaise, pendant l'appui             | 1,9 cm    | 1 cm      | 2 s     |
 | glissement-table-epaule                | Glissement d'un appui     | lowerarm_r glisse de 1.2 cm sur : chaise, pendant l'appui         | 1,2 cm    | 1 cm      | 2 s     |
 | etirement-bras-croise                  | Interpénétration du corps | lowerarm_l / lowerarm_r s'interpénètrent de 2.3 cm                | 2,3 cm    | 1,5 cm    | 0 s     |
@@ -310,7 +308,7 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | enroulements-epaules                          | 0      | 2       | 0        | 1,4           | 2,4             | 0          | 25                | 1507              | 15 / 15            |
 | serrage-omoplates-assis                       | 0      | 0       | 0        | 1,4           | 0               | 0          | 25                | 92                | 16 / 16            |
 | rotation-thoracique-assis                     | 0      | 0       | 0        | 1,4           | 0               | 1          | 23                | 82                | 0 / 0              |
-| livre-ouvert-couche-cote                      | 0      | 2       | 0        | 1,2           | 1,2             | 0          | 82                | 152               | 114 / 65           |
+| livre-ouvert-couche-cote                      | 0      | 0       | 0        | 1,1           | 0,9             | 0          | 82                | 152               | 114 / 59           |
 | rotation-externe-couche-cote                  | 0      | 0       | 0        | 1,1           | 0               | 0          | 94                | 225               | 100 / 0            |
 | rotation-interne-elastique                    | 0      | 0       | 0        | 0             | 0               | 0          | 125               | 376               | 105 / 0            |
 | abduction-horizontale-ventre-rotation-externe | 0      | 0       | 0        | 0,9           | 0               | 0          | 59                | 141               | 72 / 0             |

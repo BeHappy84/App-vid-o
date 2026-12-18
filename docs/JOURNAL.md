@@ -1908,3 +1908,10 @@ tests de règles, lint et build verts sur le résultat de la fusion.
   dressés vers le plafond (défaut ancien, non vu par les chiffres). `reach` des deux poignets
   sur le ventre (écartés de 26 cm : les doigts ne se croisent pas), poignets fléchis à 75°
   (borne AAOS 80°) pour poser la paume. Capture `docs/captures/c2bis-bascule-mains-ventre.jpg`.
+- **Livre ouvert couché sur le côté** : défaut que **j'avais introduit en C2** et que les
+  chiffres ne voyaient pas — le sol recalculé à chaque image soulevait tout le corps de 21 cm
+  au-dessus du tapis (le bras du dessous servait de béquille). Corrigé : sol fixé au départ,
+  main du dessous bloquée, l'épaule du dessous avance (clavicule du mannequin à 52°, ≈ 13 cm :
+  la protraction de l'omoplate) pendant que le thorax tourne. Test « le corps ne flotte pas »
+  (échoue avec la version C2). Capture `docs/captures/c2bis-livre-ouvert-pose.jpg`.
+  **Leçon** : le contrôle C1 ne détecte pas un corps qui flotte ; idée C6 au backlog.

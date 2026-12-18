@@ -870,11 +870,13 @@ const livreOuvert: ClipSpec = {
 				thigh_r: [-90, 0, 0],
 				calf_l: [90, 0, 0],
 				calf_r: [90, 0, 0],
-				// Bras du dessous immobile sur le tapis pendant que le thorax tourne au-dessus : la
-				// clavicule (omoplate) glisse vers l'avant de 30° et l'humérus compense la rotation
-				// du thorax (C2 : le bras du dessous suivait le thorax et glissait de 16 cm).
-				clavicle_r: [0, -30 * k, 0],
-				upperarm_r: thenAbout([0, 1, 0], -35 * k, limb(-90, 0, 0)),
+				// Bras du dessous posé sur le tapis (main bloquée) pendant que le thorax tourne
+				// au-dessus : l'épaule du dessous avance (protraction de l'omoplate, portée ici par
+				// la clavicule du mannequin : 52°, soit ~13 cm à l'épaule) pour que le bras ne
+				// glisse pas. C2 bis : la version C2 (sol recalculé à chaque image) soulevait tout
+				// le corps de 21 cm au-dessus du tapis, défaut que les chiffres ne voyaient pas.
+				clavicle_r: [0, -52 * k, 0],
+				upperarm_r: limb(-90, 0, 0),
 				lowerarm_r: [0, 0, 0],
 				// Le bras s'ouvre en tournant un peu vers l'intérieur (paume vers le plafond) :
 				// sans cela, l'ouverture horizontale vaudrait 110° de rotation externe (AAOS : 90°).
@@ -883,10 +885,10 @@ const livreOuvert: ClipSpec = {
 				...spine(0, open * 0.3, 0, [0.1, 0.4, 0.5]),
 				neck_01: [0, open * 0.12, -12],
 				head: [0, open * 0.1, 0]
-			}
+			},
+			lock: { hand_r: [0, 0, 0] }
 		};
 	},
-	ground: 'each',
 	props: matUnder()
 };
 
