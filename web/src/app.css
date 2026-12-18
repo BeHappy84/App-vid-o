@@ -1,18 +1,40 @@
 /* Styles globaux de KinéSuivi. Une seule couleur principale, thème clair, contraste élevé. */
 
 :root {
+	/* Palette claire (par défaut, et toujours à l'impression). Toute couleur d'interface passe
+	   par ces variables : le mode sombre (B1b) n'a qu'à les redéfinir plus bas. Les contrastes
+	   des deux palettes sont calculés par un test (theme-contrast.test.ts). */
 	--color-primary: #1f6f8b;
 	--color-primary-dark: #154e63;
+	--color-on-primary: #ffffff;
+	--color-primary-soft: #e8f2f5;
+	--color-primary-line: #9cc4d2;
 	--color-text: #1a1d21;
 	--color-text-muted: #4a525c;
 	--color-bg: #f7f8f9;
 	--color-surface: #ffffff;
+	--color-surface-alt: #eef0f2;
 	--color-border: #d5dade;
+	--color-input-border: #7b858f;
 	--color-ok: #1b7a3d;
+	--color-ok-soft: #e4f3e9;
+	--color-ok-text: #14622f;
+	--color-ok-line: #9fd1af;
 	--color-warn: #9a5b00;
+	--color-warn-soft: #fff1d6;
+	--color-warn-text: #774600;
+	--color-warn-line: #c98a00;
 	--color-danger: #b3261e;
+	--color-danger-soft: #fbeceb;
+	--color-danger-text: #7a1a14;
+	--color-danger-line: #eba7a2;
+	--color-neutral-text: #3a4148;
+	--color-neutral-line: #c9cfd4;
 	--color-banner-bg: #fff4d6;
 	--color-banner-text: #5c3d00;
+	--color-banner-line: #e8d49a;
+	--color-paused-bg: #fffaf0;
+	--color-viewer-bg: #f2f0ec;
 
 	--radius: 12px;
 	--tap-min: 48px; /* taille minimale des zones tactiles (patients âgés) */
@@ -25,6 +47,56 @@
 	--safe-left: env(safe-area-inset-left, 0px);
 
 	color-scheme: light;
+}
+
+/* ---------- Mode sombre (B1b) ----------
+   `data-theme` est posé sur <html> par theme.svelte.ts (réglage « Couleurs de l'écran » :
+   automatique = celui du téléphone, clair, sombre). Seulement à l'écran : le papier reste clair.
+   Surfaces gris foncé (pas noir pur : moins d'éblouissement des contours, recommandation
+   Material Design), texte gris très clair, couleurs éclaircies pour garder ≥ 4,5:1. */
+@media screen {
+	:root[data-theme='dark'] {
+		--color-primary: #5fb9d6;
+		--color-primary-dark: #94d4ea;
+		--color-on-primary: #0b1a20;
+		--color-primary-soft: #18333d;
+		--color-primary-line: #3b7286;
+		--color-text: #e8ebee;
+		--color-text-muted: #b2bbc4;
+		--color-bg: #121518;
+		--color-surface: #1c2024;
+		--color-surface-alt: #282d33;
+		--color-border: #3b434b;
+		--color-input-border: #86909b;
+		--color-ok: #6dcf8c;
+		--color-ok-soft: #16301f;
+		--color-ok-text: #a3e3b6;
+		--color-ok-line: #2f6b43;
+		--color-warn: #f0b45a;
+		--color-warn-soft: #33270e;
+		--color-warn-text: #ffd48a;
+		--color-warn-line: #a87a22;
+		--color-danger: #ff8f87;
+		--color-danger-soft: #3a1c1a;
+		--color-danger-text: #ffc4bf;
+		--color-danger-line: #8a3c36;
+		--color-neutral-text: #d3d9df;
+		--color-neutral-line: #56606a;
+		--color-banner-bg: #33290f;
+		--color-banner-text: #ffe1a1;
+		--color-banner-line: #6b5520;
+		--color-paused-bg: #2a2416;
+		--color-viewer-bg: #2b3036;
+
+		color-scheme: dark;
+	}
+}
+
+/* Avant le démarrage de l'app (data-theme pas encore posé) : pas d'éclair blanc la nuit. */
+@media screen and (prefers-color-scheme: dark) {
+	html:not([data-theme]) {
+		background: #121518;
+	}
 }
 
 *,
@@ -186,7 +258,7 @@ button {
 	text-decoration: none;
 	cursor: pointer;
 	background: var(--color-primary);
-	color: #fff;
+	color: var(--color-on-primary);
 }
 
 .btn:hover:not(:disabled) {
@@ -205,7 +277,7 @@ button {
 }
 
 .btn-secondary:hover:not(:disabled) {
-	background: #e8f2f5;
+	background: var(--color-primary-soft);
 }
 
 .btn-danger {
@@ -215,7 +287,7 @@ button {
 }
 
 .btn-danger:hover:not(:disabled) {
-	background: #fbeceb;
+	background: var(--color-danger-soft);
 }
 
 /* Boutons compacts de l'espace kiné (tablette / ordinateur) : 40 px minimum. */
@@ -243,7 +315,7 @@ textarea {
 	font: inherit;
 	color: inherit;
 	background: var(--color-surface);
-	border: 1px solid #9aa3ab;
+	border: 1px solid var(--color-input-border);
 	border-radius: 8px;
 }
 
@@ -308,20 +380,20 @@ fieldset {
 }
 
 .notice-error {
-	background: #fbeceb;
+	background: var(--color-danger-soft);
 	border-color: var(--color-danger);
-	color: #7a1a14;
+	color: var(--color-danger-text);
 }
 
 .notice-info {
-	background: #e8f2f5;
+	background: var(--color-primary-soft);
 	border-color: var(--color-primary);
 	color: var(--color-primary-dark);
 }
 
 .notice-warn {
 	background: var(--color-banner-bg);
-	border-color: #c98a00;
+	border-color: var(--color-warn-line);
 	color: var(--color-banner-text);
 }
 
@@ -351,7 +423,7 @@ th {
 }
 
 tbody tr:hover {
-	background: #f1f4f6;
+	background: var(--color-surface-alt);
 }
 
 /* ---------- Impression (fiche programme, rapport de suivi) ---------- */

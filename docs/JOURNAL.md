@@ -1363,3 +1363,46 @@ Pourquoi : le kiné joint ses tests au courrier au médecin ou au dossier, sans 
 - **Tests** : `csv-export.test.ts` (+1 : ordre, unités, vides, injection de formule) ;
   essai réel (Playwright) : fichier `kinesuivi_rose-imaginaire_mesures_<date>.csv` téléchargé
   et relu, rapport de Léo avec ses deux tests ; aucune erreur JS.
+
+## 18/12/2026 — Tâche B1b : mode sombre (pilote)
+
+Pourquoi : beaucoup de patients font leurs exercices le soir, téléphone réglé en sombre ; un
+écran blanc éblouit, surtout les personnes âgées ou atteintes de cataracte et de DMLA, qui
+règlent souvent leur téléphone en sombre (photophobie). Le kiné, lui, travaille parfois dans
+une salle peu éclairée.
+
+- **Réglage « Couleurs de l'écran »** (`theme.svelte.ts`, `ThemeSelect.svelte`) :
+  automatique (comme le téléphone, par défaut), clair, sombre ; gardé sur l'appareil (pas sur
+  le compte : c'est un confort de l'écran, valable avant la connexion). Patient : en bas de
+  l'accueil, liste déroulante native (sélecteur du téléphone, grand et lu par les lecteurs
+  d'écran) ; kiné : dans la barre du haut. « Automatique » suit en direct le téléphone qui
+  passe en sombre le soir.
+- **Une seule source de couleurs** : toutes les couleurs d'interface passent par les
+  variables de `app.css` (52 couleurs écrites en dur dans 18 composants remplacées) ; le mode
+  sombre redéfinit ces variables dans `:root[data-theme='dark']`, **seulement à l'écran**
+  (`@media screen`) : l'impression reste claire. Gris foncé (#121518 / #1c2024), pas noir pur
+  (moins d'effet de halo autour des lettres, recommandation Material Design).
+- **Contrastes calculés** par un test (`theme-contrast.test.ts`, 67 cas) qui lit `app.css` :
+  24 couples texte/fond ≥ 4,5:1 et 4 repères ≥ 3:1 dans chaque palette, palette sombre
+  complète (aucune variable oubliée), couleurs des graphiques ≥ 3:1 sur leur fond.
+  **Correction au passage (mode clair aussi)** : le contour des champs (#9aa3ab, 2,5:1 sur
+  blanc) ne respectait pas WCAG 1.4.11 → #7b858f (3,7:1).
+- **Graphiques** : couleurs éclaircies en sombre (`recolorChart`, testé : les données ne sont
+  jamais touchées), axes et quadrillage adaptés ; **à l'impression, redessinés en couleurs
+  claires** (événement `beforeprint`) puis remis en sombre.
+- **Lecteur 3D** : fond, brouillard et sol gris foncé (`VIEWER_STAGE`), changés sans recharger
+  l'animation ; le mannequin clair ressort encore mieux. Les vignettes restent des images
+  claires (sans gêne).
+- **Échelle de douleur** : teintes du vert au rouge gardées, luminosités inversées en sombre
+  (chiffre toujours lisible, coche sur le choix).
+- **App native** : icônes de la barre d'état claires en sombre (`platform.setSystemBarsDark`,
+  plugin SystemBars intégré à `@capacitor/core`, aucune dépendance ajoutée). Pas d'éclair
+  blanc au démarrage dans le navigateur (fond sombre avant le démarrage de l'app). **Non
+  vérifié sur un vrai Android** (le mode « automatique » dépend de la webview).
+- **Vérifié** : audit `a11y-audit.mjs` rejoué en clair ET avec le nouveau drapeau `--dark` :
+  21 écrans, 0 défaut dans chaque mode (axe-core calcule les contrastes réels à l'écran) ;
+  captures téléphone et tablette en sombre (accueil, séance, douleur, lecteur 3D, fiche
+  patient, graphiques, bibliothèque) ; impression simulée en sombre : page et graphiques
+  clairs ; choix « clair » retenu après rechargement ; aucune erreur JS.
+- **Comment tester** : téléphone en mode sombre → ouvrir l'app ; ou en bas de l'accueil
+  patient « Couleurs de l'écran » → Sombre ; côté kiné : barre du haut.

@@ -76,3 +76,10 @@ cd web && npm run build            # puis PocketBase + seed lancés
 npm i --no-save playwright axe-core && npx playwright install chromium
 node scripts/a11y-audit.mjs        # code de sortie 1 s'il reste un défaut
 ```
+
+## Mode sombre (B1b, 18/12/2026)
+
+Audit rejoué avec `node scripts/a11y-audit.mjs --dark` (téléphone et tablette réglés en
+sombre) : 21 écrans, 0 défaut. Contrastes des deux palettes calculés par
+`web/src/lib/theme-contrast.test.ts`. Corrigé au passage : contour des champs à 3,7:1 (WCAG
+1.4.11) au lieu de 2,5:1.

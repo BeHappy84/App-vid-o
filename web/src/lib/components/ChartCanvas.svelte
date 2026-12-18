@@ -6,6 +6,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Chart, ChartConfiguration } from 'chart.js';
+	import { CHART_CHROME, recolorChart } from '#lib/charts.ts';
+	import { theme } from '#lib/theme.svelte.ts';
 
 	interface Props {
 		config: ChartConfiguration;
@@ -23,9 +25,22 @@
 	let failed = $state(false);
 
 	$effect(() => {
-		const cfg = config;
+		const cfg = $state.snapshot(config) as ChartConfiguration;
+		// Mode sombre (B1b) : couleurs éclaircies à l'écran ; toujours claires à l'impression.
+		const dark = theme.dark;
 		let chart: Chart | null = null;
+		let lib: typeof import('chart.js') | null = null;
 		let cancelled = false;
+
+		const draw = (darkColors: boolean) => {
+			if (!lib) return;
+			chart?.destroy();
+			const chrome = CHART_CHROME[darkColors ? 'dark' : 'light'];
+			lib.Chart.defaults.color = chrome.text;
+			lib.Chart.defaults.borderColor = chrome.grid;
+			chart = new lib.Chart(canvas, recolorChart(cfg, darkColors));
+		};
+
 		(async () => {
 			try {
 				const c = await import('chart.js');
@@ -42,21 +57,30 @@
 				);
 				if (cancelled) return;
 				c.Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-				chart = new c.Chart(canvas, $state.snapshot(cfg) as ChartConfiguration);
+				lib = c;
+				draw(dark);
 			} catch (err) {
 				console.error('Graphique impossible à dessiner', err);
 				failed = true;
 			}
 		})();
 
-		// À l'impression, la page change de largeur : on redessine à la bonne taille.
-		const resize = () => chart?.resize();
-		window.addEventListener('beforeprint', resize);
-		window.addEventListener('afterprint', resize);
+		// À l'impression, la page change de largeur (et le papier est blanc) : on redessine à la
+		// bonne taille, en couleurs claires, puis on revient au thème de l'écran.
+		const beforePrint = () => {
+			if (dark) draw(false);
+			else chart?.resize();
+		};
+		const afterPrint = () => {
+			if (dark) draw(true);
+			else chart?.resize();
+		};
+		window.addEventListener('beforeprint', beforePrint);
+		window.addEventListener('afterprint', afterPrint);
 		return () => {
 			cancelled = true;
-			window.removeEventListener('beforeprint', resize);
-			window.removeEventListener('afterprint', resize);
+			window.removeEventListener('beforeprint', beforePrint);
+			window.removeEventListener('afterprint', afterPrint);
 			chart?.destroy();
 		};
 	});

@@ -65,15 +65,57 @@ export function weeklyCounts(
 	return result;
 }
 
-/** Couleurs de l'app (contraste suffisant sur fond blanc). */
-const COLORS = {
+/** Couleurs des graphiques sur fond clair (contraste ≥ 3:1 sur blanc, testé). */
+export const CHART_COLORS = {
 	after: '#154e63',
 	before: '#6b7682',
 	threshold: '#b3261e',
 	bars: '#1f6f8b',
 	target: '#9a5b00',
 	effort: '#5b3a8a'
+} as const;
+
+/** Mêmes rôles en mode sombre (B1b) : éclaircies pour rester lisibles sur fond foncé (testé). */
+export const CHART_COLORS_DARK: Record<keyof typeof CHART_COLORS, string> = {
+	after: '#94d4ea',
+	before: '#a3adb7',
+	threshold: '#ff8f87',
+	bars: '#5fb9d6',
+	target: '#f0b45a',
+	effort: '#c3a6ee'
 };
+
+/** Texte des axes et quadrillage, selon le thème (Chart.js : `defaults.color` / `borderColor`). */
+export const CHART_CHROME = {
+	light: { text: '#4a525c', grid: 'rgba(0, 0, 0, 0.1)' },
+	dark: { text: '#b2bbc4', grid: 'rgba(255, 255, 255, 0.16)' }
+} as const;
+
+const COLORS = CHART_COLORS;
+
+/**
+ * Configuration repeinte pour le mode sombre : chaque couleur claire de la charte est remplacée
+ * par son équivalente sombre, partout dans l'objet (jeux de données, annotations…). Les
+ * données ne sont jamais touchées (seules les chaînes égales à une couleur de la charte).
+ */
+export function recolorChart<T>(config: T, dark: boolean): T {
+	if (!dark) return config;
+	const map = new Map<string, string>(
+		(Object.keys(CHART_COLORS) as (keyof typeof CHART_COLORS)[]).map((k) => [
+			CHART_COLORS[k],
+			CHART_COLORS_DARK[k]
+		])
+	);
+	const walk = (value: unknown): unknown => {
+		if (typeof value === 'string') return map.get(value) ?? value;
+		if (Array.isArray(value)) return value.map(walk);
+		if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
+			return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, walk(v)]));
+		}
+		return value; // fonctions (infobulles), dates… : inchangées
+	};
+	return walk(config) as T;
+}
 
 const BASE_OPTIONS = {
 	responsive: true,

@@ -8,6 +8,7 @@
 	import { auth } from '#lib/auth.svelte.ts';
 	import { easyRead, loadEasyRead, setEasyRead } from '#lib/display-prefs.svelte.ts';
 	import { reminderSync } from '#lib/reminder-sync.ts';
+	import ThemeSelect from '#lib/components/ThemeSelect.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -75,6 +76,7 @@
 
 	{#if !inSession}
 		<footer class="foot">
+			<ThemeSelect />
 			<span class="muted small">Connecté : {data.user.name}</span>
 			<button class="btn btn-secondary btn-small" type="button" onclick={logout}>
 				Se déconnecter
@@ -124,7 +126,7 @@
 
 	/* Page en cours : souligné épais + fond, pas seulement la couleur. */
 	nav a[aria-current='page'] {
-		background: #e3eff3;
+		background: var(--color-primary-soft);
 		box-shadow: inset 0 -3px 0 var(--color-primary);
 		color: var(--color-primary-dark);
 	}
@@ -149,7 +151,7 @@
 
 	.easy-toggle[aria-pressed='true'] {
 		background: var(--color-primary);
-		color: #fff;
+		color: var(--color-on-primary);
 	}
 
 	.easy-toggle .aa {

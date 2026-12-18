@@ -13,6 +13,7 @@
 	import { asset } from '$app/paths';
 	import type { CameraView, LoadResult, Speed, ViewerEngine } from '#lib/viewer/engine.ts';
 	import { VIEW_LABELS, type ViewName } from '#lib/viewer/views.ts';
+	import { theme } from '#lib/theme.svelte.ts';
 
 	interface Props {
 		clipUrl: string | null;
@@ -91,7 +92,10 @@
 			const { ViewerEngine } = await import('#lib/viewer/engine.ts');
 			if (cancelled) return;
 			try {
-				current = new ViewerEngine(host, { onViewChange: (v) => (view = v) });
+				current = new ViewerEngine(host, {
+					onViewChange: (v) => (view = v),
+					dark: untrack(() => theme.dark)
+				});
 			} catch (err) {
 				console.error(err);
 				status = 'no_webgl';
@@ -120,6 +124,11 @@
 			current?.dispose();
 			engine = null;
 		};
+	});
+
+	// Mode sombre (B1b) : le décor suit le thème sans recharger l'animation.
+	$effect(() => {
+		engine?.setDarkStage(theme.dark);
 	});
 
 	function togglePlay() {
@@ -271,7 +280,7 @@
 		max-height: min(70vh, 560px);
 		border-radius: var(--radius);
 		overflow: hidden;
-		background: #f2f0ec;
+		background: var(--color-viewer-bg);
 		border: 1px solid var(--color-border);
 	}
 
@@ -371,7 +380,7 @@
 	/* État actif : couleur ET contour épais + coche, jamais la couleur seule. */
 	.toggle[aria-pressed='true'] {
 		background: var(--color-primary);
-		color: #fff;
+		color: var(--color-on-primary);
 	}
 
 	.toggle[aria-pressed='true']::before {

@@ -5,9 +5,14 @@
 	import PrototypeBanner from '#lib/components/PrototypeBanner.svelte';
 	import { platform } from '#lib/platform.ts';
 	import { registerServiceWorker } from '#lib/pwa.ts';
+	import { initTheme } from '#lib/theme.svelte.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	// Couleurs de l'écran (B1b) : posées dès le démarrage, avant la connexion ; suivent le
+	// téléphone qui passe en sombre le soir (réglage « automatique »).
+	onMount(() => initTheme());
 
 	onMount(() => {
 		void registerServiceWorker();

@@ -223,7 +223,7 @@
 
 <style>
 	.pause-card {
-		border-left: 6px solid var(--color-warn, #8a5a00);
+		border-left: 6px solid var(--color-warn);
 	}
 
 	.pause-card h2 {

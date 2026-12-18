@@ -230,3 +230,24 @@ describe('rappels de séance', () => {
 		expect(await p.reminderPermission(true)).toBe('unavailable');
 	});
 });
+
+describe('barres système en mode sombre (B1b)', () => {
+	it('en natif : icônes claires en sombre, sombres en clair ; un échec est ignoré', async () => {
+		const setSystemBarsStyle = vi.fn().mockRejectedValueOnce(new Error('plugin absent'));
+		const native = createPlatform({
+			setSystemBarsStyle,
+			capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' }
+		});
+		native.setSystemBarsDark(true);
+		setSystemBarsStyle.mockResolvedValue(undefined);
+		native.setSystemBarsDark(false);
+		expect(setSystemBarsStyle.mock.calls).toEqual([['DARK'], ['LIGHT']]);
+		await Promise.resolve();
+	});
+
+	it('dans le navigateur : rien', () => {
+		const setSystemBarsStyle = vi.fn();
+		createPlatform({ setSystemBarsStyle }).setSystemBarsDark(true);
+		expect(setSystemBarsStyle).not.toHaveBeenCalled();
+	});
+});

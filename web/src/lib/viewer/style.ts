@@ -18,6 +18,15 @@ export const VIEWER_COLORS = {
 } as const;
 
 /**
+ * Décor en mode sombre (B1b) : fond et sol gris foncé (le mannequin clair s'en détache encore
+ * mieux) ; le reste de la charte ne change pas.
+ */
+export const VIEWER_STAGE = {
+	light: { background: VIEWER_COLORS.background, floor: VIEWER_COLORS.floor },
+	dark: { background: 0x2b3036, floor: 0x383f47 }
+} as const;
+
+/**
  * Même lumière pour tous (éclairage « studio ») : ambiance d'une pièce, une lumière principale
  * avec une ombre douce, une lumière d'ambiance et un contre-jour qui dessine la silhouette.
  */
