@@ -79,12 +79,14 @@ PocketBase : toute règle d'accès passe par `requireAuth()` (migration initiale
 Noms d'os = `viewer/skeleton.ts` (style « Game engine ») ; guide Blender : docs/PIPELINE_3D.md.
 Exercice d'un seul côté : animé à GAUCHE, miroir automatique si le kiné prescrit le côté droit.
 Clips de démo générés par le code : 15 de base dans `viewer/exercise-clips.ts`, les autres par
-région dans `viewer/clips/` (poses et aides communes : `clips/common.ts` — `legTo` jambe par IK,
-`limb`, `thenAbout`, `walkPose`) ; moteur (IK, sol, appuis fixes, `floor` pour une marche,
-`free`) `viewer/clip-builder.ts`, `npm run make:clips` → `assets-3d/exercices/`. Matériel =
+région dans `viewer/clips/` (poses et aides communes : `clips/common.ts` — `legTo` jambe par IK
+exacte (abduction, pied à plat, option `yaw`), `liftLeg`/`peelOff`/`stepPath` (pied qui quitte ou
+retrouve le sol sans frotter), `relaxFoot`, `limb`, `armPose` (bras en élévation / plan /
+rotation, convention du contrôle), `thenAbout`, `swivel`, `walkPose`) ; moteur (IK 3D, sol,
+appuis fixes `lock`, `free`, `reach` = main vers un os du corps, `floor` pour une marche)
+`viewer/clip-builder.ts`, `npm run make:clips` → `assets-3d/exercices/`. Matériel =
 nœuds vides `prop_<type>` dans le .glb (chaise, tapis, élastique, marche, haltère, bâton,
-table, mur), dessinés par `viewer/props.ts`. Piège : un membre « bloqué » (lock) ne doit pas
-avoir d'écart latéral (Z), l'IK ne travaille que dans le plan sagittal. Vignettes :
+table, mur), dessinés par `viewer/props.ts`. Vignettes :
 `web/scripts/make-thumbnails.mjs` (lecteur réel, PocketBase + seed lancés).
 Contenu des exercices de démo : `scripts/exercise-library.js` (15 fiches animées) + `scripts/exercises/`
 (fiches par région, références vérifiées dans `refs.js`, cohérence testée par `web/src/lib/exercise-library.test.ts`) — **toute info clinique (muscles,
@@ -136,8 +138,10 @@ testés par `theme-contrast.test.ts` ; graphiques : `recolorChart` ; audit sombr
 Animations en natif : cache-first dans `viewer/file-cache.ts` (le service worker le fait en PWA).
 Contrôle qualité des clips (C1) : `viewer/qc/` (sol, matériel, glissement des appuis, amplitudes
 sourcées `joint-limits.ts`, interpénétration, à-coups, boucle, côté), `npm run qc:clips` →
-docs/QUALITE_CLIPS.md ; défauts graves restants listés dans `qc/known-grave-defects.json` (ne
-s'allonge jamais sans raison dans le journal) ; exceptions voulues d'un clip : `spec.qc` (avec raison).
+docs/QUALITE_CLIPS.md ; défauts graves restants listés dans `qc/known-grave-defects.json` (vide
+depuis C2 ; ne s'allonge jamais sans raison dans le journal) ; exceptions voulues d'un clip :
+`spec.qc` (`slides`, `rightSideMoves`, `passive`, toujours avec raison, listées dans le rapport).
+Tout clip modifié : `npm run qc:clips` sans défaut grave, puis `make:clips`, vignettes, cahier B4.
 Ombre de contact (B2) : `viewer/contact-shadow.ts` (ellipse des os à moins de 30 cm du sol), recalculée à chaque image.
 FC de fin de séance (B11) : `sessions.heart_rate` (0 = vide), réglages kiné `programs.ask_heart_rate`,
 `hr_target_min/max`, `hr_alert` ; logique pure `heart-rate.ts` ; aucune zone calculée par l'app.

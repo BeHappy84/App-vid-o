@@ -1773,3 +1773,67 @@ programmes à domicile (Physitrack, Wibbi) ; ACSM 2009 (déjà cité dans la bib
   seulement : rien dans l'app ni dans `package.json`.
 - **Tester** : `cd web && npm run qc:clips` puis ouvrir `docs/QUALITE_CLIPS.md` ;
   `npx vitest run src/lib/viewer/qc`.
+
+**Fusion de C1 dans `main`** (18/12, commit `c4a0a83`, notée ici après coup) : check, tests,
+tests de règles, lint et build verts sur le résultat de la fusion.
+
+## 18/12/2026 — Tâche C2 : correction des 148 clips d'après le contrôle qualité (pilote)
+
+- **Résultat** (`docs/QUALITE_CLIPS.md`, régénéré) : **237 défauts graves → 0** ; clips sans
+  aucun défaut 57 → 95 ; 155 défauts modérés restent (listés, aucun ne dépasse le seuil
+  grave). `known-grave-defects.json` est vide : tout nouveau défaut grave fait échouer les
+  tests. **Aucun seuil n'a été relâché.** Les exceptions sont déclarées clip par clip, avec
+  leur raison, et listées dans une nouvelle section « Exceptions déclarées » du rapport.
+- **Moteur** (`clip-builder.ts`, `clips/common.ts`) :
+  - IK à deux os en 3D (le genou ou le coude garde le plan de la pose) ;
+  - `legTo` exact : abduction calculée (plus seulement le plan sagittal), pied posé à plat
+    par la plus petite rotation (`flatFoot`), genou dans l'axe du pied (pivot autour de
+    l'axe hanche-cheville, option `yaw` pour un pied tourné). L'ancien piège « un membre
+    bloqué ne doit pas avoir d'écart latéral » disparaît ;
+  - pieds qui quittent ou retrouvent le sol sans frotter : `peelOff` (talon d'abord, puis
+    déplacement commencé après le décollage et fini avant la pose), `liftLeg` (pose en angles,
+    option `brake` qui freine l'horizontale près du sol), `stepPath` (marche : monter, avancer,
+    poser), `relaxFoot` (cheville détendue en l'air, par interpolation de rotations) ;
+  - `armPose` : bras décrit comme en clinique (élévation, plan, rotation), même convention
+    que le contrôle ; `heelTiltFor` (inverse de `heelRaise`) ;
+  - `reach` (nouveau dans `FramePose`) : une main va vers un os du corps à chaque image
+    (main sur les orteils, sur le genou, sur le bras, sur le ventre) ;
+  - marches sur place : envol d'Hermite (vitesse d'appui conservée), roulé du pied.
+- **Contrôle** : hystérésis d'appui (`UNLOAD_TIME` 0,25 s : la borne « en charge » reste
+  0,25 s après le décollage), `seek()` du lecteur pour les captures, notes `qc.passive`
+  (amplitude passive d'une fiche d'extension McKenzie / sphinx). **Erreur corrigée** :
+  inversion et éversion du pied étaient inversées (le clip « inversion » lu comme une
+  éversion de 28°) ; test ajouté. Conséquence : l'éversion est ramenée à 15° (AAOS) dans
+  « éversion élastique » et le cercle de cheville passe maintenant par l'inversion.
+- **Décisions prises seul** (Nathan peut revenir dessus) :
+  - **marches sur place** (6 clips) : le pied d'appui recule au sol comme sur un tapis
+    roulant ; c'est une exception déclarée (le vrai déplacement demanderait de faire
+    avancer le corps dans la scène : idée C4 au backlog) ;
+  - **tissus mous** : une jambe qui tourne sur son axe au sol (essuie-glace), un avant-bras
+    en prono-supination sur la table, une cuisse qui se lève d'une chaise : chez un patient
+    la peau reste sur place, la capsule rigide du mannequin frotte forcément. Déclarés, pas
+    corrigés ;
+  - glissements qui SONT l'exercice (flexion de genou pied glissé, glissement sur table,
+    mains le long du plan de travail, mains de la posture de l'enfant) : déclarés avec la
+    phrase de la fiche ;
+  - « côté droit qui bouge » accepté quand la fiche le veut : équilibre sur la jambe gauche,
+    excentrique du mollet gauche, étirement du trapèze et du bras gauches (c'est la main
+    droite qui aide) ;
+  - amplitudes ramenées sous les bornes AAOS : rotation du cou 65° → 58°, poignet des
+    pompes au mur 75° → 70°, flexion dorsale du soléaire 54° → sous 40° en charge,
+    rotation externe du papillon 75° → 50°, rotation interne de la serviette dans le dos
+    137° → sous 90° (la main monte par l'extension et l'abduction de l'épaule) ;
+  - boxe assise ralentie (2,4 → 3,6 s, bras à 680 °/s → 455 °/s) ; demi-tour en 7 s
+    (durée maximale d'une répétition testée) ;
+  - livre ouvert : l'omoplate du bras du dessous glisse (clavicule 30°) pour que le bras
+    reste posé pendant que le thorax tourne ;
+  - quelques clips ont gagné des défauts **modérés** en perdant leurs défauts graves
+    (demi-tour 0 → 9, quadrupédie 4 → 10, marche dynamique 0 → 4) : à-coups et vitesses
+    juste au-dessus de 400 °/s, listés dans le rapport.
+- **Reste visible (modéré)** : la main posée sur le dossier d'une chaise entre de 1,8 cm
+  dans le montant (9 clips, même pose `LEFT_HAND_ON_CHAIR`) : la main pend le long du
+  dossier au lieu d'être posée dessus. Idée C3 au backlog.
+- **Contenu clinique** : aucune fiche modifiée ; les poses suivent le texte des fiches. Les
+  bornes AAOS restent **à valider** (C1).
+- **Tester** : `cd web && npm run qc:clips` (0 grave), `npx vitest run src/lib/viewer` ;
+  captures avant/après : `docs/captures/c2-*.png`.
