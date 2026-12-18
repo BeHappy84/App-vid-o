@@ -45,6 +45,8 @@ import {
 	swivel,
 	TREADMILL_QC,
 	walkPose,
+	relaxFoot,
+	stepPath,
 	withProps,
 	type Bones,
 	type WalkStyle
@@ -220,9 +222,12 @@ const fenteArriere = lunge('fente-arriere', false);
 
 /** Marche posée devant (montée avant) ou à gauche (montée latérale). */
 export function stepUp(slug: string, lateral: boolean): ClipSpec {
-	const reach = lateral ? 0.34 : 0.38;
+	// Pas de côté : 26 cm (jambe peu inclinée à la pose, pied à plat sans éversion forcée).
+	const reach = lateral ? 0.26 : 0.38;
 	const at = (side: 'l' | 'r', d: number, lift: number): V3 =>
 		lateral ? ankle(side, 0, d, lift) : ankle(side, d, 0, lift);
+	/** Décalage vers l'avant (pied qui pivote sur l'avant-pied). */
+	const offset = (v: V3, dz: number): V3 => [v[0], v[1], v[2] + dz];
 	return {
 		slug,
 		duration: 6.5,
@@ -231,19 +236,44 @@ export function stepUp(slug: string, lateral: boolean): ClipSpec {
 			// 3. tenue ; 4. le pied droit redescend en freinant ; 5. le pied gauche redescend.
 			const a = p < 0.5 ? span(p, 0, 0.15) : 1 - span(p, 0.8, 0.95);
 			const q = p < 0.5 ? span(p, 0.15, 0.45) : 1 - span(p, 0.55, 0.8);
-			const aArc = 0.07 * Math.sin(Math.PI * a);
-			const qArc = 0.08 * Math.sin(Math.PI * q);
+			// Le pied monte au-dessus du nez de marche, avance, puis se pose (et l'inverse à la
+			// descente) : la pointe ne heurte jamais la marche.
+			const [aGo, aUp] = stepPath(a, STEP);
+			const [qGo, qUp] = stepPath(q, STEP);
+			// Pied qui quitte le sol ou s'y repose en contrebas de la marche : sur l'avant-pied
+			// (talon levé de 18°, la cheville pivote autour de la base des orteils), sinon la
+			// cheville serait en flexion dorsale > 20° jambe en arrière.
+			const toe = (k: number) => 18 * smooth(k / 0.15) * (1 - smooth((k - 0.45) / 0.3));
+			// Pied gauche posé sur la marche talon un peu haut (12°, 22° de côté), puis le talon descend sous
+			// charge quand le corps monte (la cheville ne force pas en flexion dorsale en l'air).
+			const landL = (lateral ? 22 : 12) * smooth((a - 0.5) / 0.35) * (1 - smooth(q / 0.2));
+			const tiltL = toe(a) + landL;
+			const [ay, az] = heelRaise(tiltL);
+			const [qy, qz] = heelRaise(toe(q));
+			// Pas de côté : le bassin glisse un peu vers la marche dès que le pied s'y pose.
 			const pelvis: V3 = lateral
-				? [reach * q, 0.92 + STEP * q, 0]
+				? [0.08 * a + (reach - 0.08) * q, 0.92 + STEP * q, 0]
 				: [0, 0.92 + STEP * q, reach * q];
 			const pitch = lateral ? 0 : 10 * Math.sin(Math.PI * q);
+			// En l'air, cheville détendue (relative à la jambe) ; à plat au contact.
+			const air = (k: number) => 0.6 * Math.sin(Math.PI * k) ** 2;
 			return {
 				body: pitched(BODY.standing, pitch),
 				pelvis,
 				bones: {
 					...ARMS_OUT,
-					...legTo('l', pelvis, at('l', reach * a, STEP * a + aArc), { pitch }),
-					...legTo('r', pelvis, at('r', reach * q, STEP * q + qArc), { pitch }),
+					...relaxFoot(
+						legTo('l', pelvis, offset(at('l', reach * aGo, aUp + ay), az), { pitch, foot: tiltL }),
+						'l',
+						air(a),
+						-10
+					),
+					...relaxFoot(
+						legTo('r', pelvis, offset(at('r', reach * qGo, qUp + qy), qz), { pitch, foot: toe(q) }),
+						'r',
+						air(q),
+						-10
+					),
 					spine_01: lateral ? [0, 0, -4 * Math.sin(Math.PI * q)] : [0, 0, 0]
 				}
 			};
@@ -255,7 +285,8 @@ export function stepUp(slug: string, lateral: boolean): ClipSpec {
 				lateral
 					? {
 							kind: 'step',
-							position: [foot.x + reach - 0.07, 0, foot.z + 0.04],
+							// Bord proche à 18 cm du pied de départ (pied posé à 11 cm du bord).
+							position: [foot.x + reach + 0.02, 0, foot.z + 0.04],
 							yaw: 90,
 							height: STEP
 						}
@@ -766,9 +797,13 @@ const fenteLaterale: ClipSpec = {
 	frame(p): FramePose {
 		const out = p < 0.5 ? span(p, 0, 0.2) : 1 - span(p, 0.8, 1);
 		const down = p < 0.5 ? span(p, 0.2, 0.42) : 1 - span(p, 0.58, 0.8);
-		const arc = 0.06 * Math.sin(Math.PI * out) * (p < 0.2 || p > 0.8 ? 1 : 0);
+		// Pied gauche : il se lève d'abord, s'écarte, puis se pose (aucun frottement au sol).
+		const air = p < 0.2 || p > 0.8;
+		const arc = air ? 0.06 * (smooth(out / 0.3) - smooth((out - 0.7) / 0.3)) : 0;
+		const side = air ? smooth((out - 0.25) / 0.5) : 1;
 		const pitch = 25 * down;
-		const pelvis: V3 = [0.22 * out + 0.2 * down, 0.93 - 0.05 * out - 0.1 * down, -0.1 * down];
+		// Le bassin accompagne le pied qui s'écarte (jambe moins inclinée à la pose).
+		const pelvis: V3 = [0.3 * out + 0.12 * down, 0.93 - 0.05 * out - 0.1 * down, -0.1 * down];
 		return {
 			body: pitched(BODY.standing, pitch),
 			pelvis,
@@ -778,8 +813,15 @@ const fenteLaterale: ClipSpec = {
 				upperarm_r: [10, 40, -40],
 				lowerarm_l: [-95, 0, 0],
 				lowerarm_r: [-95, 0, 0],
-				...legTo('l', pelvis, ankle('l', 0, -0.07 + 0.62 * out, arc), { pitch }),
-				...legTo('r', pelvis, ankle('r', 0, 0.07), { pitch }),
+				// Pieds écartés de 10 cm au départ (pas de contact entre les jambes).
+				...relaxFoot(
+					// Pointe du pied tournée vers l'extérieur (20°) dans la fente, comme on le fait
+					// naturellement : genou dans l'axe du pied, plante à plat sans éversion forcée.
+					legTo('l', pelvis, ankle('l', 0, -0.04 + 0.59 * side, arc), { pitch, yaw: 20 * side }),
+					'l',
+					arc / 0.06
+				),
+				...legTo('r', pelvis, ankle('r', 0, 0.04), { pitch }),
 				neck_01: [-pitch * 0.5, 0, 0]
 			}
 		};

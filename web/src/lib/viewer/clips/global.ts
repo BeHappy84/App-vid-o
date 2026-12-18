@@ -175,7 +175,7 @@ const demiTour: ClipSpec = {
 		const turn = turnAngle(p);
 		const steps = walkPose(
 			TURN_CYCLES * p,
-			{ ...NORMAL_WALK, stride: 0, lift: 0.07, narrow: -0.03, pelvisY: 0.93 },
+			{ ...NORMAL_WALK, stride: 0, lift: 0.07, narrow: -0.05, pelvisY: 0.93 },
 			{ l: turnFootYaw(p, 'l') - turn, r: turnFootYaw(p, 'r') - turn }
 		);
 		return {

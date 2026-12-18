@@ -195,16 +195,19 @@ export const ankle = (side: 'l' | 'r', z = 0, x = 0, y = 0): V3 => [
  * (monde, avant la mise au sol), le corps debout éventuellement penché en avant de `pitch`
  * degrés (à donner aussi à `body: pitched(BODY.standing, pitch)`).
  * `foot` : inclinaison du pied dans le monde (0 = à plat, > 0 = talon levé).
- * L'écart latéral (abduction) est calculé exactement pour la cuisse ; le genou plie dans le
- * plan de la jambe, ce qui reste juste tant que l'écart est modéré.
+ * `yaw` : orientation de la pointe du pied (degrés, > 0 vers la gauche ; 0 = droit devant),
+ * obtenue en faisant pivoter la jambe (genou dans l'axe du pied).
+ * Calcul exact (cheville atteinte au millimètre, même avec un grand écart latéral) : le genou
+ * plie dans le plan de la jambe, l'abduction tient compte de la flexion du genou.
  */
 export function legTo(
 	side: 'l' | 'r',
 	pelvis: V3,
 	target: V3,
-	opts: { pitch?: number; foot?: number } = {}
+	opts: { pitch?: number; foot?: number; yaw?: number } = {}
 ): Bones {
 	const pitch = (opts.pitch ?? 0) * RAD;
+	const wantedYaw = (opts.yaw ?? 0) * RAD;
 	const hip = new THREE.Vector3(
 		pelvis[0] + (side === 'l' ? 0.09 : -0.09),
 		pelvis[1] - 0.05 * Math.cos(pitch),
@@ -215,15 +218,102 @@ export function legTo(
 	const cosKnee = (THIGH ** 2 + SHIN ** 2 - reach ** 2) / (2 * THIGH * SHIN);
 	const bend = Math.PI - Math.acos(THREE.MathUtils.clamp(cosKnee, -1, 1));
 	const u = d.normalize();
-	const abd = Math.asin(THREE.MathUtils.clamp(u.x, -1, 1));
+	// α : angle entre la cuisse et la corde hanche → cheville (dans le plan de la jambe).
 	const alpha = Math.atan2(SHIN * Math.sin(bend), THIGH + SHIN * Math.cos(bend));
-	const flexWorld = Math.atan2(-u.z, -u.y) - alpha;
-	const footLocal = (opts.foot ?? 0) * RAD - flexWorld - bend;
-	return {
-		[`thigh_${side}`]: [(flexWorld - pitch) * DEG, 0, abd * DEG],
-		[`calf_${side}`]: [bend * DEG, 0, 0],
-		[`foot_${side}`]: [footLocal * DEG, 0, -abd * DEG]
+	// Cuisse = Rx(flexion)·Rz(abduction) ; la corde vaut, dans le repère de la cuisse,
+	// (0, −cos α, −sin α). Sa composante X monde est donc cos α · sin(abd) : on en tire
+	// l'abduction EXACTE (l'ancienne formule sin(abd) = u.x n'était juste que jambe tendue),
+	// puis la flexion par l'angle de la corde dans le plan sagittal.
+	const abd = Math.asin(THREE.MathUtils.clamp(u.x / Math.cos(alpha), -1, 1));
+	const rawFlex =
+		Math.atan2(u.z, u.y) - Math.atan2(-Math.sin(alpha), -Math.cos(alpha) * Math.cos(abd));
+	// Ramené dans ]−π, π] (sinon un tour complet s'ajoute à la cheville).
+	const flexWorld = rawFlex - 2 * Math.PI * Math.round(rawFlex / (2 * Math.PI));
+	const thigh0: Deg3 = [(flexWorld - pitch) * DEG, 0, abd * DEG];
+	const calf: Deg3 = [bend * DEG, 0, 0];
+	// Genou dans l'axe du pied : on fait pivoter la jambe autour de la corde hanche → cheville
+	// (la cheville ne bouge pas) pour que le pied, posé à plat, pointe droit devant au lieu de
+	// tourner avec la jambe (sinon un appui « fixe » balaie le sol quand la jambe s'écarte).
+	const footYaw = (turn: number) => {
+		const thigh = swivel(thigh0, calf, turn);
+		const foot = flatFoot(pitch, thigh, calf, opts.foot ?? 0);
+		const world = new THREE.Quaternion()
+			.setFromAxisAngle(AXIS_X, pitch)
+			.multiply(quatOf(thigh))
+			.multiply(quatOf(calf))
+			.multiply(quatOf(foot));
+		const ahead = new THREE.Vector3(0, 0, 1).applyQuaternion(world);
+		return { thigh, foot, yaw: Math.atan2(ahead.x, ahead.z) - wantedYaw };
 	};
+	let best = footYaw(0);
+	if (bend > 1e-3 && Math.abs(best.yaw) > 1e-4) {
+		// Recherche par dichotomie de l'angle de pivot qui annule l'orientation du pied.
+		let [lo, hi] = [-60, 60];
+		const sign = Math.sign(footYaw(hi).yaw - footYaw(lo).yaw);
+		for (let i = 0; i < 40 && sign !== 0; i++) {
+			const mid = (lo + hi) / 2;
+			const r = footYaw(mid);
+			if (Math.abs(r.yaw) < Math.abs(best.yaw)) best = r;
+			if (Math.sign(r.yaw) === sign) hi = mid;
+			else lo = mid;
+		}
+	}
+	return {
+		[`thigh_${side}`]: best.thigh,
+		[`calf_${side}`]: calf,
+		[`foot_${side}`]: best.foot
+	};
+}
+
+/**
+ * Angles du pied pour que la plante soit inclinée de `tilt` degrés dans le monde (0 = à plat,
+ * > 0 = talon levé), quelle que soit l'orientation de la jambe (flexion + abduction) : on part
+ * du pied « en flexion pure » puis on applique la plus petite rotation qui met la plante à
+ * l'inclinaison voulue (pas de rotation inutile du pied autour de la jambe).
+ */
+function flatFoot(pitch: number, thigh: Deg3, calf: Deg3, tilt: number): Deg3 {
+	const parent = new THREE.Quaternion()
+		.setFromAxisAngle(AXIS_X, pitch)
+		.multiply(quatOf(thigh))
+		.multiply(quatOf(calf));
+	const flex = tilt * RAD - (thigh[0] * RAD + pitch) - calf[0] * RAD;
+	const current = parent.clone().multiply(quatOf([flex * DEG, 0, 0]));
+	const normal = UP.clone().applyQuaternion(current);
+	const wanted = UP.clone().applyAxisAngle(AXIS_X, tilt * RAD);
+	const swing = new THREE.Quaternion().setFromUnitVectors(normal, wanted);
+	const world = swing.multiply(current);
+	return toDeg3(parent.invert().multiply(world));
+}
+const AXIS_X = new THREE.Vector3(1, 0, 0);
+const UP = new THREE.Vector3(0, 1, 0);
+
+/**
+ * Pied en l'air : mélange (poids `w`, 0 → 1) entre l'angle donné par `legTo` (pied orienté dans
+ * le monde, utile au contact) et un angle RELATIF à la jambe `local` (par défaut : la flexion
+ * du pied à plat, bornée à 15° de flexion dorsale). Évite la flexion dorsale exagérée d'un pied « à plat » quand
+ * le genou est fléchi en l'air (borne active AAOS : 20°).
+ */
+export function relaxFoot(leg: Bones, side: 'l' | 'r', w: number, local?: number): Bones {
+	const key = `foot_${side}`;
+	// Sans angle imposé : on garde la flexion du pied « à plat », bornée à 15° de flexion
+	// dorsale (pointe à peine plus basse), et on retire le roulis.
+	local ??= Math.max((leg[key] ?? [0, 0, 0])[0], -15);
+	// Interpolation de rotations (slerp) : le pied suit aussi la jambe en roulis (pas d'éversion
+	// forcée pour rester « à plat »), sans passer par des orientations parasites.
+	const q = quatOf(leg[key] ?? [0, 0, 0]).slerp(quatOf([local ?? 0, 0, 0]), w);
+	leg[key] = toDeg3(q);
+	return leg;
+}
+
+/**
+ * Trajectoire de la cheville pour poser le pied sur une marche (k : 0 au sol → 1 sur la marche) :
+ * le pied MONTE d'abord au-dessus du nez de marche (5 cm de marge), avance ensuite, puis se
+ * pose. Renvoie [avancée 0 → 1, hauteur] ; la pointe ne traverse jamais la marche.
+ */
+export function stepPath(k: number, height: number, clearance = 0.05): [number, number] {
+	// Avancée terminée à k = 0,85, AVANT la pose verticale (pas de glissement à l'atterrissage).
+	const up = (height + clearance) * smooth(k / 0.5) - clearance * smooth((k - 0.65) / 0.35);
+	return [smooth((k - 0.3) / 0.55), up];
 }
 
 /**
