@@ -116,7 +116,11 @@
    Seulement à l'écran : le papier reste clair. Anthracite (pas noir pur : moins
    d'éblouissement des contours), texte blanc cassé, orange franc pour les actions. */
 @media screen {
-	:root[data-theme='dark'] {
+	/* `.on-nav` : barres de navigation anthracite (patient et kiné), dans les DEUX thèmes ; leurs
+	   liens et boutons prennent la palette sombre (sinon, en clair, texte foncé sur barre
+	   foncée : défaut trouvé le 18/12/2026 en rejouant l'audit en clair). */
+	:root[data-theme='dark'],
+	.on-nav {
 		--color-primary: #ff7f27;
 		--color-primary-dark: #ff7f27; /* texte d'accent, élément actif (charte) */
 		--color-primary-hover: #ff9447;
@@ -159,6 +163,11 @@
 
 		color-scheme: dark;
 	}
+}
+
+/* Texte des barres anthracite : la couleur héritée du corps de page serait celle du thème clair. */
+.on-nav {
+	color: var(--color-text);
 }
 
 *,

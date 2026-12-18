@@ -32,7 +32,7 @@ const config: CapacitorConfig = {
 			// Masqué automatiquement après un court instant, même si l'interface tarde.
 			launchShowDuration: 800,
 			launchAutoHide: true,
-			backgroundColor: '#1f6f8b',
+			backgroundColor: '#1b1c1f',
 			showSpinner: false
 		},
 		SystemBars: {

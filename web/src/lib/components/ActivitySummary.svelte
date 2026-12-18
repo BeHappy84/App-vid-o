@@ -75,3 +75,13 @@
 		</ul>
 	</details>
 {/if}
+
+<style>
+	/* Zone cliquable du résumé à hauteur de doigt (WCAG 2.5.8, règle du projet). */
+	summary {
+		display: flex;
+		align-items: center;
+		min-height: var(--tap-min);
+		cursor: pointer;
+	}
+</style>

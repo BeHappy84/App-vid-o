@@ -2563,3 +2563,63 @@ Nathan). Elle n'est ni fusionnée ni touchée : C9 attend la décision de Nathan
 - **Rien n'est encore actif sur le VPS** : la mise à jour automatique démarre seulement après
   `bash scripts/vps.sh auto-update-setup` par Nathan. La version en ligne reste `f1a4ab6`
   (déployée par Nathan à 22:52). Le pilote n'a pas déployé (session cloud, sans accès au VPS).
+
+## 18/12/2026 — Logo « K articulé » et écran de lancement (pilote, priorité 1 de Nathan)
+
+**Inspirations** (connaissance générale de ces applis, aucune forme ni marque reprise) :
+Strava (une forme simple et pleine, orange vif, reconnaissable à 16 px), Nike Training Club et
+Adidas Running (capitales condensées, italique et diagonales qui disent la vitesse), Freeletics
+et Whoop (fond noir ou anthracite, une seule couleur d'accent, aucun décor), Duolingo
+(animation de lancement très courte, un seul geste qui « rebondit »), Headspace (pour la
+sobriété : rien qui fatigue ou inquiète un patient). Codes retenus : une forme pleine, lisible
+en petit ; l'italique et la diagonale pour le mouvement ; un seul geste en moins d'une seconde ;
+deux couleurs de la charte Club, pas plus.
+
+**Logo** : 3 pistes dessinées en SVG (`docs/captures/logo-pistes.png`, fond sombre, fond clair,
+48 px et 16 px) : A « K articulé » (K italique : fût blanc cassé penché, branches orange pliées
+sur un point rond = une articulation), B « Paliers » (trois barres qui montent : écartée, elle
+ressemble à l'icône de réseau du téléphone), C « Arc d'amplitude » (goniomètre : parlant pour un
+kiné, mais illisible à 16 px). **Piste A retenue, validée par Nathan** (« J'aime bien le logo »,
+18/12 au soir) ; B et C restent sur la planche. Contrastes sur la tuile #1b1c1f : fût 16:1,
+orange 6,9:1 (testés). La lettre K se lit en niveaux de gris : rien n'est porté par la couleur.
+
+- Source unique `web/src/lib/brand.ts` ; `npm run make:brand` (`scripts/make-brand-assets.ts`)
+  écrit `static/favicon.svg`, `static/icons/*.png` (192, 512, maskable dans le cercle de 80 %,
+  apple-touch) et `web/assets/*.svg` ; `npm run make:native-assets` relancé, fond de l'icône et
+  des écrans de démarrage natifs = anthracite de la charte (#1b1c1f, ancien bleu #1f6f8b
+  retiré, aussi dans `capacitor.config.ts`) ; petite icône des notifications Android redessinée.
+  Aucun plugin natif touché : ni `versionCode` ni `native-compat.json` à changer (les icônes
+  natives n'arriveront qu'avec la prochaine APK ; la PWA les a tout de suite).
+- `brand.test.ts` (10 tests) : copies à jour, mêmes couleurs que la charte, zone sûre, durée
+  de l'animation ≤ 1 s, coupée en mouvement réduit, à l'impression et en natif.
+
+**Écran de lancement** (`app.html`, CSS seul, 0,6 s) : traits de vitesse, le fût arrive en
+glissant, les branches claquent, le point d'articulation rebondit, puis le logo file vers la
+droite pendant que le voile s'efface. Il est dans le HTML : il s'affiche dès la première
+image, avant le JavaScript, et l'app se charge dessous (`pointer-events: none`, rien
+n'attend la fin). Une fois par lancement (mémoire de session), jamais si « réduire les
+animations », à l'impression ni dans l'app native (qui a son écran de démarrage).
+`aria-hidden`, retiré de la page après 0,9 s. Images : `docs/captures/lancement.gif` et
+`lancement-images.png`.
+
+**Écran d'accueil** : page de connexion avec logo + nom en italique, phrase en tutoiement
+(« Tes exercices de rééducation, pas à pas, suivis par ton kiné. »), trait orange en
+diagonale, bouton « Se connecter » de 64 px ; barres patient et kiné avec le logo.
+Captures avant/après téléphone et tablette : `docs/captures/logo-accueil-avant-apres-*.jpg`.
+
+**Défauts trouvés en rejouant l'audit en clair, corrigés** : depuis la charte Club, les barres
+de navigation sont anthracite dans les deux thèmes, mais en clair leurs liens (« Historique »,
+« Bibliothèque »), le choix des couleurs et « Se déconnecter » étaient en texte foncé, donc
+invisibles. Classe `.on-nav` (app.css) : la barre prend la palette sombre dans les deux thèmes.
+Aussi : « Dernières saisies » (fiche patient, activité) à 22 px de haut → 48 px.
+
+**Temps d'ouverture (A5, 3G rapide + processeur ×4, médiane de 3)** : page de connexion
+4,57 s avant, 4,55 s après. Un premier essai avec un composant Svelte pour le logo donnait
+5,07 s (deux fichiers de plus, au-delà des 6 connexions simultanées du navigateur) : le logo
+est donc une simple image `/favicon.svg`. En plus, l'écran n'est plus vide pendant le
+chargement : le logo apparaît avec la première image (≈ 0,7 s).
+
+**Vérifié** : audit d'accessibilité 21 écrans, 0 défaut en clair et en sombre ; check, test
+(2148), test:rules (148), lint, build, build natif.
+**Non vérifié** : icônes et écran de démarrage sur un vrai téléphone (pas d'APK pour
+l'instant) ; installation de la PWA sur l'écran d'accueil d'Android (à regarder par Nathan).

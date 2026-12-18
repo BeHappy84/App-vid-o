@@ -46,8 +46,12 @@
 </script>
 
 {#if !inSession}
-	<header class="top">
-		<a class="brand" href="/patient">KinéSuivi</a>
+	<header class="top on-nav">
+		<a class="brand" href="/patient">
+			<img class="logo" src="/favicon.svg" alt="" width="36" height="36" /><span class="brand-name">
+				KinéSuivi
+			</span>
+		</a>
 		<nav aria-label="Menu patient">
 			<a href="/patient" aria-current={page.url.pathname === '/patient' ? 'page' : undefined}>
 				Accueil
@@ -107,14 +111,26 @@
 		border-bottom: 1px solid var(--color-border);
 	}
 
+	/* Logo + nom en capitales condensées inclinées (charte Club, élan) ; blanc sur la barre
+	   anthracite dans les deux thèmes. */
 	.brand {
 		display: inline-flex;
 		align-items: center;
+		gap: 0.5rem;
 		min-height: var(--tap-min);
-		font-weight: 800;
-		font-size: 1.2rem;
-		color: var(--color-primary-dark);
+		color: var(--color-on-nav);
 		text-decoration: none;
+	}
+
+	.brand-name {
+		font-family: var(--font-display);
+		font-stretch: var(--font-display-stretch);
+		font-weight: 850;
+		font-size: 1.35rem;
+		text-transform: uppercase;
+		letter-spacing: var(--letter-spacing-caps);
+		display: inline-block;
+		transform: skewX(-10deg);
 	}
 
 	nav {
