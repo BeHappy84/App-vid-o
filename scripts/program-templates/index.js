@@ -11,8 +11,9 @@ import { LOT1 } from './lot1.js';
 import { LOT2 } from './lot2.js';
 import { LOT3 } from './lot3.js';
 import { LOT4 } from './lot4.js';
+import { LOT5 } from './lot5.js';
 
-const ALL = [...LOT1, ...LOT2, ...LOT3, ...LOT4];
+const ALL = [...LOT1, ...LOT2, ...LOT3, ...LOT4, ...LOT5];
 
 /** Modèles prêts pour le seed (exercices normalisés, sources en une chaîne, « à valider »). */
 export const PROGRAM_TEMPLATES = ALL.map(
