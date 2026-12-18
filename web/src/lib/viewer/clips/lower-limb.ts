@@ -43,6 +43,7 @@ import {
 	SUPINE_KNEES_BENT,
 	SUPINE_PELVIS,
 	swivel,
+	TREADMILL_QC,
 	walkPose,
 	withProps,
 	type Bones,
@@ -660,6 +661,9 @@ const marcheLaterale: ClipSpec = {
 		const left = w * (l1 - l2);
 		const right = w * (r1 - r2);
 		const lift = (q: number) => 0.05 * Math.sin(Math.PI * q);
+		// Pied levé : talon un peu plus haut que la pointe (16° au plus), sinon la cheville resterait
+		// à ≈ 30° de flexion dorsale en l'air (genoux fléchis ; borne active AAOS 20°).
+		const tip = (q: number) => 16 * Math.sin(Math.PI * q) ** 2;
 		const pelvis: V3 = [(left + right) / 2, 0.89, 0];
 		return {
 			pelvis,
@@ -668,8 +672,12 @@ const marcheLaterale: ClipSpec = {
 				upperarm_r: [-10, 0, -12],
 				lowerarm_l: [-60, 0, 0],
 				lowerarm_r: [-60, 0, 0],
-				...legTo('l', pelvis, ankle('l', 0, 0.04 + left, lift(l1) + lift(l2))),
-				...legTo('r', pelvis, ankle('r', 0, -0.04 + right, lift(r1) + lift(r2)))
+				...legTo('l', pelvis, ankle('l', 0, 0.04 + left, lift(l1) + lift(l2)), {
+					foot: tip(l1) + tip(l2)
+				}),
+				...legTo('r', pelvis, ankle('r', 0, -0.04 + right, lift(r1) + lift(r2)), {
+					foot: tip(r1) + tip(r2)
+				})
 			}
 		};
 	},
@@ -1124,13 +1132,14 @@ function walk(slug: string, style: Partial<WalkStyle>, duration = 2.4): ClipSpec
 		slug,
 		duration,
 		frame: (p) => walkPose(p, s),
-		ground: 'each'
+		ground: 'each',
+		qc: TREADMILL_QC
 	};
 }
 
 const marcheTalonPointe = walk(
 	'marche-talon-pointe',
-	{ stride: 0.13, narrow: 0.08, lift: 0.06, pelvisY: 0.935 },
+	{ stride: 0.13, narrow: 0.06, lift: 0.06, pelvisY: 0.935 },
 	3
 );
 const marcheTalons = walk('marche-sur-les-talons', { stride: 0.13, foot: -22, lift: 0.06 }, 2.6);
@@ -1196,7 +1205,7 @@ function eccentricCalf(slug: string, kneeBent: boolean): ClipSpec {
 			// Jambe reculée : pied détendu (15° de flexion plantaire) plutôt que « à plat » dans
 			// le monde, ce qui demanderait une flexion dorsale au-delà des 20° actifs (AAOS).
 			const relax = smooth((rightOff - 0.1) / 0.5);
-			const footR = legR.foot_r;
+			const footR = legR.foot_r ?? [0, 0, 0];
 			legR.foot_r = [footR[0] * (1 - relax) + 15 * relax, footR[1], footR[2]];
 			return {
 				pelvis,

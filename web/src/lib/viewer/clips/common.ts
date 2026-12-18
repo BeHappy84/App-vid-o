@@ -13,6 +13,7 @@ import {
 	type PropSpec,
 	type V3
 } from '../clip-builder.ts';
+import type { QcNotes } from '../qc/clip-qc.ts';
 
 export type Bones = Partial<Record<string, Deg3>>;
 
@@ -266,37 +267,115 @@ export const NORMAL_WALK: WalkStyle = {
 	dir: 1
 };
 
-function walkAnkle(side: 'l' | 'r', phase: number, style: WalkStyle): { at: V3; foot: number } {
+/**
+ * Exception du contrôle qualité des marches sur place : le pied d'appui recule au sol, comme
+ * sur un tapis roulant, pour que le personnage reste au centre de l'écran (boucle sans fin).
+ * Ce glissement est voulu et régulier ; tout autre glissement reste un défaut.
+ */
+export const TREADMILL_QC: QcNotes = {
+	slides: [
+		{
+			bones: ['foot_l', 'ball_l', 'foot_r', 'ball_r'],
+			reason: 'marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol'
+		}
+	]
+};
+
+/** Appui : 60 % du cycle ; envol : 40 %. */
+const STANCE = 0.6;
+
+/**
+ * Cheville et pied d'une jambe à la phase φ de la marche sur place.
+ * - Appui : le pied recule à vitesse constante (« tapis roulant »), à plat ou incliné.
+ * - Envol : trajectoire d'Hermite qui part et arrive À LA VITESSE DE L'APPUI (aucune cassure
+ *   de vitesse au décollage ni à la pose), hauteur en sin² (vitesse verticale nulle au contact),
+ *   et petit arc vers l'extérieur quand les pieds sont sur une ligne (le pied contourne l'autre).
+ * - `relax` (0 → 1 → 0 pendant l'envol) : part de l'angle du pied donnée RELATIVEMENT à la jambe
+ *   (`swingFoot`) plutôt que dans le monde ; un pied « à plat » dans le monde, jambe en arrière,
+ *   demanderait une flexion dorsale bien au-delà des 20° actifs (AAOS).
+ */
+function walkAnkle(
+	side: 'l' | 'r',
+	phase: number,
+	style: WalkStyle
+): { at: V3; foot: number; relax: number; swingFoot: number } {
 	const f = ((phase % 1) + 1) % 1;
-	const x = (side === 'l' ? 0.09 : -0.09) - (side === 'l' ? 1 : -1) * style.narrow;
+	const outward = side === 'l' ? 1 : -1;
+	const x = outward * (0.09 - style.narrow);
 	const s = style.stride * style.dir;
-	if (f < 0.6) {
-		// Appui : le pied recule à plat ; le talon se décolle à la fin (sauf sur les talons).
-		const q = f / 0.6;
-		const roll = style.dir === 1 && style.foot >= 0 ? 25 * smooth((q - 0.75) / 0.25) : 0;
+	const rolls = style.dir === 1 && style.foot >= 0;
+	// Cheville en flexion plantaire légère pendant l'envol ; sur les talons, pointe tenue relevée
+	// (12° de flexion dorsale, sous les 20° actifs).
+	const swingFoot = style.foot < 0 ? -12 : style.foot > 0 ? 25 : 5;
+	if (f < STANCE) {
+		// Appui : le pied recule ; le talon se décolle à la fin (sauf sur les talons).
+		const q = f / STANCE;
+		const roll = rolls ? 25 * smooth((q - 0.7) / 0.3) : 0;
 		const tilt = style.foot + roll;
 		const [dy, dz] = tilt > 0 ? heelRaise(tilt) : [0, 0];
-		return { at: [x, ANKLE_Y + dy, s * (1 - 2 * q) + dz], foot: tilt };
+		return { at: [x, ANKLE_Y + dy, s * (1 - 2 * q) + dz], foot: tilt, relax: 0, swingFoot };
 	}
-	const q = (f - 0.6) / 0.4;
+	const q = (f - STANCE) / (1 - STANCE);
 	const m = smooth(q);
-	const endTilt = style.dir === 1 && style.foot >= 0 ? style.foot + 25 : style.foot;
+	const endTilt = rolls ? style.foot + 25 : style.foot;
 	const tilt = endTilt + (style.foot - endTilt) * smooth(q / 0.6);
 	const [dy0, dz0] = endTilt > 0 ? heelRaise(endTilt) : [0, 0];
+	// Arrivée sur l'inclinaison de l'appui (sur la pointe : talon déjà levé à la pose).
+	const [dy1, dz1] = style.foot > 0 ? heelRaise(style.foot) : [0, 0];
+	// Hermite de −s à +s, vitesse de l'appui (−2s / 0,6 par cycle) aux deux bouts.
+	const v = ((-2 * s) / STANCE) * (1 - STANCE);
+	const z =
+		(2 * q ** 3 - 3 * q ** 2 + 1) * -s +
+		(q ** 3 - 2 * q ** 2 + q) * v +
+		(-2 * q ** 3 + 3 * q ** 2) * s +
+		(q ** 3 - q ** 2) * v;
+	const arc = Math.sin(Math.PI * q);
+	const relaxEnd = style.foot < 0 || style.dir === -1 ? 0.97 : 0.8;
 	return {
 		at: [
-			x,
-			ANKLE_Y + dy0 * (1 - m) + style.lift * Math.sin(Math.PI * q),
-			-s + 2 * s * m + dz0 * (1 - m)
+			x + outward * Math.max(0, style.narrow - 0.02) * arc,
+			ANKLE_Y + dy0 * (1 - m) + dy1 * m + style.lift * arc ** 2 * 1.2,
+			z + dz0 * (1 - m) + dz1 * m
 		],
-		foot: tilt
+		foot: tilt,
+		// Le pied retrouve son inclinaison d'appui AVANT la pose (dernier 20 % de l'envol) : il se
+		// pose à plat, sans pivoter sur la cheville une fois au sol. Sur les talons ou en marche
+		// arrière, la jambe n'est pas encore devant : on garde l'angle relatif jusqu'au bout.
+		relax: q < relaxEnd ? Math.sin((Math.PI * q) / relaxEnd) : 0,
+		swingFoot
 	};
+}
+
+/**
+ * Pose d'une jambe de marche : angles par IK, pied mélangé monde / relatif pendant l'envol.
+ * `yaw` (degrés) : pied tourné autour de l'axe vertical du bassin (demi-tour par petits pas :
+ * le pied posé garde son orientation pendant que le corps tourne) ; la hanche tourne d'autant.
+ */
+function walkLeg(side: 'l' | 'r', pelvis: V3, a: ReturnType<typeof walkAnkle>, yaw = 0): Bones {
+	// Toute la jambe tourne autour de l'axe vertical de SA hanche (rotation de hanche) ; on vise
+	// donc, avant cette rotation, le point qui retombe sur la cheville tournée autour du bassin :
+	// T = n + h − R(−yaw)·h (h : hanche, horizontalement).
+	const hx = side === 'l' ? 0.09 : -0.09;
+	const c = Math.cos(yaw * RAD);
+	const sn = Math.sin(yaw * RAD);
+	const [nx, ny, nz] = a.at;
+	const target: V3 = yaw ? [nx + hx - hx * c, ny, nz - hx * sn] : a.at;
+	const leg = legTo(side, pelvis, target, { foot: a.foot });
+	const key = `foot_${side}`;
+	const [fx, fy, fz] = leg[key] ?? [0, 0, 0];
+	leg[key] = [fx + (a.swingFoot - fx) * a.relax, fy, fz];
+	if (yaw) {
+		const thigh = `thigh_${side}`;
+		leg[thigh] = thenAbout([0, 1, 0], yaw, leg[thigh] ?? [0, 0, 0]);
+	}
+	return leg;
 }
 
 /** Pose des jambes, du bassin et des bras pour la marche sur place à la phase φ. */
 export function walkPose(
 	phase: number,
-	style: WalkStyle = NORMAL_WALK
+	style: WalkStyle = NORMAL_WALK,
+	yaw: { l: number; r: number } = { l: 0, r: 0 }
 ): { pelvis: V3; bones: Bones } {
 	// Le bassin monte un peu au milieu de chaque appui.
 	const pelvis: V3 = [0, style.pelvisY + 0.012 * Math.cos(4 * Math.PI * (phase - 0.15)), 0];
@@ -306,8 +385,8 @@ export function walkPose(
 	return {
 		pelvis,
 		bones: {
-			...legTo('l', pelvis, left.at, { foot: left.foot }),
-			...legTo('r', pelvis, right.at, { foot: right.foot }),
+			...walkLeg('l', pelvis, left, yaw.l),
+			...walkLeg('r', pelvis, right, yaw.r),
 			// Bras opposés aux jambes.
 			upperarm_l: [swing, 0, 6],
 			upperarm_r: [-swing, 0, -6],

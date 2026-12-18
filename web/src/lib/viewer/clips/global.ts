@@ -32,6 +32,7 @@ import {
 	SEATED,
 	SEATED_PELVIS,
 	smooth,
+	TREADMILL_QC,
 	walkPose,
 	type Bones,
 	type WalkStyle
@@ -46,7 +47,13 @@ const span = (p: number, a: number, b: number): number => smooth((p - a) / (b - 
 /** Marche sur place (`cycles` × deux pas par boucle), dans un style donné. */
 function walk(slug: string, style: Partial<WalkStyle>, duration: number, cycles = 1): ClipSpec {
 	const s: WalkStyle = { ...NORMAL_WALK, ...style };
-	return { slug, duration, frame: (p) => walkPose(cycles * p, s), ground: 'each' };
+	return {
+		slug,
+		duration,
+		frame: (p) => walkPose(cycles * p, s),
+		ground: 'each',
+		qc: TREADMILL_QC
+	};
 }
 
 /** Répète un mouvement `n` fois dans la boucle (rythmes rapides : boucle ≥ 2 s). */
@@ -142,13 +149,35 @@ const marcheLateraleAppui: ClipSpec = {
 	}
 };
 
+/**
+ * Demi-tour par petits pas sur place, puis retour dans l'autre sens. Chaque pied posé garde
+ * son orientation au sol pendant que le corps tourne (la hanche tourne sous lui) ; il prend la
+ * nouvelle orientation pendant qu'il est en l'air. 8 cycles de pas par boucle : à chaque appui,
+ * le corps tourne d'au plus ≈ 25° par rapport au pied (rotation de hanche, borne AAOS 45°).
+ */
+const TURN_CYCLES = 8;
+const turnAngle = (p: number): number => 180 * upHoldDown(((p % 1) + 1) % 1, 0.4, 0.1, 0.4);
+/** Orientation (degrés) du pied d'un côté : celle du corps au milieu de l'appui en cours. */
+function turnFootYaw(p: number, side: 'l' | 'r'): number {
+	const phase = TURN_CYCLES * p + (side === 'r' ? 0.5 : 0);
+	const cycle = Math.floor(phase);
+	const f = phase - cycle;
+	const midStance = (c: number) => turnAngle((c + 0.3 - (side === 'r' ? 0.5 : 0)) / TURN_CYCLES);
+	if (f < 0.6) return midStance(cycle);
+	// Le pied ne tourne qu'une fois décollé (pas de vrille de l'avant-pied au sol).
+	return midStance(cycle) + (midStance(cycle + 1) - midStance(cycle)) * smooth((f - 0.7) / 0.2);
+}
+
 const demiTour: ClipSpec = {
 	slug: 'demi-tour-sur-place',
-	duration: 6,
+	duration: 8,
 	frame(p): FramePose {
-		// Demi-tour en petits pas sur place, puis demi-tour dans l'autre sens.
-		const turn = 180 * upHoldDown(p, 0.4, 0.1, 0.4);
-		const steps = walkPose(4 * p, { ...NORMAL_WALK, stride: 0, lift: 0.05, pelvisY: 0.935 });
+		const turn = turnAngle(p);
+		const steps = walkPose(
+			TURN_CYCLES * p,
+			{ ...NORMAL_WALK, stride: 0, lift: 0.07, narrow: -0.03, pelvisY: 0.93 },
+			{ l: turnFootYaw(p, 'l') - turn, r: turnFootYaw(p, 'r') - turn }
+		);
 		return {
 			body: new THREE.Quaternion()
 				.setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn * RAD)
