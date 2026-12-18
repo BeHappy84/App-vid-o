@@ -283,3 +283,50 @@ export interface DailyActivity extends RecordModel {
 	kind: 'marche' | 'velo' | 'autre';
 	minutes: number;
 }
+
+/** Catégories des programmes modèles (migration program_templates). */
+export const TEMPLATE_CATEGORIES = [
+	'rachis',
+	'membre_inferieur',
+	'membre_superieur',
+	'post_operatoire',
+	'neurologie',
+	'cardio_respiratoire',
+	'geriatrie'
+] as const;
+export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number];
+
+/** Palier d'un modèle : dosage visé à partir de la semaine `week` (1 = semaine du début). */
+export interface TemplateStage extends Dosage {
+	week: number;
+	note: string;
+}
+
+/** Exercice d'un modèle, désigné par le slug de la fiche. `a_choisir` : côté à préciser. */
+export interface TemplateItem extends Dosage {
+	exercise: string;
+	side: 'les_deux' | 'sans_objet' | 'a_choisir';
+	note: string;
+	stages: TemplateStage[];
+}
+
+/**
+ * Programme modèle (lecture par les kinés seulement). Le kiné le copie lui-même dans le
+ * brouillon d'un nouveau programme ; l'app ne le propose jamais à partir d'un diagnostic.
+ */
+export interface ProgramTemplate extends RecordModel {
+	slug: string;
+	title: string;
+	condition: string;
+	category: TemplateCategory;
+	summary: string;
+	goal: string;
+	sessions_per_week: number;
+	duration_weeks: number;
+	items: TemplateItem[];
+	red_flags: string;
+	kine_notes: string;
+	missing: string;
+	sources: string;
+	status: 'a_valider' | 'valide';
+}

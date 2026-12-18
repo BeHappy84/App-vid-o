@@ -57,6 +57,8 @@ export interface DraftItem {
 	custom_instructions: string;
 	status: ItemStatus;
 	pause_reason: string;
+	/** Exercice venu d'un modèle dont le côté reste à choisir par le kiné (modèles, 18/12). */
+	needsSide?: boolean;
 }
 
 /** Valeurs proposées quand on ajoute un exercice (le kiné les ajuste). */
@@ -146,6 +148,7 @@ export function validateDraft(fields: ProgramFields, items: DraftItem[]): DraftE
 		if (!e.reps && !e.hold_seconds && item.reps === 0 && item.hold_seconds === 0) {
 			e.dosage = 'Indique des répétitions ou un temps de maintien.';
 		}
+		if (item.needsSide) e.side = 'Choisis le côté à travailler pour ce patient.';
 		if (item.status === 'en_pause' && !item.pause_reason.trim()) {
 			e.pause_reason = 'Indique le motif de la pause.';
 		}
@@ -219,6 +222,21 @@ export function planProgramSave(input: {
 	otherActiveProgramId: string | null;
 	/** Fabrique d'ids pour les nouveaux exercices du programme. */
 	newId: () => string;
+	/**
+	 * Paliers à créer avec les NOUVEAUX exercices (copie d'un programme modèle) : rattachés par
+	 * la clé du brouillon, enregistrés dans la même transaction. Jamais appliqués : ce sont des
+	 * rappels pour le kiné (B7).
+	 */
+	newStages?: readonly {
+		itemKey: string;
+		due_day: string;
+		sets: number;
+		reps: number;
+		hold_seconds: number;
+		rest_seconds: number;
+		load: string;
+		note: string;
+	}[];
 }): SaveOp[] {
 	const ops: SaveOp[] = [];
 	const programId = input.program?.id ?? input.newProgramId;
@@ -257,14 +275,17 @@ export function planProgramSave(input: {
 	}
 
 	// 4. Exercices ajoutés ou modifiés (l'ordre de la liste devient le champ `order`).
+	const createdIds = new Map<string, string>();
 	input.items.forEach((item, order) => {
 		const data = itemData(item, order);
 		const original = item.id ? input.originalItems.find((o) => o.id === item.id) : undefined;
 		if (!original) {
+			const id = input.newId();
+			createdIds.set(item.key, id);
 			ops.push({
 				kind: 'create',
 				collection: 'program_items',
-				data: { id: input.newId(), program: programId, ...data },
+				data: { id, program: programId, ...data },
 				itemKey: item.key
 			});
 		} else {
@@ -280,6 +301,18 @@ export function planProgramSave(input: {
 			}
 		}
 	});
+
+	// 5. Paliers venus d'un modèle, pour les exercices créés ci-dessus seulement.
+	for (const { itemKey, ...stage } of input.newStages ?? []) {
+		const item = createdIds.get(itemKey);
+		if (!item) continue;
+		ops.push({
+			kind: 'create',
+			collection: 'item_stages',
+			data: { item, ...stage, note: stage.note.trim(), load: stage.load.trim() },
+			itemKey
+		});
+	}
 
 	return ops;
 }

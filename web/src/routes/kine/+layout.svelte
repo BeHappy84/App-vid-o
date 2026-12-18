@@ -18,6 +18,11 @@
 			href: '/kine/library',
 			label: 'Bibliothèque',
 			match: (p: string) => p.startsWith('/kine/library')
+		},
+		{
+			href: '/kine/modeles',
+			label: 'Modèles',
+			match: (p: string) => p.startsWith('/kine/modeles')
 		}
 	];
 

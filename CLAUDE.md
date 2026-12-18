@@ -192,6 +192,10 @@ FC de fin de séance (B11) : `sessions.heart_rate` (0 = vide), réglages kiné `
 `hr_target_min/max`, `hr_alert` ; logique pure `heart-rate.ts` ; aucune zone calculée par l'app.
 Essoufflement et saturation (B12) : `sessions.dyspnea` (select comme `effort_rpe`), `sessions.spo2` (0 = vide),
 réglages kiné `ask_dyspnea`/`dyspnea_alert` (≥) et `ask_spo2`/`spo2_alert` (≤) ; logique `breathing.ts`.
+Programmes modèles (D2) : collection `program_templates` (kinés en lecture seule, aucune écriture depuis l'app, aucun lien patient),
+contenu `scripts/program-templates/` (lots, sources = refs.js seulement, testé par `program-templates.test.ts`), logique `program-templates.ts` ;
+le kiné copie un modèle dans le BROUILLON d'un nouveau programme (`/kine/programs/new?patient=…&modele=…`), inactif par défaut,
+côtés à choisir, paliers datés créés avec lui ; jamais de suggestion selon un diagnostic. Relecture : `npm run make:templates-review`.
 Consigne de sécurité (A14) : `programs.safety_note` écrite par le kiné, affichée par `SafetyNote.svelte` (début et fin de séance).
 Cahier de relecture (B4, pour N1) : `docs/relecture/` généré par `web/scripts/make-review-sheet.mjs`
 (`--text-only` : pages seules) ; logique `review-sheet.ts`. À régénérer quand une fiche ou un clip change.

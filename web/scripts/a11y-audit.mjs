@@ -186,6 +186,12 @@ async function audit(page, name, { targets = false } = {}) {
 		['Kiné — programme (éditeur)', '/kine/programs/seedprog0000001'],
 		['Kiné — nouveau programme', '/kine/programs/new?patient=seedpati0000001'],
 		['Kiné — bibliothèque', '/kine/library'],
+		['Kiné — programmes modèles', '/kine/modeles'],
+		['Kiné — aperçu d’un modèle', '/kine/modeles/seedtmpl0000001?patient=seedpati0000002'],
+		[
+			'Kiné — programme depuis un modèle',
+			'/kine/programs/new?patient=seedpati0000002&modele=seedtmpl0000003'
+		],
 		['Kiné — fiche exercice', '/kine/library/seedexer0000001'],
 		['Kiné — nouvel exercice', '/kine/library/new'],
 		['Kiné — impression programme', '/kine/patients/seedpati0000001/imprimer/programme'],

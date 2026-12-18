@@ -214,6 +214,9 @@
 					<a class="btn btn-small" href="/kine/programs/new?patient={patient.id}">
 						Créer un programme
 					</a>
+					<a class="btn btn-secondary btn-small" href="/kine/modeles?patient={patient.id}">
+						Partir d'un modèle
+					</a>
 				{/if}
 			</header>
 
@@ -298,7 +301,9 @@
 
 			{#if data.programs.length > (program ? 1 : 0)}
 				<details>
-					<summary>Programmes précédents ({data.programs.length - (program ? 1 : 0)})</summary>
+					<summary>
+						Autres programmes, inactifs ({data.programs.length - (program ? 1 : 0)})
+					</summary>
 					<ul>
 						{#each data.programs.filter((p) => !p.active) as p (p.id)}
 							<li>
