@@ -7,6 +7,7 @@ import {
 	BODY,
 	pitched,
 	smooth,
+	SPEC_PELVIS_Y,
 	upHoldDown,
 	type ClipSpec,
 	type Deg3,
@@ -195,7 +196,9 @@ function lunge(slug: string, forward: boolean): ClipSpec {
 			const out = p < 0.5 ? span(p, 0, 0.2) : 1 - span(p, 0.82, 1);
 			const down = p < 0.5 ? span(p, 0.2, 0.42) : 1 - span(p, 0.6, 0.82);
 			const length = 0.6 * out * (forward ? 1 : -1);
-			const arc = 0.07 * Math.sin(Math.PI * out) * (p < 0.2 || p > 0.82 ? 1 : 0);
+			// Le pied décolle d'abord puis avance (racine carrée : il monte vite au départ et se pose
+			// à la verticale), sinon il frotte le sol sur quelques centimètres.
+			const arc = 0.07 * Math.sqrt(Math.sin(Math.PI * out)) * (p < 0.2 || p > 0.82 ? 1 : 0);
 			const pelvis: V3 = [0, 0.92 - 0.1 * out - 0.26 * down, length / 2];
 			// Pied arrière : talon qui monte, l'avant du pied reste au sol.
 			const heel = 20 * out + 30 * down;
@@ -758,7 +761,8 @@ const fenteLaterale: ClipSpec = {
 	frame(p): FramePose {
 		const out = p < 0.5 ? span(p, 0, 0.2) : 1 - span(p, 0.8, 1);
 		const down = p < 0.5 ? span(p, 0.2, 0.42) : 1 - span(p, 0.58, 0.8);
-		const arc = 0.06 * Math.sin(Math.PI * out) * (p < 0.2 || p > 0.8 ? 1 : 0);
+		// Pied qui décolle avant d'avancer (voir lunge).
+		const arc = 0.06 * Math.sqrt(Math.sin(Math.PI * out)) * (p < 0.2 || p > 0.8 ? 1 : 0);
 		const pitch = 25 * down;
 		const pelvis: V3 = [0.22 * out + 0.2 * down, 0.93 - 0.05 * out - 0.1 * down, -0.1 * down];
 		return {
@@ -1162,9 +1166,16 @@ const talonsUnipodal: ClipSpec = {
 	props: chairInFront
 };
 
-/** Excentrique du mollet sur une marche (genou tendu ou plié). */
+/**
+ * Excentrique du mollet sur une marche (genou tendu ou plié), côté GAUCHE travaillé.
+ * Tout est placé par IK (legTo) à chaque image, pieds d'appui compris : rien ne saute d'une
+ * pose à l'autre. Le corps n'est posé sur la marche qu'au départ (`ground: 'start'`) : quand le
+ * talon descend dans le vide, c'est lui le point le plus bas, et le recaler sur la marche
+ * ferait glisser l'avant du pied.
+ */
 function eccentricCalf(slug: string, kneeBent: boolean): ClipSpec {
-	const reach = kneeBent ? 0.76 : 0.815;
+	// Genou plié : bassin plus bas (genou à ~25-30°) ; genou tendu : jambe presque tendue.
+	const drop = kneeBent ? 0.05 : 0.004;
 	return {
 		slug,
 		duration: 6,
@@ -1176,18 +1187,16 @@ function eccentricCalf(slug: string, kneeBent: boolean): ClipSpec {
 			const lower = span(p, 0.24, 0.72);
 			const back = span(p, 0.82, 1);
 			const heelL = 28 * up - 43 * lower + 15 * back;
-			const heelR = p < 0.72 ? 28 * up : heelL;
+			// Pied droit : sur la pointe avec le gauche, puis reposé à plat sur la marche pour
+			// aider à remonter (fiche : « Remonte en t'aidant de l'autre pied »).
+			const heelR = p < 0.48 ? 28 * up : 28 * rightOff;
 			const [ly, lz] = heelRaise(heelL);
 			const [ry, rz] = heelRaise(heelR);
 			const ankleL = ankle('l', lz, 0, STEP + ly);
-			const pelvis: V3 = [0.04 * rightOff, ankleL[1] + reach + 0.05, ankleL[2]];
-			const right: Bones = rightOff
-				? {
-						thigh_r: [-20 * rightOff, 0, 0],
-						calf_r: [70 * rightOff, 0, 0],
-						foot_r: [heelR + 10 * rightOff, 0, 0]
-					}
-				: {};
+			// Pied droit levé derrière soi (genou qui plie), au-dessus du vide.
+			const ankleR = ankle('r', rz - 0.1 * rightOff, 0, STEP + ry + 0.1 * rightOff);
+			// Bassin au-dessus du pied gauche, qui monte et descend avec son talon.
+			const pelvis: V3 = [0.04 * rightOff, STEP + SPEC_PELVIS_Y - drop + ly, lz];
 			return {
 				pelvis,
 				bones: {
@@ -1195,17 +1204,20 @@ function eccentricCalf(slug: string, kneeBent: boolean): ClipSpec {
 					...ARMS_RELAXED,
 					upperarm_r: [-10, 0, -20],
 					...legTo('l', pelvis, ankleL, { foot: heelL }),
-					...legTo('r', pelvis, ankle('r', rz, 0, STEP + ry), { foot: heelR }),
-					...right
+					...legTo('r', pelvis, ankleR, { foot: heelR })
 				}
 			};
 		},
 		floor: () => STEP,
-		anchors: ['ball_l'],
 		props: (at) => [
-			// Bord de la marche sous l'avant des pieds, talons dans le vide.
-			{ kind: 'step', position: [0, 0, at('ball_l').z - 0.16], height: STEP }
-		]
+			// Marche devant : son bord arrière passe 3 cm derrière l'avant du pied, les talons
+			// sont dans le vide.
+			{ kind: 'step', position: [0, 0, at('ball_l').z + 0.15], height: STEP }
+		],
+		qc: {
+			rightSideMoves:
+				'la jambe droite se lève pour laisser tout le poids sur la jambe gauche travaillée (appui unipodal, fiche)'
+		}
 	};
 }
 

@@ -2207,3 +2207,27 @@ build`. Non vérifié à l'écran (Playwright non lancé) : rendu de la charte e
   `--dark`) n'a pas pu être rejoué, Playwright et axe-core ne sont pas installés sur ce PC
   (téléchargement de Chromium non lancé) : à rejouer avant de clore B1b.
 - **Vérifié** : check (0 erreur), test (2076), test:rules (148), lint, build.
+
+## 18/12/2026 — C2 : correction des défauts graves des clips (par lots)
+
+Règle suivie (consigne de Nathan) : tous les défauts graves d'abord, avant toute autre retouche
+ou création ; la liste `known-grave-defects.json` ne fait que rétrécir (réécrite par
+`--write-known` seulement quand aucun défaut nouveau n'apparaît) ; aucun seuil touché.
+
+- **Lot 1 — IK des jambes au corps MPFB (243 → 208)** :
+  - cause trouvée : `legTo` (clips/common.ts) calculait avec les longueurs du PREMIER squelette
+    (cuisse 0,42, jambe 0,40, hanche à 9 × 5 cm) alors que le corps MPFB a une cuisse plus
+    courte que la jambe : la cheville n'arrivait pas sur sa cible, les pieds d'appui glissaient
+    et les chevilles se pliaient trop. Les dimensions sont maintenant lues dans `skeleton.ts`
+    (cuisse, jambe, hanche, avant du pied, hauteur de cheville) ;
+  - `legTo` refait en calcul exact (écart latéral puis flexion de la cuisse, pied orienté dans
+    le monde) : un pied d'appui ne pivote plus quand le bassin se déplace (fente latérale) ;
+  - talon levé : les orteils restent à plat (os `ball` en extension), au lieu de s'enfoncer ;
+  - fentes : le pied décolle avant d'avancer (il frottait le sol sur 3 à 5 cm) ;
+  - excentrique du mollet sur marche (genou tendu / plié) réécrit : tout par IK (plus de
+    changement brusque de pose de la jambe droite = à-coups à 1 300 °/s), posé une fois sur la
+    marche (avant, le talon dans le vide était recalé sur la marche et l'avant du pied glissait),
+    marche placée DEVANT (talons dans le vide, comme dit la fiche ; avant, elle était sous les
+    talons), pied droit reposé à plat pour aider à remonter (fiche). Jambe droite levée déclarée
+    (`rightSideMoves`, appui unipodal de la fiche).
+  - 35 défauts graves disparus, 0 nouveau. Vignettes non refaites (PocketBase + Playwright).
