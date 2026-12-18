@@ -85,14 +85,16 @@ describe('séances du patient', () => {
 			...over
 		}) as Session;
 
-	it('une ligne par séance, dans l’ordre chronologique, avec effort, charge et FC', () => {
+	it('une ligne par séance, dans l’ordre chronologique, avec effort, charge, FC, essoufflement et saturation', () => {
 		const csv = sessionsCsv(
 			[
 				session({
 					id: 's2',
 					performed_at: '2026-12-12 17:00:00.000Z',
 					comment: '=piège',
-					heart_rate: 118
+					heart_rate: 118,
+					dyspnea: '4',
+					spo2: 93
 				}),
 				session({ effort_rpe: '', duration_minutes: 0, feeling: '' })
 			],
@@ -104,11 +106,11 @@ describe('séances du patient', () => {
 			[{ id: 'p1', title: 'Genou ; phase 2' }]
 		);
 		const lines = csv.slice(1).split('\r\n');
-		expect(lines[0].split(';')).toHaveLength(14);
-		expect(lines[0]).toContain(';FC de fin (/min);');
-		expect(lines[1]).toBe('10/12/2026;18:00;"Genou ; phase 2";2;3;4;;;;;;1;2;');
+		expect(lines[0].split(';')).toHaveLength(16);
+		expect(lines[0]).toContain(';FC de fin (/min);Essoufflement (/10);Saturation (%);');
+		expect(lines[1]).toBe('10/12/2026;18:00;"Genou ; phase 2";2;3;4;;;;;;;;1;2;');
 		expect(lines[2]).toBe(
-			'12/12/2026;18:00;"Genou ; phase 2";2;3;0;5;30;150;118;Adapté;1;1;\'=piège'
+			'12/12/2026;18:00;"Genou ; phase 2";2;3;0;5;30;150;118;4;93;Adapté;1;1;\'=piège'
 		);
 		expect(lines[3]).toBe('');
 	});

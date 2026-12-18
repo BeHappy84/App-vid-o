@@ -7,6 +7,7 @@
  *
  * Rien ici ne modifie le programme : l'app enregistre ce que le patient a fait, c'est tout.
  */
+import { isValidSpo2 } from './breathing.ts';
 import { effortField, isValidDuration, measuredDuration } from './effort.ts';
 import { isValidHeartRate } from './heart-rate.ts';
 import type { Feeling, ProgramItem, Side } from './types.ts';
@@ -50,6 +51,14 @@ export interface SessionDraft {
 	durationMinutes: number | null;
 	/** FC de fin (B11, si le kiné la demande) : `null` = pas donnée, `NaN` = mal écrite. */
 	heartRate: number | null;
+	/** Essoufflement (B12, Borg 0-10, si le kiné le demande), `null` = pas donné. */
+	dyspnea: number | null;
+	/** Saturation (B12, %) : `null` = pas donnée, `NaN` = mal écrite. */
+	spo2: number | null;
+}
+
+function isDyspnea(value: unknown): value is number {
+	return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 10;
 }
 
 /** Exercices proposés pendant la séance : seulement ceux « actifs », dans l'ordre du kiné. */
@@ -95,7 +104,9 @@ export function newDraft(params: {
 		startedAt: params.now.toISOString(),
 		effort: null,
 		durationMinutes: null,
-		heartRate: null
+		heartRate: null,
+		dyspnea: null,
+		spo2: null
 	};
 }
 
@@ -132,7 +143,9 @@ export function restoreDraft(
 		startedAt: typeof draft.startedAt === 'string' ? draft.startedAt : null,
 		effort: typeof draft.effort === 'number' ? draft.effort : null,
 		durationMinutes: typeof draft.durationMinutes === 'number' ? draft.durationMinutes : null,
-		heartRate: isValidHeartRate(draft.heartRate) ? draft.heartRate : null
+		heartRate: isValidHeartRate(draft.heartRate) ? draft.heartRate : null,
+		dyspnea: isDyspnea(draft.dyspnea) ? draft.dyspnea : null,
+		spo2: isValidSpo2(draft.spo2 ?? null) ? draft.spo2 : null
 	};
 }
 
@@ -224,7 +237,9 @@ export function canSubmit(draft: SessionDraft): boolean {
 		draft.effort !== null &&
 		isValidDuration(draft.durationMinutes) &&
 		// FC facultative, mais une valeur mal écrite bloque (le patient la corrige ou l'efface).
-		(draft.heartRate === null || isValidHeartRate(draft.heartRate))
+		(draft.heartRate === null || isValidHeartRate(draft.heartRate)) &&
+		// Saturation : même principe (B12).
+		(draft.spo2 === null || draft.spo2 === undefined || isValidSpo2(draft.spo2))
 	);
 }
 
@@ -241,6 +256,8 @@ export interface SessionPayload {
 		effort_rpe?: string;
 		duration_minutes?: number;
 		heart_rate?: number;
+		dyspnea?: string;
+		spo2?: number;
 	};
 	items: {
 		session: string;
@@ -265,7 +282,9 @@ export function buildPayload(draft: SessionDraft): SessionPayload {
 			comment: draft.comment.trim().slice(0, 1000),
 			effort_rpe: effortField(draft.effort!),
 			duration_minutes: draft.durationMinutes!,
-			heart_rate: draft.heartRate ?? 0
+			heart_rate: draft.heartRate ?? 0,
+			dyspnea: isDyspnea(draft.dyspnea) ? String(draft.dyspnea) : '',
+			spo2: draft.spo2 ?? 0
 		},
 		items: draft.items.map((i) => ({
 			session: draft.sessionId,

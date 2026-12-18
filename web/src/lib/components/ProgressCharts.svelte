@@ -8,6 +8,7 @@
 	import {
 		effortChartConfig,
 		heartRateChartConfig,
+		breathingChartConfig,
 		painChartConfig,
 		painSeries,
 		weeklyChartConfig,
@@ -16,6 +17,7 @@
 	} from '#lib/charts.ts';
 	import { effortLabel, effortSeries, weeklyLoad } from '#lib/effort.ts';
 	import { heartRateSeries, heartRateSummary } from '#lib/heart-rate.ts';
+	import { breathingSeries, breathingSummary } from '#lib/breathing.ts';
 	import { parsePbDate } from '#lib/dates.ts';
 	import type { Program, Session } from '#lib/types.ts';
 
@@ -70,6 +72,15 @@
 		hr_target_max: program.hr_target_max ?? 0,
 		hr_alert: program.hr_alert ?? 0
 	});
+
+	// ---------- Essoufflement et saturation (B12) ----------
+	const breathing = $derived(breathingSeries(sessions));
+	const breathSettings = $derived({
+		dyspnea_alert: program.dyspnea_alert ?? 0,
+		spo2_alert: program.spo2_alert ?? 0
+	});
+	const hasDyspnea = $derived(breathing.some((p) => p.dyspnea !== null));
+	const hasSpo2 = $derived(breathing.some((p) => p.spo2 !== null));
 
 	const loadSummary = $derived(
 		loads.map((w) => `${w.label} : ${w.load} UA, ${w.minutes} min`).join(', ') + '.'
@@ -227,7 +238,59 @@
 			</table>
 		</ChartCanvas>
 	{/if}
+
+	{#if breathing.length > 0}
+		{#if hasDyspnea}
+			<ChartCanvas
+				title="Essoufflement en fin de séance"
+				summary={breathingSummary(breathing, breathSettings)}
+				config={breathingChartConfig(breathing, 'dyspnea', breathSettings.dyspnea_alert)}
+			>
+				{@render breathingTable()}
+			</ChartCanvas>
+		{/if}
+		{#if hasSpo2}
+			<ChartCanvas
+				title="Saturation en fin de séance"
+				summary={breathingSummary(breathing, breathSettings)}
+				config={breathingChartConfig(breathing, 'spo2', breathSettings.spo2_alert)}
+			>
+				{@render breathingTable()}
+			</ChartCanvas>
+		{/if}
+	{/if}
 </div>
+
+{#snippet breathingTable()}
+	<table>
+		<thead>
+			<tr>
+				<th scope="col">Séance</th>
+				<th scope="col">Essoufflement</th>
+				<th scope="col">Saturation</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each breathing as p, i (i)}
+				<tr>
+					<td>{p.label}</td>
+					<td>
+						{p.dyspnea === null
+							? '—'
+							: `${p.dyspnea}/10`}{#if p.dyspnea !== null && breathSettings.dyspnea_alert > 0 && p.dyspnea >= breathSettings.dyspnea_alert}
+							<strong> (≥ seuil)</strong>{/if}
+					</td>
+					<td>
+						{p.spo2 === null
+							? '—'
+							: `${p.spo2} %`}{#if p.spo2 !== null && breathSettings.spo2_alert > 0 && p.spo2 <= breathSettings.spo2_alert}
+							<strong> (≤ seuil)</strong>{/if}
+					</td>
+				</tr>
+			{/each}
+		</tbody>
+	</table>
+{/snippet}
 
 <style>
 	.charts {

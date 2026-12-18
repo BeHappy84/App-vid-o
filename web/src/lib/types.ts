@@ -42,7 +42,9 @@ export const ALERT_TYPES = [
 	'douleur_en_hausse',
 	'inactivite',
 	'effort_eleve',
-	'fc_elevee'
+	'fc_elevee',
+	'essoufflement_eleve',
+	'saturation_basse'
 ] as const;
 
 export type Role = (typeof ROLES)[number];
@@ -178,6 +180,12 @@ export interface Program extends RecordModel {
 	hr_target_min: number;
 	hr_target_max: number;
 	hr_alert: number;
+	/** B12 : essoufflement demandé en fin de séance ; alerte si ≥ seuil (0 = aucune). */
+	ask_dyspnea: boolean;
+	dyspnea_alert: number;
+	/** B12 : saturation demandée ; alerte si ≤ seuil en % (0 = aucune). */
+	ask_spo2: boolean;
+	spo2_alert: number;
 }
 
 export interface ProgramItem extends RecordModel {
@@ -239,6 +247,10 @@ export interface Session extends RecordModel {
 	duration_minutes: number;
 	/** FC de fin saisie par le patient (B11), 0 = non donnée. */
 	heart_rate: number;
+	/** Essoufflement de fin (B12, Borg "0" … "10"), "" = non renseigné. */
+	dyspnea: string;
+	/** Saturation de fin (B12, %), 0 = non donnée. */
+	spo2: number;
 }
 
 export interface SessionItem extends RecordModel {

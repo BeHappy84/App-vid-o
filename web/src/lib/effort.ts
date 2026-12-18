@@ -42,24 +42,37 @@ const LABELS: Record<number, string> = {
 	10: 'Maximal'
 };
 
-/** Les 11 niveaux de l'échelle, avec leur libellé (ou celui des deux voisins). */
-export const EFFORT_LEVELS: readonly EffortLevel[] = Array.from({ length: 11 }, (_, value) => {
-	const label = LABELS[value] ?? '';
-	if (label) return { value, label, spoken: `${value} sur 10, ${label.toLowerCase()}` };
-	const below = [...Array(value).keys()].reverse().find((v) => LABELS[v]) ?? 0;
-	const above = [...Array(11).keys()].find((v) => v > value && LABELS[v]) ?? 10;
-	return {
-		value,
-		label,
-		spoken: `${value} sur 10, entre ${LABELS[below].toLowerCase()} et ${LABELS[above].toLowerCase()}`
-	};
-});
+/**
+ * Les 11 niveaux d'une échelle de Borg sur 10, avec leur libellé (ou « entre … et … » pour
+ * les niveaux sans libellé). Sert à l'effort (B5) et à l'essoufflement (B12).
+ */
+export function cr10Levels(labels: Readonly<Record<number, string>>): readonly EffortLevel[] {
+	return Array.from({ length: 11 }, (_, value) => {
+		const label = labels[value] ?? '';
+		if (label) return { value, label, spoken: `${value} sur 10, ${label.toLowerCase()}` };
+		const below = [...Array(value).keys()].reverse().find((v) => labels[v]) ?? 0;
+		const above = [...Array(11).keys()].find((v) => v > value && labels[v]) ?? 10;
+		return {
+			value,
+			label,
+			spoken: `${value} sur 10, entre ${labels[below].toLowerCase()} et ${labels[above].toLowerCase()}`
+		};
+	});
+}
 
-/** Libellé à afficher pour un niveau : le sien, sinon « entre … et … ». */
-export function effortLabel(value: number): string {
-	const level = EFFORT_LEVELS[value];
+/** Les 11 niveaux de l'échelle d'effort. */
+export const EFFORT_LEVELS: readonly EffortLevel[] = cr10Levels(LABELS);
+
+/** Libellé à afficher pour un niveau d'une échelle : le sien, sinon « entre … et … ». */
+export function levelLabel(levels: readonly EffortLevel[], value: number): string {
+	const level = levels[value];
 	if (!level) return '';
 	return level.label || level.spoken.replace(/^\d+ sur 10, /, '');
+}
+
+/** Libellé à afficher pour un niveau d'effort. */
+export function effortLabel(value: number): string {
+	return levelLabel(EFFORT_LEVELS, value);
 }
 
 /** Valeur du champ `effort_rpe` ("0" … "10", "" = non renseigné) → nombre ou null. */

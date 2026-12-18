@@ -136,6 +136,8 @@ testés par `theme-contrast.test.ts` ; graphiques : `recolorChart` ; audit sombr
 Animations en natif : cache-first dans `viewer/file-cache.ts` (le service worker le fait en PWA).
 FC de fin de séance (B11) : `sessions.heart_rate` (0 = vide), réglages kiné `programs.ask_heart_rate`,
 `hr_target_min/max`, `hr_alert` ; logique pure `heart-rate.ts` ; aucune zone calculée par l'app.
+Essoufflement et saturation (B12) : `sessions.dyspnea` (select comme `effort_rpe`), `sessions.spo2` (0 = vide),
+réglages kiné `ask_dyspnea`/`dyspnea_alert` (≥) et `ask_spo2`/`spo2_alert` (≤) ; logique `breathing.ts`.
 Cahier de relecture (B4, pour N1) : `docs/relecture/` généré par `web/scripts/make-review-sheet.mjs`
 (`--text-only` : pages seules) ; logique `review-sheet.ts`. À régénérer quand une fiche ou un clip change.
 Performance (A5) : gzip + cache long servis par PocketBase (`pb_hooks/http.pb.js`, règles `lib/http-rules.js`) ;

@@ -236,8 +236,8 @@ const PATIENTS = [
  * @typedef {{ patient: number, title: string, goal: string, sessions_per_week: number,
  *   effort_threshold?: number, activity_goal_minutes?: number, pause?: [number, number, string],
  *   walks?: Array<[number, number]>, items: Array<[number, ItemSettings]>,
- *   heart_rate?: [number, number, number],
- *   sessions: Array<[number, number, number, number?, number?, number?]> }} ProgramSeed
+ *   heart_rate?: [number, number, number], breathing?: [number, number],
+ *   sessions: Array<[number, number, number, number?, number?, number?, number?, number?]> }} ProgramSeed
  */
 
 /**
@@ -247,6 +247,8 @@ const PATIENTS = [
  * `effort_threshold` = seuil d'effort fixé par le kiné (absent = pas d'alerte d'effort).
  * `heart_rate` = FC de fin demandée (B11) : [bas, haut de la fourchette, seuil d'alerte] fixés
  * par le kiné ; 6e valeur d'une séance = FC de fin notée par le patient.
+ * `breathing` = essoufflement et saturation demandés (B12) : [seuil d'essoufflement, seuil de
+ * saturation] fixés par le kiné ; 7e et 8e valeurs d'une séance = essoufflement et saturation.
  */
 /** @type {ProgramSeed[]} */
 const PROGRAMS = [
@@ -305,13 +307,16 @@ const PROGRAMS = [
 		pause: [0, 6, 'Repos jusqu’à notre consultation de contrôle (démo).'],
 		// FC de fin demandée par la kiné (B11) : fourchette 100-120, alerte à partir de 130.
 		heart_rate: [100, 120, 130],
+		// Essoufflement et saturation demandés (B12) : alerte à 6/10, et à 90 % ou moins
+		// (valeurs de démo sous les seuils : aucune alerte de plus).
+		breathing: [6, 90],
 		// Douleur après en hausse : utile pour tester les alertes de la phase 5.
 		sessions: [
-			[12, 3, 2, 3, 20, 108],
-			[8, 3, 3, 4, 20, 112],
-			[5, 3, 4, 5, 25, 118],
-			[3, 4, 5, 6, 25, 121],
-			[1, 4, 6, 6, 15, 124]
+			[12, 3, 2, 3, 20, 108, 2, 96],
+			[8, 3, 3, 4, 20, 112, 3, 95],
+			[5, 3, 4, 5, 25, 118, 4, 94],
+			[3, 4, 5, 6, 25, 121, 5, 93],
+			[1, 4, 6, 6, 15, 124, 5, 92]
 		]
 	},
 	{
@@ -549,7 +554,11 @@ export async function seed({
 			ask_heart_rate: Boolean(prog.heart_rate),
 			hr_target_min: prog.heart_rate?.[0] ?? 0,
 			hr_target_max: prog.heart_rate?.[1] ?? 0,
-			hr_alert: prog.heart_rate?.[2] ?? 0
+			hr_alert: prog.heart_rate?.[2] ?? 0,
+			ask_dyspnea: Boolean(prog.breathing),
+			dyspnea_alert: prog.breathing?.[0] ?? 0,
+			ask_spo2: Boolean(prog.breathing),
+			spo2_alert: prog.breathing?.[1] ?? 0
 		});
 		counts.programs++;
 
@@ -590,7 +599,7 @@ export async function seed({
 
 		for (const [
 			s,
-			[days, painBefore, painAfter, effort, minutes, heartRate]
+			[days, painBefore, painAfter, effort, minutes, heartRate, dyspnea, spo2]
 		] of prog.sessions.entries()) {
 			const sessionId = ids.session(++sessionN);
 			await pb.upsert('sessions', sessionId, {
@@ -603,7 +612,9 @@ export async function seed({
 				comment: s === 0 ? 'Première séance à la maison (démo).' : '',
 				effort_rpe: effort === undefined ? '' : String(effort),
 				duration_minutes: minutes ?? 0,
-				heart_rate: heartRate ?? 0
+				heart_rate: heartRate ?? 0,
+				dyspnea: dyspnea === undefined ? '' : String(dyspnea),
+				spo2: spo2 ?? 0
 			});
 			counts.sessions++;
 			for (const [k, itemId] of itemIds.entries()) {

@@ -189,7 +189,9 @@ describe('envoi', () => {
 			comment: 'RAS',
 			effort_rpe: '4',
 			duration_minutes: 25,
-			heart_rate: 0
+			heart_rate: 0,
+			dyspnea: '',
+			spo2: 0
 		});
 		expect(payload.items).toEqual([
 			{ session: 'sess00000000001', program_item: 'a', done: true, sets_done: 3, pain: null },
@@ -253,7 +255,9 @@ describe('kineWillBeAlerted (message « ton kiné a été prévenu »)', () => {
 		startedAt: null,
 		effort: null,
 		durationMinutes: null,
-		heartRate: null
+		heartRate: null,
+		dyspnea: null,
+		spo2: null
 	});
 
 	it('suit la règle du serveur (≥ seuil, pendant un exercice ou après)', () => {
@@ -310,5 +314,50 @@ describe('fréquence cardiaque de fin (B11)', () => {
 			now
 		});
 		expect(bad?.heartRate).toBeNull();
+	});
+});
+
+describe('essoufflement et saturation de fin (B12)', () => {
+	const ready = (extra: { dyspnea?: number | null; spo2?: number | null }) => ({
+		...newDraft({
+			sessionId: 'sess00000000001',
+			userId: 'u',
+			patientId: 'p',
+			programId: 'prog',
+			items: [],
+			now: new Date(2026, 11, 18, 10)
+		}),
+		painBefore: 2,
+		painAfter: 2,
+		effort: 4,
+		durationMinutes: 20,
+		feeling: 'adapte' as const,
+		...extra
+	});
+
+	it('facultatifs : envoyés tels quels, vides si non donnés', () => {
+		const p = buildPayload(ready({ dyspnea: 0, spo2: 93 })).session;
+		expect([p.dyspnea, p.spo2]).toEqual(['0', 93]);
+		const empty = buildPayload(ready({})).session;
+		expect([empty.dyspnea, empty.spo2]).toEqual(['', 0]);
+	});
+
+	it('une saturation mal écrite bloque l’envoi', () => {
+		expect(canSubmit(ready({ spo2: Number.NaN }))).toBe(false);
+		expect(canSubmit(ready({ spo2: 96 }))).toBe(true);
+	});
+
+	it('brouillon ancien (sans ces champs) ou valeurs impossibles : repris sans elles', () => {
+		const now = new Date(2026, 11, 18, 11);
+		const expected = { userId: 'u', programId: 'prog', items: [], now };
+		const { dyspnea: _d, spo2: _s, ...old } = ready({});
+		void _d;
+		void _s;
+		const restored = restoreDraft(JSON.stringify(old), expected);
+		expect([restored?.dyspnea, restored?.spo2]).toEqual([null, null]);
+		const bad = restoreDraft(JSON.stringify(ready({ dyspnea: 12, spo2: 140 })), expected);
+		expect([bad?.dyspnea, bad?.spo2]).toEqual([null, null]);
+		const good = restoreDraft(JSON.stringify(ready({ dyspnea: 3, spo2: 92 })), expected);
+		expect([good?.dyspnea, good?.spo2]).toEqual([3, 92]);
 	});
 });

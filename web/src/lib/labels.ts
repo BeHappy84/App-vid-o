@@ -71,7 +71,9 @@ export const ALERT_TYPE_LABELS: Record<AlertType, string> = {
 	douleur_en_hausse: 'Douleur en hausse',
 	inactivite: 'Inactivité',
 	effort_eleve: 'Effort ressenti élevé',
-	fc_elevee: 'Fréquence cardiaque élevée'
+	fc_elevee: 'Fréquence cardiaque élevée',
+	essoufflement_eleve: 'Essoufflement élevé',
+	saturation_basse: 'Saturation basse'
 };
 
 export const LEVEL_LABELS: Record<number, string> = {

@@ -84,7 +84,11 @@ function processSession(app, sessionId) {
 		effortThreshold: program.getInt('effort_threshold'),
 		durationMinutes: session.getInt('duration_minutes'),
 		heartRate: session.getInt('heart_rate'),
-		hrAlert: program.getInt('hr_alert')
+		hrAlert: program.getInt('hr_alert'),
+		dyspnea: rules.parseEffort(session.getString('dyspnea')),
+		dyspneaAlert: program.getInt('dyspnea_alert'),
+		spo2: session.getInt('spo2'),
+		spo2Alert: program.getInt('spo2_alert')
 	});
 
 	app.runInTransaction((txApp) => {
