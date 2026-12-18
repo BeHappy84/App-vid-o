@@ -8,8 +8,9 @@
  */
 import { normalizeItem } from './helpers.js';
 import { LOT1 } from './lot1.js';
+import { LOT2 } from './lot2.js';
 
-const ALL = [...LOT1];
+const ALL = [...LOT1, ...LOT2];
 
 /** Modèles prêts pour le seed (exercices normalisés, sources en une chaîne, « à valider »). */
 export const PROGRAM_TEMPLATES = ALL.map(
