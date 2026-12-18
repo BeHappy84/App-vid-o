@@ -8,6 +8,7 @@
 import type { ChartConfiguration } from 'chart.js';
 import { formatShortDate, parsePbDate } from './dates.ts';
 import type { EffortPoint, WeekLoad } from './effort.ts';
+import type { HeartRatePoint } from './heart-rate.ts';
 import { startOfWeek } from './session-flow.ts';
 import type { Session } from './types.ts';
 
@@ -246,6 +247,77 @@ export function effortChartConfig(
 			...BASE_OPTIONS,
 			scales: {
 				y: { min: 0, max: 10, ticks: { stepSize: 2 }, title: { display: true, text: '/10' } }
+			},
+			plugins: { legend: { labels: { usePointStyle: true } } }
+		}
+	} as ChartConfiguration;
+}
+
+/**
+ * FC de fin de séance (B11) : la courbe, et en pointillés la fourchette et le seuil fixés par le
+ * kiné (s'il les a fixés). Aucune zone calculée par l'app.
+ */
+export function heartRateChartConfig(
+	points: readonly HeartRatePoint[],
+	settings: { hr_target_min: number; hr_target_max: number; hr_alert: number }
+): ChartConfiguration {
+	const datasets: ChartConfiguration<'line'>['data']['datasets'] = [
+		{
+			label: 'FC de fin de séance (/min)',
+			data: points.map((p) => p.heartRate),
+			borderColor: COLORS.after,
+			backgroundColor: COLORS.after,
+			borderWidth: 3,
+			pointStyle: 'rectRot',
+			pointRadius: 5
+		}
+	];
+	const line = (label: string, value: number, color: string, dash: number[]) =>
+		datasets.push({
+			label,
+			data: points.map(() => value),
+			borderColor: color,
+			borderWidth: 2,
+			borderDash: dash,
+			pointRadius: 0
+		});
+	if (settings.hr_target_min > 0) {
+		line(
+			`Fourchette visée : bas (${settings.hr_target_min})`,
+			settings.hr_target_min,
+			COLORS.target,
+			[6, 4]
+		);
+	}
+	if (settings.hr_target_max > 0) {
+		line(
+			`Fourchette visée : haut (${settings.hr_target_max})`,
+			settings.hr_target_max,
+			COLORS.target,
+			[6, 4]
+		);
+	}
+	if (settings.hr_alert > 0) {
+		line(`Seuil d'alerte (${settings.hr_alert})`, settings.hr_alert, COLORS.threshold, [2, 3]);
+	}
+	const values = [
+		...points.map((p) => p.heartRate),
+		settings.hr_target_min,
+		settings.hr_target_max,
+		settings.hr_alert
+	].filter((v) => v > 0);
+	return {
+		type: 'line',
+		data: { labels: points.map((p) => p.label), datasets },
+		options: {
+			...BASE_OPTIONS,
+			scales: {
+				y: {
+					// Échelle serrée autour des valeurs (pas de 0 : les écarts resteraient invisibles).
+					suggestedMin: Math.max(30, Math.min(...values) - 10),
+					suggestedMax: Math.max(...values) + 10,
+					title: { display: true, text: '/min' }
+				}
 			},
 			plugins: { legend: { labels: { usePointStyle: true } } }
 		}

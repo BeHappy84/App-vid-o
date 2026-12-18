@@ -78,6 +78,12 @@
 	let pauseStart = $state(init.program ? pbToDay(init.program.pause_start ?? '') : '');
 	let pauseEnd = $state(init.program ? pbToDay(init.program.pause_end ?? '') : '');
 	let pauseNote = $state(init.program?.pause_note ?? '');
+	// Fréquence cardiaque de fin (B11) : demandée seulement si le kiné le choisit ; fourchette et
+	// seuil vides = non précisés (l'app ne propose aucun chiffre).
+	let askHeartRate = $state(init.program?.ask_heart_rate ?? false);
+	let hrTargetMin = $state<number | null>(init.program?.hr_target_min || null);
+	let hrTargetMax = $state<number | null>(init.program?.hr_target_max || null);
+	let hrAlert = $state<number | null>(init.program?.hr_alert || null);
 	let items = $state<DraftItem[]>(init.originalItems.map(draftFromItem));
 
 	let filters = $state({ ...EMPTY_FILTERS });
@@ -113,7 +119,12 @@
 			// Dates vides : message effacé aussi (validatePause signale un message sans dates).
 			pause_start: dayToPb(pauseStart),
 			pause_end: dayToPb(pauseEnd),
-			pause_note: pauseNote.trim()
+			pause_note: pauseNote.trim(),
+			// Case décochée : fourchette et seuil effacés avec elle.
+			ask_heart_rate: askHeartRate,
+			hr_target_min: askHeartRate ? num(hrTargetMin) : 0,
+			hr_target_max: askHeartRate ? num(hrTargetMax) : 0,
+			hr_alert: askHeartRate ? num(hrAlert) : 0
 		};
 	}
 
@@ -372,6 +383,67 @@
 				<input type="checkbox" bind:checked={autoPause} />
 				Mettre automatiquement en pause un exercice dont la douleur atteint le seuil
 			</label>
+		</section>
+
+		<!-- Fréquence cardiaque de fin (B11) -->
+		<section class="card stack" aria-labelledby="hr-title">
+			<h2 id="hr-title">Fréquence cardiaque en fin de séance</h2>
+			<p id="hr-hint" class="muted small">
+				Facultatif, pour le réentraînement à l’effort. Le patient note sa FC à la fin de la séance
+				(au poignet ou sur une montre, comme tu le lui as appris). Il voit la fourchette que tu
+				fixes, telle quelle : l’app ne calcule aucune zone et ne juge pas la valeur.
+			</p>
+			<label class="inline">
+				<input type="checkbox" bind:checked={askHeartRate} aria-describedby="hr-hint" />
+				Demander la fréquence cardiaque en fin de séance
+			</label>
+			{#if askHeartRate}
+				<div class="form-grid">
+					<div>
+						<label for="hr_target_min">Fourchette visée : bas (/min, facultatif)</label>
+						<input
+							id="hr_target_min"
+							type="number"
+							min="30"
+							max="250"
+							bind:value={hrTargetMin}
+							aria-invalid={!!errors.program.hr_target_min}
+							aria-describedby="hr-min-error"
+						/>
+						<FieldError id="hr-min-error" message={errors.program.hr_target_min} />
+					</div>
+					<div>
+						<label for="hr_target_max">Fourchette visée : haut (/min, facultatif)</label>
+						<input
+							id="hr_target_max"
+							type="number"
+							min="30"
+							max="250"
+							bind:value={hrTargetMax}
+							aria-invalid={!!errors.program.hr_target_max}
+							aria-describedby="hr-max-error"
+						/>
+						<FieldError id="hr-max-error" message={errors.program.hr_target_max} />
+					</div>
+					<div>
+						<label for="hr_alert">M’alerter à partir de (/min, facultatif)</label>
+						<input
+							id="hr_alert"
+							type="number"
+							min="30"
+							max="250"
+							bind:value={hrAlert}
+							aria-invalid={!!errors.program.hr_alert}
+							aria-describedby="hr-alert-hint hr-alert-error"
+						/>
+						<span id="hr-alert-hint" class="muted small">
+							Alerte d’information si la FC de fin atteint ou dépasse ce chiffre ; vide = pas
+							d’alerte. Aucune pause, aucun message au patient.
+						</span>
+						<FieldError id="hr-alert-error" message={errors.program.hr_alert} />
+					</div>
+				</div>
+			{/if}
 		</section>
 
 		<!-- Activité au quotidien -->

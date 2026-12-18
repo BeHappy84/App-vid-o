@@ -39,7 +39,9 @@ function isRising(painAfterChrono) {
  *   hasUnreadRisingAlert: boolean,
  *   effort?: number | null,       // effort perçu CR10 (0-10), null = non renseigné
  *   effortThreshold?: number,     // seuil du kiné, 0 = pas d'alerte d'effort
- *   durationMinutes?: number      // 0 = non renseignée
+ *   durationMinutes?: number,     // 0 = non renseignée
+ *   heartRate?: number,           // FC de fin saisie par le patient, 0 = non donnée
+ *   hrAlert?: number              // seuil de FC du kiné, 0 = pas d'alerte de FC
  * }} input
  * @returns {{
  *   alerts: Array<{ type: string, programItem: string, message: string }>,
@@ -98,7 +100,31 @@ function evaluateSession(input) {
 		});
 	}
 
+	// 4. FC de fin de séance au seuil fixé par le kiné ou au-dessus (B11) : information
+	// seulement, aucune pause, aucun message au patient. Seuil 0 = pas d'alerte de FC.
+	if (heartRateAtAlert(input.heartRate, input.hrAlert)) {
+		const effort = typeof input.effort === 'number' ? `, effort ressenti ${input.effort}/10` : '';
+		alerts.push({
+			type: 'fc_elevee',
+			programItem: '',
+			message:
+				`Fréquence cardiaque de fin ${input.heartRate}/min lors de la séance du ${day}${effort} ` +
+				`(seuil fixé : ${input.hrAlert}/min).`
+		});
+	}
+
 	return { alerts, pauses };
+}
+
+/** FC de fin au seuil du kiné ou au-dessus ; FC non donnée (0) ou seuil 0 = jamais. */
+function heartRateAtAlert(heartRate, threshold) {
+	return (
+		typeof threshold === 'number' &&
+		threshold > 0 &&
+		typeof heartRate === 'number' &&
+		heartRate > 0 &&
+		heartRate >= threshold
+	);
 }
 
 /** Effort perçu au seuil du kiné ou au-dessus ; seuil absent ou 0 = jamais. */
@@ -199,6 +225,7 @@ module.exports = {
 	dayMonth,
 	isRising,
 	effortAtThreshold,
+	heartRateAtAlert,
 	parseEffort,
 	evaluateSession,
 	inactivityCheck,

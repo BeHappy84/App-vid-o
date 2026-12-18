@@ -23,7 +23,11 @@ const fields: ProgramFields = {
 	activity_goal_minutes: 0,
 	pause_start: '',
 	pause_end: '',
-	pause_note: ''
+	pause_note: '',
+	ask_heart_rate: false,
+	hr_target_min: 0,
+	hr_target_max: 0,
+	hr_alert: 0
 };
 
 const exercise = (id: string) => ({ id, title: id, status: 'valide' as const });
@@ -222,5 +226,19 @@ describe('validation du brouillon', () => {
 		const e = validateDraft(fields, [a, b]);
 		expect(e.items.a.dosage).toBeDefined();
 		expect(e.items.b.pause_reason).toBeDefined();
+	});
+});
+
+describe('fréquence cardiaque dans le programme (B11)', () => {
+	it('réglages vérifiés avec le reste du programme', () => {
+		expect(
+			validateDraft(
+				{ ...fields, ask_heart_rate: true, hr_target_min: 100, hr_target_max: 120, hr_alert: 130 },
+				[]
+			).program
+		).toEqual({});
+		expect(
+			validateDraft({ ...fields, ask_heart_rate: true, hr_alert: 20 }, []).program.hr_alert
+		).toMatch(/Entre 30 et 250/);
 	});
 });

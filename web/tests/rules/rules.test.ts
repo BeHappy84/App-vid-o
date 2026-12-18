@@ -1061,6 +1061,64 @@ describe('alertes automatiques (hooks serveur, section 7.3)', () => {
 			await dominique.collection('programs').update(ID.programHugo, { effort_threshold: 0 });
 		}
 	});
+
+	it('FC de fin au seuil fixé par le kiné (B11) : alerte d’information, sans pause', async () => {
+		const count = (await hugoAlerts()).length;
+		// Sans seuil : rien, même très haut.
+		await hugoSession(1, 1, { heart_rate: 180 });
+		expect(await hugoAlerts()).toHaveLength(count);
+		await dominique
+			.collection('programs')
+			.update(ID.programHugo, { ask_heart_rate: true, hr_alert: 130 });
+		try {
+			await hugoSession(1, 1, { heart_rate: 129 });
+			expect(await hugoAlerts()).toHaveLength(count);
+			await hugoSession(1, 1, { heart_rate: 131, effort_rpe: '6' });
+			const [alert] = await hugoAlerts();
+			expect(alert.type).toBe('fc_elevee');
+			expect(alert.message).toMatch(
+				/^Fréquence cardiaque de fin 131\/min lors de la séance du \d{2}\/\d{2}, effort ressenti 6\/10 \(seuil fixé : 130\/min\)\.$/
+			);
+			expect((await admin.collection('program_items').getOne(ID.itemHugo1)).status).toBe('actif');
+			expect(await visibleIds(hugo, 'alerts')).toEqual([]);
+		} finally {
+			await dominique
+				.collection('programs')
+				.update(ID.programHugo, { ask_heart_rate: false, hr_alert: 0 });
+		}
+	});
+});
+
+describe('fréquence cardiaque de fin de séance (B11)', () => {
+	const base = { patient: ID.patientLeo, program: ID.programLeo, pain_before: 2, pain_after: 2 };
+
+	it('le patient note sa FC de fin ; son kiné la lit ; il ne peut pas la corriger après', async () => {
+		const s = await leo.collection('sessions').create({ ...base, heart_rate: 112 });
+		expect(s.heart_rate).toBe(112);
+		expect((await camille.collection('sessions').getOne(s.id)).heart_rate).toBe(112);
+		await expectDenied(leo.collection('sessions').update(s.id, { heart_rate: 90 }));
+	});
+
+	it('refuse une FC impossible', async () => {
+		for (const bad of [251, -5, 112.5]) {
+			await expectDenied(leo.collection('sessions').create({ ...base, heart_rate: bad }));
+		}
+	});
+
+	it('seul le kiné du patient règle la FC (demande, fourchette, seuil)', async () => {
+		const change = { ask_heart_rate: true, hr_target_min: 90, hr_target_max: 110, hr_alert: 120 };
+		await expectDenied(leo.collection('programs').update(ID.programLeo, change));
+		await expectDenied(dominique.collection('programs').update(ID.programLeo, change));
+		await expectDenied(camille.collection('programs').update(ID.programLeo, { hr_alert: 300 }));
+		const updated = await camille.collection('programs').update(ID.programLeo, change);
+		expect(updated.hr_alert).toBe(120);
+		await camille.collection('programs').update(ID.programLeo, {
+			ask_heart_rate: false,
+			hr_target_min: 0,
+			hr_target_max: 0,
+			hr_alert: 0
+		});
+	});
 });
 
 describe('effort perçu et durée de séance (B5)', () => {
