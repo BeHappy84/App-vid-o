@@ -2724,3 +2724,20 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   avec un niveau de preuve plus faible que les étirements.
 - Vérifié : check, test (2160), test:rules (152), lint, build, build natif ; relecture
   régénérée (15 modèles), seed rejoué. Non vérifié : relecture clinique (Nathan).
+
+## 18/12/2026 — D2 Programmes modèles, lot 4 (5 modèles, total 20)
+
+- Ajoutés (`scripts/program-templates/lot4.js`) : **capsulite rétractile** (APTA 2013),
+  **coiffe opérée, phase de mobilisation** (HAS 2008, Long 2010), **méniscectomie partielle**
+  (APTA 2018), **canal carpien non opéré** (APTA 2019, Cochrane 2012), **fracture du poignet
+  après immobilisation** (APTA 2024).
+- 3 références nouvelles vérifiées par recherche web : logerstedt2018 (PMID 29385940),
+  mehta2024 (doi 10.2519/jospt.2024.0301), page2012 (PMID 22696387).
+- Décisions : coiffe opérée **sans aucun renforcement** (il dépend du chirurgien, la note dit
+  quand et quoi ajouter) ; canal carpien : le modèle dit honnêtement que les exercices de
+  glissement ont des preuves faibles et que l'orthèse de nuit est la mesure principale (pas de
+  fiche) ; poignet : extension avec poids « à vide » au départ, poids léger au palier de la
+  semaine 5, à décaler selon la consolidation. Méniscectomie : la suture méniscale est exclue
+  (autre programme).
+- Vérifié : check, test (2160), test:rules (152), lint, build, build natif ; relecture
+  régénérée (20 modèles), seed rejoué. Non vérifié : relecture clinique (Nathan).
