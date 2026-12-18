@@ -44,6 +44,7 @@ import {
 	SUPINE_KNEES_BENT,
 	SUPINE_PELVIS,
 	swivel,
+	walkClip,
 	walkPose,
 	withProps,
 	type Bones,
@@ -1121,23 +1122,21 @@ const tandem: ClipSpec = {
 	props: chairAtLeftHand
 };
 
-/** Marche sur place (deux pas par boucle), dans un style donné. */
-function walk(slug: string, style: Partial<WalkStyle>, duration = 2.4): ClipSpec {
-	const s: WalkStyle = { ...NORMAL_WALK, ...style };
-	return {
-		slug,
-		duration,
-		frame: (p) => walkPose(p, s),
-		ground: 'each'
-	};
-}
+/** Marche (deux pas par boucle), sol qui défile : voir walkClip. */
+const walk = (slug: string, style: Partial<WalkStyle>, duration = 2.4) =>
+	walkClip(slug, style, duration);
 
 const marcheTalonPointe = walk(
 	'marche-talon-pointe',
-	{ stride: 0.13, narrow: 0.08, lift: 0.06, pelvisY: 0.935 },
+	{ stride: 0.13, narrow: 0.065, lift: 0.06, pelvisY: 0.935 },
 	3
 );
-const marcheTalons = walk('marche-sur-les-talons', { stride: 0.13, foot: -22, lift: 0.06 }, 2.6);
+// Pointes relevées de 15° : la cheville reste dans son amplitude normale de flexion dorsale.
+const marcheTalons = walk(
+	'marche-sur-les-talons',
+	{ stride: 0.13, foot: -15, lift: 0.06, pelvisY: 0.94 },
+	2.6
+);
 const marchePointes = walk(
 	'marche-sur-la-pointe-des-pieds',
 	{ stride: 0.13, foot: 32, lift: 0.06, pelvisY: 0.98 },

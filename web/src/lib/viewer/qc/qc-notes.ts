@@ -34,13 +34,14 @@ export function qcNotesOf(spec: ClipSpec): QcNotes {
 
 /** Entrée complète du contrôle pour un clip du code (étirement d'après le type de la fiche). */
 export function qcInputOf(spec: ClipSpec): QcInput {
-	const { clip, props } = buildClip(spec);
+	const { clip, props, belt } = buildClip(spec);
 	const sheet = EXERCISE_LIBRARY.find((e) => e.slug === spec.slug);
 	return {
 		slug: spec.slug,
 		clip,
 		props,
 		notes: qcNotesOf(spec),
-		stretch: sheet?.type === 'etirement'
+		stretch: sheet?.type === 'etirement',
+		belt
 	};
 }

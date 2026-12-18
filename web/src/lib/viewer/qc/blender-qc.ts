@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { EXERCISE_LIBRARY } from '../../../../../scripts/exercise-library.js';
 import { animationFile, blenderSlugs } from '../../../../../scripts/exercise-assets.js';
+import { readBelt } from '../belt.ts';
 import { prepareClip } from '../clip.ts';
 import type { PropSpec } from '../clip-builder.ts';
 import { EXERCISE_CLIPS } from '../exercise-clips.ts';
@@ -65,7 +66,8 @@ export async function blenderQcInput(slug: string): Promise<QcInput> {
 		clip,
 		props: propsOfScene(gltf.scene),
 		notes: spec?.qc,
-		stretch: sheet?.type === 'etirement'
+		stretch: sheet?.type === 'etirement',
+		belt: readBelt(gltf.scene)
 	};
 }
 

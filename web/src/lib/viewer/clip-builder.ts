@@ -111,6 +111,12 @@ export interface ClipSpec {
 	props?: (start: BonePositions) => PropSpec[];
 	/** Exceptions voulues pour le contrôle qualité (qc/clip-qc.ts), chacune avec sa raison. */
 	qc?: QcNotes;
+	/**
+	 * Marche sur place : vitesse du sol qui défile sous les pieds (m/s le long de Z, dans
+	 * l'unité des clips comme `pelvis`), voir belt.ts. Le pied d'appui doit reculer à cette
+	 * vitesse.
+	 */
+	belt?: number;
 }
 
 export type BonePositions = (bone: string) => THREE.Vector3;
@@ -120,6 +126,8 @@ export interface BuiltClip {
 	props: PropSpec[];
 	/** Positions (monde) de chaque os à chaque image : pour les tests. */
 	samples: { time: number; positions: Map<string, THREE.Vector3>; minY: number }[];
+	/** Vitesse du sol qui défile (m/s le long de Z, monde ; 0 = sol immobile). */
+	belt: number;
 }
 
 export const CLIP_FPS = 30;
@@ -242,9 +250,13 @@ function worldQuat(rig: Rig, bone: string): THREE.Quaternion {
 }
 
 /**
- * Cinématique inverse à 2 os dans le plan sagittal du membre (plan YZ du parent) : place
- * l'extrémité `effector` sur `target` (monde) en ne tournant les 2 os qu'autour de leur axe X.
- * Suffisant pour les exercices de ce prototype (pas d'abduction pendant le blocage).
+ * Cinématique inverse à 2 os : place l'extrémité `effector` sur `target` (monde).
+ * 1. Le coude / genou (charnière sur l'axe X de l'os du bas) prend le pli qui donne la bonne
+ *    distance épaule-main ou hanche-cheville.
+ * 2. L'os du haut tourne du plus petit angle qui amène l'extrémité sur la cible : il garde
+ *    l'écart latéral et la rotation de la pose (bras écarté de 20° posé sur une chaise…).
+ * Avant le 18/12/2026, l'os du haut était remplacé par une rotation pure autour de X (plan
+ * sagittal) : un membre écarté perdait son écart et la main bloquée ratait sa cible.
  */
 function solveTwoBone(rig: Rig, effector: Effector, target: THREE.Vector3): void {
 	const chain = CHAINS[effector];
@@ -255,19 +267,27 @@ function solveTwoBone(rig: Rig, effector: Effector, target: THREE.Vector3): void
 	const l1 = lower.position.length();
 	const l2 = end.position.length();
 
-	const local = parent.worldToLocal(target.clone());
-	const dy = local.y - upper.position.y;
-	const dz = local.z - upper.position.z;
-	const reach = THREE.MathUtils.clamp(Math.hypot(dy, dz), Math.abs(l1 - l2) + 1e-4, l1 + l2 - 1e-4);
-	// Angle « plié » entre les deux os (0 = tendu), signé selon l'articulation.
+	const origin = upper.getWorldPosition(new THREE.Vector3());
+	const reach = THREE.MathUtils.clamp(
+		target.distanceTo(origin),
+		Math.abs(l1 - l2) + 1e-4,
+		l1 + l2 - 1e-4
+	);
 	const cosInner = (l1 * l1 + l2 * l2 - reach * reach) / (2 * l1 * l2);
 	const bendAngle = chain.bend * (Math.PI - Math.acos(THREE.MathUtils.clamp(cosInner, -1, 1)));
-	// Direction de la cible, mesurée comme la rotation X d'un os qui pointe vers -Y.
-	const beta = Math.atan2(-dz, -dy);
-	const alpha = Math.atan2(l2 * Math.sin(bendAngle), l1 + l2 * Math.cos(bendAngle));
-	upper.quaternion.setFromAxisAngle(AXIS_X, beta - alpha);
 	lower.quaternion.setFromAxisAngle(AXIS_X, bendAngle);
 	rig.model.updateMatrixWorld(true);
+
+	const parentQuat = parent.getWorldQuaternion(new THREE.Quaternion());
+	const parentInv = parentQuat.clone().invert();
+	for (let i = 0; i < 2; i++) {
+		const from = end.getWorldPosition(new THREE.Vector3()).sub(origin).normalize();
+		const to = target.clone().sub(origin).normalize();
+		const turn = new THREE.Quaternion().setFromUnitVectors(from, to);
+		// Rotation monde → repère du parent, appliquée avant la rotation propre de l'os.
+		upper.quaternion.premultiply(parentInv.clone().multiply(turn).multiply(parentQuat));
+		rig.model.updateMatrixWorld(true);
+	}
 }
 
 /** Point le plus bas du mannequin (sommets réels des pièces, pas leurs boîtes). */
@@ -386,5 +406,5 @@ export function buildClip(spec: ClipSpec): BuiltClip {
 	// Accessoires : d'après la pose de départ, une fois le corps posé au sol.
 	const first = samples[0].positions;
 	const props = spec.props?.((bone) => first.get(bone)!.clone()) ?? [];
-	return { clip, props, samples };
+	return { clip, props, samples, belt: (spec.belt ?? 0) * bodyScale };
 }

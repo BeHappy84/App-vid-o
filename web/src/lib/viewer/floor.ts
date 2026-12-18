@@ -117,3 +117,14 @@ export function createGymFloorMaterial(
 	material.map = texture;
 	return material;
 }
+
+/**
+ * Fait défiler le dessin du sol de `meters` le long de l'axe Z du monde (marche sur tapis
+ * roulant, voir belt.ts). Le disque est couché (rotation X de −90°) : son axe V va vers −Z, et
+ * une dalle de texture fait FLOOR_TILE_METERS.
+ */
+export function scrollFloor(material: THREE.MeshStandardMaterial, meters: number): void {
+	const map = material.map;
+	if (!map || !meters) return;
+	map.offset.y = (((map.offset.y + meters / FLOOR_TILE_METERS) % 1) + 1) % 1;
+}

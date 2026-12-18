@@ -2231,3 +2231,27 @@ ou création ; la liste `known-grave-defects.json` ne fait que rétrécir (réé
     talons), pied droit reposé à plat pour aider à remonter (fiche). Jambe droite levée déclarée
     (`rightSideMoves`, appui unipodal de la fiche).
   - 35 défauts graves disparus, 0 nouveau. Vignettes non refaites (PocketBase + Playwright).
+- **Lot 2 — marche sur tapis roulant et IK générale (208 → 180)** :
+  - les clips de marche gardent le corps sur place (une boucle ne peut pas avancer sans
+    saut) : le pied d'appui reculait donc sur un sol immobile (« moonwalk », 20 à 45 cm). Le
+    sol défile maintenant sous les pieds à la vitesse du pied d'appui, comme un tapis roulant :
+    vitesse écrite dans le .glb (nœud `belt`, `viewer/belt.ts`), lue par le lecteur qui fait
+    défiler le dessin du sol au rythme du clip (pause et vitesse respectées), et par le
+    contrôle qualité (un appui au SOL est fixe s'il suit le sol qui passe ; tests ajoutés).
+    Un clip Blender peut porter le même nœud. Raison : montrer une marche qui avance sans
+    pieds qui glissent, sans changer le mouvement des fiches ;
+  - marche (`walkClip`, clips/common.ts) : le pied en l'air part et se pose à la vitesse du
+    sol (Hermite), se pose sans vitesse verticale (plus d'à-coup du genou), cheville proche du
+    neutre au milieu du pas (flexion dorsale bornée à 10°, tibia vertical comme dans la
+    marche normale) ; marche sur la pointe : la cheville rejoint exactement le début de
+    l'appui (elle sautait de 4 cm) ; marche arrière : pose de l'avant du pied puis du talon ;
+    marche sur les talons : pointes relevées de 15° (au lieu de 22°) et genoux plus tendus,
+    pour rester dans l'amplitude normale de la cheville ; marche talon-pointe : pieds à 8 cm
+    l'un de l'autre au lieu de 5 (les mollets se traversaient), toujours « comme sur une
+    ligne » ;
+  - IK des appuis bloqués (`solveTwoBone`, clip-builder.ts) : l'os du haut tourne du plus
+    petit angle vers la cible au lieu d'être remplacé par une rotation dans le plan sagittal :
+    un membre écarté (main sur une chaise, bras à 20°) garde son écart et sa main reste sur
+    l'appui. Aucun clip n'a régressé (28 défauts graves en moins, 0 nouveau).
+  - **À regarder par Nathan** : le sol qui défile sur les 6 clips de marche (rendu non vu à
+    l'écran dans cette session : sens vérifié par le calcul, `scrollFloor` dans floor.ts).

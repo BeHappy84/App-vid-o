@@ -32,6 +32,7 @@ import {
 	SEATED,
 	SEATED_PELVIS,
 	smooth,
+	walkClip,
 	walkPose,
 	type Bones,
 	type WalkStyle
@@ -43,11 +44,8 @@ const RAD = Math.PI / 180;
 /** Progression lissée de `p` entre `a` et `b` (0 avant, 1 après). */
 const span = (p: number, a: number, b: number): number => smooth((p - a) / (b - a));
 
-/** Marche sur place (`cycles` × deux pas par boucle), dans un style donné. */
-function walk(slug: string, style: Partial<WalkStyle>, duration: number, cycles = 1): ClipSpec {
-	const s: WalkStyle = { ...NORMAL_WALK, ...style };
-	return { slug, duration, frame: (p) => walkPose(cycles * p, s), ground: 'each' };
-}
+/** Marche sur place (`cycles` × deux pas par boucle), sol qui défile : voir walkClip. */
+const walk = walkClip;
 
 /** Répète un mouvement `n` fois dans la boucle (rythmes rapides : boucle ≥ 2 s). */
 const repeat = (p: number, n: number): number => (n * p) % 1;

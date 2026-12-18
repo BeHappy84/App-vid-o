@@ -100,6 +100,11 @@ export interface QcInput {
 	stretch?: boolean;
 	/** Images par seconde de l'échantillonnage (30 par défaut, celui des clips du code). */
 	fps?: number;
+	/**
+	 * Marche sur place : vitesse du sol qui défile (m/s le long de Z, voir ../belt.ts). Un
+	 * appui sur le SOL est fixe s'il suit le sol qui passe ; le matériel, lui, ne bouge pas.
+	 */
+	belt?: number;
 }
 
 export interface QcMetrics {
@@ -479,7 +484,7 @@ export function checkClip(input: QcInput): QcReport {
 	};
 
 	// Suivi des contacts : par sommet (index global), support et point d'arrivée au contact.
-	type Run = { support: number; anchor: THREE.Vector3 };
+	type Run = { support: number; anchor: THREE.Vector3; since: number };
 	const runs = new Map<number, Run>();
 
 	const quats: Map<string, THREE.Quaternion>[] = [];
@@ -527,11 +532,12 @@ export function checkClip(input: QcInput): QcReport {
 				const run = runs.get(vertexIndex);
 				if (support < 0) runs.delete(vertexIndex);
 				else if (!run || run.support !== support)
-					runs.set(vertexIndex, { support, anchor: v.clone() });
+					runs.set(vertexIndex, { support, anchor: v.clone(), since: time });
 				else if (!declaredSlides.has(part.bone)) {
+					const belt = (input.belt ?? 0) * (time - run.since);
 					const slide =
 						support === 0
-							? Math.hypot(v.x - run.anchor.x, v.z - run.anchor.z)
+							? Math.hypot(v.x - run.anchor.x, v.z - run.anchor.z - belt)
 							: v.distanceTo(run.anchor);
 					const label = support === 0 ? 'sol' : colliders[support - 1].label;
 					keep(`glissement|${part.bone}|${label}`, slide, time);

@@ -17,6 +17,7 @@ import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { buildClip } from '#lib/viewer/clip-builder.ts';
 import { EXERCISE_CLIPS } from '#lib/viewer/exercise-clips.ts';
 import { createBones } from '#lib/viewer/mannequin.ts';
+import { beltNode } from '#lib/viewer/belt.ts';
 import { propNode } from '#lib/viewer/props.ts';
 import { blenderSlugs, GENERATED_DIR } from '../../scripts/exercise-assets.js';
 
@@ -46,10 +47,11 @@ mkdirSync(outDir, { recursive: true });
 const fromBlender = new Set(blenderSlugs());
 
 for (const spec of EXERCISE_CLIPS) {
-	const { clip, props } = buildClip(spec);
+	const { clip, props, belt } = buildClip(spec);
 	const scene = new THREE.Scene();
 	scene.add(createBones().get('root')!);
 	for (const prop of props) scene.add(propNode(prop));
+	if (belt) scene.add(beltNode(belt));
 	const result = await new GLTFExporter().parseAsync(scene, {
 		binary: true,
 		animations: [clip],

@@ -211,7 +211,8 @@ export const ankle = (side: 'l' | 'r', z = 0, x = 0, y = 0): V3 => [
  * Angles de hanche, genou et cheville pour amener la cheville d'un côté sur `target`
  * (monde, avant la mise au sol), le corps debout éventuellement penché en avant de `pitch`
  * degrés (à donner aussi à `body: pitched(BODY.standing, pitch)`).
- * `foot` : inclinaison du pied dans le monde (0 = à plat, > 0 = talon levé).
+ * `foot` : inclinaison du pied dans le monde (0 = à plat, > 0 = talon levé) ; `maxDorsi` :
+ * flexion dorsale maximale de la cheville (pied en l'air), en degrés.
  *
  * Calcul exact (18/12/2026) : le genou fixe la distance hanche-cheville, puis la cuisse est
  * orientée (écart latéral, puis flexion) pour que la jambe vise la cible, même avec un grand
@@ -223,7 +224,7 @@ export function legTo(
 	side: 'l' | 'r',
 	pelvis: V3,
 	target: V3,
-	opts: { pitch?: number; foot?: number } = {}
+	opts: { pitch?: number; foot?: number; maxDorsi?: number } = {}
 ): Bones {
 	const pitch = (opts.pitch ?? 0) * RAD;
 	const body = new THREE.Quaternion().setFromAxisAngle(AXIS_X, pitch);
@@ -248,10 +249,13 @@ export function legTo(
 	const calfWorld = body.clone().multiply(thighQ).multiply(calfQ);
 	const footWorld = new THREE.Quaternion().setFromAxisAngle(AXIS_X, (opts.foot ?? 0) * RAD);
 	const footQ = calfWorld.invert().multiply(footWorld);
+	const foot: [number, number, number] = [...toDeg3(footQ)];
+	// Flexion dorsale bornée (pied en l'air) : la pointe descend plutôt que la cheville force.
+	if (opts.maxDorsi !== undefined) foot[0] = Math.max(foot[0], -opts.maxDorsi);
 	return {
 		[`thigh_${side}`]: [flex * DEG, 0, abd * DEG],
 		[`calf_${side}`]: [bend * DEG, 0, 0],
-		[`foot_${side}`]: toDeg3(footQ),
+		[`foot_${side}`]: foot,
 		// Talon levé : les orteils restent à plat au sol (extension des métatarsophalangiennes),
 		// sinon leur bout s'enfonce dans le sol et glisse quand le pied pivote.
 		[`ball_${side}`]: [-Math.max(opts.foot ?? 0, 0), 0, 0]
@@ -300,32 +304,100 @@ export const NORMAL_WALK: WalkStyle = {
 	dir: 1
 };
 
-function walkAnkle(side: 'l' | 'r', phase: number, style: WalkStyle): { at: V3; foot: number } {
+/**
+ * Hauteur du pied en l'air (0 → 1 → 0) : montée franche au décollage (pas de pointe qui
+ * frotte), pose en douceur (vitesse verticale nulle au contact : pas d'à-coup du genou).
+ */
+function swingLift(q: number): number {
+	const s = Math.sin(Math.PI * q);
+	return q < 0.5 ? s : s * s;
+}
+
+/**
+ * Avancée du pied en l'air de −s à +s (Hermite) : au décollage et à la pose, il recule à la
+ * vitesse du sol qui défile (appui : 2 s pendant 60 % du cycle, soit 4 s / 3 par unité de q sur
+ * les 40 % de l'envol) ; sinon il s'arrêterait en touchant le sol et glisserait dessus.
+ */
+function swingAdvance(q: number, s: number): number {
+	const slope = (-4 * s) / 3;
+	const q2 = q * q;
+	const q3 = q2 * q;
+	return (
+		(2 * q3 - 3 * q2 + 1) * -s +
+		(q3 - 2 * q2 + q) * slope +
+		(-2 * q3 + 3 * q2) * s +
+		(q3 - q2) * slope
+	);
+}
+
+function walkAnkle(
+	side: 'l' | 'r',
+	phase: number,
+	style: WalkStyle
+): { at: V3; foot: number; maxDorsi?: number } {
 	const f = ((phase % 1) + 1) % 1;
 	const x = (side === 'l' ? HIP_X : -HIP_X) - (side === 'l' ? 1 : -1) * style.narrow;
 	const s = style.stride * style.dir;
+	// Marche arrière : on pose d'abord l'avant du pied (talon levé de BACK_LANDING), puis le
+	// talon descend au début de l'appui ; sinon la pointe, plus basse que le talon en fin de
+	// pas, frotte le sol avant la pose.
+	const landTilt = style.dir === -1 ? style.foot + BACK_LANDING : style.foot;
 	if (f < 0.6) {
 		// Appui : le pied recule à plat ; le talon se décolle à la fin (sauf sur les talons).
 		const q = f / 0.6;
 		const roll = style.dir === 1 && style.foot >= 0 ? 25 * smooth((q - 0.75) / 0.25) : 0;
-		const tilt = style.foot + roll;
+		const landing = (landTilt - style.foot) * (1 - smooth(q / 0.25));
+		const tilt = style.foot + roll + landing;
 		const [dy, dz] = tilt > 0 ? heelRaise(tilt) : [0, 0];
 		return { at: [x, ANKLE_Y + dy, s * (1 - 2 * q) + dz], foot: tilt };
 	}
 	const q = (f - 0.6) / 0.4;
 	const m = smooth(q);
 	const endTilt = style.dir === 1 && style.foot >= 0 ? style.foot + 25 : style.foot;
-	const tilt = endTilt + (style.foot - endTilt) * smooth(q / 0.6);
+	const tilt = endTilt + (landTilt - endTilt) * smooth(q / 0.6);
 	const [dy0, dz0] = endTilt > 0 ? heelRaise(endTilt) : [0, 0];
+	// Arrivée : la cheville rejoint exactement la position du début de l'appui (pied incliné de
+	// `landTilt`), sinon elle saute d'une image à l'autre (marche sur la pointe des pieds).
+	const [dy1, dz1] = landTilt > 0 ? heelRaise(landTilt) : [0, 0];
 	return {
 		at: [
 			x,
-			ANKLE_Y + dy0 * (1 - m) + style.lift * Math.sin(Math.PI * q),
-			-s + 2 * s * m + dz0 * (1 - m)
+			ANKLE_Y + dy0 * (1 - m) + dy1 * m + style.lift * swingLift(q),
+			swingAdvance(q, s) + dz0 * (1 - m) + dz1 * m
 		],
-		foot: tilt
+		foot: tilt,
+		// Borne de flexion dorsale : aucune au décollage et à la pose (le pied garde
+		// l'inclinaison de l'appui), SWING_DORSI au milieu du pas, sans à-coup entre les deux.
+		maxDorsi: SWING_DORSI + 15 * (1 - Math.sin(Math.PI * q))
 	};
 }
+
+/**
+ * Clip de marche « sur tapis roulant » : `cycles` cycles (deux pas chacun) par boucle. Le
+ * sol défile sous les pieds à la vitesse du pied d'appui (belt.ts) : il recule de 2 × `stride`
+ * pendant l'appui (60 % du cycle).
+ */
+export function walkClip(
+	slug: string,
+	style: Partial<WalkStyle>,
+	duration: number,
+	cycles = 1
+): ClipSpec {
+	const s: WalkStyle = { ...NORMAL_WALK, ...style };
+	return {
+		slug,
+		duration,
+		frame: (p) => walkPose(cycles * p, s),
+		ground: 'each',
+		belt: (-2 * s.stride * s.dir * cycles) / (0.6 * duration)
+	};
+}
+
+/** Marche arrière : talon levé à la pose de l'avant du pied (degrés). */
+const BACK_LANDING = 20;
+
+/** Flexion dorsale maximale du pied en l'air pendant la marche (degrés). */
+const SWING_DORSI = 10;
 
 /** Pose des jambes, du bassin et des bras pour la marche sur place à la phase φ. */
 export function walkPose(
@@ -340,8 +412,16 @@ export function walkPose(
 	return {
 		pelvis,
 		bones: {
-			...legTo('l', pelvis, left.at, { foot: left.foot }),
-			...legTo('r', pelvis, right.at, { foot: right.foot }),
+			// Jambe en l'air : cheville proche du neutre (tibia vertical au milieu du pas), pas un
+			// pied gardé parallèle au sol qui forcerait la flexion dorsale.
+			...legTo('l', pelvis, left.at, {
+				foot: left.foot,
+				maxDorsi: left.maxDorsi
+			}),
+			...legTo('r', pelvis, right.at, {
+				foot: right.foot,
+				maxDorsi: right.maxDorsi
+			}),
 			// Bras opposés aux jambes.
 			upperarm_l: [swing, 0, 6],
 			upperarm_r: [-swing, 0, -6],

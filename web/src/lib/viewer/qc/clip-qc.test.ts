@@ -44,6 +44,23 @@ describe('contrôle qualité des clips', () => {
 		expect(d!.value).toBeGreaterThan(4);
 	});
 
+	it('marche sur tapis roulant : un pied qui recule à la vitesse du sol ne glisse pas', () => {
+		// Le corps entier recule de 15 cm en 1 s, puis revient : sur un sol qui recule à 0,15 m/s
+		// pendant la première seconde, les pieds sont fixes sur le sol.
+		const spec: ClipSpec = {
+			slug: 'tapis',
+			duration: 2,
+			frame: (p) => ({ bones: {}, pelvis: [0, 0.95, p < 0.5 ? -0.3 * p : -0.3 * (1 - p)] })
+		};
+		const still = run(spec);
+		expect(still.defects.some((d) => d.check === 'glissement')).toBe(true);
+		const scale = buildClip(spec).samples[30].positions.get('pelvis')!.z / -0.15;
+		const belt = run(spec, { belt: -0.15 * scale });
+		// La seconde moitié (retour) glisse encore : le sol ne recule pas en sens inverse.
+		const slides = belt.defects.filter((d) => d.check === 'glissement');
+		expect(slides.every((d) => d.time > 1)).toBe(true);
+	});
+
 	it('glissement : le bassin avance sans pied bloqué → les pieds glissent ; déclaré → accepté', () => {
 		const spec: ClipSpec = {
 			slug: 'glisse',

@@ -46,7 +46,8 @@ import {
 	VIEWER_SCENE,
 	VIEWER_STAGE
 } from './style.ts';
-import { createGymFloorMaterial, DARK_FLOOR, STUDIO_FLOOR } from './floor.ts';
+import { beltTravel, readBelt } from './belt.ts';
+import { createGymFloorMaterial, DARK_FLOOR, scrollFloor, STUDIO_FLOOR } from './floor.ts';
 import { createGymRoom, updateGymRoom, type GymRoom } from './gym-room.ts';
 
 export type Speed = 0.5 | 1;
@@ -145,6 +146,9 @@ export class ViewerEngine {
 	private bands: BandUpdater[] = [];
 	private propMaterials: PropMaterials | null = null;
 	private action: THREE.AnimationAction | null = null;
+	/** Marche sur place : vitesse du sol qui défile (m/s, voir belt.ts) et dernier instant lu. */
+	private beltSpeed = 0;
+	private beltClipTime = 0;
 	private playing = false;
 	private view: CameraView = 'three_quarter';
 	private target = new THREE.Vector3(0, 0.9, 0);
@@ -429,6 +433,8 @@ export class ViewerEngine {
 			this.action.play();
 			this.mixer.update(0); // première pose du clip, même en pause
 			this.addProps(gltf.scene, bones);
+			this.beltSpeed = readBelt(gltf.scene);
+			this.beltClipTime = 0;
 			return { kind: 'ready', duration: clip.duration, unknownBones: report.unknown };
 		} catch (err) {
 			if (err instanceof ClipBonesError) return { kind: 'error', code: 'bones' };
@@ -675,6 +681,7 @@ export class ViewerEngine {
 		const dt = Math.min(this.timer.getDelta(), 0.1); // pas de saut après une pause du navigateur
 		if (this.playing && this.mixer) {
 			this.mixer.update(dt);
+			this.scrollBelt();
 			this.updateBands();
 			this.updateContactShadow();
 			this.dirty = true;
@@ -687,6 +694,15 @@ export class ViewerEngine {
 		}
 		this.controls.update(dt); // inertie de la rotation au doigt
 		if (this.dirty) this.render();
+	}
+
+	/** Fait avancer le sol d'un clip de marche au rythme du clip (pause, vitesse comprises). */
+	private scrollBelt(): void {
+		if (!this.beltSpeed || !this.action || !this.floorMaterial) return;
+		const now = this.action.time;
+		const duration = this.action.getClip().duration;
+		scrollFloor(this.floorMaterial, beltTravel(this.beltSpeed, this.beltClipTime, now, duration));
+		this.beltClipTime = now;
 	}
 
 	private render(): void {
