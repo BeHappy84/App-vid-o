@@ -54,6 +54,7 @@
 		"@capacitor/local-notifications": "^9.0.0",
 		"@capacitor/share": "^9.0.2",
 		"@capacitor/splash-screen": "^9.0.2",
+		"@capawesome/capacitor-live-update": "^9.0.2",
 		"@fontsource-variable/archivo": "5.3.1",
 		"@fontsource/atkinson-hyperlegible-next": "5.3.1",
 		"chart.js": "^4.6.3",
