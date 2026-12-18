@@ -2420,3 +2420,10 @@ build`. Non vérifié à l'écran (Playwright non lancé) : rendu de la charte e
   corps qui flotte : vérifié de profil, le bassin et l'épaule du dessous touchent le tapis.
 - Vérifié : qc:clips (45 graves connus, 0 nouveau), check, test (2082), test:rules (148),
   lint, build.
+
+## 18/12/2026 — Fusion dans `main` : C2, C2 bis, C3, C5 et étude C7
+
+- Fusion `--no-ff` de `claude/cool-babbage-3b68w6` (commit 68fe69b). Vérifié sur le résultat :
+  check (0 erreur), test (62 fichiers, 2082), test:rules (148), lint, build.
+- Défauts graves connus des clips : 243 → 45 (tâche C9 pour les recaler sur le corps MPFB).
+- C7 (mise à jour à chaud) : étude seulement, aucune dépendance ni code ; Nathan choisit.

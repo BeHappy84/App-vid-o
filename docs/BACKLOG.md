@@ -95,9 +95,9 @@ Une tâche n'est « fait » que si son **critère de fin** est rempli et vérifi
 
 ## Prochaine tâche
 
-**A5b — Première ouverture plus rapide** (page de connexion, 4,7 s en 3G à la toute première
-visite). Ensuite : relecture par Nathan des tâches « à relire » (B1b, B3, B5 à B12) et du
-cahier `docs/relecture/` (N1).
+**C9 — Recaler les clips générés sur le corps MPFB** (45 défauts graves connus depuis la
+fusion du 18/12). Ensuite C4 (marches qui avancent), A5b, puis relecture par Nathan des tâches
+« à relire » (C2, C3, C7, B1b, B3, B5 à B12) et du cahier `docs/relecture/` (N1).
 
 ## Historique du pilotage
 
@@ -139,3 +139,4 @@ Une ligne par passage de l'agent : date, tâche, résultat, commit.
 | 18/12/2026 | C3 Main posée sur le dossier             | À relire par Nathan : 9 clips (8 à gauche + étirement du quadriceps à droite), poignet en extension 65°, dossier sous la paume, hauteur d'assise qui suit la main ; plus aucune pénétration main / chaise ; 95 → 100 clips sans défaut ; captures `docs/captures/c3-*.png` |
 | 18/12/2026 | C5 Accessoires bien posés dans le lecteur   | Fait : `placeProp` (props.ts) garde la pose locale de chaque forme ; 16 clips corrigés à l'affichage (serviette, marches, murs), sans changer un seul .glb ; test qui échoue avec l'ancien code ; captures `docs/captures/c5-accessoires-poses-*.jpg` |
 | 18/12/2026 | C2 bis Talon-fesse debout                | Fait : cuisse verticale pendant la flexion du genou debout et l'étirement du quadriceps (le genou avançait de 20-30 cm, défaut introduit par C2, vu à l'image) ; main qui tient vraiment le pied ; `curlLeg`, `reach.weight` ; 2 tests ; captures `c2bis-talon-fesse.jpg` |
+| 18/12/2026 | Fusion de C2, C2 bis, C3, C5, C7 dans `main` | Fait : `main` (avatar MPFB) d'abord intégré dans la branche, clips régénérés, défauts graves connus 243 → 45 (C9 créée), vignettes et cahier B4 refaits ; fusion `--no-ff` 68fe69b, check, tests (2082), tests de règles (148), lint et build verts sur le résultat |
