@@ -28,7 +28,8 @@ export const ID = {
 	exercise: (n: number) => sid('seedexer', n), // 1 pont fessier … 15 étirement mollet, puis 16 et suivants (scripts/exercise-library.js)
 	assessment: (n: number) => sid('seedasse', n), // mesures de suivi (A8) : 1-5 Léo, 6-7 Rose, 8 Hugo
 	dosage: (n: number) => sid('seeddosa', n), // repère de dosage de l'exercice n (kinés seulement)
-	stage: (n: number) => sid('seedstag', n) // paliers (B7) : 1 Léo prêt (item 1), 2 Léo prévu, 3 Léo appliqué
+	stage: (n: number) => sid('seedstag', n), // paliers (B7) : 1 Léo prêt (item 1), 2 Léo prévu, 3 Léo appliqué
+	template: (n: number) => sid('seedtmpl', n) // programmes modèles (kinés seulement)
 };
 
 export const EMAIL = {

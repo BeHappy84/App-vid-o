@@ -649,3 +649,46 @@ describe('lectures du patient filtrées par son compte (A5, un seul aller-retour
 		expect(assessments.length).toBeGreaterThan(0);
 	});
 });
+
+describe('program_templates (programmes modèles)', () => {
+	const tpl = ID.template(1);
+
+	it('liste et lecture : kinés seulement (ni patient ni visiteur)', async () => {
+		expect(await listed(camille, 'program_templates', tpl)).toBe(true);
+		expect(await listed(dominique, 'program_templates', tpl)).toBe(true);
+		expect(await listed(leo, 'program_templates', tpl)).toBe(false);
+		expect(await leo.collection('program_templates').getFullList()).toEqual([]);
+		await camille.collection('program_templates').getOne(tpl);
+		await expectDenied(leo.collection('program_templates').getOne(tpl));
+		await expectDenied(hugo.collection('program_templates').getOne(tpl));
+		await expectDenied(client().collection('program_templates').getOne(tpl));
+	});
+
+	it('création, modification, suppression : personne depuis l’app (contenu préparé et relu)', async () => {
+		const data = {
+			slug: 'modele-pirate',
+			title: 'Modèle',
+			condition: 'x',
+			category: 'rachis',
+			summary: 'x',
+			sessions_per_week: 3,
+			items: [],
+			sources: 'x',
+			status: 'valide'
+		};
+		await expectDenied(camille.collection('program_templates').create(data));
+		await expectDenied(leo.collection('program_templates').create(data));
+		await expectDenied(camille.collection('program_templates').update(tpl, { status: 'valide' }));
+		await expectDenied(leo.collection('program_templates').update(tpl, { title: 'x' }));
+		await expectDenied(camille.collection('program_templates').delete(tpl));
+		await expectDenied(leo.collection('program_templates').delete(tpl));
+		const still = await admin.collection('program_templates').getOne(tpl);
+		expect(still.status).toBe('a_valider');
+	});
+
+	it('aucun lien avec les patients : le modèle ne désigne personne', async () => {
+		const rec = await camille.collection('program_templates').getOne(tpl);
+		expect(Object.keys(rec)).not.toContain('patient');
+		expect(Object.keys(rec)).not.toContain('program');
+	});
+});

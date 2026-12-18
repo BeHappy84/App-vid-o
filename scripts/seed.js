@@ -23,6 +23,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { animationFile, thumbnailFile } from './exercise-assets.js';
 import { EXERCISE_LIBRARY, EXERCISE_LINKS } from './exercise-library.js';
+import { PROGRAM_TEMPLATES } from './program-templates/index.js';
 
 // ---------------------------------------------------------------------------
 // Petit client REST
@@ -408,7 +409,8 @@ export async function seed({
 		items: 0,
 		sessions: 0,
 		assessments: 0,
-		stages: 0
+		stages: 0,
+		templates: 0
 	};
 	const account = {
 		password: demoPassword,
@@ -505,6 +507,13 @@ export async function seed({
 	};
 	for (const [slug, view] of Object.entries(DEMO_VIEWS)) {
 		await pb.upsert('exercises', exerciseIdBySlug(slug), { default_view: view });
+	}
+
+	// Programmes modèles (lisibles par les kinés seulement, « à valider ») : le kiné les copie
+	// lui-même dans le programme d'un patient ; rien n'est relié à un patient ici.
+	for (const [i, t] of PROGRAM_TEMPLATES.entries()) {
+		await pb.upsert('program_templates', sid('seedtmpl', i + 1), t);
+		counts.templates++;
 	}
 
 	// Animations 3D et vignettes. Clip fait dans Blender (assets-3d/exercices-blender/) s'il

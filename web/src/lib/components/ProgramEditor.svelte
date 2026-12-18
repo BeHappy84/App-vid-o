@@ -38,7 +38,9 @@
 		type ProgramFields
 	} from '#lib/program-draft.ts';
 	import { moveItem } from '#lib/program-items.ts';
-	import type { Exercise, Patient, Program, ProgramItem } from '#lib/types.ts';
+	import { stageDay, stagesToCreate, type TemplateDraft } from '#lib/program-templates.ts';
+	import { dosageSummary } from '#lib/stages.ts';
+	import type { Exercise, Patient, Program, ProgramItem, Side } from '#lib/types.ts';
 
 	let {
 		patient,
@@ -46,7 +48,8 @@
 		originalItems,
 		exercises,
 		otherActiveProgram,
-		kineId
+		kineId,
+		template = null
 	}: {
 		patient: Patient;
 		program: Program | null;
@@ -54,20 +57,25 @@
 		exercises: Exercise[];
 		otherActiveProgram: Program | null;
 		kineId: string;
+		/** Copie d'un programme modèle choisi par le kiné (nouveau programme seulement). */
+		template?: TemplateDraft | null;
 	} = $props();
 
 	const patientHref = $derived(`/kine/patients/${patient.id}`);
 	const patientName = $derived(`${patient.first_name} ${patient.last_name}`);
 
 	// ---------- Brouillon (copié une fois depuis les données chargées) ----------
-	const init = (() => ({ program, originalItems }))();
-	let title = $state(init.program?.title ?? '');
-	let goal = $state(init.program?.goal ?? '');
+	const init = (() => ({ program, originalItems, template: program ? null : template }))();
+	let title = $state(init.program?.title ?? init.template?.title ?? '');
+	let goal = $state(init.program?.goal ?? init.template?.goal ?? '');
 	let startDay = $state(init.program ? pbToDay(init.program.start_date) : todayDay());
 	let endDay = $state(init.program ? pbToDay(init.program.end_date) : '');
-	// Nouveau programme : actif par défaut (c'est le cas le plus courant).
-	let active = $state(init.program?.active ?? true);
-	let sessionsPerWeek = $state(init.program?.sessions_per_week ?? 3);
+	// Nouveau programme : actif par défaut (c'est le cas le plus courant). Copie d'un modèle :
+	// inactif par défaut, pour qu'aucun programme en cours ne soit désactivé sans geste du kiné.
+	let active = $state(init.program?.active ?? !init.template);
+	let sessionsPerWeek = $state(
+		init.program?.sessions_per_week ?? init.template?.sessionsPerWeek ?? 3
+	);
 	let painThreshold = $state(init.program?.pain_threshold ?? 6);
 	let autoPause = $state(init.program?.auto_pause_on_pain ?? true);
 	let inactivityDays = $state(init.program?.inactivity_days_alert ?? 4);
@@ -92,7 +100,19 @@
 	let dyspneaAlert = $state<number | null>(init.program?.dyspnea_alert || null);
 	let askSpo2 = $state(init.program?.ask_spo2 ?? false);
 	let spo2Alert = $state<number | null>(init.program?.spo2_alert || null);
-	let items = $state<DraftItem[]>(init.originalItems.map(draftFromItem));
+	let items = $state<DraftItem[]>(
+		init.template
+			? init.template.items.map((i) => ({ ...i }))
+			: init.originalItems.map(draftFromItem)
+	);
+	// Paliers du modèle (B7) : créés avec le programme si le kiné le laisse coché ; ce sont des
+	// rappels pour lui, jamais appliqués d'eux-mêmes.
+	let withTemplateStages = $state(true);
+	const templateStages = $derived(
+		init.template
+			? init.template.stages.filter((s) => items.some((i) => i.key === s.itemKey && !i.id))
+			: []
+	);
 
 	let filters = $state({ ...EMPTY_FILTERS });
 	let errors = $state<DraftErrors>({ program: {}, items: {} });
@@ -202,7 +222,15 @@
 			originalItems,
 			items: drafts,
 			otherActiveProgramId: otherActiveProgram?.id ?? null,
-			newId: newRecordId
+			newId: newRecordId,
+			newStages:
+				init.template && withTemplateStages
+					? stagesToCreate(
+							init.template.stages,
+							new Set(drafts.filter((d) => !d.id).map((d) => d.key)),
+							startDay
+						)
+					: []
 		});
 
 		saving = true;
@@ -261,6 +289,44 @@
 <div class="layout">
 	<form class="stack" onsubmit={save} novalidate>
 		<FormNotice {message} />
+
+		{#if init.template}
+			<!-- Copie d'un programme modèle : rien n'est enregistré avant « Enregistrer ». -->
+			<section class="card stack from-template" aria-labelledby="template-title">
+				<h2 id="template-title">Copie du modèle « {init.template.templateTitle} »</h2>
+				<p>
+					Brouillon à adapter à {patientName} : rien n'est enregistré tant que tu n'as pas cliqué sur
+					« Enregistrer ». Le programme est créé <strong>inactif</strong> : coche « Programme actif »
+					quand il est prêt. Contenu du modèle à valider (relecture de Nathan).
+				</p>
+				{#if init.template.unknown.length}
+					<p class="notice notice-warn small">
+						<span aria-hidden="true">⚠️</span> Exercices du modèle absents de la bibliothèque, non
+						copiés : {init.template.unknown.join(', ')}.
+					</p>
+				{/if}
+				{#if templateStages.length}
+					<label class="inline">
+						<input type="checkbox" bind:checked={withTemplateStages} />
+						Créer aussi les {templateStages.length} paliers prévus par le modèle (rappels pour toi, jamais
+						appliqués d'eux-mêmes)
+					</label>
+					<ul class="small">
+						{#each templateStages as s (`${s.itemKey}-${s.week}`)}
+							<li>
+								{items.find((i) => i.key === s.itemKey)?.exercise.title} : semaine {s.week}
+								({startDay ? stageDay(startDay, s.week).split('-').reverse().join('/') : '—'}) → {dosageSummary(
+									s
+								)}
+							</li>
+						{/each}
+					</ul>
+				{/if}
+				<a class="small" href="/kine/modeles/{init.template.templateId}?patient={patient.id}">
+					Revoir le modèle (drapeaux rouges, sources)
+				</a>
+			</section>
+		{/if}
 
 		<!-- Réglages du programme -->
 		<section class="card stack" aria-labelledby="settings-title">
@@ -720,11 +786,22 @@
 							</div>
 							<div>
 								<label for="side-{item.key}">Côté</label>
-								<select id="side-{item.key}" bind:value={item.side}>
+								<select
+									id="side-{item.key}"
+									value={item.needsSide ? '' : item.side}
+									onchange={(ev) => {
+										item.side = ev.currentTarget.value as Side;
+										item.needsSide = false;
+									}}
+									aria-invalid={!!e.side}
+									aria-describedby="side-err-{item.key}"
+								>
+									{#if item.needsSide}<option value="" disabled>— à choisir —</option>{/if}
 									{#each toOptions(SIDE_LABELS) as o (o.value)}<option value={o.value}>
 											{o.label}
 										</option>{/each}
 								</select>
+								<FieldError id="side-err-{item.key}" message={e.side} />
 							</div>
 							<div>
 								<label for="load-{item.key}">Charge</label>
@@ -846,6 +923,16 @@
 </div>
 
 <style>
+	/* Copie d'un modèle : bord d'accent épais (pas seulement une couleur : titre explicite). */
+	.from-template {
+		border-left: var(--accent-bar) solid var(--color-primary);
+	}
+
+	.from-template p,
+	.from-template ul {
+		margin: 0;
+	}
+
 	.layout {
 		display: grid;
 		grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr);

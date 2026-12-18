@@ -25,6 +25,7 @@
 		"make:test-assets": "node scripts/make-test-assets.ts",
 		"make:clips": "node scripts/make-exercise-clips.ts",
 		"qc:clips": "node scripts/clip-qc.ts",
+		"make:templates-review": "node scripts/make-templates-review.mjs",
 		"make:avatar": "node scripts/make-avatar.ts",
 		"make:grey-avatar": "node scripts/make-grey-avatar.ts"
 	},

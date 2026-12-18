@@ -2623,3 +2623,72 @@ chargement : le logo apparaît avec la première image (≈ 0,7 s).
 (2148), test:rules (148), lint, build, build natif.
 **Non vérifié** : icônes et écran de démarrage sur un vrai téléphone (pas d'APK pour
 l'instant) ; installation de la PWA sur l'écran d'accueil d'Android (à regarder par Nathan).
+
+## 18/12/2026 — Fusion dans `main` : logo et écran de lancement (D1)
+
+- Fusion `--no-ff` faba818 (rien de nouveau sur `origin/main` avant). Vérifié sur le résultat :
+  check, test (2148), test:rules (148), lint, build, build natif. Mise en ligne par la mise à
+  jour automatique du VPS (15 min) ; non vérifiée d'ici (session cloud, pas d'accès au VPS).
+
+## 18/12/2026 — Programmes modèles (D2), lot 1 : format, écrans et 5 modèles (pilote)
+
+**Cadre (règle 3)** : le kiné ouvre « Modèles » (menu kiné, ou « Partir d'un modèle » sur la
+fiche d'un patient sans programme), choisit un modèle, choisit le patient, et le modèle remplit
+le **brouillon** d'un nouveau programme. Rien n'est enregistré avant « Enregistrer » ; la copie
+est **inactive** par défaut (le programme en cours du patient n'est jamais désactivé sans que le
+kiné coche « Programme actif ») ; les exercices d'un seul côté doivent être réglés par le kiné
+(« — à choisir — », enregistrement refusé sinon). La liste n'est ni triée ni filtrée selon le
+patient : l'app ne propose jamais un modèle à partir d'un diagnostic.
+
+- **Collection `program_templates`** (migration 1797060000) : slug, titre, situation, catégorie,
+  résumé, objectif, séances/semaine, durée, exercices (JSON : slug de la fiche, dosage, côté,
+  paliers par semaine), drapeaux rouges, notes pour le kiné, « absent de la bibliothèque »,
+  sources, statut `a_valider`. Lecture : kinés seulement ; écriture : personne depuis l'app
+  (contenu du seed, relu par Nathan). Aucun lien vers un patient ou un programme. 3 tests de
+  règles (lecture kiné, refus patient/visiteur ; aucune écriture ; aucun champ patient).
+- **Paliers** : un modèle peut prévoir « semaine 3 : 3 × 12 ». À l'enregistrement, ils deviennent
+  des paliers B7 (date = début + 7 × (semaine − 1)), dans la même transaction, seulement pour
+  les exercices gardés, et seulement si la case (cochée par défaut, liste visible) est laissée.
+  Ce sont des rappels pour le kiné, jamais appliqués d'eux-mêmes.
+- Logique pure `program-templates.ts` + `program-draft.ts` (`needsSide`, `newStages`) ;
+  contenu `scripts/program-templates/` (lots), cohérence testée : exercices existants, bornes,
+  paliers dans la durée, **sources = références vérifiées de refs.js uniquement**.
+- Écrans : liste avec recherche et catégorie, aperçu (exercices, paliers, drapeaux rouges,
+  notes, sources), brouillon pré-rempli ; audit A4 rejoué : 24 écrans, 0 défaut en clair et
+  en sombre. Captures `docs/captures/modeles-*.jpg`. Parcours vérifié dans le navigateur :
+  copie PTG pour Rose → 6 refus « côté », puis enregistrement → nouveau programme inactif,
+  8 exercices, 3 paliers datés ; le programme actif de Rose inchangé.
+- Relecture : `docs/relecture/modeles.html` (`npm run make:templates-review`), lien depuis le
+  sommaire du cahier B4. Seed : 5 modèles.
+- « Programmes précédents » de la fiche patient renommé « Autres programmes, inactifs » (une
+  copie de modèle pas encore activée n'est pas un programme « précédent »).
+
+**Choix des 30 situations** (sources de fréquence vérifiées en ligne le 18/12, dans
+`scripts/program-templates/frequency.js`) : Cieza et al., Lancet 2021 (GBD 2019 : 2,41 milliards
+de personnes ayant besoin de rééducation ; troubles musculo-squelettiques en tête, lombalgie
+d'abord) ; DREES 2023 (rééducation ostéo-articulaire = 62,5 % des honoraires des kinés en 2022,
+davantage chez les âgés) ; avis HAS sur les référentiels de l'Assurance maladie (PTH, PTG,
+coiffe, LCA, canal carpien, entorses de cheville, méniscectomie, lombalgie : situations choisies
+pour leur volume d'actes). **Limite honnête** : aucune source publique trouvée ne classe les
+actes de kiné libéral par pathologie ; la liste combine ces trois sources et le jugement du
+pilote, à revoir par Nathan.
+
+| # | Situation | Catégorie | Lot |
+| - | --------- | --------- | --- |
+| 1 | Lombalgie commune | Rachis | 1 |
+| 2 | Gonarthrose | Membre inférieur | 1 |
+| 3 | Prothèse totale de genou | Post-opératoire | 1 |
+| 4 | Entorse latérale de cheville | Membre inférieur | 1 |
+| 5 | Prévention des chutes (Otago) | Gériatrie | 1 |
+| 6-10 | Lombalgie chronique, cervicalgie, coxarthrose, prothèse totale de hanche, douleur d'épaule non opérée (coiffe) | | 2 |
+| 11-15 | Syndrome fémoro-patellaire, tendinopathie d'Achille, fasciite plantaire, ligamentoplastie du LCA, épicondylalgie latérale | | 3 |
+| 16-20 | Capsulite rétractile, réparation de la coiffe (phase secondaire), méniscectomie, canal carpien, fracture du poignet après immobilisation | | 4 |
+| 21-25 | BPCO (réhabilitation à domicile), réadaptation cardiaque, insuffisance cardiaque stable, AVC (phase chronique), maladie de Parkinson | | 5 |
+| 26-30 | Céphalée cervicogène, tendinopathie patellaire, douleur latérale de hanche, arthrose de la main (rhizarthrose), sarcopénie / fragilité | | 6 |
+
+**Non couvert, dit plutôt qu'inventé** : rééducation pelvi-périnéale (aucune fiche d'exercice
+du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement en partie
+(aucune fiche de motricité fine, de double tâche, ni de transferts au lit).
+
+**Vérifié** : check, test (2160), test:rules (152), lint, build, build natif ; audit A4
+24 écrans clair/sombre. **Non vérifié** : relecture clinique (Nathan).

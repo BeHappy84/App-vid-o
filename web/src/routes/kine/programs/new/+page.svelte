@@ -7,11 +7,14 @@
 
 <svelte:head><title>Nouveau programme — KinéSuivi</title></svelte:head>
 
-<ProgramEditor
-	patient={data.patient}
-	program={null}
-	originalItems={[]}
-	exercises={data.exercises}
-	otherActiveProgram={data.otherActiveProgram}
-	kineId={data.user.id}
-/>
+{#key data.template?.templateId}
+	<ProgramEditor
+		patient={data.patient}
+		program={null}
+		originalItems={[]}
+		exercises={data.exercises}
+		otherActiveProgram={data.otherActiveProgram}
+		kineId={data.user.id}
+		template={data.template}
+	/>
+{/key}

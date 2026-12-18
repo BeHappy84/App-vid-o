@@ -128,3 +128,51 @@ describe('cahier de relecture (B4)', () => {
 		expect(html).not.toContain('<script>');
 	});
 });
+
+describe('page des programmes modèles', () => {
+	it('liste les exercices par leur titre, les paliers, les sources et échappe le texte', async () => {
+		const { buildTemplatesPage, reviewDosage } = await import('./review-sheet.ts');
+		const html = buildTemplatesPage(
+			[
+				{
+					slug: 'essai',
+					title: 'Essai <b>',
+					condition: 'x',
+					category: 'rachis',
+					summary: 's',
+					goal: '',
+					sessions_per_week: 3,
+					duration_weeks: 6,
+					items: [
+						{
+							exercise: 'pont-fessier',
+							sets: 2,
+							reps: 10,
+							hold_seconds: 0,
+							rest_seconds: 45,
+							load: '',
+							side: 'a_choisir',
+							note: '',
+							stages: [{ week: 3, sets: 3, reps: 12, hold_seconds: 0, rest_seconds: 45, load: '' }]
+						}
+					],
+					red_flags: 'r',
+					kine_notes: '',
+					missing: '',
+					sources: 'Réf A\nRéf B'
+				}
+			],
+			new Map([['pont-fessier', 'Pont fessier']]),
+			new Map([['essai', 'fréquent']]),
+			'18/12/2026'
+		);
+		expect(html).toContain('Essai &lt;b&gt;');
+		expect(html).toContain('<strong>Pont fessier</strong> — 2 × 10 · repos 45 s · côté à choisir');
+		expect(html).toContain('semaine 3 : 3 × 12 · repos 45 s');
+		expect(html).toContain('<li>Réf B</li>');
+		expect(html).toContain('Prototype — données fictives uniquement');
+		expect(reviewDosage({ sets: 3, reps: 0, hold_seconds: 30, rest_seconds: 0, load: '' })).toBe(
+			'3 × maintien 30 s'
+		);
+	});
+});

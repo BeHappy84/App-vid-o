@@ -319,6 +319,119 @@ export function buildIndexPage(
 	const total = regions.reduce((n, r) => n + r.exercises.length, 0);
 	const body = `<h1>Cahier de relecture des exercices</h1>
 <p>${total} fiches, rangées par région principale. Pour chaque fiche : l'animation (face et profil, au départ et au moment clé) et tout le texte clinique, sources comprises. Images générées le ${escapeHtml(generatedOn)}.</p>
+<p><a href="modeles.html">Relire aussi les programmes modèles</a> (page à part).</p>
 <table><caption>Fiches par région</caption><thead><tr><th scope="col">Région</th><th scope="col">Fiches</th><th scope="col">Animées</th></tr></thead><tbody>${rows}</tbody></table>`;
 	return page('Cahier de relecture des exercices', navigation(regions, null), body, false);
+}
+
+// ---------------------------------------------------------------------------
+// Programmes modèles (18/12/2026) : page « modeles.html » du cahier de relecture
+// ---------------------------------------------------------------------------
+
+/** Dosage d'un modèle (mêmes champs que program_items ; 0 = non utilisé). */
+interface ReviewDosage {
+	sets: number;
+	reps: number;
+	hold_seconds: number;
+	rest_seconds: number;
+	load: string;
+}
+
+/** Programme modèle tel qu'écrit dans `scripts/program-templates/`. */
+export interface ReviewTemplate {
+	slug: string;
+	title: string;
+	condition: string;
+	category: string;
+	summary: string;
+	goal: string;
+	sessions_per_week: number;
+	duration_weeks: number;
+	items: (ReviewDosage & {
+		exercise: string;
+		side: string;
+		note: string;
+		stages: (ReviewDosage & { week: number })[];
+	})[];
+	red_flags: string;
+	kine_notes: string;
+	missing: string;
+	sources: string;
+}
+
+/** « 3 × 10 · maintien 5 s · repos 45 s · élastique rouge » (texte court du cahier). */
+export function reviewDosage(d: ReviewDosage): string {
+	const head = d.reps ? `${d.sets} × ${d.reps}` : `${d.sets} ×`;
+	const rest = [
+		d.hold_seconds ? `maintien ${d.hold_seconds} s` : '',
+		d.rest_seconds ? `repos ${d.rest_seconds} s` : '',
+		d.load
+	].filter(Boolean);
+	// « 3 × maintien 30 s » : sans répétitions, le maintien suit directement le nombre de séries.
+	if (!d.reps && d.hold_seconds) return [`${head} ${rest[0]}`, ...rest.slice(1)].join(' · ');
+	return [head, ...rest].join(' · ');
+}
+
+const SIDE_TEXT: Record<string, string> = {
+	les_deux: 'les deux côtés',
+	sans_objet: 'sans objet',
+	a_choisir: 'côté à choisir'
+};
+
+function templateCard(
+	t: ReviewTemplate,
+	titles: ReadonlyMap<string, string>,
+	frequency: string
+): string {
+	const id = `modele-${t.slug}`;
+	const items = t.items
+		.map((i) => {
+			const stages = i.stages
+				.map((s) => `<li>semaine ${s.week} : ${escapeHtml(reviewDosage(s))}</li>`)
+				.join('');
+			return `<li><strong>${escapeHtml(titles.get(i.exercise) ?? i.exercise)}</strong> — ${escapeHtml(reviewDosage(i))} · ${escapeHtml(SIDE_TEXT[i.side] ?? i.side)}${i.note ? ` · consigne : ${escapeHtml(i.note)}` : ''}${stages ? `<ul>${stages}</ul>` : ''}</li>`;
+		})
+		.join('');
+	const fields: [string, string][] = [
+		['Situation', t.condition],
+		['Résumé', t.summary],
+		['Objectif proposé', t.goal],
+		['Fréquence', `${t.sessions_per_week} séances par semaine, ${t.duration_weeks} semaines`],
+		['Drapeaux rouges', t.red_flags],
+		['Notes pour le kiné', t.kine_notes],
+		['Absent de la bibliothèque', t.missing],
+		['Pourquoi dans la liste', frequency]
+	];
+	const list = fields
+		.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v || '—')}</dd>`)
+		.join('');
+	const sources = `<dt>Sources</dt><dd><ul>${t.sources
+		.split('\n')
+		.map((s) => `<li>${escapeHtml(s)}</li>`)
+		.join('')}</ul></dd>`;
+	return `<article class="card" id="${id}" data-slug="${escapeHtml(id)}" aria-labelledby="${id}-t">
+<h2 id="${id}-t">${escapeHtml(t.title)}</h2>
+<p class="meta">${escapeHtml(t.category)} · <code>${escapeHtml(t.slug)}</code> · ${t.items.length} exercices</p>
+<dl><dt>Exercices</dt><dd><ol>${items}</ol></dd>${list}${sources}</dl>
+<div class="review">
+<label><input type="checkbox" name="texte"> Modèle correct</label>
+<label for="${id}-note" style="display:block">Remarque</label>
+<textarea id="${id}-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>`;
+}
+
+/** Page de relecture des programmes modèles (texte seul, sans capture). */
+export function buildTemplatesPage(
+	templates: readonly ReviewTemplate[],
+	exerciseTitles: ReadonlyMap<string, string>,
+	frequency: ReadonlyMap<string, string>,
+	generatedOn: string
+): string {
+	const nav = `<nav aria-label="Cahier"><ul><li><a href="index.html">Sommaire des exercices</a></li><li><a href="modeles.html" aria-current="page">Programmes modèles (${templates.length})</a></li></ul></nav>`;
+	const body = `<h1>Relecture — programmes modèles</h1>
+<p>${templates.length} modèle(s), page générée le ${escapeHtml(generatedOn)}. Dans l'app, le kiné choisit lui-même un modèle et le copie dans le programme d'un patient avant de l'adapter : l'app ne propose jamais un modèle à partir d'un diagnostic. Coche ce qui est correct ; tes remarques restent dans ce navigateur.</p>
+${templates.map((t) => templateCard(t, exerciseTitles, frequency.get(t.slug) ?? '')).join('\n')}
+<div class="actions"><button type="button" id="copy-notes">Copier mes remarques de cette page</button><span id="copy-status" role="status"></span></div>`;
+	return page('Relecture — programmes modèles', nav, body, true);
 }

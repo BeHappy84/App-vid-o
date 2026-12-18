@@ -1,0 +1,26 @@
+// @ts-check
+/**
+ * Bibliothèque des programmes modèles (demande de Nathan du 18/12/2026).
+ *
+ * L'ordre fixe les identifiants du seed : ajouter toujours à la FIN (nouveau lot en dernier).
+ * Cohérence testée par web/src/lib/program-templates.test.ts (exercices existants, dosages
+ * dans les bornes, sources citées, statut « à valider »).
+ */
+import { normalizeItem } from './helpers.js';
+import { LOT1 } from './lot1.js';
+
+const ALL = [...LOT1];
+
+/** Modèles prêts pour le seed (exercices normalisés, sources en une chaîne, « à valider »). */
+export const PROGRAM_TEMPLATES = ALL.map(
+	({ frequency: _frequency, missing, sources, items, ...t }) => ({
+		...t,
+		items: items.map(normalizeItem),
+		missing: missing ?? '',
+		sources: sources.join('\n'),
+		status: /** @type {'a_valider'} */ ('a_valider')
+	})
+);
+
+/** Pourquoi chaque situation est dans la liste (fréquence), pour le journal et la relecture. */
+export const TEMPLATE_FREQUENCY = ALL.map((t) => ({ slug: t.slug, frequency: t.frequency }));
