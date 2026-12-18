@@ -242,20 +242,36 @@ export function legTo(
 			.multiply(quatOf(thigh))
 			.multiply(quatOf(calf))
 			.multiply(quatOf(foot));
-		const ahead = new THREE.Vector3(0, 0, 1).applyQuaternion(world);
-		return { thigh, foot, yaw: Math.atan2(ahead.x, ahead.z) - wantedYaw };
+		// Cap du pied lu sur son axe transversal (X), défini même pied très incliné.
+		const across = new THREE.Vector3(1, 0, 0).applyQuaternion(world);
+		return { thigh, foot, yaw: Math.atan2(-across.z, across.x) - wantedYaw };
 	};
 	let best = footYaw(0);
 	if (bend > 1e-3 && Math.abs(best.yaw) > 1e-4) {
-		// Recherche par dichotomie de l'angle de pivot qui annule l'orientation du pied.
-		let [lo, hi] = [-60, 60];
-		const sign = Math.sign(footYaw(hi).yaw - footYaw(lo).yaw);
-		for (let i = 0; i < 40 && sign !== 0; i++) {
-			const mid = (lo + hi) / 2;
-			const r = footYaw(mid);
-			if (Math.abs(r.yaw) < Math.abs(best.yaw)) best = r;
-			if (Math.sign(r.yaw) === sign) hi = mid;
-			else lo = mid;
+		// Racine la plus proche de 0 (continuité d'une image à l'autre) : balayage de −40° à 40°
+		// par pas de 2°, puis dichotomie dans l'intervalle trouvé. Sans racine : pas de pivot.
+		let interval: [number, number] | null = null;
+		for (let i = 0; i <= 20 && !interval; i++) {
+			for (const dir of i === 0 ? [1] : [1, -1]) {
+				const a = dir * 2 * i;
+				const b = a + dir * 2;
+				if (Math.abs(b) > 40) continue;
+				if (Math.sign(footYaw(a).yaw) !== Math.sign(footYaw(b).yaw)) {
+					interval = [a, b];
+					break;
+				}
+			}
+		}
+		if (interval) {
+			let [lo, hi] = interval;
+			const loSign = Math.sign(footYaw(lo).yaw);
+			for (let i = 0; i < 30; i++) {
+				const mid = (lo + hi) / 2;
+				const r = footYaw(mid);
+				if (Math.sign(r.yaw) === loSign) lo = mid;
+				else hi = mid;
+				best = r;
+			}
 		}
 	}
 	return {
@@ -303,6 +319,91 @@ export function relaxFoot(leg: Bones, side: 'l' | 'r', w: number, local?: number
 	const q = quatOf(leg[key] ?? [0, 0, 0]).slerp(quatOf([local ?? 0, 0, 0]), w);
 	leg[key] = toDeg3(q);
 	return leg;
+}
+
+/**
+ * Pied qui QUITTE le sol (k : 0 posé → 1 pose finale), sans frotter : le talon se lève d'abord
+ * en pivotant sur l'avant-pied (`pivot` degrés, la base des orteils ne bouge pas), puis la
+ * cheville rejoint sa position finale `to` (décalage depuis la cheville au repos : [x, y, z])
+ * pendant que le pied prend son inclinaison finale `tilt` (monde, > 0 = talon levé).
+ * Renvoie la cible de cheville et l'inclinaison du pied, à donner à `legTo`.
+ */
+export function peelOff(
+	side: 'l' | 'r',
+	k: number,
+	to: V3,
+	tilt: number,
+	pivot = 30
+): { at: V3; foot: number } {
+	const t0 = pivot * smooth(k / 0.2);
+	const [py, pz] = heelRaise(t0);
+	const g = smooth((k - 0.15) / 0.85);
+	const rest = ankle(side);
+	return {
+		at: [
+			rest[0] + to[0] * g,
+			// + bosse de 4 cm : la pointe reste au-dessus du sol pendant que le pied se déplace.
+			rest[1] + py * (1 - g) + to[1] * g + 0.04 * Math.sin(Math.PI * g),
+			rest[2] + pz * (1 - g) + to[2] * g
+		],
+		foot: t0 * (1 - g) + tilt * g
+	};
+}
+
+/**
+ * Jambe debout qui se lève vers une pose donnée en angles (`thigh` flexion, `abd` abduction,
+ * `calf` flexion du genou, `foot` angle local de la cheville), k : 0 (pied posé) → 1, sans
+ * frotter le sol (voir `peelOff`). La pose finale est atteinte exactement (même cheville).
+ */
+export function liftLeg(
+	side: 'l' | 'r',
+	pelvis: V3,
+	k: number,
+	pose: {
+		thigh: number;
+		calf: number;
+		foot: number;
+		abd?: number;
+		hipLift?: number;
+		bump?: number;
+	},
+	pivot = 30
+): Bones {
+	const sign = side === 'l' ? 1 : -1;
+	// `hipLift` : flexion de hanche passagère (degrés) pour décoller le pied quand le genou
+	// plie beaucoup (talon-fesse) : le genou avance un peu, le pied monte au lieu de reculer.
+	const g = smooth((k - 0.15) / 0.85);
+	const hipLift = (pose.hipLift ?? 0) * Math.sin(Math.PI * g) ** 2;
+	// Le genou plie d'abord lentement (g²) : le pied monte avant de reculer.
+	const gKnee = g * g;
+	// Après le décollage du talon, les ANGLES progressent (la cheville décrit l'arc naturel
+	// autour du genou, cuisse immobile pour un talon-fesse) ; la position est ensuite atteinte
+	// exactement par legTo.
+	const t0 = pivot * smooth(k / 0.2);
+	const [py, pz] = heelRaise(t0);
+	const thighQ = quatOf([pose.thigh * g - hipLift, 0, sign * (pose.abd ?? 0) * g]);
+	const knee = new THREE.Vector3(0, -THIGH, 0).applyQuaternion(thighQ);
+	const shin = new THREE.Vector3(0, -SHIN, 0)
+		.applyQuaternion(quatOf([pose.calf * gKnee, 0, 0]))
+		.applyQuaternion(thighQ);
+	const hip: V3 = [pelvis[0] + sign * 0.09, pelvis[1] - 0.05, pelvis[2]];
+	const rest = ankle(side);
+	const at: V3 = [
+		hip[0] + knee.x + shin.x,
+		// + bosse de 4 cm : la pointe reste au-dessus du sol pendant que le pied se déplace.
+		hip[1] + knee.y + shin.y + py * (1 - g) + (pose.bump ?? 0.06) * Math.sin(Math.PI * g),
+		hip[2] + knee.z + shin.z + pz * (1 - g)
+	];
+	// Jambe encore « au repos » au début : on vise la cheville au sol (pas de dérive du bassin).
+	const w0 = 1 - smooth(k / 0.15);
+	const target: V3 = [
+		at[0] + (rest[0] - (hip[0] + knee.x + shin.x)) * w0,
+		at[1] + (rest[1] - (hip[1] + knee.y + shin.y)) * w0,
+		at[2] + (rest[2] - (hip[2] + knee.z + shin.z)) * w0
+	];
+	const foot = t0 * (1 - g) + (pose.thigh * g + pose.calf * gKnee + pose.foot * g) - hipLift;
+	// Une fois décollé, le pied suit la jambe (pas d'éversion forcée pour rester à plat).
+	return relaxFoot(legTo(side, pelvis, target, { foot }), side, smooth((k - 0.2) / 0.4), pose.foot);
 }
 
 /**

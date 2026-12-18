@@ -209,7 +209,9 @@ const equilibrePiedsJoints: ClipSpec = {
 				...LEFT_HAND_ON_CHAIR,
 				...legTo('l', pelvis, ankle('l')),
 				...legTo('r', pelvis, ankle('r', 0, 0.09 * k, arc))
-			}
+			},
+			// Main(s) posée(s) sur le dossier : elles ne glissent pas quand le corps bouge.
+			lock: { hand_l: [0, 0, 0] }
 		};
 	},
 	props: chairAtLeftHand
@@ -229,7 +231,9 @@ const transfertPoids: ClipSpec = {
 				...HANDS_ON_CHAIR,
 				...legTo('l', pelvis, ankle('l')),
 				...legTo('r', pelvis, ankle('r'))
-			}
+			},
+			// Main(s) posée(s) sur le dossier : elles ne glissent pas quand le corps bouge.
+			lock: { hand_l: [0, 0, 0], hand_r: [0, 0, 0] }
 		};
 	},
 	props: chairInFront
@@ -255,7 +259,9 @@ const porteeAvant: ClipSpec = {
 				upperarm_r: limb(-(90 + pitch) * smooth(Math.min(1, 2.5 * k)), -4),
 				lowerarm_r: [-5, 0, 0],
 				neck_01: [-pitch * 0.5, 0, 0]
-			}
+			},
+			// Main(s) posée(s) sur le dossier : elles ne glissent pas quand le corps bouge.
+			lock: { hand_l: [0, 0, 0] }
 		};
 	},
 	props: chairAtLeftHand
