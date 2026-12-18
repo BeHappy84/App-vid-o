@@ -270,6 +270,43 @@ sudo systemctl start kine-app
 Attention : si la version la plus récente avait modifié la base (nouvelle migration), restaure
 aussi les données de `backups/pre-deploy` correspondantes. Dans ce cas, demande-moi avant.
 
+## Déploiement par le pilote (sans mot de passe sudo)
+
+Une session Claude Code qui tourne **sur ton PC** (onglet Code, dossier `App-vid-o`) peut lancer
+`bash scripts/vps.sh deploy` elle-même. Sans terminal, le script n'ouvre pas de pseudo-terminal, ne
+pose aucune question et utilise `sudo -n` : s'il manque l'autorisation ci-dessous, il s'arrête
+aussitôt avec une erreur au lieu d'attendre un mot de passe. Une session dans le cloud ne peut pas
+déployer (elle n'a ni ta clé SSH ni accès au VPS).
+
+Une seule fois, sur le VPS (connecte-toi avec `ssh trader@178.170.27.124`) :
+
+```bash
+sudo visudo -f /etc/sudoers.d/kine-app-deploy
+```
+
+Dans l'éditeur, écris cette seule ligne, enregistre et quitte :
+
+```
+trader ALL=(root) NOPASSWD: /opt/kine-app/bin/apply-release.sh /home/trader/kine-app-release.tgz
+```
+
+Vérifie (doit afficher la ligne, sans demander de mot de passe pour cette commande-là) :
+
+```bash
+sudo -l
+```
+
+**Ce que ça change pour la sécurité (à savoir avant de le faire).** Cette règle n'autorise qu'une
+commande, mais `apply-release.sh` installe l'archive envoyée par `trader`, scripts serveur compris
+(il se remplace lui-même par la version de l'archive). Concrètement : **quiconque obtient l'accès au
+compte `trader` (ta clé SSH) devient root sans mot de passe**, alors qu'aujourd'hui le mot de passe
+sudo est une barrière de plus. Sur ce VPS tournent aussi tes conteneurs freqtrade : protège ta clé
+SSH (phrase de passe, PC verrouillé). Pour revenir en arrière :
+
+```bash
+sudo rm /etc/sudoers.d/kine-app-deploy
+```
+
 ## Surveiller
 
 ```bash
