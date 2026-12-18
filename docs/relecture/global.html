@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relecture — Global</title>
+<style>
+:root { color-scheme: light; --ink: #1b1f23; --muted: #4a535c; --line: #7b858f; --soft: #f2f5f7; --accent: #1f5f78; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1100px; padding: 1rem; font: 17px/1.5 system-ui, sans-serif; color: var(--ink); background: #fff; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.banner { background: #fff4d6; border: 2px solid #8a6100; padding: .4rem .8rem; border-radius: 6px; font-weight: 600; }
+nav ul { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; }
+nav a { display: inline-block; min-height: 44px; padding: .5rem .8rem; border: 2px solid var(--line); border-radius: 6px; text-decoration: none; }
+nav a[aria-current='page'] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.card { border: 2px solid var(--line); border-radius: 10px; padding: 1rem; margin: 1.5rem 0; break-inside: avoid; }
+.card h2 { margin: 0 0 .25rem; }
+.meta { color: var(--muted); margin: 0 0 .75rem; }
+.shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 0 0 1rem; }
+.shots figure { margin: 0; text-align: center; }
+.shots img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); }
+.shots figcaption { font-size: .9rem; color: var(--muted); }
+.noanim { background: var(--soft); border: 2px dashed var(--line); padding: .75rem; border-radius: 6px; }
+dl { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: .4rem 1rem; margin: 0; }
+dt { font-weight: 700; }
+dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.review { margin-top: 1rem; padding-top: .75rem; border-top: 2px solid var(--line); }
+.review label { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-right: 1.5rem; }
+.review input[type=checkbox] { width: 24px; height: 24px; }
+.review textarea { width: 100%; min-height: 4rem; font: inherit; border: 2px solid var(--line); border-radius: 6px; padding: .5rem; }
+.actions { position: sticky; bottom: 0; background: #fff; border-top: 2px solid var(--line); padding: .75rem 0; display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.actions button { min-height: 48px; padding: .5rem 1rem; font: inherit; font-weight: 600; border-radius: 6px; border: 2px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--line); padding: .4rem .6rem; text-align: left; }
+@media (max-width: 700px) { .shots { grid-template-columns: repeat(2, 1fr); } dl { grid-template-columns: 1fr; } }
+@media print { nav, .actions, .review textarea:placeholder-shown { display: none; } body { font-size: 12px; } .card { margin: .6rem 0; } }
+</style>
+</head>
+<body>
+<header>
+<p class="banner">Prototype — données fictives uniquement. Contenu clinique « à valider » par un kiné.</p>
+<nav aria-label="Régions"><ul><li><a href="index.html">Sommaire</a></li><li><a href="cheville.html">Cheville (19)</a></li><li><a href="genou.html">Genou (25)</a></li><li><a href="hanche.html">Hanche (18)</a></li><li><a href="rachis-lombaire.html">Rachis lombaire (19)</a></li><li><a href="rachis-cervical.html">Rachis cervical (14)</a></li><li><a href="epaule.html">Épaule (23)</a></li><li><a href="coude.html">Coude (6)</a></li><li><a href="poignet-main.html">Poignet / main (11)</a></li><li><a href="global.html" aria-current="page">Global (21)</a></li></ul></nav>
+</header>
+<main>
+<h1>Relecture — Global</h1>
+<p>21 fiche(s). Images générées le 18/12/2026 dans le lecteur 3D de l'app. Coche ce qui est correct ; tes coches et remarques restent dans ce navigateur.</p>
+<article class="card" id="ex-marche-rapide" data-slug="marche-rapide" aria-labelledby="ex-marche-rapide-t">
+<h2 id="ex-marche-rapide-t">Marche active</h2>
+<p class="meta">Cardio · Niveau 1 — facile · matériel : Aucun · zones : Global · <code>marche-rapide</code></p>
+<div class="shots"><figure><img src="images/marche-rapide-face-depart.jpg" alt="Marche active, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/marche-rapide-face-cle.jpg" alt="Marche active, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/marche-rapide-profil-depart.jpg" alt="Marche active, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/marche-rapide-profil-cle.jpg" alt="Marche active, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Debout, avec des chaussures confortables, sur un parcours plat et sûr.</dd><dt>Déroulé</dt><dd>Marche à un rythme où tu respires plus vite mais peux encore parler par phrases courtes.
+Commence et termine par quelques minutes de marche tranquille.</dd><dt>Respiration</dt><dd>Tu dois pouvoir parler par phrases courtes pendant l’exercice : si tu ne peux plus parler, ralentis.</dd><dt>Erreurs fréquentes</dt><dd>Partir trop vite ; marcher sans t’être échauffé ; choisir un parcours glissant ou mal éclairé.</dd><dt>Précautions</dt><dd>Arrête et préviens ton kiné ou un médecin en cas de douleur dans la poitrine, de malaise, de palpitations ou d’essoufflement inhabituel.</dd><dt>Muscles</dt><dd>Muscles des membres inférieurs ; système cardio-respiratoire.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère OMS 2020 (Bull 2020, adulte et personne âgée) : 150 à 300 min/semaine d’activité d’intensité modérée (ou 75 à 150 min d’intensité soutenue), plus du renforcement musculaire au moins 2 jours/semaine ; toute activité vaut mieux qu’aucune.
+La fiche HAS 2024 sur la lombalgie chronique cite la marche parmi les activités adaptées.</dd><dt>Sources</dt><dd><ul><li>Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-62. https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/</li><li>HAS. Fiche « Activité physique et sportive — lombalgie commune chronique ». 2024. https://www.has-sante.fr/upload/docs/application/pdf/2024-04/fiche_aps_lombalgie_commune_chronique.pdf</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-marche-rapide-note" style="display:block">Remarque</label>
+<textarea id="ex-marche-rapide-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-marche-sur-place-dynamique" data-slug="marche-sur-place-dynamique" aria-labelledby="ex-marche-sur-place-dynamique-t">
+<h2 id="ex-marche-sur-place-dynamique-t">Marche sur place dynamique</h2>
+<p class="meta">Cardio · Niveau 1 — facile · matériel : Chaise · zones : Global · <code>marche-sur-place-dynamique</code></p>
+<div class="shots"><figure><img src="images/marche-sur-place-dynamique-face-depart.jpg" alt="Marche sur place dynamique, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/marche-sur-place-dynamique-face-cle.jpg" alt="Marche sur place dynamique, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/marche-sur-place-dynamique-profil-depart.jpg" alt="Marche sur place dynamique, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/marche-sur-place-dynamique-profil-cle.jpg" alt="Marche sur place dynamique, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Debout à côté d’une chaise ou d’un plan de travail, pour pouvoir t’y tenir.</dd><dt>Déroulé</dt><dd>Marche sur place en montant les genoux et en balançant les bras, à un rythme soutenu mais confortable.
+Ralentis progressivement pour finir.</dd><dt>Respiration</dt><dd>Tu dois pouvoir parler par phrases courtes pendant l’exercice : si tu ne peux plus parler, ralentis.</dd><dt>Erreurs fréquentes</dt><dd>Pencher le buste en arrière ; retomber lourdement sur les talons ; bloquer la respiration.</dd><dt>Précautions</dt><dd>Arrête et préviens ton kiné ou un médecin en cas de douleur dans la poitrine, de malaise, de palpitations ou d’essoufflement inhabituel.</dd><dt>Muscles</dt><dd>Fléchisseurs de hanche, quadriceps, mollets ; système cardio-respiratoire.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère OMS 2020 (Bull 2020, adulte et personne âgée) : 150 à 300 min/semaine d’activité d’intensité modérée (ou 75 à 150 min d’intensité soutenue), plus du renforcement musculaire au moins 2 jours/semaine ; toute activité vaut mieux qu’aucune.</dd><dt>Sources</dt><dd><ul><li>Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-62. https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-marche-sur-place-dynamique-note" style="display:block">Remarque</label>
+<textarea id="ex-marche-sur-place-dynamique-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-montees-escalier" data-slug="montees-escalier" aria-labelledby="ex-montees-escalier-t">
+<h2 id="ex-montees-escalier-t">Montées d’escalier</h2>
+<p class="meta">Cardio · Niveau 2 — intermédiaire · matériel : Step · zones : Global, Genou · <code>montees-escalier</code></p>
+<div class="shots"><figure><img src="images/montees-escalier-face-depart.jpg" alt="Montées d’escalier, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/montees-escalier-face-cle.jpg" alt="Montées d’escalier, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/montees-escalier-profil-depart.jpg" alt="Montées d’escalier, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/montees-escalier-profil-cle.jpg" alt="Montées d’escalier, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Au pied d’un escalier, une main sur la rampe.</dd><dt>Déroulé</dt><dd>Monte quelques marches à un rythme régulier en tenant la rampe, puis redescends doucement.
+Enchaîne plusieurs montées en faisant une pause dès que tu en as besoin.</dd><dt>Respiration</dt><dd>Tu dois pouvoir parler par phrases courtes pendant l’exercice : si tu ne peux plus parler, ralentis.</dd><dt>Erreurs fréquentes</dt><dd>Lâcher la rampe ; monter trop vite au début ; descendre en se laissant tomber.</dd><dt>Précautions</dt><dd>Arrête et préviens ton kiné ou un médecin en cas de douleur dans la poitrine, de malaise, de palpitations ou d’essoufflement inhabituel.</dd><dt>Muscles</dt><dd>Quadriceps, fessiers, mollets ; système cardio-respiratoire.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère OMS 2020 (Bull 2020, adulte et personne âgée) : 150 à 300 min/semaine d’activité d’intensité modérée (ou 75 à 150 min d’intensité soutenue), plus du renforcement musculaire au moins 2 jours/semaine ; toute activité vaut mieux qu’aucune.
+La marche dans les escaliers fait aussi partie du programme Otago (Campbell 1997).</dd><dt>Sources</dt><dd><ul><li>Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-62. https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/</li><li>Campbell AJ et al. Randomised controlled trial of a general practice programme of home based exercise to prevent falls in elderly women (programme Otago). BMJ. 1997;315:1065-9. https://pubmed.ncbi.nlm.nih.gov/9366737/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-montees-escalier-note" style="display:block">Remarque</label>
+<textarea id="ex-montees-escalier-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-montees-genoux-assis" data-slug="montees-genoux-assis" aria-labelledby="ex-montees-genoux-assis-t">
+<h2 id="ex-montees-genoux-assis-t">Montées de genoux assis (cardio sur chaise)</h2>
+<p class="meta">Cardio · Niveau 1 — facile · matériel : Chaise · zones : Global, Hanche · <code>montees-genoux-assis</code></p>
+<div class="shots"><figure><img src="images/montees-genoux-assis-face-depart.jpg" alt="Montées de genoux assis (cardio sur chaise), Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/montees-genoux-assis-face-cle.jpg" alt="Montées de genoux assis (cardio sur chaise), Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/montees-genoux-assis-profil-depart.jpg" alt="Montées de genoux assis (cardio sur chaise), Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/montees-genoux-assis-profil-cle.jpg" alt="Montées de genoux assis (cardio sur chaise), Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Assis au bord d’une chaise stable, dos droit, pieds à plat.</dd><dt>Déroulé</dt><dd>Monte un genou puis l’autre en rythme, comme une marche assise, en balançant les bras.
+Accélère un peu si c’est facile, ralentis pour finir.</dd><dt>Respiration</dt><dd>Tu dois pouvoir parler par phrases courtes pendant l’exercice : si tu ne peux plus parler, ralentis.</dd><dt>Erreurs fréquentes</dt><dd>S’affaisser contre le dossier ; aller trop vite d’emblée.</dd><dt>Précautions</dt><dd>Arrête et préviens ton kiné ou un médecin en cas de douleur dans la poitrine, de malaise, de palpitations ou d’essoufflement inhabituel.</dd><dt>Muscles</dt><dd>Fléchisseurs de hanche, muscles des bras et des épaules ; système cardio-respiratoire.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère OMS 2020 (Bull 2020, adulte et personne âgée) : 150 à 300 min/semaine d’activité d’intensité modérée (ou 75 à 150 min d’intensité soutenue), plus du renforcement musculaire au moins 2 jours/semaine ; toute activité vaut mieux qu’aucune.
+Version assise, pour les personnes qui ne peuvent pas rester longtemps debout.</dd><dt>Sources</dt><dd><ul><li>Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-62. https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-montees-genoux-assis-note" style="display:block">Remarque</label>
+<textarea id="ex-montees-genoux-assis-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-boxe-assise" data-slug="boxe-assise" aria-labelledby="ex-boxe-assise-t">
+<h2 id="ex-boxe-assise-t">Boxe assise</h2>
+<p class="meta">Cardio · Niveau 1 — facile · matériel : Chaise · zones : Global, Épaule · <code>boxe-assise</code></p>
+<div class="shots"><figure><img src="images/boxe-assise-face-depart.jpg" alt="Boxe assise, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/boxe-assise-face-cle.jpg" alt="Boxe assise, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/boxe-assise-profil-depart.jpg" alt="Boxe assise, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/boxe-assise-profil-cle.jpg" alt="Boxe assise, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Assis au bord d’une chaise, pieds à plat, poings devant le menton.</dd><dt>Déroulé</dt><dd>Envoie des coups de poing vers l’avant en alternant droite et gauche, à un rythme soutenu, puis vers le haut.
+Garde le dos droit et ralentis progressivement pour finir.</dd><dt>Respiration</dt><dd>Tu dois pouvoir parler par phrases courtes pendant l’exercice : si tu ne peux plus parler, ralentis.</dd><dt>Erreurs fréquentes</dt><dd>Verrouiller brusquement les coudes ; hausser les épaules ; bloquer la respiration.</dd><dt>Précautions</dt><dd>Évite les coups au-dessus de la tête si ton épaule est douloureuse. Arrête en cas de douleur dans la poitrine, de malaise ou d’essoufflement inhabituel.</dd><dt>Muscles</dt><dd>Deltoïdes, triceps, dentelé antérieur, muscles du tronc ; système cardio-respiratoire.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère OMS 2020 (Bull 2020, adulte et personne âgée) : 150 à 300 min/semaine d’activité d’intensité modérée (ou 75 à 150 min d’intensité soutenue), plus du renforcement musculaire au moins 2 jours/semaine ; toute activité vaut mieux qu’aucune.</dd><dt>Sources</dt><dd><ul><li>Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-62. https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-boxe-assise-note" style="display:block">Remarque</label>
+<textarea id="ex-boxe-assise-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-equilibre-pieds-joints" data-slug="equilibre-pieds-joints" aria-labelledby="ex-equilibre-pieds-joints-t">
+<h2 id="ex-equilibre-pieds-joints-t">Équilibre pieds joints</h2>
+<p class="meta">Proprioception · Niveau 1 — facile · matériel : Chaise · zones : Global, Cheville · <code>equilibre-pieds-joints</code></p>
+<div class="shots"><figure><img src="images/equilibre-pieds-joints-face-depart.jpg" alt="Équilibre pieds joints, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/equilibre-pieds-joints-face-cle.jpg" alt="Équilibre pieds joints, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/equilibre-pieds-joints-profil-depart.jpg" alt="Équilibre pieds joints, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/equilibre-pieds-joints-profil-cle.jpg" alt="Équilibre pieds joints, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Debout à côté d’un plan de travail, une main posée dessus.</dd><dt>Déroulé</dt><dd>Rapproche les pieds jusqu’à ce qu’ils se touchent et garde l’équilibre.
+Si c’est facile, lâche l’appui, puis essaie en tournant doucement la tête de chaque côté.</dd><dt>Respiration</dt><dd>Respire normalement, sans bloquer ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Lâcher l’appui trop tôt ; se raidir ; regarder ses pieds.</dd><dt>Précautions</dt><dd>Garde toujours un appui stable à portée de main (chaise, mur, plan de travail). Arrête si tu as des vertiges.</dd><dt>Muscles</dt><dd>Muscles de la cheville et de la hanche ; contrôle postural.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère ACSM (Garber 2011) pour l’entraînement neuromoteur (équilibre, proprioception) : 2 à 3 jours/semaine, 20 à 30 min/jour au total.
+Sherrington 2019 (Cochrane, 108 essais) : l’exercice réduit le nombre de chutes de 23 % chez les personnes âgées vivant à domicile ; les programmes d’équilibre et d’exercices fonctionnels sont les plus constamment efficaces. Exercice issu du programme Otago (Campbell 1997) ; son contenu détaillé est dans le manuel du programme, à vérifier.</dd><dt>Sources</dt><dd><ul><li>Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev. 2019;1:CD012424. https://pubmed.ncbi.nlm.nih.gov/30703272/</li><li>Campbell AJ et al. Randomised controlled trial of a general practice programme of home based exercise to prevent falls in elderly women (programme Otago). BMJ. 1997;315:1065-9. https://pubmed.ncbi.nlm.nih.gov/9366737/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-equilibre-pieds-joints-note" style="display:block">Remarque</label>
+<textarea id="ex-equilibre-pieds-joints-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-transfert-poids-debout" data-slug="transfert-poids-debout" aria-labelledby="ex-transfert-poids-debout-t">
+<h2 id="ex-transfert-poids-debout-t">Transfert du poids d’un pied sur l’autre</h2>
+<p class="meta">Proprioception · Niveau 1 — facile · matériel : Chaise · zones : Global, Hanche · <code>transfert-poids-debout</code></p>
+<div class="shots"><figure><img src="images/transfert-poids-debout-face-depart.jpg" alt="Transfert du poids d’un pied sur l’autre, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/transfert-poids-debout-face-cle.jpg" alt="Transfert du poids d’un pied sur l’autre, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/transfert-poids-debout-profil-depart.jpg" alt="Transfert du poids d’un pied sur l’autre, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/transfert-poids-debout-profil-cle.jpg" alt="Transfert du poids d’un pied sur l’autre, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Debout derrière une chaise, mains sur le dossier, pieds écartés de la largeur du bassin.</dd><dt>Déroulé</dt><dd>Fais passer lentement ton poids sur le pied droit (le gauche s’allège), puis sur le pied gauche.
+Fais de même d’avant en arrière (orteils, puis talons), sans décoller les pieds.</dd><dt>Respiration</dt><dd>Respire normalement, sans bloquer ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Plier le buste au lieu de déplacer le bassin ; aller trop loin et perdre l’équilibre.</dd><dt>Précautions</dt><dd>Garde toujours un appui stable à portée de main (chaise, mur, plan de travail). Arrête si tu as des vertiges.</dd><dt>Muscles</dt><dd>Moyens fessiers, muscles de la cheville ; contrôle postural.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère ACSM (Garber 2011) pour l’entraînement neuromoteur (équilibre, proprioception) : 2 à 3 jours/semaine, 20 à 30 min/jour au total.
+Sherrington 2019 (Cochrane, 108 essais) : l’exercice réduit le nombre de chutes de 23 % chez les personnes âgées vivant à domicile ; les programmes d’équilibre et d’exercices fonctionnels sont les plus constamment efficaces. Exercice issu du programme Otago (Campbell 1997) ; son contenu détaillé est dans le manuel du programme, à vérifier.</dd><dt>Sources</dt><dd><ul><li>Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev. 2019;1:CD012424. https://pubmed.ncbi.nlm.nih.gov/30703272/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-transfert-poids-debout-note" style="display:block">Remarque</label>
+<textarea id="ex-transfert-poids-debout-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-marche-laterale-appui" data-slug="marche-laterale-appui" aria-labelledby="ex-marche-laterale-appui-t">
+<h2 id="ex-marche-laterale-appui-t">Marche de côté</h2>
+<p class="meta">Proprioception · Niveau 1 — facile · matériel : Aucun · zones : Global, Hanche · <code>marche-laterale-appui</code></p>
+<div class="shots"><figure><img src="images/marche-laterale-appui-face-depart.jpg" alt="Marche de côté, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/marche-laterale-appui-face-cle.jpg" alt="Marche de côté, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/marche-laterale-appui-profil-depart.jpg" alt="Marche de côté, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/marche-laterale-appui-profil-cle.jpg" alt="Marche de côté, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Debout face à un plan de travail, les mains posées dessus.</dd><dt>Déroulé</dt><dd>Marche de côté le long du plan de travail, en faisant des pas moyens, pieds vers l’avant.
+Fais une dizaine de pas, puis reviens dans l’autre sens.</dd><dt>Respiration</dt><dd>Respire normalement, sans bloquer ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Croiser les pieds ; tourner les pieds vers le côté ; pas trop grands.</dd><dt>Précautions</dt><dd>Garde toujours un appui stable à portée de main (chaise, mur, plan de travail). Arrête si tu as des vertiges.</dd><dt>Muscles</dt><dd>Moyens fessiers, adducteurs ; équilibre latéral.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère ACSM (Garber 2011) pour l’entraînement neuromoteur (équilibre, proprioception) : 2 à 3 jours/semaine, 20 à 30 min/jour au total.
+Sherrington 2019 (Cochrane, 108 essais) : l’exercice réduit le nombre de chutes de 23 % chez les personnes âgées vivant à domicile ; les programmes d’équilibre et d’exercices fonctionnels sont les plus constamment efficaces. Exercice issu du programme Otago (Campbell 1997) ; son contenu détaillé est dans le manuel du programme, à vérifier.</dd><dt>Sources</dt><dd><ul><li>Campbell AJ et al. Randomised controlled trial of a general practice programme of home based exercise to prevent falls in elderly women (programme Otago). BMJ. 1997;315:1065-9. https://pubmed.ncbi.nlm.nih.gov/9366737/</li><li>Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev. 2019;1:CD012424. https://pubmed.ncbi.nlm.nih.gov/30703272/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-marche-laterale-appui-note" style="display:block">Remarque</label>
+<textarea id="ex-marche-laterale-appui-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-marche-arriere-appui" data-slug="marche-arriere-appui" aria-labelledby="ex-marche-arriere-appui-t">
+<h2 id="ex-marche-arriere-appui-t">Marche en arrière</h2>
+<p class="meta">Proprioception · Niveau 2 — intermédiaire · matériel : Aucun · zones : Global · <code>marche-arriere-appui</code></p>
+<div class="shots"><figure><img src="images/marche-arriere-appui-face-depart.jpg" alt="Marche en arrière, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/marche-arriere-appui-face-cle.jpg" alt="Marche en arrière, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/marche-arriere-appui-profil-depart.jpg" alt="Marche en arrière, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/marche-arriere-appui-profil-cle.jpg" alt="Marche en arrière, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Debout le long d’un plan de travail, une main posée dessus, sur un sol dégagé.</dd><dt>Déroulé</dt><dd>Marche en arrière une dizaine de pas, en posant d’abord la pointe puis le talon.
+Retourne-toi en sécurité et recommence.</dd><dt>Respiration</dt><dd>Respire normalement, sans bloquer ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Regarder derrière soi en tournant le buste ; pas trop grands ; sol encombré.</dd><dt>Précautions</dt><dd>Garde toujours un appui stable à portée de main (chaise, mur, plan de travail). Arrête si tu as des vertiges.</dd><dt>Muscles</dt><dd>Ischio-jambiers, fessiers, mollets ; équilibre dynamique.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère ACSM (Garber 2011) pour l’entraînement neuromoteur (équilibre, proprioception) : 2 à 3 jours/semaine, 20 à 30 min/jour au total.
+Sherrington 2019 (Cochrane, 108 essais) : l’exercice réduit le nombre de chutes de 23 % chez les personnes âgées vivant à domicile ; les programmes d’équilibre et d’exercices fonctionnels sont les plus constamment efficaces. Exercice issu du programme Otago (Campbell 1997) ; son contenu détaillé est dans le manuel du programme, à vérifier.</dd><dt>Sources</dt><dd><ul><li>Campbell AJ et al. Randomised controlled trial of a general practice programme of home based exercise to prevent falls in elderly women (programme Otago). BMJ. 1997;315:1065-9. https://pubmed.ncbi.nlm.nih.gov/9366737/</li><li>Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev. 2019;1:CD012424. https://pubmed.ncbi.nlm.nih.gov/30703272/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-marche-arriere-appui-note" style="display:block">Remarque</label>
+<textarea id="ex-marche-arriere-appui-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-marche-en-huit" data-slug="marche-en-huit" aria-labelledby="ex-marche-en-huit-t">
+<h2 id="ex-marche-en-huit-t">Marche en huit</h2>
+<p class="meta">Proprioception · Niveau 2 — intermédiaire · matériel : Aucun · zones : Global · <code>marche-en-huit</code></p>
+<p class="noanim">Pas d'animation pour cette fiche.</p>
+<dl><dt>Position de départ</dt><dd>Debout, deux repères posés au sol à environ 2 m l’un de l’autre (deux objets), dans une pièce dégagée.</dd><dt>Déroulé</dt><dd>Marche en dessinant un « 8 » autour des deux repères, à vitesse normale.
+Fais quelques tours dans un sens, puis dans l’autre.</dd><dt>Respiration</dt><dd>Respire normalement, sans bloquer ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Tourner sur place en pivotant ; accélérer dans les virages ; marcher loin de tout appui.</dd><dt>Précautions</dt><dd>Garde toujours un appui stable à portée de main (chaise, mur, plan de travail). Arrête si tu as des vertiges.</dd><dt>Muscles</dt><dd>Muscles des membres inférieurs ; équilibre lors des changements de direction.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère ACSM (Garber 2011) pour l’entraînement neuromoteur (équilibre, proprioception) : 2 à 3 jours/semaine, 20 à 30 min/jour au total.
+Sherrington 2019 (Cochrane, 108 essais) : l’exercice réduit le nombre de chutes de 23 % chez les personnes âgées vivant à domicile ; les programmes d’équilibre et d’exercices fonctionnels sont les plus constamment efficaces. Exercice issu du programme Otago (Campbell 1997) ; son contenu détaillé est dans le manuel du programme, à vérifier.</dd><dt>Sources</dt><dd><ul><li>Campbell AJ et al. Randomised controlled trial of a general practice programme of home based exercise to prevent falls in elderly women (programme Otago). BMJ. 1997;315:1065-9. https://pubmed.ncbi.nlm.nih.gov/9366737/</li><li>Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev. 2019;1:CD012424. https://pubmed.ncbi.nlm.nih.gov/30703272/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-marche-en-huit-note" style="display:block">Remarque</label>
+<textarea id="ex-marche-en-huit-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-demi-tour-sur-place" data-slug="demi-tour-sur-place" aria-labelledby="ex-demi-tour-sur-place-t">
+<h2 id="ex-demi-tour-sur-place-t">Marcher et faire demi-tour</h2>
+<p class="meta">Proprioception · Niveau 1 — facile · matériel : Aucun · zones : Global · <code>demi-tour-sur-place</code></p>
+<div class="shots"><figure><img src="images/demi-tour-sur-place-face-depart.jpg" alt="Marcher et faire demi-tour, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/demi-tour-sur-place-face-cle.jpg" alt="Marcher et faire demi-tour, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/demi-tour-sur-place-profil-depart.jpg" alt="Marcher et faire demi-tour, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/demi-tour-sur-place-profil-cle.jpg" alt="Marcher et faire demi-tour, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Debout dans un couloir dégagé, à côté d’un mur.</dd><dt>Déroulé</dt><dd>Marche quelques pas, puis fais demi-tour en faisant plusieurs petits pas (pas de pivot sur un pied).
+Reviens au point de départ et recommence en tournant de l’autre côté.</dd><dt>Respiration</dt><dd>Respire normalement, sans bloquer ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Pivoter sur un seul pied ; tourner trop vite ; se tenir loin du mur.</dd><dt>Précautions</dt><dd>Garde toujours un appui stable à portée de main (chaise, mur, plan de travail). Arrête si tu as des vertiges.</dd><dt>Muscles</dt><dd>Muscles des membres inférieurs ; équilibre pendant les rotations.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère ACSM (Garber 2011) pour l’entraînement neuromoteur (équilibre, proprioception) : 2 à 3 jours/semaine, 20 à 30 min/jour au total.
+Sherrington 2019 (Cochrane, 108 essais) : l’exercice réduit le nombre de chutes de 23 % chez les personnes âgées vivant à domicile ; les programmes d’équilibre et d’exercices fonctionnels sont les plus constamment efficaces. Exercice issu du programme Otago (Campbell 1997) ; son contenu détaillé est dans le manuel du programme, à vérifier.</dd><dt>Sources</dt><dd><ul><li>Campbell AJ et al. Randomised controlled trial of a general practice programme of home based exercise to prevent falls in elderly women (programme Otago). BMJ. 1997;315:1065-9. https://pubmed.ncbi.nlm.nih.gov/9366737/</li><li>Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev. 2019;1:CD012424. https://pubmed.ncbi.nlm.nih.gov/30703272/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-demi-tour-sur-place-note" style="display:block">Remarque</label>
+<textarea id="ex-demi-tour-sur-place-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-portee-avant-debout" data-slug="portee-avant-debout" aria-labelledby="ex-portee-avant-debout-t">
+<h2 id="ex-portee-avant-debout-t">Attraper loin devant soi (debout)</h2>
+<p class="meta">Proprioception · Niveau 2 — intermédiaire · matériel : Chaise · zones : Global · <code>portee-avant-debout</code></p>
+<div class="shots"><figure><img src="images/portee-avant-debout-face-depart.jpg" alt="Attraper loin devant soi (debout), Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/portee-avant-debout-face-cle.jpg" alt="Attraper loin devant soi (debout), Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/portee-avant-debout-profil-depart.jpg" alt="Attraper loin devant soi (debout), Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/portee-avant-debout-profil-cle.jpg" alt="Attraper loin devant soi (debout), Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Debout de profil près d’un plan de travail, une main dessus, pieds écartés de la largeur du bassin.</dd><dt>Déroulé</dt><dd>Tends l’autre bras devant toi et va chercher le plus loin possible vers l’avant, sans décoller les talons ni faire de pas.
+Reviens lentement bien droit.</dd><dt>Respiration</dt><dd>Respire normalement, sans bloquer ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Décoller les talons ; plier fortement les hanches ; faire un pas.</dd><dt>Précautions</dt><dd>Garde toujours un appui stable à portée de main (chaise, mur, plan de travail). Arrête si tu as des vertiges.</dd><dt>Muscles</dt><dd>Muscles de la cheville, du tronc et de la hanche ; limites de stabilité.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère ACSM (Garber 2011) pour l’entraînement neuromoteur (équilibre, proprioception) : 2 à 3 jours/semaine, 20 à 30 min/jour au total.
+Sherrington 2019 (Cochrane, 108 essais) : l’exercice réduit le nombre de chutes de 23 % chez les personnes âgées vivant à domicile ; les programmes d’équilibre et d’exercices fonctionnels sont les plus constamment efficaces. Exercice issu du programme Otago (Campbell 1997) ; son contenu détaillé est dans le manuel du programme, à vérifier.</dd><dt>Sources</dt><dd><ul><li>Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev. 2019;1:CD012424. https://pubmed.ncbi.nlm.nih.gov/30703272/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-portee-avant-debout-note" style="display:block">Remarque</label>
+<textarea id="ex-portee-avant-debout-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-se-relever-du-sol" data-slug="se-relever-du-sol" aria-labelledby="ex-se-relever-du-sol-t">
+<h2 id="ex-se-relever-du-sol-t">Se relever du sol</h2>
+<p class="meta">Renforcement · Niveau 3 — difficile · matériel : Tapis, Chaise · zones : Global · <code>se-relever-du-sol</code></p>
+<p class="noanim">Pas d'animation pour cette fiche.</p>
+<dl><dt>Position de départ</dt><dd>Assis par terre sur un tapis, une chaise stable à côté de toi. À faire d’abord avec ton kiné.</dd><dt>Déroulé</dt><dd>Tourne-toi sur le côté, mets-toi à quatre pattes puis à genoux face à la chaise, mains sur l’assise.
+Avance un pied à plat, pousse sur la jambe et sur les mains pour te relever, puis assieds-toi sur la chaise.</dd><dt>Respiration</dt><dd>Souffle pendant l’effort, inspire au retour. Ne bloque jamais ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Vouloir se relever d’un coup sur le dos ; chaise qui glisse ; aller trop vite.</dd><dt>Précautions</dt><dd>À ne faire seul qu’après l’avoir appris avec ton kiné. Si tu as mal au genou au sol, mets un coussin sous les genoux.</dd><dt>Muscles</dt><dd>Quadriceps, fessiers, muscles des bras et du tronc.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère général ACSM 2009 (adulte débutant) : charge permettant 8 à 12 répétitions, 1 à 3 séries, 2 à 3 jours/semaine ; endurance musculaire : charge légère, plus de 15 répétitions, repos &lt; 90 s. Mise à jour ACSM 2026 : la régularité compte davantage que le réglage fin des paramètres ; poids du corps et élastiques sont efficaces.
+Savoir se relever après une chute est un exercice fonctionnel souvent enseigné en prévention des chutes (voir Sherrington 2019) ; apprentissage à faire avec le kiné.</dd><dt>Sources</dt><dd><ul><li>Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev. 2019;1:CD012424. https://pubmed.ncbi.nlm.nih.gov/30703272/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-se-relever-du-sol-note" style="display:block">Remarque</label>
+<textarea id="ex-se-relever-du-sol-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-pompes-sur-les-genoux" data-slug="pompes-sur-les-genoux" aria-labelledby="ex-pompes-sur-les-genoux-t">
+<h2 id="ex-pompes-sur-les-genoux-t">Pompes sur les genoux</h2>
+<p class="meta">Renforcement · Niveau 2 — intermédiaire · matériel : Tapis · zones : Global, Épaule, Coude · <code>pompes-sur-les-genoux</code></p>
+<div class="shots"><figure><img src="images/pompes-sur-les-genoux-face-depart.jpg" alt="Pompes sur les genoux, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/pompes-sur-les-genoux-face-cle.jpg" alt="Pompes sur les genoux, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/pompes-sur-les-genoux-profil-depart.jpg" alt="Pompes sur les genoux, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/pompes-sur-les-genoux-profil-cle.jpg" alt="Pompes sur les genoux, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>À quatre pattes sur un tapis, mains un peu plus écartées que les épaules, puis avance les mains pour aligner épaules, hanches et genoux.</dd><dt>Déroulé</dt><dd>Plie les coudes pour approcher la poitrine du sol, corps bien droit.
+Pousse pour remonter bras tendus.</dd><dt>Respiration</dt><dd>Souffle pendant l’effort, inspire au retour. Ne bloque jamais ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Dos qui se creuse ; fesses en l’air ; coudes très écartés ; tête qui tombe.</dd><dt>Précautions</dt><dd>Une gêne musculaire est normale ; une douleur vive ou qui augmente ne l’est pas : arrête et parles-en à ton kiné.</dd><dt>Muscles</dt><dd>Grand pectoral, triceps, deltoïde antérieur, dentelé antérieur ; muscles du tronc.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère général ACSM 2009 (adulte débutant) : charge permettant 8 à 12 répétitions, 1 à 3 séries, 2 à 3 jours/semaine ; endurance musculaire : charge légère, plus de 15 répétitions, repos &lt; 90 s. Mise à jour ACSM 2026 : la régularité compte davantage que le réglage fin des paramètres ; poids du corps et élastiques sont efficaces.</dd><dt>Sources</dt><dd><ul><li>American College of Sports Medicine. Progression models in resistance training for healthy adults. Med Sci Sports Exerc. 2009;41(3):687-708. https://pubmed.ncbi.nlm.nih.gov/19204579/</li><li>Escamilla RF et al. Shoulder muscle activity and function in common shoulder rehabilitation exercises. Sports Med. 2009;39(8):663-85. https://doi.org/10.2165/00007256-200939080-00004</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-pompes-sur-les-genoux-note" style="display:block">Remarque</label>
+<textarea id="ex-pompes-sur-les-genoux-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-souleve-de-terre-jambes-tendues-poids" data-slug="souleve-de-terre-jambes-tendues-poids" aria-labelledby="ex-souleve-de-terre-jambes-tendues-poids-t">
+<h2 id="ex-souleve-de-terre-jambes-tendues-poids-t">Ramasser un poids (charnière de hanche)</h2>
+<p class="meta">Renforcement · Niveau 2 — intermédiaire · matériel : Poids · zones : Global, Hanche, Rachis lombaire · <code>souleve-de-terre-jambes-tendues-poids</code></p>
+<div class="shots"><figure><img src="images/souleve-de-terre-jambes-tendues-poids-face-depart.jpg" alt="Ramasser un poids (charnière de hanche), Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/souleve-de-terre-jambes-tendues-poids-face-cle.jpg" alt="Ramasser un poids (charnière de hanche), Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/souleve-de-terre-jambes-tendues-poids-profil-depart.jpg" alt="Ramasser un poids (charnière de hanche), Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/souleve-de-terre-jambes-tendues-poids-profil-cle.jpg" alt="Ramasser un poids (charnière de hanche), Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Debout, pieds écartés de la largeur du bassin, un poids léger dans chaque main devant les cuisses, genoux légèrement fléchis.</dd><dt>Déroulé</dt><dd>Penche le buste en avant en poussant les fesses en arrière, dos droit, les poids glissant le long des cuisses jusqu’aux genoux ou un peu en dessous.
+Remonte en serrant les fessiers.</dd><dt>Respiration</dt><dd>Souffle pendant l’effort, inspire au retour. Ne bloque jamais ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Dos rond ; plier fortement les genoux ; poids loin du corps.</dd><dt>Précautions</dt><dd>Une gêne musculaire est normale ; une douleur vive ou qui augmente ne l’est pas : arrête et parles-en à ton kiné.</dd><dt>Muscles</dt><dd>Grand fessier, ischio-jambiers, érecteurs du rachis.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère général ACSM 2009 (adulte débutant) : charge permettant 8 à 12 répétitions, 1 à 3 séries, 2 à 3 jours/semaine ; endurance musculaire : charge légère, plus de 15 répétitions, repos &lt; 90 s. Mise à jour ACSM 2026 : la régularité compte davantage que le réglage fin des paramètres ; poids du corps et élastiques sont efficaces.</dd><dt>Sources</dt><dd><ul><li>American College of Sports Medicine. Progression models in resistance training for healthy adults. Med Sci Sports Exerc. 2009;41(3):687-708. https://pubmed.ncbi.nlm.nih.gov/19204579/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-souleve-de-terre-jambes-tendues-poids-note" style="display:block">Remarque</label>
+<textarea id="ex-souleve-de-terre-jambes-tendues-poids-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-respiration-abdominale" data-slug="respiration-abdominale" aria-labelledby="ex-respiration-abdominale-t">
+<h2 id="ex-respiration-abdominale-t">Respiration avec le ventre</h2>
+<p class="meta">Respiratoire · Niveau 1 — facile · matériel : Aucun · zones : Global · <code>respiration-abdominale</code></p>
+<div class="shots"><figure><img src="images/respiration-abdominale-face-depart.jpg" alt="Respiration avec le ventre, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/respiration-abdominale-face-cle.jpg" alt="Respiration avec le ventre, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/respiration-abdominale-profil-depart.jpg" alt="Respiration avec le ventre, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/respiration-abdominale-profil-cle.jpg" alt="Respiration avec le ventre, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Assis bien installé ou allongé, genoux pliés, une main sur le ventre, l’autre sur la poitrine.</dd><dt>Déroulé</dt><dd>Inspire doucement par le nez en laissant le ventre se gonfler sous la main ; la main sur la poitrine bouge peu.
+Expire lentement par la bouche en laissant le ventre redescendre.</dd><dt>Respiration</dt><dd>Inspiration calme par le nez, expiration plus longue que l’inspiration.</dd><dt>Erreurs fréquentes</dt><dd>Gonfler la poitrine et hausser les épaules ; respirer trop fort ou trop vite.</dd><dt>Précautions</dt><dd>Arrête si la tête tourne ou si tu te sens mal. En cas d’essoufflement inhabituel ou qui s’aggrave, contacte ton médecin.</dd><dt>Muscles</dt><dd>Diaphragme.</dd><dt>Repère de dosage (kiné)</dt><dd>Pas de dosage chiffré consensuel. La HAS (BPCO, 2014-2019) et la déclaration ATS/ERS (Spruit 2013) placent la réhabilitation respiratoire (réentraînement à l’effort, éducation, kinésithérapie respiratoire) au cœur de la prise en charge. Les preuves propres à chaque technique respiratoire sont plus limitées : indication et réglages à poser par le kiné.</dd><dt>Sources</dt><dd><ul><li>Spruit MA et al. An official ATS/ERS statement: key concepts and advances in pulmonary rehabilitation. Am J Respir Crit Care Med. 2013;188(8):e13-64. https://pubmed.ncbi.nlm.nih.gov/24127811/</li><li>HAS. Fiche « Comment mettre en œuvre la réhabilitation respiratoire pour les patients ayant une BPCO ? ». 2014. https://has-sante.fr/upload/docs/application/pdf/2014-06/fps_bpco_rehabilitation_respiratoire_web_2014-06-02_17-33-40_489.pdf</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-respiration-abdominale-note" style="display:block">Remarque</label>
+<textarea id="ex-respiration-abdominale-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-respiration-levres-pincees" data-slug="respiration-levres-pincees" aria-labelledby="ex-respiration-levres-pincees-t">
+<h2 id="ex-respiration-levres-pincees-t">Expiration lèvres pincées</h2>
+<p class="meta">Respiratoire · Niveau 1 — facile · matériel : Aucun · zones : Global · <code>respiration-levres-pincees</code></p>
+<div class="shots"><figure><img src="images/respiration-levres-pincees-face-depart.jpg" alt="Expiration lèvres pincées, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/respiration-levres-pincees-face-cle.jpg" alt="Expiration lèvres pincées, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/respiration-levres-pincees-profil-depart.jpg" alt="Expiration lèvres pincées, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/respiration-levres-pincees-profil-cle.jpg" alt="Expiration lèvres pincées, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Assis, épaules détendues.</dd><dt>Déroulé</dt><dd>Inspire par le nez pendant environ 2 secondes.
+Expire lentement par la bouche, lèvres pincées comme pour souffler doucement sur une bougie sans l’éteindre, environ deux fois plus longtemps que l’inspiration.</dd><dt>Respiration</dt><dd>Inspiration par le nez, expiration lente et longue lèvres pincées.</dd><dt>Erreurs fréquentes</dt><dd>Souffler fort ; forcer l’expiration jusqu’au bout ; hausser les épaules.</dd><dt>Précautions</dt><dd>Arrête si la tête tourne ou si tu te sens mal. En cas d’essoufflement inhabituel ou qui s’aggrave, contacte ton médecin.</dd><dt>Muscles</dt><dd>Diaphragme, muscles expiratoires (abdominaux) en douceur.</dd><dt>Repère de dosage (kiné)</dt><dd>Technique souvent enseignée pour contrôler l’essoufflement à l’effort ; pas de dosage chiffré consensuel. La HAS (BPCO, 2014-2019) et la déclaration ATS/ERS (Spruit 2013) placent la réhabilitation respiratoire (réentraînement à l’effort, éducation, kinésithérapie respiratoire) au cœur de la prise en charge. Les preuves propres à chaque technique respiratoire sont plus limitées : indication et réglages à poser par le kiné.</dd><dt>Sources</dt><dd><ul><li>Spruit MA et al. An official ATS/ERS statement: key concepts and advances in pulmonary rehabilitation. Am J Respir Crit Care Med. 2013;188(8):e13-64. https://pubmed.ncbi.nlm.nih.gov/24127811/</li><li>HAS. Guide du parcours de soins — bronchopneumopathie chronique obstructive (BPCO). 2014, actualisé 2019. https://www.has-sante.fr/jcms/c_1242507/fr/guide-du-parcours-de-soins-bronchopneumopathie-chronique-obstructive-bpco</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-respiration-levres-pincees-note" style="display:block">Remarque</label>
+<textarea id="ex-respiration-levres-pincees-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-marche-avec-respiration-controlee" data-slug="marche-avec-respiration-controlee" aria-labelledby="ex-marche-avec-respiration-controlee-t">
+<h2 id="ex-marche-avec-respiration-controlee-t">Marcher en contrôlant sa respiration</h2>
+<p class="meta">Respiratoire · Niveau 2 — intermédiaire · matériel : Aucun · zones : Global · <code>marche-avec-respiration-controlee</code></p>
+<div class="shots"><figure><img src="images/marche-avec-respiration-controlee-face-depart.jpg" alt="Marcher en contrôlant sa respiration, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/marche-avec-respiration-controlee-face-cle.jpg" alt="Marcher en contrôlant sa respiration, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/marche-avec-respiration-controlee-profil-depart.jpg" alt="Marcher en contrôlant sa respiration, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/marche-avec-respiration-controlee-profil-cle.jpg" alt="Marcher en contrôlant sa respiration, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Debout, prêt à marcher sur un parcours plat.</dd><dt>Déroulé</dt><dd>Marche à ton rythme en calant la respiration sur tes pas : par exemple inspire sur 2 pas par le nez, expire sur 4 pas lèvres pincées.
+Adapte le nombre de pas pour rester à l’aise ; arrête-toi si tu es trop essoufflé.</dd><dt>Respiration</dt><dd>Expiration lèvres pincées, plus longue que l’inspiration.</dd><dt>Erreurs fréquentes</dt><dd>Retenir sa respiration ; marcher trop vite ; vouloir tenir le rythme coûte que coûte.</dd><dt>Précautions</dt><dd>Arrête si la tête tourne ou si tu te sens mal. En cas d’essoufflement inhabituel ou qui s’aggrave, contacte ton médecin.</dd><dt>Muscles</dt><dd>Diaphragme ; muscles des membres inférieurs.</dd><dt>Repère de dosage (kiné)</dt><dd>Le réentraînement à l’effort est le cœur de la réhabilitation respiratoire (Spruit 2013, HAS). Repère OMS 2020 (Bull 2020, adulte et personne âgée) : 150 à 300 min/semaine d’activité d’intensité modérée (ou 75 à 150 min d’intensité soutenue), plus du renforcement musculaire au moins 2 jours/semaine ; toute activité vaut mieux qu’aucune.</dd><dt>Sources</dt><dd><ul><li>Spruit MA et al. An official ATS/ERS statement: key concepts and advances in pulmonary rehabilitation. Am J Respir Crit Care Med. 2013;188(8):e13-64. https://pubmed.ncbi.nlm.nih.gov/24127811/</li><li>HAS. Fiche « Comment mettre en œuvre la réhabilitation respiratoire pour les patients ayant une BPCO ? ». 2014. https://has-sante.fr/upload/docs/application/pdf/2014-06/fps_bpco_rehabilitation_respiratoire_web_2014-06-02_17-33-40_489.pdf</li><li>Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-62. https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-marche-avec-respiration-controlee-note" style="display:block">Remarque</label>
+<textarea id="ex-marche-avec-respiration-controlee-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-position-de-recuperation-essoufflement" data-slug="position-de-recuperation-essoufflement" aria-labelledby="ex-position-de-recuperation-essoufflement-t">
+<h2 id="ex-position-de-recuperation-essoufflement-t">Position pour récupérer d’un essoufflement</h2>
+<p class="meta">Respiratoire · Niveau 1 — facile · matériel : Chaise · zones : Global · <code>position-de-recuperation-essoufflement</code></p>
+<div class="shots"><figure><img src="images/position-de-recuperation-essoufflement-face-depart.jpg" alt="Position pour récupérer d’un essoufflement, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/position-de-recuperation-essoufflement-face-cle.jpg" alt="Position pour récupérer d’un essoufflement, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/position-de-recuperation-essoufflement-profil-depart.jpg" alt="Position pour récupérer d’un essoufflement, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/position-de-recuperation-essoufflement-profil-cle.jpg" alt="Position pour récupérer d’un essoufflement, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Assis sur une chaise, pieds à plat.</dd><dt>Déroulé</dt><dd>Penche-toi légèrement en avant et pose les avant-bras sur les cuisses (ou sur une table), épaules relâchées.
+Respire calmement, expiration lèvres pincées, jusqu’à ce que le souffle redevienne confortable.</dd><dt>Respiration</dt><dd>Expiration lente lèvres pincées.</dd><dt>Erreurs fréquentes</dt><dd>Se crisper ; hausser les épaules ; vouloir parler tout de suite.</dd><dt>Précautions</dt><dd>Arrête si la tête tourne ou si tu te sens mal. En cas d’essoufflement inhabituel ou qui s’aggrave, contacte ton médecin.</dd><dt>Muscles</dt><dd>Position qui facilite le travail du diaphragme et des muscles respiratoires.</dd><dt>Repère de dosage (kiné)</dt><dd>À utiliser au besoin, notamment après un effort. La HAS (BPCO, 2014-2019) et la déclaration ATS/ERS (Spruit 2013) placent la réhabilitation respiratoire (réentraînement à l’effort, éducation, kinésithérapie respiratoire) au cœur de la prise en charge. Les preuves propres à chaque technique respiratoire sont plus limitées : indication et réglages à poser par le kiné.</dd><dt>Sources</dt><dd><ul><li>Spruit MA et al. An official ATS/ERS statement: key concepts and advances in pulmonary rehabilitation. Am J Respir Crit Care Med. 2013;188(8):e13-64. https://pubmed.ncbi.nlm.nih.gov/24127811/</li><li>HAS. Guide du parcours de soins — bronchopneumopathie chronique obstructive (BPCO). 2014, actualisé 2019. https://www.has-sante.fr/jcms/c_1242507/fr/guide-du-parcours-de-soins-bronchopneumopathie-chronique-obstructive-bpco</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-position-de-recuperation-essoufflement-note" style="display:block">Remarque</label>
+<textarea id="ex-position-de-recuperation-essoufflement-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-ouverture-thoracique-bras" data-slug="ouverture-thoracique-bras" aria-labelledby="ex-ouverture-thoracique-bras-t">
+<h2 id="ex-ouverture-thoracique-bras-t">Ouverture de la cage thoracique avec les bras</h2>
+<p class="meta">Respiratoire · Niveau 1 — facile · matériel : Chaise · zones : Global, Épaule · <code>ouverture-thoracique-bras</code></p>
+<div class="shots"><figure><img src="images/ouverture-thoracique-bras-face-depart.jpg" alt="Ouverture de la cage thoracique avec les bras, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/ouverture-thoracique-bras-face-cle.jpg" alt="Ouverture de la cage thoracique avec les bras, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/ouverture-thoracique-bras-profil-depart.jpg" alt="Ouverture de la cage thoracique avec les bras, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/ouverture-thoracique-bras-profil-cle.jpg" alt="Ouverture de la cage thoracique avec les bras, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Assis bien droit au bord d’une chaise, bras le long du corps.</dd><dt>Déroulé</dt><dd>Inspire lentement par le nez en ouvrant les bras sur les côtés (ou en les montant devant toi), sans dépasser la hauteur confortable.
+Expire lentement par la bouche en redescendant les bras.</dd><dt>Respiration</dt><dd>Inspiration en ouvrant, expiration en redescendant.</dd><dt>Erreurs fréquentes</dt><dd>Cambrer le dos ; hausser les épaules ; respirer trop vite (risque de tête qui tourne).</dd><dt>Précautions</dt><dd>Arrête si la tête tourne ou si tu te sens mal. En cas d’essoufflement inhabituel ou qui s’aggrave, contacte ton médecin.</dd><dt>Muscles</dt><dd>Muscles inspiratoires accessoires, pectoraux (étirés), diaphragme.</dd><dt>Repère de dosage (kiné)</dt><dd>Pas de dosage chiffré consensuel. La HAS (BPCO, 2014-2019) et la déclaration ATS/ERS (Spruit 2013) placent la réhabilitation respiratoire (réentraînement à l’effort, éducation, kinésithérapie respiratoire) au cœur de la prise en charge. Les preuves propres à chaque technique respiratoire sont plus limitées : indication et réglages à poser par le kiné.</dd><dt>Sources</dt><dd><ul><li>Spruit MA et al. An official ATS/ERS statement: key concepts and advances in pulmonary rehabilitation. Am J Respir Crit Care Med. 2013;188(8):e13-64. https://pubmed.ncbi.nlm.nih.gov/24127811/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-ouverture-thoracique-bras-note" style="display:block">Remarque</label>
+<textarea id="ex-ouverture-thoracique-bras-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-expiration-forcee-huff" data-slug="expiration-forcee-huff" aria-labelledby="ex-expiration-forcee-huff-t">
+<h2 id="ex-expiration-forcee-huff-t">Expiration forcée bouche ouverte (huff)</h2>
+<p class="meta">Respiratoire · Niveau 2 — intermédiaire · matériel : Chaise · zones : Global · <code>expiration-forcee-huff</code></p>
+<div class="shots"><figure><img src="images/expiration-forcee-huff-face-depart.jpg" alt="Expiration forcée bouche ouverte (huff), Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/expiration-forcee-huff-face-cle.jpg" alt="Expiration forcée bouche ouverte (huff), Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/expiration-forcee-huff-profil-depart.jpg" alt="Expiration forcée bouche ouverte (huff), Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/expiration-forcee-huff-profil-cle.jpg" alt="Expiration forcée bouche ouverte (huff), Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Assis bien droit, pieds à plat.</dd><dt>Déroulé</dt><dd>Inspire moyennement, puis expire d’un coup, bouche grande ouverte, comme pour faire de la buée sur un miroir (« haaa »), sans tousser.
+Fais 1 ou 2 expirations de ce type, puis reprends quelques respirations calmes avant de recommencer.</dd><dt>Respiration</dt><dd>Respirations calmes entre chaque expiration forcée.</dd><dt>Erreurs fréquentes</dt><dd>Fermer la gorge et tousser fort ; enchaîner sans pause ; expirer trop longtemps.</dd><dt>Précautions</dt><dd>À faire seulement si ton kiné te l’a appris. Arrête si la tête tourne. Contacte ton médecin si tes crachats changent de couleur, contiennent du sang ou si tu as de la fièvre.</dd><dt>Muscles</dt><dd>Muscles expiratoires (abdominaux).</dd><dt>Repère de dosage (kiné)</dt><dd>Technique de désencombrement à enseigner par le kiné (indication, nombre de cycles). La HAS (BPCO, 2014-2019) et la déclaration ATS/ERS (Spruit 2013) placent la réhabilitation respiratoire (réentraînement à l’effort, éducation, kinésithérapie respiratoire) au cœur de la prise en charge. Les preuves propres à chaque technique respiratoire sont plus limitées : indication et réglages à poser par le kiné.</dd><dt>Sources</dt><dd><ul><li>HAS. Guide du parcours de soins — bronchopneumopathie chronique obstructive (BPCO). 2014, actualisé 2019. https://www.has-sante.fr/jcms/c_1242507/fr/guide-du-parcours-de-soins-bronchopneumopathie-chronique-obstructive-bpco</li><li>Spruit MA et al. An official ATS/ERS statement: key concepts and advances in pulmonary rehabilitation. Am J Respir Crit Care Med. 2013;188(8):e13-64. https://pubmed.ncbi.nlm.nih.gov/24127811/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-expiration-forcee-huff-note" style="display:block">Remarque</label>
+<textarea id="ex-expiration-forcee-huff-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<div class="actions"><button type="button" id="copy-notes">Copier mes remarques de cette page</button><span id="copy-status" role="status"></span></div>
+</main>
+<script>
+(function () {
+  var KEY = 'kinesuivi-relecture:';
+  var cards = document.querySelectorAll('[data-slug]');
+  cards.forEach(function (card) {
+    var slug = card.getAttribute('data-slug');
+    card.querySelectorAll('input, textarea').forEach(function (field) {
+      var key = KEY + slug + ':' + field.name;
+      var saved = localStorage.getItem(key);
+      if (saved !== null) {
+        if (field.type === 'checkbox') field.checked = saved === '1'; else field.value = saved;
+      }
+      field.addEventListener('input', function () {
+        localStorage.setItem(key, field.type === 'checkbox' ? (field.checked ? '1' : '0') : field.value);
+      });
+    });
+  });
+  var status = document.getElementById('copy-status');
+  var button = document.getElementById('copy-notes');
+  if (!button) return;
+  button.addEventListener('click', function () {
+    var lines = [];
+    cards.forEach(function (card) {
+      var slug = card.getAttribute('data-slug');
+      var anim = card.querySelector('input[name=animation]');
+      var text = card.querySelector('input[name=texte]');
+      var note = card.querySelector('textarea').value.trim();
+      var todo = [];
+      if (anim && !anim.checked) todo.push('animation');
+      if (text && !text.checked) todo.push('texte');
+      var touched = (anim && anim.checked) || (text && text.checked) || note;
+      if (!touched) return; // fiche pas encore relue
+      lines.push(slug + ' — ' + (todo.length ? 'à revoir : ' + todo.join(' + ') : 'validé') + (note ? ' — ' + note : ''));
+    });
+    var out = lines.length ? lines.join('\n') : 'Rien à signaler sur cette page.';
+    var done = function (msg) { status.textContent = msg; };
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(out).then(function () { done(lines.length + ' ligne(s) copiée(s).'); }, function () { window.prompt('Copie ce texte :', out); });
+    } else {
+      window.prompt('Copie ce texte :', out);
+    }
+  });
+})();
+</script>
+</body>
+</html>

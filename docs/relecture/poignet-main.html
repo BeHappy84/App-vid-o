@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relecture — Poignet / main</title>
+<style>
+:root { color-scheme: light; --ink: #1b1f23; --muted: #4a535c; --line: #7b858f; --soft: #f2f5f7; --accent: #1f5f78; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1100px; padding: 1rem; font: 17px/1.5 system-ui, sans-serif; color: var(--ink); background: #fff; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.banner { background: #fff4d6; border: 2px solid #8a6100; padding: .4rem .8rem; border-radius: 6px; font-weight: 600; }
+nav ul { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; }
+nav a { display: inline-block; min-height: 44px; padding: .5rem .8rem; border: 2px solid var(--line); border-radius: 6px; text-decoration: none; }
+nav a[aria-current='page'] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.card { border: 2px solid var(--line); border-radius: 10px; padding: 1rem; margin: 1.5rem 0; break-inside: avoid; }
+.card h2 { margin: 0 0 .25rem; }
+.meta { color: var(--muted); margin: 0 0 .75rem; }
+.shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 0 0 1rem; }
+.shots figure { margin: 0; text-align: center; }
+.shots img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); }
+.shots figcaption { font-size: .9rem; color: var(--muted); }
+.noanim { background: var(--soft); border: 2px dashed var(--line); padding: .75rem; border-radius: 6px; }
+dl { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: .4rem 1rem; margin: 0; }
+dt { font-weight: 700; }
+dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.review { margin-top: 1rem; padding-top: .75rem; border-top: 2px solid var(--line); }
+.review label { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-right: 1.5rem; }
+.review input[type=checkbox] { width: 24px; height: 24px; }
+.review textarea { width: 100%; min-height: 4rem; font: inherit; border: 2px solid var(--line); border-radius: 6px; padding: .5rem; }
+.actions { position: sticky; bottom: 0; background: #fff; border-top: 2px solid var(--line); padding: .75rem 0; display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.actions button { min-height: 48px; padding: .5rem 1rem; font: inherit; font-weight: 600; border-radius: 6px; border: 2px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--line); padding: .4rem .6rem; text-align: left; }
+@media (max-width: 700px) { .shots { grid-template-columns: repeat(2, 1fr); } dl { grid-template-columns: 1fr; } }
+@media print { nav, .actions, .review textarea:placeholder-shown { display: none; } body { font-size: 12px; } .card { margin: .6rem 0; } }
+</style>
+</head>
+<body>
+<header>
+<p class="banner">Prototype — données fictives uniquement. Contenu clinique « à valider » par un kiné.</p>
+<nav aria-label="Régions"><ul><li><a href="index.html">Sommaire</a></li><li><a href="cheville.html">Cheville (19)</a></li><li><a href="genou.html">Genou (25)</a></li><li><a href="hanche.html">Hanche (18)</a></li><li><a href="rachis-lombaire.html">Rachis lombaire (19)</a></li><li><a href="rachis-cervical.html">Rachis cervical (14)</a></li><li><a href="epaule.html">Épaule (23)</a></li><li><a href="coude.html">Coude (6)</a></li><li><a href="poignet-main.html" aria-current="page">Poignet / main (11)</a></li><li><a href="global.html">Global (21)</a></li></ul></nav>
+</header>
+<main>
+<h1>Relecture — Poignet / main</h1>
+<p>11 fiche(s). Images générées le 18/12/2026 dans le lecteur 3D de l'app. Coche ce qui est correct ; tes coches et remarques restent dans ce navigateur.</p>
+<article class="card" id="ex-flexion-poignet-poids" data-slug="flexion-poignet-poids" aria-labelledby="ex-flexion-poignet-poids-t">
+<h2 id="ex-flexion-poignet-poids-t">Flexion du poignet avec poids</h2>
+<p class="meta">Renforcement · Niveau 1 — facile · matériel : Poids, Chaise · zones : Poignet / main · <code>flexion-poignet-poids</code></p>
+<div class="shots"><figure><img src="images/flexion-poignet-poids-face-depart.jpg" alt="Flexion du poignet avec poids, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/flexion-poignet-poids-face-cle.jpg" alt="Flexion du poignet avec poids, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/flexion-poignet-poids-profil-depart.jpg" alt="Flexion du poignet avec poids, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/flexion-poignet-poids-profil-cle.jpg" alt="Flexion du poignet avec poids, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Assis, l’avant-bras posé sur la cuisse ou sur une table, main dans le vide, paume vers le haut, petit poids dans la main.</dd><dt>Déroulé</dt><dd>Monte la main en pliant le poignet vers toi.
+Redescends lentement.</dd><dt>Respiration</dt><dd>Souffle pendant l’effort, inspire au retour. Ne bloque jamais ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Lever l’avant-bras ; aller trop vite.</dd><dt>Précautions</dt><dd>Une gêne musculaire est normale ; une douleur vive ou qui augmente ne l’est pas : arrête et parles-en à ton kiné.</dd><dt>Muscles</dt><dd>Fléchisseurs radial et ulnaire du carpe, long palmaire, fléchisseurs des doigts.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère général ACSM 2009 (adulte débutant) : charge permettant 8 à 12 répétitions, 1 à 3 séries, 2 à 3 jours/semaine ; endurance musculaire : charge légère, plus de 15 répétitions, repos &lt; 90 s. Mise à jour ACSM 2026 : la régularité compte davantage que le réglage fin des paramètres ; poids du corps et élastiques sont efficaces.</dd><dt>Sources</dt><dd><ul><li>American College of Sports Medicine. Progression models in resistance training for healthy adults. Med Sci Sports Exerc. 2009;41(3):687-708. https://pubmed.ncbi.nlm.nih.gov/19204579/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-flexion-poignet-poids-note" style="display:block">Remarque</label>
+<textarea id="ex-flexion-poignet-poids-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-extension-poignet-poids" data-slug="extension-poignet-poids" aria-labelledby="ex-extension-poignet-poids-t">
+<h2 id="ex-extension-poignet-poids-t">Extension du poignet avec poids</h2>
+<p class="meta">Renforcement · Niveau 1 — facile · matériel : Poids, Chaise · zones : Poignet / main, Coude · <code>extension-poignet-poids</code></p>
+<div class="shots"><figure><img src="images/extension-poignet-poids-face-depart.jpg" alt="Extension du poignet avec poids, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/extension-poignet-poids-face-cle.jpg" alt="Extension du poignet avec poids, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/extension-poignet-poids-profil-depart.jpg" alt="Extension du poignet avec poids, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/extension-poignet-poids-profil-cle.jpg" alt="Extension du poignet avec poids, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Assis, l’avant-bras posé sur la cuisse ou sur une table, main dans le vide, paume vers le bas, petit poids dans la main.</dd><dt>Déroulé</dt><dd>Monte le dos de la main vers le plafond en pliant le poignet.
+Redescends lentement.</dd><dt>Respiration</dt><dd>Souffle pendant l’effort, inspire au retour. Ne bloque jamais ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Lever l’avant-bras ; poids trop lourd ; à-coups.</dd><dt>Précautions</dt><dd>Une gêne musculaire est normale ; une douleur vive ou qui augmente ne l’est pas : arrête et parles-en à ton kiné.</dd><dt>Muscles</dt><dd>Extenseurs radiaux et ulnaire du carpe.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère général ACSM 2009 (adulte débutant) : charge permettant 8 à 12 répétitions, 1 à 3 séries, 2 à 3 jours/semaine ; endurance musculaire : charge légère, plus de 15 répétitions, repos &lt; 90 s. Mise à jour ACSM 2026 : la régularité compte davantage que le réglage fin des paramètres ; poids du corps et élastiques sont efficaces.
+Le guide APTA sur la douleur latérale du coude (Lucado 2022) traite des exercices de renforcement et d’étirement des épicondyliens (recommandations et niveaux de preuve dans le guide).</dd><dt>Sources</dt><dd><ul><li>American College of Sports Medicine. Progression models in resistance training for healthy adults. Med Sci Sports Exerc. 2009;41(3):687-708. https://pubmed.ncbi.nlm.nih.gov/19204579/</li><li>Lucado AM et al. Lateral Elbow Pain and Muscle Function Impairments (APTA). J Orthop Sports Phys Ther. 2022;52(12):CPG1-CPG111. https://pubmed.ncbi.nlm.nih.gov/36453071/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-extension-poignet-poids-note" style="display:block">Remarque</label>
+<textarea id="ex-extension-poignet-poids-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-flexion-extension-poignet-active" data-slug="flexion-extension-poignet-active" aria-labelledby="ex-flexion-extension-poignet-active-t">
+<h2 id="ex-flexion-extension-poignet-active-t">Mouvements du poignet (haut et bas)</h2>
+<p class="meta">Mobilité · Niveau 1 — facile · matériel : Chaise · zones : Poignet / main · <code>flexion-extension-poignet-active</code></p>
+<div class="shots"><figure><img src="images/flexion-extension-poignet-active-face-depart.jpg" alt="Mouvements du poignet (haut et bas), Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/flexion-extension-poignet-active-face-cle.jpg" alt="Mouvements du poignet (haut et bas), Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/flexion-extension-poignet-active-profil-depart.jpg" alt="Mouvements du poignet (haut et bas), Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/flexion-extension-poignet-active-profil-cle.jpg" alt="Mouvements du poignet (haut et bas), Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Assis, l’avant-bras posé sur une table, la main dépassant du bord, paume vers le bas.</dd><dt>Déroulé</dt><dd>Monte la main vers le plafond, puis descends-la vers le sol, lentement, dans toute l’amplitude confortable.
+Recommence paume vers le haut.</dd><dt>Respiration</dt><dd>Respire calmement, au rythme du mouvement.</dd><dt>Erreurs fréquentes</dt><dd>Bouger l’avant-bras ; forcer en fin de mouvement.</dd><dt>Précautions</dt><dd>Reste dans l’amplitude qui ne fait pas mal. Arrête si une douleur vive apparaît et parles-en à ton kiné.</dd><dt>Muscles</dt><dd>Fléchisseurs et extenseurs du poignet ; mobilité du poignet.</dd><dt>Repère de dosage (kiné)</dt><dd>Pas de dosage chiffré consensuel pour les exercices de mobilité active : séries de mouvements lents dans l’amplitude non douloureuse, à fixer par le kiné selon la tolérance (voir la source de la fiche).
+EULAR 2018 (Kloppenburg) : des exercices pour améliorer la fonction et la force, et diminuer la douleur, devraient être envisagés pour chaque patient atteint d’arthrose de la main.</dd><dt>Sources</dt><dd><ul><li>Kloppenburg M et al. 2018 update of the EULAR recommendations for the management of hand osteoarthritis. Ann Rheum Dis. 2019;78(1):16-24. https://pubmed.ncbi.nlm.nih.gov/30154087/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-flexion-extension-poignet-active-note" style="display:block">Remarque</label>
+<textarea id="ex-flexion-extension-poignet-active-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-inclinaisons-poignet-active" data-slug="inclinaisons-poignet-active" aria-labelledby="ex-inclinaisons-poignet-active-t">
+<h2 id="ex-inclinaisons-poignet-active-t">Mouvements du poignet (côté pouce, côté auriculaire)</h2>
+<p class="meta">Mobilité · Niveau 1 — facile · matériel : Chaise · zones : Poignet / main · <code>inclinaisons-poignet-active</code></p>
+<div class="shots"><figure><img src="images/inclinaisons-poignet-active-face-depart.jpg" alt="Mouvements du poignet (côté pouce, côté auriculaire), Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/inclinaisons-poignet-active-face-cle.jpg" alt="Mouvements du poignet (côté pouce, côté auriculaire), Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/inclinaisons-poignet-active-profil-depart.jpg" alt="Mouvements du poignet (côté pouce, côté auriculaire), Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/inclinaisons-poignet-active-profil-cle.jpg" alt="Mouvements du poignet (côté pouce, côté auriculaire), Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Assis, l’avant-bras posé sur une table, paume vers le bas, la main à plat.</dd><dt>Déroulé</dt><dd>Fais glisser la main vers le côté du pouce, puis vers le côté du petit doigt, sans bouger l’avant-bras.
+Mouvement lent, sans forcer.</dd><dt>Respiration</dt><dd>Respire calmement, au rythme du mouvement.</dd><dt>Erreurs fréquentes</dt><dd>Bouger le coude ; plier les doigts.</dd><dt>Précautions</dt><dd>Reste dans l’amplitude qui ne fait pas mal. Arrête si une douleur vive apparaît et parles-en à ton kiné.</dd><dt>Muscles</dt><dd>Inclinateurs radiaux et ulnaires du poignet ; mobilité du poignet.</dd><dt>Repère de dosage (kiné)</dt><dd>Pas de dosage chiffré consensuel pour les exercices de mobilité active : séries de mouvements lents dans l’amplitude non douloureuse, à fixer par le kiné selon la tolérance (voir la source de la fiche).
+EULAR 2018 (Kloppenburg) : des exercices pour améliorer la fonction et la force, et diminuer la douleur, devraient être envisagés pour chaque patient atteint d’arthrose de la main.</dd><dt>Sources</dt><dd><ul><li>Kloppenburg M et al. 2018 update of the EULAR recommendations for the management of hand osteoarthritis. Ann Rheum Dis. 2019;78(1):16-24. https://pubmed.ncbi.nlm.nih.gov/30154087/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-inclinaisons-poignet-active-note" style="display:block">Remarque</label>
+<textarea id="ex-inclinaisons-poignet-active-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-glissements-tendineux-doigts" data-slug="glissements-tendineux-doigts" aria-labelledby="ex-glissements-tendineux-doigts-t">
+<h2 id="ex-glissements-tendineux-doigts-t">Glissements des tendons des doigts</h2>
+<p class="meta">Mobilité · Niveau 1 — facile · matériel : Aucun · zones : Poignet / main · <code>glissements-tendineux-doigts</code></p>
+<p class="noanim">Pas d'animation pour cette fiche.</p>
+<dl><dt>Position de départ</dt><dd>Assis, coude posé sur la table, avant-bras vertical, doigts tendus vers le plafond.</dd><dt>Déroulé</dt><dd>Enchaîne lentement 5 positions en revenant à chaque fois doigts tendus : 1) crochet (seules les deux dernières phalanges plient) ; 2) poing complet ; 3) table (doigts tendus, pliés à la base) ; 4) poing droit (bout des doigts sur la paume) ; 5) doigts tendus.
+Tiens chaque position 2 à 3 secondes.</dd><dt>Respiration</dt><dd>Respire calmement, au rythme du mouvement.</dd><dt>Erreurs fréquentes</dt><dd>Aller trop vite ; forcer ; mélanger les positions.</dd><dt>Précautions</dt><dd>Reste dans l’amplitude qui ne fait pas mal. Arrête si une douleur vive apparaît et parles-en à ton kiné.</dd><dt>Muscles</dt><dd>Fléchisseurs superficiel et profond des doigts (glissement des tendons).</dd><dt>Repère de dosage (kiné)</dt><dd>Pas de dosage chiffré consensuel pour les exercices de mobilité active : séries de mouvements lents dans l’amplitude non douloureuse, à fixer par le kiné selon la tolérance (voir la source de la fiche).
+Exercices de glissement tendineux et nerveux : le guide APTA sur le syndrome du canal carpien (Erickson 2019) les examine ; leur niveau de preuve et la recommandation exacte sont à relire dans le guide.</dd><dt>Sources</dt><dd><ul><li>Erickson M et al. Hand Pain and Sensory Deficits: Carpal Tunnel Syndrome (APTA). J Orthop Sports Phys Ther. 2019;49(5):CPG1-CPG85. https://pubmed.ncbi.nlm.nih.gov/31039690/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-glissements-tendineux-doigts-note" style="display:block">Remarque</label>
+<textarea id="ex-glissements-tendineux-doigts-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-glissement-nerf-median" data-slug="glissement-nerf-median" aria-labelledby="ex-glissement-nerf-median-t">
+<h2 id="ex-glissement-nerf-median-t">Glissement du nerf médian</h2>
+<p class="meta">Mobilité · Niveau 2 — intermédiaire · matériel : Aucun · zones : Poignet / main, Coude · <code>glissement-nerf-median</code></p>
+<div class="shots"><figure><img src="images/glissement-nerf-median-face-depart.jpg" alt="Glissement du nerf médian, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/glissement-nerf-median-face-cle.jpg" alt="Glissement du nerf médian, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/glissement-nerf-median-profil-depart.jpg" alt="Glissement du nerf médian, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/glissement-nerf-median-profil-cle.jpg" alt="Glissement du nerf médian, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Debout, le bras à travailler le long du corps.</dd><dt>Déroulé</dt><dd>Enchaîne lentement, sans forcer : poing fermé poignet droit ; doigts tendus ; poignet en extension (dos de la main vers l’arrière) ; pouce écarté ; paume tournée vers le haut ; puis, si ton kiné l’a indiqué, tire doucement le pouce avec l’autre main.
+Reviens au début entre chaque série. Tu ne dois ressentir qu’une légère tension.</dd><dt>Respiration</dt><dd>Respire calmement, au rythme du mouvement.</dd><dt>Erreurs fréquentes</dt><dd>Chercher la tension ou les fourmillements ; tenir longtemps la dernière position ; aller vite.</dd><dt>Précautions</dt><dd>Ne provoque pas de fourmillements : s’ils apparaissent ou persistent après l’exercice, arrête et parles-en à ton kiné.</dd><dt>Muscles</dt><dd>Mobilisation du nerf médian (pas de travail musculaire ciblé).</dd><dt>Repère de dosage (kiné)</dt><dd>Pas de dosage chiffré consensuel pour les exercices de mobilité active : séries de mouvements lents dans l’amplitude non douloureuse, à fixer par le kiné selon la tolérance (voir la source de la fiche).
+Erickson 2019 (guide APTA canal carpien) examine les mobilisations neurales ; niveau de preuve et modalités à relire. Exercice à réserver à une indication posée par le kiné.</dd><dt>Sources</dt><dd><ul><li>Erickson M et al. Hand Pain and Sensory Deficits: Carpal Tunnel Syndrome (APTA). J Orthop Sports Phys Ther. 2019;49(5):CPG1-CPG85. https://pubmed.ncbi.nlm.nih.gov/31039690/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-glissement-nerf-median-note" style="display:block">Remarque</label>
+<textarea id="ex-glissement-nerf-median-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-serrage-balle-mousse" data-slug="serrage-balle-mousse" aria-labelledby="ex-serrage-balle-mousse-t">
+<h2 id="ex-serrage-balle-mousse-t">Serrer une balle en mousse</h2>
+<p class="meta">Renforcement · Niveau 1 — facile · matériel : Ballon · zones : Poignet / main · <code>serrage-balle-mousse</code></p>
+<p class="noanim">Pas d'animation pour cette fiche.</p>
+<dl><dt>Position de départ</dt><dd>Assis, l’avant-bras posé sur une table, une balle souple (mousse) dans la main.</dd><dt>Déroulé</dt><dd>Serre la balle progressivement, tiens 3 à 5 secondes.
+Relâche complètement et ouvre la main.</dd><dt>Respiration</dt><dd>Souffle pendant l’effort, inspire au retour. Ne bloque jamais ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Serrer trop fort ; crisper l’épaule ; bloquer la respiration.</dd><dt>Précautions</dt><dd>Une gêne musculaire est normale ; une douleur vive ou qui augmente ne l’est pas : arrête et parles-en à ton kiné.</dd><dt>Muscles</dt><dd>Fléchisseurs des doigts, muscles intrinsèques de la main.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère général ACSM 2009 (adulte débutant) : charge permettant 8 à 12 répétitions, 1 à 3 séries, 2 à 3 jours/semaine ; endurance musculaire : charge légère, plus de 15 répétitions, repos &lt; 90 s. Mise à jour ACSM 2026 : la régularité compte davantage que le réglage fin des paramètres ; poids du corps et élastiques sont efficaces.
+EULAR 2018 (Kloppenburg) : des exercices pour améliorer la fonction et la force, et diminuer la douleur, devraient être envisagés pour chaque patient atteint d’arthrose de la main.</dd><dt>Sources</dt><dd><ul><li>Kloppenburg M et al. 2018 update of the EULAR recommendations for the management of hand osteoarthritis. Ann Rheum Dis. 2019;78(1):16-24. https://pubmed.ncbi.nlm.nih.gov/30154087/</li><li>American College of Sports Medicine. Progression models in resistance training for healthy adults. Med Sci Sports Exerc. 2009;41(3):687-708. https://pubmed.ncbi.nlm.nih.gov/19204579/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-serrage-balle-mousse-note" style="display:block">Remarque</label>
+<textarea id="ex-serrage-balle-mousse-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-pince-pouce-index" data-slug="pince-pouce-index" aria-labelledby="ex-pince-pouce-index-t">
+<h2 id="ex-pince-pouce-index-t">Pince pouce–doigts</h2>
+<p class="meta">Renforcement · Niveau 1 — facile · matériel : Ballon · zones : Poignet / main · <code>pince-pouce-index</code></p>
+<p class="noanim">Pas d'animation pour cette fiche.</p>
+<dl><dt>Position de départ</dt><dd>Assis, l’avant-bras posé sur la table, une petite balle en mousse (ou de la pâte) entre le pouce et l’index.</dd><dt>Déroulé</dt><dd>Pince la balle entre la pulpe du pouce et celle de l’index, en gardant un « O » bien rond.
+Relâche, puis recommence avec le majeur, l’annulaire et l’auriculaire.</dd><dt>Respiration</dt><dd>Souffle pendant l’effort, inspire au retour. Ne bloque jamais ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Pouce qui s’écrase à plat ; serrer trop fort ; poignet plié.</dd><dt>Précautions</dt><dd>Une gêne musculaire est normale ; une douleur vive ou qui augmente ne l’est pas : arrête et parles-en à ton kiné.</dd><dt>Muscles</dt><dd>Muscles thénariens (opposant, court fléchisseur du pouce), fléchisseurs des doigts, interosseux.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère général ACSM 2009 (adulte débutant) : charge permettant 8 à 12 répétitions, 1 à 3 séries, 2 à 3 jours/semaine ; endurance musculaire : charge légère, plus de 15 répétitions, repos &lt; 90 s. Mise à jour ACSM 2026 : la régularité compte davantage que le réglage fin des paramètres ; poids du corps et élastiques sont efficaces.
+EULAR 2018 (Kloppenburg) : des exercices pour améliorer la fonction et la force, et diminuer la douleur, devraient être envisagés pour chaque patient atteint d’arthrose de la main.</dd><dt>Sources</dt><dd><ul><li>Kloppenburg M et al. 2018 update of the EULAR recommendations for the management of hand osteoarthritis. Ann Rheum Dis. 2019;78(1):16-24. https://pubmed.ncbi.nlm.nih.gov/30154087/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-pince-pouce-index-note" style="display:block">Remarque</label>
+<textarea id="ex-pince-pouce-index-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-opposition-pouce" data-slug="opposition-pouce" aria-labelledby="ex-opposition-pouce-t">
+<h2 id="ex-opposition-pouce-t">Toucher chaque doigt avec le pouce</h2>
+<p class="meta">Mobilité · Niveau 1 — facile · matériel : Aucun · zones : Poignet / main · <code>opposition-pouce</code></p>
+<p class="noanim">Pas d'animation pour cette fiche.</p>
+<dl><dt>Position de départ</dt><dd>Assis, la main ouverte, doigts tendus.</dd><dt>Déroulé</dt><dd>Touche le bout de chaque doigt avec le bout du pouce, en formant un « O », de l’index à l’auriculaire.
+Ouvre bien la main entre chaque doigt, puis fais le chemin inverse.</dd><dt>Respiration</dt><dd>Respire calmement, au rythme du mouvement.</dd><dt>Erreurs fréquentes</dt><dd>Toucher avec le côté du pouce ; aller trop vite.</dd><dt>Précautions</dt><dd>Reste dans l’amplitude qui ne fait pas mal. Arrête si une douleur vive apparaît et parles-en à ton kiné.</dd><dt>Muscles</dt><dd>Muscles thénariens (opposant du pouce) ; mobilité du pouce et des doigts.</dd><dt>Repère de dosage (kiné)</dt><dd>Pas de dosage chiffré consensuel pour les exercices de mobilité active : séries de mouvements lents dans l’amplitude non douloureuse, à fixer par le kiné selon la tolérance (voir la source de la fiche).
+EULAR 2018 (Kloppenburg) : des exercices pour améliorer la fonction et la force, et diminuer la douleur, devraient être envisagés pour chaque patient atteint d’arthrose de la main.</dd><dt>Sources</dt><dd><ul><li>Kloppenburg M et al. 2018 update of the EULAR recommendations for the management of hand osteoarthritis. Ann Rheum Dis. 2019;78(1):16-24. https://pubmed.ncbi.nlm.nih.gov/30154087/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-opposition-pouce-note" style="display:block">Remarque</label>
+<textarea id="ex-opposition-pouce-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-ouverture-doigts-elastique" data-slug="ouverture-doigts-elastique" aria-labelledby="ex-ouverture-doigts-elastique-t">
+<h2 id="ex-ouverture-doigts-elastique-t">Écarter les doigts contre un élastique</h2>
+<p class="meta">Renforcement · Niveau 1 — facile · matériel : Élastique · zones : Poignet / main · <code>ouverture-doigts-elastique</code></p>
+<p class="noanim">Pas d'animation pour cette fiche.</p>
+<dl><dt>Position de départ</dt><dd>Assis, un petit élastique (type élastique de bureau) passé autour des cinq doigts réunis.</dd><dt>Déroulé</dt><dd>Écarte les doigts au maximum contre l’élastique.
+Tiens 2 secondes, puis referme lentement.</dd><dt>Respiration</dt><dd>Souffle pendant l’effort, inspire au retour. Ne bloque jamais ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Élastique trop serré (doigts blancs) ; plier le poignet.</dd><dt>Précautions</dt><dd>Une gêne musculaire est normale ; une douleur vive ou qui augmente ne l’est pas : arrête et parles-en à ton kiné.</dd><dt>Muscles</dt><dd>Extenseur des doigts, interosseux dorsaux, long abducteur du pouce.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère général ACSM 2009 (adulte débutant) : charge permettant 8 à 12 répétitions, 1 à 3 séries, 2 à 3 jours/semaine ; endurance musculaire : charge légère, plus de 15 répétitions, repos &lt; 90 s. Mise à jour ACSM 2026 : la régularité compte davantage que le réglage fin des paramètres ; poids du corps et élastiques sont efficaces.
+EULAR 2018 (Kloppenburg) : des exercices pour améliorer la fonction et la force, et diminuer la douleur, devraient être envisagés pour chaque patient atteint d’arthrose de la main.</dd><dt>Sources</dt><dd><ul><li>Kloppenburg M et al. 2018 update of the EULAR recommendations for the management of hand osteoarthritis. Ann Rheum Dis. 2019;78(1):16-24. https://pubmed.ncbi.nlm.nih.gov/30154087/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-ouverture-doigts-elastique-note" style="display:block">Remarque</label>
+<textarea id="ex-ouverture-doigts-elastique-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-poing-ouvert-ferme" data-slug="poing-ouvert-ferme" aria-labelledby="ex-poing-ouvert-ferme-t">
+<h2 id="ex-poing-ouvert-ferme-t">Ouvrir et fermer la main</h2>
+<p class="meta">Mobilité · Niveau 1 — facile · matériel : Aucun · zones : Poignet / main · <code>poing-ouvert-ferme</code></p>
+<p class="noanim">Pas d'animation pour cette fiche.</p>
+<dl><dt>Position de départ</dt><dd>Assis ou debout, bras détendu, main ouverte.</dd><dt>Déroulé</dt><dd>Ferme doucement la main en poing complet, pouce par-dessus les doigts.
+Ouvre la main en écartant et tendant bien les doigts.</dd><dt>Respiration</dt><dd>Respire calmement, au rythme du mouvement.</dd><dt>Erreurs fréquentes</dt><dd>Serrer fort ; ne pas aller au bout de l’ouverture.</dd><dt>Précautions</dt><dd>Reste dans l’amplitude qui ne fait pas mal. Arrête si une douleur vive apparaît et parles-en à ton kiné.</dd><dt>Muscles</dt><dd>Fléchisseurs et extenseurs des doigts ; mobilité des doigts.</dd><dt>Repère de dosage (kiné)</dt><dd>Pas de dosage chiffré consensuel pour les exercices de mobilité active : séries de mouvements lents dans l’amplitude non douloureuse, à fixer par le kiné selon la tolérance (voir la source de la fiche).
+EULAR 2018 (Kloppenburg) : des exercices pour améliorer la fonction et la force, et diminuer la douleur, devraient être envisagés pour chaque patient atteint d’arthrose de la main.</dd><dt>Sources</dt><dd><ul><li>Kloppenburg M et al. 2018 update of the EULAR recommendations for the management of hand osteoarthritis. Ann Rheum Dis. 2019;78(1):16-24. https://pubmed.ncbi.nlm.nih.gov/30154087/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-poing-ouvert-ferme-note" style="display:block">Remarque</label>
+<textarea id="ex-poing-ouvert-ferme-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<div class="actions"><button type="button" id="copy-notes">Copier mes remarques de cette page</button><span id="copy-status" role="status"></span></div>
+</main>
+<script>
+(function () {
+  var KEY = 'kinesuivi-relecture:';
+  var cards = document.querySelectorAll('[data-slug]');
+  cards.forEach(function (card) {
+    var slug = card.getAttribute('data-slug');
+    card.querySelectorAll('input, textarea').forEach(function (field) {
+      var key = KEY + slug + ':' + field.name;
+      var saved = localStorage.getItem(key);
+      if (saved !== null) {
+        if (field.type === 'checkbox') field.checked = saved === '1'; else field.value = saved;
+      }
+      field.addEventListener('input', function () {
+        localStorage.setItem(key, field.type === 'checkbox' ? (field.checked ? '1' : '0') : field.value);
+      });
+    });
+  });
+  var status = document.getElementById('copy-status');
+  var button = document.getElementById('copy-notes');
+  if (!button) return;
+  button.addEventListener('click', function () {
+    var lines = [];
+    cards.forEach(function (card) {
+      var slug = card.getAttribute('data-slug');
+      var anim = card.querySelector('input[name=animation]');
+      var text = card.querySelector('input[name=texte]');
+      var note = card.querySelector('textarea').value.trim();
+      var todo = [];
+      if (anim && !anim.checked) todo.push('animation');
+      if (text && !text.checked) todo.push('texte');
+      var touched = (anim && anim.checked) || (text && text.checked) || note;
+      if (!touched) return; // fiche pas encore relue
+      lines.push(slug + ' — ' + (todo.length ? 'à revoir : ' + todo.join(' + ') : 'validé') + (note ? ' — ' + note : ''));
+    });
+    var out = lines.length ? lines.join('\n') : 'Rien à signaler sur cette page.';
+    var done = function (msg) { status.textContent = msg; };
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(out).then(function () { done(lines.length + ' ligne(s) copiée(s).'); }, function () { window.prompt('Copie ce texte :', out); });
+    } else {
+      window.prompt('Copie ce texte :', out);
+    }
+  });
+})();
+</script>
+</body>
+</html>

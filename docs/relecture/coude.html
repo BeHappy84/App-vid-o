@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relecture — Coude</title>
+<style>
+:root { color-scheme: light; --ink: #1b1f23; --muted: #4a535c; --line: #7b858f; --soft: #f2f5f7; --accent: #1f5f78; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1100px; padding: 1rem; font: 17px/1.5 system-ui, sans-serif; color: var(--ink); background: #fff; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.banner { background: #fff4d6; border: 2px solid #8a6100; padding: .4rem .8rem; border-radius: 6px; font-weight: 600; }
+nav ul { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; }
+nav a { display: inline-block; min-height: 44px; padding: .5rem .8rem; border: 2px solid var(--line); border-radius: 6px; text-decoration: none; }
+nav a[aria-current='page'] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.card { border: 2px solid var(--line); border-radius: 10px; padding: 1rem; margin: 1.5rem 0; break-inside: avoid; }
+.card h2 { margin: 0 0 .25rem; }
+.meta { color: var(--muted); margin: 0 0 .75rem; }
+.shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 0 0 1rem; }
+.shots figure { margin: 0; text-align: center; }
+.shots img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); }
+.shots figcaption { font-size: .9rem; color: var(--muted); }
+.noanim { background: var(--soft); border: 2px dashed var(--line); padding: .75rem; border-radius: 6px; }
+dl { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: .4rem 1rem; margin: 0; }
+dt { font-weight: 700; }
+dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.review { margin-top: 1rem; padding-top: .75rem; border-top: 2px solid var(--line); }
+.review label { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-right: 1.5rem; }
+.review input[type=checkbox] { width: 24px; height: 24px; }
+.review textarea { width: 100%; min-height: 4rem; font: inherit; border: 2px solid var(--line); border-radius: 6px; padding: .5rem; }
+.actions { position: sticky; bottom: 0; background: #fff; border-top: 2px solid var(--line); padding: .75rem 0; display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.actions button { min-height: 48px; padding: .5rem 1rem; font: inherit; font-weight: 600; border-radius: 6px; border: 2px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--line); padding: .4rem .6rem; text-align: left; }
+@media (max-width: 700px) { .shots { grid-template-columns: repeat(2, 1fr); } dl { grid-template-columns: 1fr; } }
+@media print { nav, .actions, .review textarea:placeholder-shown { display: none; } body { font-size: 12px; } .card { margin: .6rem 0; } }
+</style>
+</head>
+<body>
+<header>
+<p class="banner">Prototype — données fictives uniquement. Contenu clinique « à valider » par un kiné.</p>
+<nav aria-label="Régions"><ul><li><a href="index.html">Sommaire</a></li><li><a href="cheville.html">Cheville (19)</a></li><li><a href="genou.html">Genou (25)</a></li><li><a href="hanche.html">Hanche (18)</a></li><li><a href="rachis-lombaire.html">Rachis lombaire (19)</a></li><li><a href="rachis-cervical.html">Rachis cervical (14)</a></li><li><a href="epaule.html">Épaule (23)</a></li><li><a href="coude.html" aria-current="page">Coude (6)</a></li><li><a href="poignet-main.html">Poignet / main (11)</a></li><li><a href="global.html">Global (21)</a></li></ul></nav>
+</header>
+<main>
+<h1>Relecture — Coude</h1>
+<p>6 fiche(s). Images générées le 18/12/2026 dans le lecteur 3D de l'app. Coche ce qui est correct ; tes coches et remarques restent dans ce navigateur.</p>
+<article class="card" id="ex-flexion-coude-poids" data-slug="flexion-coude-poids" aria-labelledby="ex-flexion-coude-poids-t">
+<h2 id="ex-flexion-coude-poids-t">Flexion du coude avec poids</h2>
+<p class="meta">Renforcement · Niveau 1 — facile · matériel : Poids · zones : Coude · <code>flexion-coude-poids</code></p>
+<div class="shots"><figure><img src="images/flexion-coude-poids-face-depart.jpg" alt="Flexion du coude avec poids, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/flexion-coude-poids-face-cle.jpg" alt="Flexion du coude avec poids, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/flexion-coude-poids-profil-depart.jpg" alt="Flexion du coude avec poids, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/flexion-coude-poids-profil-cle.jpg" alt="Flexion du coude avec poids, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Debout ou assis, bras le long du corps, petit poids dans la main, paume vers l’avant.</dd><dt>Déroulé</dt><dd>Plie le coude pour monter le poids vers l’épaule, le coude restant collé au corps.
+Redescends lentement jusqu’à tendre le bras.</dd><dt>Respiration</dt><dd>Souffle pendant l’effort, inspire au retour. Ne bloque jamais ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Balancer le buste ; avancer le coude ; redescendre d’un coup.</dd><dt>Précautions</dt><dd>Une gêne musculaire est normale ; une douleur vive ou qui augmente ne l’est pas : arrête et parles-en à ton kiné.</dd><dt>Muscles</dt><dd>Biceps brachial, brachial, brachio-radial.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère général ACSM 2009 (adulte débutant) : charge permettant 8 à 12 répétitions, 1 à 3 séries, 2 à 3 jours/semaine ; endurance musculaire : charge légère, plus de 15 répétitions, repos &lt; 90 s. Mise à jour ACSM 2026 : la régularité compte davantage que le réglage fin des paramètres ; poids du corps et élastiques sont efficaces.</dd><dt>Sources</dt><dd><ul><li>American College of Sports Medicine. Progression models in resistance training for healthy adults. Med Sci Sports Exerc. 2009;41(3):687-708. https://pubmed.ncbi.nlm.nih.gov/19204579/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-flexion-coude-poids-note" style="display:block">Remarque</label>
+<textarea id="ex-flexion-coude-poids-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-extension-coude-poids-au-dessus-tete" data-slug="extension-coude-poids-au-dessus-tete" aria-labelledby="ex-extension-coude-poids-au-dessus-tete-t">
+<h2 id="ex-extension-coude-poids-au-dessus-tete-t">Extension du coude au-dessus de la tête</h2>
+<p class="meta">Renforcement · Niveau 2 — intermédiaire · matériel : Poids · zones : Coude, Épaule · <code>extension-coude-poids-au-dessus-tete</code></p>
+<div class="shots"><figure><img src="images/extension-coude-poids-au-dessus-tete-face-depart.jpg" alt="Extension du coude au-dessus de la tête, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/extension-coude-poids-au-dessus-tete-face-cle.jpg" alt="Extension du coude au-dessus de la tête, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/extension-coude-poids-au-dessus-tete-profil-depart.jpg" alt="Extension du coude au-dessus de la tête, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/extension-coude-poids-au-dessus-tete-profil-cle.jpg" alt="Extension du coude au-dessus de la tête, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Assis bien droit, le bras levé à la verticale, coude plié, le poids derrière la tête ; l’autre main soutient le coude.</dd><dt>Déroulé</dt><dd>Tends le coude pour monter le poids vers le plafond, le bras restant vertical.
+Replie lentement le coude.</dd><dt>Respiration</dt><dd>Souffle pendant l’effort, inspire au retour. Ne bloque jamais ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Cambrer le dos ; laisser le coude s’écarter ; poids trop lourd.</dd><dt>Précautions</dt><dd>Si lever le bras au-dessus de la tête fait mal à l’épaule, fais plutôt une extension du coude penché en avant, et parles-en à ton kiné.</dd><dt>Muscles</dt><dd>Triceps brachial.</dd><dt>Repère de dosage (kiné)</dt><dd>Repère général ACSM 2009 (adulte débutant) : charge permettant 8 à 12 répétitions, 1 à 3 séries, 2 à 3 jours/semaine ; endurance musculaire : charge légère, plus de 15 répétitions, repos &lt; 90 s. Mise à jour ACSM 2026 : la régularité compte davantage que le réglage fin des paramètres ; poids du corps et élastiques sont efficaces.</dd><dt>Sources</dt><dd><ul><li>American College of Sports Medicine. Progression models in resistance training for healthy adults. Med Sci Sports Exerc. 2009;41(3):687-708. https://pubmed.ncbi.nlm.nih.gov/19204579/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-extension-coude-poids-au-dessus-tete-note" style="display:block">Remarque</label>
+<textarea id="ex-extension-coude-poids-au-dessus-tete-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-extension-poignet-excentrique" data-slug="extension-poignet-excentrique" aria-labelledby="ex-extension-poignet-excentrique-t">
+<h2 id="ex-extension-poignet-excentrique-t">Descente lente du poignet (extenseurs)</h2>
+<p class="meta">Renforcement · Niveau 2 — intermédiaire · matériel : Poids, Chaise · zones : Coude, Poignet / main · <code>extension-poignet-excentrique</code></p>
+<div class="shots"><figure><img src="images/extension-poignet-excentrique-face-depart.jpg" alt="Descente lente du poignet (extenseurs), Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/extension-poignet-excentrique-face-cle.jpg" alt="Descente lente du poignet (extenseurs), Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/extension-poignet-excentrique-profil-depart.jpg" alt="Descente lente du poignet (extenseurs), Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/extension-poignet-excentrique-profil-cle.jpg" alt="Descente lente du poignet (extenseurs), Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Assis, l’avant-bras posé sur une table ou sur la cuisse, la main dépassant, paume vers le bas, petit poids dans la main.</dd><dt>Déroulé</dt><dd>Avec l’autre main, aide le poignet à remonter (main vers le haut).
+Lâche l’aide et laisse descendre lentement le poignet, en freinant, en 3 à 4 secondes.</dd><dt>Respiration</dt><dd>Souffle pendant l’effort, inspire au retour. Ne bloque jamais ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Remonter seul avec le bras douloureux ; descendre trop vite ; lever l’avant-bras.</dd><dt>Précautions</dt><dd>Une douleur légère au coude pendant l’exercice peut être acceptée si ton kiné te l’a dit ; elle doit disparaître rapidement après. Sinon, allège.</dd><dt>Muscles</dt><dd>Court et long extenseurs radiaux du carpe, extenseur commun des doigts (travail en freinage).</dd><dt>Repère de dosage (kiné)</dt><dd>Repère général ACSM 2009 (adulte débutant) : charge permettant 8 à 12 répétitions, 1 à 3 séries, 2 à 3 jours/semaine ; endurance musculaire : charge légère, plus de 15 répétitions, repos &lt; 90 s. Mise à jour ACSM 2026 : la régularité compte davantage que le réglage fin des paramètres ; poids du corps et élastiques sont efficaces.
+Tyler 2010 (essai randomisé, 21 patients) : l’ajout d’un exercice excentrique des extenseurs du poignet (avec une barre souple, « Tyler twist ») au traitement habituel a amélioré les résultats dans l’épicondylalgie chronique ; un autre essai n’a pas montré d’avantage. Le guide APTA sur la douleur latérale du coude (Lucado 2022) traite des exercices de renforcement et d’étirement des épicondyliens (recommandations et niveaux de preuve dans le guide).</dd><dt>Sources</dt><dd><ul><li>Tyler TF et al. Addition of isolated wrist extensor eccentric exercise to standard treatment for chronic lateral epicondylosis: a prospective randomized trial. J Shoulder Elbow Surg. 2010;19(6):917-22. https://pubmed.ncbi.nlm.nih.gov/?term=Addition+of+isolated+wrist+extensor+eccentric+exercise+to+standard+treatment+for+chronic+lateral+epicondylosis</li><li>Lucado AM et al. Lateral Elbow Pain and Muscle Function Impairments (APTA). J Orthop Sports Phys Ther. 2022;52(12):CPG1-CPG111. https://pubmed.ncbi.nlm.nih.gov/36453071/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-extension-poignet-excentrique-note" style="display:block">Remarque</label>
+<textarea id="ex-extension-poignet-excentrique-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-prono-supination-marteau" data-slug="prono-supination-marteau" aria-labelledby="ex-prono-supination-marteau-t">
+<h2 id="ex-prono-supination-marteau-t">Rotation de l’avant-bras avec un marteau</h2>
+<p class="meta">Renforcement · Niveau 1 — facile · matériel : Poids · zones : Coude, Poignet / main · <code>prono-supination-marteau</code></p>
+<div class="shots"><figure><img src="images/prono-supination-marteau-face-depart.jpg" alt="Rotation de l’avant-bras avec un marteau, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/prono-supination-marteau-face-cle.jpg" alt="Rotation de l’avant-bras avec un marteau, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/prono-supination-marteau-profil-depart.jpg" alt="Rotation de l’avant-bras avec un marteau, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/prono-supination-marteau-profil-cle.jpg" alt="Rotation de l’avant-bras avec un marteau, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Assis, l’avant-bras posé sur une table, poignet dans le vide, tenant un marteau (ou une bouteille) par le manche, tête en haut.</dd><dt>Déroulé</dt><dd>Tourne lentement l’avant-bras pour amener la paume vers le bas, puis vers le haut, en contrôlant le poids.
+Tiens le manche plus loin de la tête pour rendre l’exercice plus facile.</dd><dt>Respiration</dt><dd>Souffle pendant l’effort, inspire au retour. Ne bloque jamais ta respiration.</dd><dt>Erreurs fréquentes</dt><dd>Bouger le coude ou l’épaule ; laisser tomber le poids d’un côté.</dd><dt>Précautions</dt><dd>Une gêne musculaire est normale ; une douleur vive ou qui augmente ne l’est pas : arrête et parles-en à ton kiné.</dd><dt>Muscles</dt><dd>Pronateurs (rond et carré pronateurs) et supinateurs (supinateur, biceps).</dd><dt>Repère de dosage (kiné)</dt><dd>Repère général ACSM 2009 (adulte débutant) : charge permettant 8 à 12 répétitions, 1 à 3 séries, 2 à 3 jours/semaine ; endurance musculaire : charge légère, plus de 15 répétitions, repos &lt; 90 s. Mise à jour ACSM 2026 : la régularité compte davantage que le réglage fin des paramètres ; poids du corps et élastiques sont efficaces.
+Le guide APTA sur la douleur latérale du coude (Lucado 2022) traite des exercices de renforcement et d’étirement des épicondyliens (recommandations et niveaux de preuve dans le guide).</dd><dt>Sources</dt><dd><ul><li>Lucado AM et al. Lateral Elbow Pain and Muscle Function Impairments (APTA). J Orthop Sports Phys Ther. 2022;52(12):CPG1-CPG111. https://pubmed.ncbi.nlm.nih.gov/36453071/</li><li>American College of Sports Medicine. Progression models in resistance training for healthy adults. Med Sci Sports Exerc. 2009;41(3):687-708. https://pubmed.ncbi.nlm.nih.gov/19204579/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-prono-supination-marteau-note" style="display:block">Remarque</label>
+<textarea id="ex-prono-supination-marteau-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-etirement-extenseurs-poignet" data-slug="etirement-extenseurs-poignet" aria-labelledby="ex-etirement-extenseurs-poignet-t">
+<h2 id="ex-etirement-extenseurs-poignet-t">Étirement des muscles du dessus de l’avant-bras</h2>
+<p class="meta">Étirement · Niveau 1 — facile · matériel : Aucun · zones : Coude, Poignet / main · <code>etirement-extenseurs-poignet</code></p>
+<div class="shots"><figure><img src="images/etirement-extenseurs-poignet-face-depart.jpg" alt="Étirement des muscles du dessus de l’avant-bras, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/etirement-extenseurs-poignet-face-cle.jpg" alt="Étirement des muscles du dessus de l’avant-bras, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/etirement-extenseurs-poignet-profil-depart.jpg" alt="Étirement des muscles du dessus de l’avant-bras, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/etirement-extenseurs-poignet-profil-cle.jpg" alt="Étirement des muscles du dessus de l’avant-bras, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Debout ou assis, le bras à étirer tendu devant toi, paume vers le bas.</dd><dt>Déroulé</dt><dd>Plie le poignet vers le bas et, avec l’autre main, accentue doucement en tirant le dos de la main vers toi.
+Tiens, puis relâche.</dd><dt>Respiration</dt><dd>Respire lentement et profondément pendant le maintien.</dd><dt>Erreurs fréquentes</dt><dd>Plier le coude ; tirer fort sur les doigts ; aller dans la douleur.</dd><dt>Précautions</dt><dd>L’étirement doit tirer sans faire mal, sans à-coups. Arrête en cas de douleur, de fourmillements ou d’engourdissement.</dd><dt>Muscles</dt><dd>Extenseurs du poignet et des doigts (épicondyliens latéraux).</dd><dt>Repère de dosage (kiné)</dt><dd>Repère ACSM (Garber 2011) : étirement statique tenu 10 à 30 s (30 à 60 s chez la personne âgée), 2 à 4 répétitions, environ 60 s cumulées par groupe musculaire, au moins 2 à 3 jours/semaine.
+Le guide APTA sur la douleur latérale du coude (Lucado 2022) traite des exercices de renforcement et d’étirement des épicondyliens (recommandations et niveaux de preuve dans le guide).</dd><dt>Sources</dt><dd><ul><li>Lucado AM et al. Lateral Elbow Pain and Muscle Function Impairments (APTA). J Orthop Sports Phys Ther. 2022;52(12):CPG1-CPG111. https://pubmed.ncbi.nlm.nih.gov/36453071/</li><li>Garber CE et al. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults. Med Sci Sports Exerc. 2011;43(7):1334-59. doi:10.1249/MSS.0b013e318213fefb. https://pubmed.ncbi.nlm.nih.gov/21694556/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-etirement-extenseurs-poignet-note" style="display:block">Remarque</label>
+<textarea id="ex-etirement-extenseurs-poignet-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<article class="card" id="ex-etirement-flechisseurs-poignet" data-slug="etirement-flechisseurs-poignet" aria-labelledby="ex-etirement-flechisseurs-poignet-t">
+<h2 id="ex-etirement-flechisseurs-poignet-t">Étirement des muscles du dessous de l’avant-bras</h2>
+<p class="meta">Étirement · Niveau 1 — facile · matériel : Aucun · zones : Coude, Poignet / main · <code>etirement-flechisseurs-poignet</code></p>
+<div class="shots"><figure><img src="images/etirement-flechisseurs-poignet-face-depart.jpg" alt="Étirement des muscles du dessous de l’avant-bras, Face — départ" loading="lazy" width="240" height="240"><figcaption>Face — départ</figcaption></figure><figure><img src="images/etirement-flechisseurs-poignet-face-cle.jpg" alt="Étirement des muscles du dessous de l’avant-bras, Face — moment clé" loading="lazy" width="240" height="240"><figcaption>Face — moment clé</figcaption></figure><figure><img src="images/etirement-flechisseurs-poignet-profil-depart.jpg" alt="Étirement des muscles du dessous de l’avant-bras, Profil — départ" loading="lazy" width="240" height="240"><figcaption>Profil — départ</figcaption></figure><figure><img src="images/etirement-flechisseurs-poignet-profil-cle.jpg" alt="Étirement des muscles du dessous de l’avant-bras, Profil — moment clé" loading="lazy" width="240" height="240"><figcaption>Profil — moment clé</figcaption></figure></div>
+<dl><dt>Position de départ</dt><dd>Debout ou assis, le bras à étirer tendu devant toi, paume vers le haut.</dd><dt>Déroulé</dt><dd>Plie le poignet vers le bas (doigts vers le sol) et, avec l’autre main, tire doucement les doigts vers toi.
+Tiens, puis relâche.</dd><dt>Respiration</dt><dd>Respire lentement et profondément pendant le maintien.</dd><dt>Erreurs fréquentes</dt><dd>Plier le coude ; tirer brusquement ; provoquer des fourmillements (arrête alors).</dd><dt>Précautions</dt><dd>L’étirement doit tirer sans faire mal, sans à-coups. Arrête en cas de douleur, de fourmillements ou d’engourdissement.</dd><dt>Muscles</dt><dd>Fléchisseurs du poignet et des doigts (épicondyliens médiaux).</dd><dt>Repère de dosage (kiné)</dt><dd>Repère ACSM (Garber 2011) : étirement statique tenu 10 à 30 s (30 à 60 s chez la personne âgée), 2 à 4 répétitions, environ 60 s cumulées par groupe musculaire, au moins 2 à 3 jours/semaine.</dd><dt>Sources</dt><dd><ul><li>Garber CE et al. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults. Med Sci Sports Exerc. 2011;43(7):1334-59. doi:10.1249/MSS.0b013e318213fefb. https://pubmed.ncbi.nlm.nih.gov/21694556/</li></ul></dd></dl>
+<div class="review">
+<label><input type="checkbox" name="animation"> Animation correcte</label><label><input type="checkbox" name="texte"> Texte correct</label>
+<label for="ex-etirement-flechisseurs-poignet-note" style="display:block">Remarque</label>
+<textarea id="ex-etirement-flechisseurs-poignet-note" name="note" placeholder="Ce qui ne va pas (facultatif)"></textarea>
+</div>
+</article>
+<div class="actions"><button type="button" id="copy-notes">Copier mes remarques de cette page</button><span id="copy-status" role="status"></span></div>
+</main>
+<script>
+(function () {
+  var KEY = 'kinesuivi-relecture:';
+  var cards = document.querySelectorAll('[data-slug]');
+  cards.forEach(function (card) {
+    var slug = card.getAttribute('data-slug');
+    card.querySelectorAll('input, textarea').forEach(function (field) {
+      var key = KEY + slug + ':' + field.name;
+      var saved = localStorage.getItem(key);
+      if (saved !== null) {
+        if (field.type === 'checkbox') field.checked = saved === '1'; else field.value = saved;
+      }
+      field.addEventListener('input', function () {
+        localStorage.setItem(key, field.type === 'checkbox' ? (field.checked ? '1' : '0') : field.value);
+      });
+    });
+  });
+  var status = document.getElementById('copy-status');
+  var button = document.getElementById('copy-notes');
+  if (!button) return;
+  button.addEventListener('click', function () {
+    var lines = [];
+    cards.forEach(function (card) {
+      var slug = card.getAttribute('data-slug');
+      var anim = card.querySelector('input[name=animation]');
+      var text = card.querySelector('input[name=texte]');
+      var note = card.querySelector('textarea').value.trim();
+      var todo = [];
+      if (anim && !anim.checked) todo.push('animation');
+      if (text && !text.checked) todo.push('texte');
+      var touched = (anim && anim.checked) || (text && text.checked) || note;
+      if (!touched) return; // fiche pas encore relue
+      lines.push(slug + ' — ' + (todo.length ? 'à revoir : ' + todo.join(' + ') : 'validé') + (note ? ' — ' + note : ''));
+    });
+    var out = lines.length ? lines.join('\n') : 'Rien à signaler sur cette page.';
+    var done = function (msg) { status.textContent = msg; };
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(out).then(function () { done(lines.length + ' ligne(s) copiée(s).'); }, function () { window.prompt('Copie ce texte :', out); });
+    } else {
+      window.prompt('Copie ce texte :', out);
+    }
+  });
+})();
+</script>
+</body>
+</html>
