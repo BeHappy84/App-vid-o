@@ -207,10 +207,11 @@ const contractionQuadriceps: ClipSpec = {
 	},
 	props: (at) => {
 		const knee = at('calf_l');
-		// Serviette (36 cm) décalée vers l'extérieur : sous le genou gauche, pas sous le droit.
+		// Serviette (36 cm) décalée de 8 cm vers l'extérieur : centrée sous le genou gauche,
+		// elle s'arrête avant le genou droit (C2 bis : à 16 cm, elle dépassait surtout dehors).
 		return [
 			...matUnder()!(at),
-			{ kind: 'towel', position: [knee.x, 0, knee.z + 0.16], height: 0.09 }
+			{ kind: 'towel', position: [knee.x, 0, knee.z + 0.08], height: 0.09 }
 		];
 	}
 };

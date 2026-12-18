@@ -1836,7 +1836,7 @@ tests de règles, lint et build verts sur le résultat de la fusion.
 - **Contenu clinique** : aucune fiche modifiée ; les poses suivent le texte des fiches. Les
   bornes AAOS restent **à valider** (C1).
 - **Tester** : `cd web && npm run qc:clips` (0 grave), `npx vitest run src/lib/viewer` ;
-  captures avant/après : `docs/captures/c2-*.png`.
+  captures avant/après : `docs/captures/c2-avant-apres-p01.jpg` à `p13.jpg` (74 clips, profil et face, état final après C2 bis, C3 et C5).
 
 ## 18/12/2026 — Tâche C3 : main posée SUR le dossier de la chaise (pilote)
 
@@ -1926,3 +1926,26 @@ tests de règles, lint et build verts sur le résultat de la fusion.
   les mains bloquées faisaient flotter les mains 6 cm au-dessus du dossier. Coudes à 30° et
   chaise dont le dossier arrive sous les paumes (assise ≈ 51 cm). Capture
   `docs/captures/c2bis-transfert-poids.jpg`.
+
+## 18/12/2026 — Fin de la session animations : vignettes, captures, lecture de l'ancienne branche, étude C7 (pilote)
+
+- **Serviette de la contraction statique du quadriceps** : vue sur la vignette (C5 l'a enfin
+  couchée), elle était décalée de 16 cm vers l'extérieur et dépassait surtout hors de la
+  jambe ; ramenée à 8 cm (centrée sous le genou gauche, s'arrête avant le droit).
+- **Vignettes** : les 148 refaites (`make-thumbnails.mjs --all`, lecteur corrigé par C5 :
+  murs, marches et serviettes enfin bien posés). **Cahier de relecture B4** régénéré.
+- **Captures C2** : `docs/captures/c2-avant-apres-p01.jpg` … `p13.jpg` (74 clips, profil et
+  face, avant C2 / état final). Revue faite image par image : elle a trouvé les défauts
+  corrigés en C2 bis et C5, que le contrôle chiffré ne voyait pas.
+- **Ancienne branche `origin/animations-blender`** (14/12, 31 commits, lue sans fusion) :
+  elle change l'avatar ET les proportions du squelette (MPFB) — à ne pas fusionner (règle :
+  aucun changement d'avatar dans `main` sans Nathan). À reprendre : l'outillage Blender
+  (`import_clip.py`, `compare_clips.py`, dossier `exercices-blender/` protégé de
+  `make:clips`, tests) → tâche **C8**. Le pont fessier refait dans Blender est calé sur le
+  squelette MPFB : à refaire, pas à copier.
+- **Étude C7** (mise à jour à chaud de l'app Android, demande de Nathan) :
+  `docs/MISE_A_JOUR_A_CHAUD.md`. Recommandation : `@capawesome/capacitor-live-update` (MIT)
+  auto-hébergé sur le VPS, archive signée. **Aucune dépendance ajoutée, rien de codé** :
+  Nathan choisit d'abord. Sites non joignables depuis le cloud (capgo.app,
+  support.google.com, play.google.com, ionic.zendesk.com) : points marqués « non vérifié en
+  direct » dans l'étude.
