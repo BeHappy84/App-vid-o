@@ -101,7 +101,18 @@ export const REF = {
 	hasBpco2019:
 		'HAS. Guide du parcours de soins — bronchopneumopathie chronique obstructive (BPCO). 2014, actualisé 2019. https://www.has-sante.fr/jcms/c_1242507/fr/guide-du-parcours-de-soins-bronchopneumopathie-chronique-obstructive-bpco',
 	hasRehabResp2014:
-		'HAS. Fiche « Comment mettre en œuvre la réhabilitation respiratoire pour les patients ayant une BPCO ? ». 2014. https://has-sante.fr/upload/docs/application/pdf/2014-06/fps_bpco_rehabilitation_respiratoire_web_2014-06-02_17-33-40_489.pdf'
+		'HAS. Fiche « Comment mettre en œuvre la réhabilitation respiratoire pour les patients ayant une BPCO ? ». 2014. https://has-sante.fr/upload/docs/application/pdf/2014-06/fps_bpco_rehabilitation_respiratoire_web_2014-06-02_17-33-40_489.pdf',
+
+	// --- Ajoutées le 18/12/2026 pour les programmes modèles (vérifiées par recherche web :
+	//     notice PubMed, page de l'éditeur, de la HAS ou du NICE) ---
+	diercks2014:
+		'Diercks R et al. Guideline for diagnosis and treatment of subacromial pain syndrome: a multidisciplinary review by the Dutch Orthopaedic Association. Acta Orthop. 2014;85(3):314-22. https://pubmed.ncbi.nlm.nih.gov/24847788/',
+	nice2020:
+		'NICE. Joint replacement (primary): hip, knee and shoulder. Guideline NG157. 2020 (rééducation : section 1.10). https://www.nice.org.uk/guidance/ng157',
+	hasCoiffe2008:
+		'HAS. Critères de suivi en rééducation et d’orientation en ambulatoire ou en SSR après chirurgie des ruptures de coiffe et arthroplasties de l’épaule. 2008. https://www.has-sante.fr/jcms/c_613749/fr/criteres-de-suivi-en-reeducation-et-d-orientation-en-ambulatoire-ou-en-soins-de-suite-ou-de-readaptation-apres-chirurgie-des-ruptures-de-coiffe-et-arthroplasties-de-l-epaule',
+	hasLca2008:
+		'HAS. Critères de suivi en rééducation et d’orientation en ambulatoire ou en SSR après ligamentoplastie du croisé antérieur du genou. 2008. https://www.has-sante.fr/jcms/c_640664/fr/criteres-de-suivi-en-reeducation-et-d-orientation-en-ambulatoire-ou-en-ssr-apres-ligamentoplastie-du-croise-anterieur-du-genou-recommandations'
 };
 
 /** Repère générique pour le renforcement (réutilisé, toujours avec sa source). */

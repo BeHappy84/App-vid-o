@@ -2692,3 +2692,20 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
 
 **Vérifié** : check, test (2160), test:rules (152), lint, build, build natif ; audit A4
 24 écrans clair/sombre. **Non vérifié** : relecture clinique (Nathan).
+
+## 18/12/2026 — D2 Programmes modèles, lot 2 (5 modèles, total 10)
+
+- Ajoutés (`scripts/program-templates/lot2.js`) : **lombalgie chronique** (HAS 2019 et fiche
+  2024, APTA 2021), **cervicalgie** (APTA 2017, Jull 2002), **coxarthrose** (APTA 2017/2025,
+  ACR 2019), **prothèse totale de hanche** (NICE NG157 2020), **épaule douloureuse non opérée**
+  (guide néerlandais Diercks 2014, études EMG Reinold 2004 / Escamilla 2009).
+- 4 références nouvelles dans `refs.js`, vérifiées par recherche web (notice PubMed ou page
+  officielle) : diercks2014, nice2020, hasCoiffe2008, hasLca2008 (les deux dernières pour les
+  lots 3 et 4).
+- Décision : pour la PTH, le modèle ne fixe **aucune** précaution de mouvement (elles dépendent
+  de la voie d'abord) ; le drapeau rouge et la note kiné rappellent que celles du chirurgien
+  priment. Le côté opéré reste « à choisir » : le kiné doit le régler avant d'enregistrer.
+- Exercices manquants notés dans chaque modèle (vélo, aquagym, escaliers avec canne, transferts).
+- Vérifié : check, test (2160), test:rules (152), lint, build, build natif. Relecture
+  `docs/relecture/modeles.html` régénérée (10 modèles), seed rejoué. Non vérifié : relecture
+  clinique (Nathan).
