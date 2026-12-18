@@ -1721,3 +1721,7 @@ programmes à domicile (Physitrack, Wibbi) ; ACSM 2009 (déjà cité dans la bib
 - **Vérifié** (Playwright) : encadré au début et à la fin de la séance de Léo, éditeur,
   fiche imprimée ; axe sur l'écran de début : 0 défaut en clair et en sombre ; aucune
   erreur JS.
+- **Correction (même jour)** : l'audit d'accessibilité rejoué (21 écrans, clair et sombre) a
+  trouvé un identifiant `safety-title` en double dans l'éditeur (une section « Sécurité »
+  existait déjà, avec le seuil de douleur). La consigne est maintenant dans cette section
+  « Sécurité » ; audit : 0 défaut en clair et en sombre.
