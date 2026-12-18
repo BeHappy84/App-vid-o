@@ -124,7 +124,11 @@ export const REF = {
 	osborne2022:
 		'Osborne JA et al. Physical Therapist Management of Parkinson Disease: A Clinical Practice Guideline From the American Physical Therapy Association. Phys Ther. 2022;102(4):pzab302. https://pubmed.ncbi.nlm.nih.gov/34963139/',
 	hasAvc2022:
-		'HAS. Rééducation à la phase chronique d’un AVC de l’adulte : pertinence, indications et modalités. Recommandation de bonne pratique, juin 2022. https://www.has-sante.fr/jcms/p_3150692/'
+		'HAS. Rééducation à la phase chronique d’un AVC de l’adulte : pertinence, indications et modalités. Recommandation de bonne pratique, juin 2022. https://www.has-sante.fr/jcms/p_3150692/',
+	mellor2018:
+		'Mellor R et al. Education plus exercise versus corticosteroid injection use versus a wait and see approach on global outcome and pain from gluteal tendinopathy: prospective, single blinded, randomised clinical trial (LEAP). BMJ. 2018;361:k1662. https://pubmed.ncbi.nlm.nih.gov/29720374/',
+	izquierdo2021:
+		'Izquierdo M et al. International Exercise Recommendations in Older Adults (ICFSR): Expert Consensus Guidelines. J Nutr Health Aging. 2021;25(7):824-53. https://pubmed.ncbi.nlm.nih.gov/34409961/'
 };
 
 /** Repère générique pour le renforcement (réutilisé, toujours avec sa source). */

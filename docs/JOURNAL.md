@@ -2760,3 +2760,21 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   au palier). 2 tests ajoutés.
 - Vérifié : check, test (2162), test:rules (152), lint, build, build natif ; relecture
   régénérée (25 modèles), seed rejoué. Non vérifié : relecture clinique (Nathan).
+
+## 18/12/2026 — D2 Programmes modèles, lot 6 : les 30 sont écrits (à relire par Nathan)
+
+- Ajoutés (`scripts/program-templates/lot6.js`) : **céphalée cervicogène** (Jull 2002, APTA
+  2017), **tendinopathie patellaire** (Rio 2015), **douleur latérale de hanche** (essai LEAP,
+  Mellor 2018), **rhizarthrose / arthrose de la main** (EULAR 2018), **fragilité et
+  sarcopénie** (ICFSR, Izquierdo 2021 ; Cochrane 2019).
+- 2 références nouvelles vérifiées par recherche web : mellor2018 (PMID 29720374),
+  izquierdo2021 (PMID 34409961). Au total 14 références ajoutées pour les modèles, toutes
+  avec un lien PubMed, DOI ou page officielle.
+- Test : la bibliothèque compte exactement 30 modèles (`program-templates.test.ts`).
+- Exercices qui manquent (relevés dans les modèles, pour enrichir la bibliothèque) : vélo
+  d'appartement (5 modèles), sauts et course (3), squat sur plan incliné, isométrique
+  d'abduction de hanche, pied court, double tâche, transferts et escaliers avec canne,
+  plancher pelvien (aucun modèle pelvi-périnéal possible).
+- Vérifié : check, test (2162), test:rules (152), lint, build, build natif ; audit A4
+  24 écrans, 0 défaut en clair et en sombre ; relecture régénérée (30 modèles) ; seed rejoué.
+  **Non vérifié : relecture clinique, à faire par Nathan** (`docs/relecture/modeles.html`).
