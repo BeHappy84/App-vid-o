@@ -61,6 +61,13 @@ Toutes les données sont fictives : un problème n'a pas de conséquence réelle
   Android. Avant toute action sur le serveur : sauvegarde de `/opt/kine-app`, et ne touche à
   aucun autre service (Nathan en héberge d'autres). Depuis le cloud, tu n'as pas d'accès au
   VPS : prépare le script et dis à Nathan quoi lancer.
+  Déploiement (18/12/2026) : depuis le PC de Nathan, tu déploies **uniquement `main`**, après
+  une fusion dont check, test, test:rules, lint et build sont verts (`git checkout main &&
+  git pull` puis `bash scripts/vps.sh deploy`, qui fait sa sauvegarde `pre-deploy` et revient
+  en arrière seul si la nouvelle version ne répond pas). Ensuite : ouvrir l'adresse publique et
+  vérifier que la page de connexion répond, puis noter dans le journal la date, le commit
+  déployé et le résultat. Un échec : tu ne réessaies pas en boucle, tu notes l'erreur et tu
+  préviens Nathan. Jamais `install`, `admin`, ni commande sudo à la main sur le VPS.
 - **Budget 0 €** : aucun service payant ni demandant une carte bancaire.
 - **Secrets** : jamais dans le dépôt. **Données** : fictives uniquement.
 - **Git** : tu travailles sur la branche de la session. Depuis le 17/12/2026, Nathan te
