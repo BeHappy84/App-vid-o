@@ -20,12 +20,15 @@
 		seriesSummary
 	} from '#lib/assessments.ts';
 	import { formatEffortDuration } from '#lib/effort.ts';
+	import { formatEndMeasures } from '#lib/breathing.ts';
 	import { formatDate, formatDateTime, formatDay, parsePbDate } from '#lib/dates.ts';
 	import { ALERT_TYPE_LABELS, FEELING_LABELS, ITEM_STATUS_LABELS } from '#lib/labels.ts';
 	import { formatDosage } from '#lib/program-items.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	// Colonne « Mesures de fin » (FC, essoufflement, saturation) seulement s'il y en a.
+	const hasEndMeasures = $derived(data.sessions.some((s) => formatEndMeasures(s) !== ''));
 
 	const now = new Date();
 	const program = $derived(data.program);
@@ -183,6 +186,7 @@
 						<th scope="col">Douleur avant → après</th>
 						<th scope="col">Douleur max. pendant</th>
 						<th scope="col">Effort · durée</th>
+						{#if hasEndMeasures}<th scope="col">Mesures de fin</th>{/if}
 						<th scope="col">Ressenti</th>
 						<th scope="col">Exercices faits</th>
 						<th scope="col">Commentaire</th>
@@ -195,6 +199,7 @@
 							<td>{s.pain_before}/10 → {s.pain_after}/10</td>
 							<td>{maxPain(s.id)}/10</td>
 							<td>{formatEffortDuration(s)}</td>
+							{#if hasEndMeasures}<td>{formatEndMeasures(s) || '—'}</td>{/if}
 							<td>{s.feeling ? FEELING_LABELS[s.feeling] : '—'}</td>
 							<td>{summary(s.id)}</td>
 							<td class="small">{s.comment || '—'}</td>

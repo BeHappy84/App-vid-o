@@ -9,6 +9,7 @@
 		seriesByTest
 	} from '#lib/assessments.ts';
 	import { formatEffortDuration } from '#lib/effort.ts';
+	import { formatEndMeasures } from '#lib/breathing.ts';
 	import { formatDateTime, parsePbDate } from '#lib/dates.ts';
 	import { FEELING_LABELS } from '#lib/labels.ts';
 	import { localDay, monthGrid } from '#lib/session-flow.ts';
@@ -150,6 +151,9 @@
 						</span>
 						{#if formatEffortDuration(s) !== '—'}
 							<span>Effort {formatEffortDuration(s)}</span>
+						{/if}
+						{#if formatEndMeasures(s, 'Pouls')}
+							<span>{formatEndMeasures(s, 'Pouls')}</span>
 						{/if}
 					</li>
 				{/each}

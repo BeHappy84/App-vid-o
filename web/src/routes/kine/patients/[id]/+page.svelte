@@ -27,6 +27,7 @@
 	import { pb } from '#lib/pocketbase.ts';
 	import { formatDosage, formatRest } from '#lib/program-items.ts';
 	import { formatEffortDuration } from '#lib/effort.ts';
+	import { formatEndMeasures } from '#lib/breathing.ts';
 	import { weeklyCounts } from '#lib/charts.ts';
 	import { csvFileName, sessionsCsv, weeklyCsv } from '#lib/csv-export.ts';
 	import { platform } from '#lib/platform.ts';
@@ -34,6 +35,8 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	// Colonne « Mesures de fin » (FC, essoufflement, saturation) seulement s'il y en a.
+	const hasEndMeasures = $derived(data.sessions.some((s) => formatEndMeasures(s) !== ''));
 	let error = $state<string | null>(null);
 
 	const patient = $derived(data.patient);
@@ -393,6 +396,7 @@
 								<th scope="col">Date</th>
 								<th scope="col">Douleur avant → après</th>
 								<th scope="col">Effort · durée</th>
+								{#if hasEndMeasures}<th scope="col">Mesures de fin</th>{/if}
 								<th scope="col">Ressenti</th>
 								<th scope="col">Exercices faits</th>
 								<th scope="col">Commentaire</th>
@@ -409,6 +413,7 @@
 										{/if}
 									</td>
 									<td>{formatEffortDuration(s)}</td>
+									{#if hasEndMeasures}<td>{formatEndMeasures(s) || '—'}</td>{/if}
 									<td>{s.feeling ? FEELING_LABELS[s.feeling] : '—'}</td>
 									<td>
 										{#if itemsOf(s.id).length === 0}
