@@ -61,15 +61,18 @@ export const SUPINE_KNEES_BENT: Bones = {
 export const PRONE = BODY.quadruped;
 export const PRONE_PELVIS: V3 = [0.1, 0.12, 0];
 /** Sur le ventre, front posé sur les mains (coudes pliés de chaque côté de la tête). */
+// Coudes et mains à plat sur le tapis, mains l'une près de l'autre sous le front (pose
+// cherchée par balayage des angles, contrôle C2 : plus de mains « dans » la tête).
 export const PRONE_ARMS_UNDER_HEAD: Bones = {
-	upperarm_l: [-90, -60, 72],
-	upperarm_r: [-90, 60, -72],
-	lowerarm_l: [-120, 0, 0],
-	lowerarm_r: [-120, 0, 0],
-	neck_01: [10, 0, 0]
+	upperarm_l: [-70, -60, 80],
+	upperarm_r: [-70, 60, -80],
+	lowerarm_l: [-110, 0, 0],
+	lowerarm_r: [-110, 0, 0],
+	neck_01: [-5, 0, 0]
 };
 /** Sur le ventre, pieds en pointe (dessus du pied au sol). */
-export const PRONE_LEGS: Bones = { foot_l: [55, 0, 0], foot_r: [55, 0, 0] };
+// Flexion plantaire de 45° : sous la borne active de 50° (AAOS), pieds détendus.
+export const PRONE_LEGS: Bones = { foot_l: [45, 0, 0], foot_r: [45, 0, 0] };
 
 /** Couché sur le côté droit, jambe du dessous pliée, tête sur le bras du dessous. */
 export const SIDE_PELVIS: V3 = [0, 0.2, 0];
@@ -631,6 +634,30 @@ export function limb(flex: number, abd: number, roll = 0): Deg3 {
 		.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), abd * RAD))
 		.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), roll * RAD));
 	return toDeg3(q);
+}
+
+/**
+ * Bras (humérus) décrit comme en clinique : `elevation` (0 = le long du corps, 90 = à
+ * l'horizontale), `plane` (plan d'élévation : 0 = abduction dans le plan frontal, 90 = flexion
+ * vers l'avant, < 0 = en arrière du plan frontal) et `rotation` (+ = rotation externe), comptée
+ * après le chemin le plus court depuis le bras pendant — la convention du contrôle qualité
+ * (qc/joint-angles.ts) : la rotation demandée est exactement celle qui sera mesurée.
+ */
+export function armPose(side: 'l' | 'r', elevation: number, plane: number, rotation: number): Deg3 {
+	const sign = side === 'l' ? 1 : -1;
+	const e = elevation * RAD;
+	const pl = plane * RAD;
+	const dir = new THREE.Vector3(
+		sign * Math.sin(e) * Math.cos(pl),
+		-Math.cos(e),
+		Math.sin(e) * Math.sin(pl)
+	);
+	const swing = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);
+	const twist = new THREE.Quaternion().setFromAxisAngle(
+		new THREE.Vector3(0, 1, 0),
+		sign * rotation * RAD
+	);
+	return toDeg3(swing.multiply(twist));
 }
 
 /**

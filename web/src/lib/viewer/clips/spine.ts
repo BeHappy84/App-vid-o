@@ -18,6 +18,7 @@ import {
 	chairUnderPelvis,
 	halves,
 	legTo,
+	limb,
 	matUnder,
 	PRONE,
 	PRONE_ARMS_UNDER_HEAD,
@@ -32,6 +33,7 @@ import {
 	SIDE_LYING_LEFT,
 	SIDE_PELVIS,
 	smooth,
+	swivel,
 	SUPINE_ARMS,
 	SUPINE_KNEES_BENT,
 	SUPINE_PELVIS,
@@ -693,9 +695,12 @@ const isoLateral = isometric('isometrique-cou-lateral', {
 	lowerarm_l: [-140, 0, 0],
 	hand_l: [-20, 0, 0]
 });
+// Mains croisées derrière la tête : bras pivotés autour de l'axe épaule → poignet (les mains
+// ne bougent pas) pour rester sous 90° de rotation externe (AAOS ; contrôle C2).
+const ISO_EXT_SWIVEL = -25;
 const isoExtension = isometric('isometrique-cou-extension', {
-	upperarm_l: [-135, 0, 55],
-	upperarm_r: [-135, 0, -55],
+	upperarm_l: swivel([-135, 0, 55], [-130, 0, 0], ISO_EXT_SWIVEL, [0.29, 0.26]),
+	upperarm_r: swivel([-135, 0, -55], [-130, 0, 0], -ISO_EXT_SWIVEL, [0.29, 0.26]),
 	lowerarm_l: [-130, 0, 0],
 	lowerarm_r: [-130, 0, 0]
 });
@@ -812,6 +817,7 @@ const rotationThoracique: ClipSpec = {
 	props: chairUnderPelvis
 };
 
+const LIVRE_ROLL = -25;
 const livreOuvert: ClipSpec = {
 	slug: 'livre-ouvert-couche-cote',
 	duration: 6,
@@ -830,7 +836,9 @@ const livreOuvert: ClipSpec = {
 				calf_r: [90, 0, 0],
 				upperarm_r: [-90, 0, 0],
 				lowerarm_r: [0, 0, 0],
-				upperarm_l: thenAbout([0, 1, 0], open * 0.75, [-90, 0, 0]),
+				// Le bras s'ouvre en tournant un peu vers l'intérieur (paume vers le plafond) :
+				// sans cela, l'ouverture horizontale vaudrait 110° de rotation externe (AAOS : 90°).
+				upperarm_l: thenAbout([0, 1, 0], open * 0.75, limb(-90, 0, LIVRE_ROLL * k)),
 				lowerarm_l: [0, 0, 0],
 				...spine(0, open * 0.3, 0, [0.1, 0.4, 0.5]),
 				neck_01: [0, open * 0.12, -12],

@@ -23,6 +23,7 @@ import {
 	dumbbells,
 	legTo,
 	limb,
+	armPose,
 	matUnder,
 	PRONE,
 	PRONE_ARMS_UNDER_HEAD,
@@ -148,7 +149,9 @@ const abductionHorizontaleVentre: ClipSpec = {
 			bones: {
 				...PRONE_LEGS,
 				...PRONE_RIGHT_ARM_UNDER_HEAD,
-				upperarm_l: thenAbout([0, 1, 0], -4 + 28 * k, limb(0, 88, 70 * k)),
+				// Pouce vers le plafond : 55° de rotation externe (+ ≈ 30° apportés par l'ouverture),
+				// sous les 90° de l'AAOS.
+				upperarm_l: thenAbout([0, 1, 0], -4 + 28 * k, limb(0, 88, 55 * k)),
 				clavicle_l: [0, 10 * k, 0]
 			}
 		};
@@ -162,14 +165,17 @@ const elevationBrasY: ClipSpec = {
 	frame(p): FramePose {
 		// Bras en Y au-dessus de la tête : ils décollent de quelques centimètres.
 		const k = upHoldDown(p, 0.3, 0.3, 0.3);
-		const flex = -170 - 14 * k;
+		// Bras à ≈ 140° d'élévation, un peu en avant du plan frontal (le « Y »), pouces vers le
+		// plafond (rotation externe 40°) ; ils montent en passant en arrière du plan frontal.
+		const elevation = 140;
+		const plane = 12 - 22 * k;
 		return {
 			body: PRONE,
 			pelvis: PRONE_PELVIS,
 			bones: {
 				...PRONE_LEGS,
-				upperarm_l: limb(flex, 40, 60),
-				upperarm_r: limb(flex, -40, -60),
+				upperarm_l: armPose('l', elevation, plane, 40),
+				upperarm_r: armPose('r', elevation, plane, 40),
 				clavicle_l: [0, 6 * k, -6 * k],
 				clavicle_r: [0, -6 * k, 6 * k],
 				neck_01: [12, 0, 0]
@@ -500,6 +506,14 @@ const etirementBrasCroise: ClipSpec = {
 	}
 };
 
+// Serviette dans le dos : la main passe derrière le dos par l'extension (50°) et
+// l'abduction (20°) de l'épaule, pas par une rotation interne extrême (l'ancienne
+// pose mesurait 137° de rotation interne, au-delà de la borne passive de 90°).
+// Contrôle C2 : rotation interne sous 90°, main et avant-bras hors du tronc.
+const TOWEL_EXT = 50;
+const TOWEL_ABD = 20;
+const TOWEL_ROLL = -75;
+
 const rotationInterneServiette: ClipSpec = {
 	slug: 'rotation-interne-serviette-dos',
 	duration: 5,
@@ -509,7 +523,9 @@ const rotationInterneServiette: ClipSpec = {
 		const k = upHoldDown(p, 0.35, 0.3, 0.35);
 		return {
 			bones: {
-				upperarm_l: limb(22, 10, -120 - 15 * k),
+				// Rotation interne tenue sous 90° (borne passive : AAOS 70° + 20°) : la main monte
+				// dans le dos surtout par la flexion du coude.
+				upperarm_l: limb(TOWEL_EXT, TOWEL_ABD, TOWEL_ROLL - 5 * k),
 				lowerarm_l: [-80 - 45 * k, 0, 0],
 				upperarm_r: limb(-165 + 10 * k, -10, 10),
 				lowerarm_r: [-145 + 25 * k, 0, 0]
