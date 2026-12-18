@@ -246,10 +246,10 @@ const transfertPoids: ClipSpec = {
 			pelvis,
 			bones: {
 				...HANDS_ON_CHAIR,
-				// Coudes un peu plus fléchis : quand le poids passe sur les talons (bassin 4 cm en
-				// arrière), les bras atteignent encore le dossier.
-				lowerarm_l: [-40, 0, 0],
-				lowerarm_r: [-40, 0, 0],
+				// Coudes un peu plus fléchis (30°) : quand le poids passe sur les talons (bassin
+				// 4 cm en arrière), les bras atteignent encore le dossier.
+				lowerarm_l: [-30, 0, 0],
+				lowerarm_r: [-30, 0, 0],
 				...legTo('l', pelvis, ankle('l')),
 				...legTo('r', pelvis, ankle('r'))
 			},
@@ -257,7 +257,12 @@ const transfertPoids: ClipSpec = {
 			lock: { hand_l: [0, 0, 0], hand_r: [0, 0, 0] }
 		};
 	},
-	props: chairInFront
+	// Chaise dont le dossier arrive sous les paumes (coudes fléchis de 30°) : assise à
+	// ≈ 51 cm. C2 bis : avec la chaise standard, les mains flottaient 6 cm au-dessus.
+	props: (at) => {
+		const hand = at('hand_l');
+		return [{ kind: 'chair', position: [0, 0, hand.z + 0.27], height: 0.45 + hand.y - 0.989 }];
+	}
 };
 
 const porteeAvant: ClipSpec = {

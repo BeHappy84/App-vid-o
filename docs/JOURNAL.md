@@ -1922,3 +1922,7 @@ tests de règles, lint et build verts sur le résultat de la fusion.
   `apply-release.sh`, documentée avec son risque (commit `3f1b3ab`, fusionné dans `main` par
   la session de coordination ; voir docs/DEPLOIEMENT.md et `.claude/agents/pilote.md`). Depuis
   le cloud, le pilote n'a toujours aucun accès au VPS.
+- **Transfert de poids debout** (défaut introduit par C2) : les coudes fléchis pour garder
+  les mains bloquées faisaient flotter les mains 6 cm au-dessus du dossier. Coudes à 30° et
+  chaise dont le dossier arrive sous les paumes (assise ≈ 51 cm). Capture
+  `docs/captures/c2bis-transfert-poids.jpg`.
