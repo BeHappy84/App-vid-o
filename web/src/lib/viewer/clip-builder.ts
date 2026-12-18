@@ -14,8 +14,8 @@
  *    pour toute la répétition, soit à chaque image (montée sur pointe : le corps monte) ;
  * 4. garde fixe la position horizontale d'os « ancres » (ex. l'avant du pied).
  *
- * Limite : la cinématique inverse travaille dans le plan sagittal du membre ; un écart latéral
- * (balancement du bassin) n'est pas compensé, d'où une petite tolérance (≈ 1 cm).
+ * Cinématique inverse en 3D (charnière au genou / au coude, plus petite rotation à la racine) :
+ * un écart latéral du bassin est compensé.
  *
  * Sortie : un `AnimationClip` Three.js (rotation de chaque os + position de la racine) et la
  * liste des accessoires (chaise, tapis…) à exporter avec le clip.
@@ -226,31 +226,41 @@ function worldQuat(rig: Rig, bone: string): THREE.Quaternion {
 }
 
 /**
- * Cinématique inverse à 2 os dans le plan sagittal du membre (plan YZ du parent) : place
- * l'extrémité `effector` sur `target` (monde) en ne tournant les 2 os qu'autour de leur axe X.
- * Suffisant pour les exercices de ce prototype (pas d'abduction pendant le blocage).
+ * Cinématique inverse à 2 os, en 3D : place l'extrémité `effector` sur `target` (monde).
+ * 1. L'os du bas (genou, coude) plie autour de son axe X, d'après la distance racine → cible
+ *    (loi des cosinus) : c'est une charnière, comme l'articulation ;
+ * 2. l'os du haut tourne du plus petit angle qui amène l'extrémité sur la cible : son
+ *    orientation de départ (celle de la pose) est gardée autant que possible, y compris un
+ *    écart latéral (bassin qui se décale, main posée sur un dossier à côté de soi).
+ * Version d'avant le 18/12/2026 (C2) : dans le plan sagittal seulement, d'où des appuis qui
+ * glissaient dès que le corps se décalait de côté.
  */
 function solveTwoBone(rig: Rig, effector: Effector, target: THREE.Vector3): void {
 	const chain = CHAINS[effector];
 	const upper = rig.bones.get(chain.upper)!;
 	const lower = rig.bones.get(chain.lower)!;
 	const end = rig.bones.get(effector)!;
-	const parent = upper.parent!;
 	const l1 = lower.position.length();
 	const l2 = end.position.length();
 
-	const local = parent.worldToLocal(target.clone());
-	const dy = local.y - upper.position.y;
-	const dz = local.z - upper.position.z;
-	const reach = THREE.MathUtils.clamp(Math.hypot(dy, dz), Math.abs(l1 - l2) + 1e-4, l1 + l2 - 1e-4);
-	// Angle « plié » entre les deux os (0 = tendu), signé selon l'articulation.
+	const root = upper.getWorldPosition(new THREE.Vector3());
+	const reach = THREE.MathUtils.clamp(
+		target.distanceTo(root),
+		Math.abs(l1 - l2) + 1e-4,
+		l1 + l2 - 1e-4
+	);
+	// 1. Angle « plié » entre les deux os (0 = tendu), signé selon l'articulation.
 	const cosInner = (l1 * l1 + l2 * l2 - reach * reach) / (2 * l1 * l2);
 	const bendAngle = chain.bend * (Math.PI - Math.acos(THREE.MathUtils.clamp(cosInner, -1, 1)));
-	// Direction de la cible, mesurée comme la rotation X d'un os qui pointe vers -Y.
-	const beta = Math.atan2(-dz, -dy);
-	const alpha = Math.atan2(l2 * Math.sin(bendAngle), l1 + l2 * Math.cos(bendAngle));
-	upper.quaternion.setFromAxisAngle(AXIS_X, beta - alpha);
 	lower.quaternion.setFromAxisAngle(AXIS_X, bendAngle);
+	rig.model.updateMatrixWorld(true);
+	// 2. Plus petite rotation de l'os du haut (dans le repère monde) vers la cible.
+	const now = end.getWorldPosition(new THREE.Vector3()).sub(root).normalize();
+	const goal = target.clone().sub(root).normalize();
+	const swing = new THREE.Quaternion().setFromUnitVectors(now, goal);
+	const parentQuat = upper.parent!.getWorldQuaternion(new THREE.Quaternion());
+	const upperWorld = upper.getWorldQuaternion(new THREE.Quaternion());
+	upper.quaternion.copy(parentQuat.invert().multiply(swing.multiply(upperWorld)));
 	rig.model.updateMatrixWorld(true);
 }
 
@@ -315,8 +325,8 @@ export function buildClip(spec: ClipSpec): BuiltClip {
 		for (const [name, offset] of Object.entries(pose.lock ?? {}) as [Effector, V3][]) {
 			const ref = lockStart.get(name)!;
 			const goal = ref.pos.clone().add(new THREE.Vector3(...offset));
-			// Le calcul est exact dans le plan du membre ; les petits décalages hors du plan
-			// (avant-bras décalé de 2 cm…) sont rattrapés en visant un peu à côté, 3 fois.
+			// Le bras du mannequin n'est pas tout à fait droit (avant-bras décalé de 2 cm) : le
+			// petit écart restant est rattrapé en visant un peu à côté, 3 fois.
 			const aim = goal.clone();
 			for (let i = 0; i < 4; i++) {
 				solveTwoBone(rig, name, aim);

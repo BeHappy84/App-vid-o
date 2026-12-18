@@ -19,10 +19,13 @@ import {
 	upHoldDown,
 	type ClipSpec,
 	type Deg3,
-	type FramePose
+	type FramePose,
+	type V3
 } from './clip-builder.ts';
 import {
+	ankle,
 	ARMS_RELAXED,
+	legTo,
 	chairUnderPelvis,
 	matUnder,
 	QUAD_BODY,
@@ -77,19 +80,28 @@ const assisDebout: ClipSpec = {
 		const s = p < 0.4 ? smooth(p / 0.4) : p < 0.5 ? 1 : smooth(1 - (p - 0.5) / 0.42);
 		// Le buste se penche d'abord (« le nez au-dessus des orteils »), puis se redresse.
 		const lean = 40 * Math.sin(Math.PI * Math.min(s * 1.15, 1));
-		const rise = smooth((s - 0.2) / 0.8);
-		const forward = smooth(s / 0.7);
+		// La flexion du buste se partage entre le bassin (antéversion autour des hanches : les
+		// cuisses restent posées) et la colonne ; le bassin n'avance qu'en décollant.
+		const rise = smooth((s - 0.15) / 0.85);
+		const forward = smooth((s - 0.25) / 0.5);
+		const tilt = 0.35 * lean;
+		const roll = 0.05 * Math.sin(tilt * (Math.PI / 180)) * (1 - rise);
+		const curl = (0.65 * lean) / 3;
 		return {
-			body: pitched(BODY.standing, lean),
-			pelvis: [0, SEATED_PELVIS[1] + (0.935 - SEATED_PELVIS[1]) * rise, 0.3 * forward],
+			body: pitched(BODY.standing, tilt),
+			pelvis: [0, SEATED_PELVIS[1] + (0.935 - SEATED_PELVIS[1]) * rise, 0.3 * forward + roll],
 			bones: {
 				...SEATED,
-				// Bras croisés sur la poitrine (consigne du test de lever de chaise).
-				upperarm_l: [-35, -70, -8],
-				upperarm_r: [-35, 70, 8],
-				lowerarm_l: [-115, 0, 0],
-				lowerarm_r: [-115, 0, 0],
-				spine_02: [6 * (1 - rise), 0, 0]
+				spine_01: [curl, 0, 0],
+				spine_03: [curl, 0, 0],
+				neck_01: [-0.5 * curl, 0, 0],
+				// Bras croisés sur la poitrine (consigne du test de lever de chaise) : avant-bras
+				// gauche devant le droit, pour qu'ils ne se traversent pas.
+				upperarm_l: [-45, -60, -8],
+				upperarm_r: [-30, 60, 8],
+				lowerarm_l: [-100, 0, 0],
+				lowerarm_r: [-125, 0, 0],
+				spine_02: [curl + 6 * (1 - rise), 0, 0]
 			},
 			lock: { foot_l: [0, 0, 0], foot_r: [0, 0, 0] }
 		};
@@ -137,7 +149,15 @@ const flexionExtensionGenouAssis: ClipSpec = {
 			bones: { ...SEATED, calf_l: [knee, 0, 0], foot_l: [foot, 0, 0] }
 		};
 	},
-	props: chairUnderPelvis
+	props: chairUnderPelvis,
+	qc: {
+		slides: [
+			{
+				bones: ['foot_l', 'ball_l'],
+				reason: 'le pied glisse au sol pour replier le genou sous la chaise (fiche)'
+			}
+		]
+	}
 };
 
 const rotationExterneEpaule: ClipSpec = {
@@ -148,8 +168,9 @@ const rotationExterneEpaule: ClipSpec = {
 		return {
 			bones: {
 				...ARMS_RELAXED,
-				// Coude à 90° collé au corps ; de l'avant-bras sur le ventre à ~50° de rotation externe.
-				upperarm_l: [0, mix([-75, 0, 0], [50, 0, 0], k)[0], 2],
+				// Coude à 90° près du corps ; de l'avant-bras devant le ventre (sans le traverser, C2)
+				// à ~50° de rotation externe.
+				upperarm_l: [0, mix([-62, 0, 0], [50, 0, 0], k)[0], 8],
 				lowerarm_l: [-90, 0, 0],
 				hand_l: [0, 0, 0]
 			}
@@ -173,10 +194,11 @@ const contractionQuadriceps: ClipSpec = {
 			body: BODY.supine,
 			pelvis: SUPINE_PELVIS,
 			bones: {
-				// Genou posé sur la serviette (léger flexum) puis écrasé vers le bas.
-				thigh_l: [-6 + 6 * k, 0, 0],
-				calf_l: [12 - 12 * k, 0, 0],
-				foot_l: [-25 * k, 0, 0],
+				// Genou posé SUR la serviette roulée (et non à travers, C2) ; la contraction tend
+				// le genou : le talon se décolle un peu, la pointe du pied vient vers soi.
+				thigh_l: [-11, 0, 0],
+				calf_l: [12 - 10 * k, 0, 0],
+				foot_l: [-18 * k, 0, 0],
 				upperarm_l: [0, 0, 8],
 				upperarm_r: [0, 0, -8]
 			}
@@ -184,7 +206,11 @@ const contractionQuadriceps: ClipSpec = {
 	},
 	props: (at) => {
 		const knee = at('calf_l');
-		return [...matUnder()!(at), { kind: 'towel', position: [knee.x, 0, knee.z], height: 0.09 }];
+		// Serviette (36 cm) décalée vers l'extérieur : sous le genou gauche, pas sous le droit.
+		return [
+			...matUnder()!(at),
+			{ kind: 'towel', position: [knee.x, 0, knee.z + 0.16], height: 0.09 }
+		];
 	}
 };
 
@@ -196,9 +222,12 @@ const glissementTalon: ClipSpec = {
 		return {
 			body: BODY.supine,
 			pelvis: SUPINE_PELVIS,
-			bones: { upperarm_l: [0, 0, 8], upperarm_r: [0, 0, -8], foot_l: [10, 0, 0] },
+			// Le pied s'allonge à plat en fin de course (flexion plantaire de 10 à 27°) : la
+			// cheville ne part plus en flexion dorsale forcée (C2).
+			bones: { upperarm_l: [0, 0, 8], upperarm_r: [0, 0, -8], foot_l: [10 + 17 * k, 0, 0] },
 			// Le talon glisse vers les fesses (tête vers +X).
-			lock: { foot_l: [0.42 * k, 0, 0] }
+			lock: { foot_l: [0.42 * k, 0, 0] },
+			free: ['foot_l']
 		};
 	},
 	props: matUnder()
@@ -234,18 +263,23 @@ const equilibreUnipodal: ClipSpec = {
 	frame(p): FramePose {
 		// Appui sur la jambe GAUCHE : le pied droit se lève, tenue, retour.
 		const k = upHoldDown(p, 0.2, 0.55, 0.2);
+		// Le poids passe d'abord sur la jambe gauche, puis le pied monte, puis part en arrière :
+		// il ne frotte pas le sol (C2).
+		const pelvis: V3 = [0.045 * smooth(k / 0.3), 0.95, 0];
+		const lift = 0.19 * smooth((k - 0.2) / 0.5);
+		const back = -0.16 * smooth((k - 0.3) / 0.7);
 		return {
-			pelvis: [0.045 * smooth(2 * k), 0.95, 0],
+			pelvis,
 			bones: {
 				...ARMS_RELAXED,
 				upperarm_l: [0, 0, 22], // main au-dessus du dossier, sans appui
 				lowerarm_l: [-20, 0, 0],
-				thigh_r: [-22 * k, 0, 0],
-				calf_r: [75 * k, 0, 0],
-				foot_r: [15 * k, 0, 0],
+				...legTo('r', pelvis, ankle('r', back, 0, lift)),
+				foot_r: [10 * k, 0, 0], // pied détendu (légère flexion plantaire)
 				calf_l: [4 * k, 0, 0], // genou d'appui légèrement déverrouillé
 				spine_01: [0, 0, -2 * k]
-			}
+			},
+			lock: { hand_l: [0, 0, 0] }
 		};
 	},
 	ground: 'each',
@@ -253,6 +287,10 @@ const equilibreUnipodal: ClipSpec = {
 	props: (at) => {
 		const hand = at('hand_l');
 		return [{ kind: 'chair', position: [hand.x + 0.24, 0, hand.z], yaw: 90, height: 0.45 }];
+	},
+	qc: {
+		rightSideMoves:
+			"équilibre sur la jambe GAUCHE (côté travaillé, miroir si le kiné prescrit la droite) : c'est le pied droit qui se lève"
 	}
 };
 
@@ -283,6 +321,41 @@ const abductionHanche: ClipSpec = {
 	props: matUnder()
 };
 
+/**
+ * Quadrupédie : trajets de la main et de la cheville qui se lèvent (repère monde, tête vers −X),
+ * suivis par cinématique inverse. Mesures de la pose de départ (QUADRUPED) : épaule → poignet
+ * 0,55 m vers le bas ; hanche → cheville 0,54 m, 57° sous l'horizontale, vers l'arrière.
+ * La main monte d'abord (le coude plie), puis le bras part vers l'avant jusqu'à l'horizontale ;
+ * la jambe monte (le genou décolle aussitôt) et se tend vers l'arrière : rien ne frotte le
+ * tapis (C2, version d'avant : angles seuls, main et genou traînaient jusqu'à 7 et 19 cm).
+ */
+/** Épaule → poignet au départ (presque vertical) ; à l'arrivée, le bras pointe vers l'avant. */
+const QUAD_ARM_VECTOR: V3 = [-0.045, -0.546, 0.02];
+const QUAD_ARM = Math.hypot(...QUAD_ARM_VECTOR);
+const QUAD_ARM_START = QUAD_ARM_VECTOR.map((v) => v / QUAD_ARM);
+function quadHand(k: number): V3 {
+	// Le coude plie un peu pour décoller la main (bosse sans cassure : sinus au carré).
+	const r = QUAD_ARM - 0.02 * smooth(k) - 0.07 * Math.sin(Math.PI * Math.min(k / 0.6, 1)) ** 2;
+	const t = smooth((k - 0.12) / 0.88);
+	const d = [0, 1, 2].map((i) => QUAD_ARM_START[i] * (1 - t) + (i === 0 ? -1 : 0) * t);
+	const n = Math.hypot(d[0], d[1], d[2]);
+	return [0, 1, 2].map((i) => (r * d[i]) / n - QUAD_ARM * QUAD_ARM_START[i]) as unknown as V3;
+}
+const QUAD_LEG = { start: 0.543, end: 0.8, angle: -57 };
+function quadAnkle(k: number): V3 {
+	const len = QUAD_LEG.start + (QUAD_LEG.end - QUAD_LEG.start) * smooth((k - 0.15) / 0.85);
+	// Montée franche dès le décollage (sortie rapide, arrivée douce) : la cheville s'éloigne du
+	// tapis avant que le pied ne se redresse, sinon les orteils piquent dans le sol.
+	const x = Math.min(k / 0.8, 1);
+	const a = ((QUAD_LEG.angle + (-QUAD_LEG.angle - 3) * x * (2 - x)) * Math.PI) / 180;
+	const a0 = (QUAD_LEG.angle * Math.PI) / 180;
+	return [
+		len * Math.cos(a) - QUAD_LEG.start * Math.cos(a0),
+		len * Math.sin(a) - QUAD_LEG.start * Math.sin(a0),
+		0
+	];
+}
+
 const quadrupedie: ClipSpec = {
 	slug: 'quadrupedie-bras-jambe-opposes',
 	duration: 7,
@@ -290,26 +363,36 @@ const quadrupedie: ClipSpec = {
 		// Bras gauche + jambe droite, puis bras droit + jambe gauche.
 		const first = p < 0.5 ? upHoldDown(p / 0.5, 0.3, 0.3, 0.3) : 0;
 		const second = p >= 0.5 ? upHoldDown((p - 0.5) / 0.5, 0.3, 0.3, 0.3) : 0;
-		const arm = (k: number): Deg3 => [-83 - 90 * k, 0, 0];
-		const thigh = (k: number): Deg3 => [-97 + 97 * k, 0, 0];
-		const calf = (k: number): Deg3 => [97 - 97 * k, 0, 0];
-		const hand = (k: number): Deg3 => [-90 + 90 * k, 0, 0];
+		// Poignet : la main se redresse une fois décollée. Cheville : dos du pied à plat au sol
+		// (70°, en charge) ; en l'air, jamais plus de 50° de flexion plantaire (AAOS).
+		// Main à plat au sol (90°, en charge), 70° au plus en l'air, puis dans l'axe.
+		const hand = (k: number): Deg3 => [
+			-90 + 20 * smooth(k / 0.03) + 70 * smooth((k - 0.04) / 0.3),
+			0,
+			0
+		];
+		const foot = (k: number): Deg3 => [
+			70 - 20 * smooth(k / 0.03) - 30 * smooth((k - 0.04) / 0.3),
+			0,
+			0
+		];
 		return {
 			body: QUAD_BODY,
 			pelvis: QUAD_PELVIS,
 			bones: {
 				...QUADRUPED,
-				upperarm_l: arm(first),
 				hand_l: hand(first),
-				thigh_r: thigh(first),
-				calf_r: calf(first),
-				upperarm_r: arm(second),
 				hand_r: hand(second),
-				thigh_l: thigh(second),
-				calf_l: calf(second),
-				foot_l: [70 - 30 * second, 0, 0],
-				foot_r: [70 - 30 * first, 0, 0]
-			}
+				foot_l: foot(second),
+				foot_r: foot(first)
+			},
+			lock: {
+				hand_l: quadHand(first),
+				hand_r: quadHand(second),
+				foot_l: quadAnkle(second),
+				foot_r: quadAnkle(first)
+			},
+			free: ['hand_l', 'hand_r', 'foot_l', 'foot_r']
 		};
 	},
 	props: matUnder()
@@ -323,7 +406,8 @@ const dosRondDosCreux: ClipSpec = {
 		const wave = Math.sin(2 * Math.PI * p); // +1 dos rond, -1 dos creux
 		const round = Math.max(wave, 0);
 		const hollow = Math.max(-wave, 0);
-		const spine = 14 * round - 11 * hollow;
+		// Dos creux limité à ≈ 22° d'extension du rachis (borne AAOS 25°, C2).
+		const spine = 14 * round - 8 * hollow;
 		return {
 			// Le bassin bascule pour que les épaules restent au-dessus des mains.
 			body: pitched(QUAD_BODY, -23 * round + 17 * hollow),
@@ -371,7 +455,7 @@ const pendulaire: ClipSpec = {
 				lowerarm_r: [-10, 0, 0],
 				hand_r: [-30, 0, 0]
 			},
-			lock: { foot_l: [0, 0, 0], foot_r: [0, 0, 0] }
+			lock: { foot_l: [0, 0, 0], foot_r: [0, 0, 0], hand_r: [0, 0, 0] }
 		};
 	},
 	props: (at) => {

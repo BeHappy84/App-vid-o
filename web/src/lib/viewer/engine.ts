@@ -556,6 +556,21 @@ export class ViewerEngine {
 		this.dirty = true;
 	}
 
+	/**
+	 * Met l'animation en pause à l'instant `seconds` de la répétition (captures d'écran exactes :
+	 * vignettes, cahier de relecture, contrôle visuel des clips).
+	 */
+	seek(seconds: number): void {
+		if (!this.action || !this.mixer) return;
+		this.playing = false;
+		this.action.time = seconds;
+		this.mixer.update(0);
+		this.updateBands();
+		this.updateContactShadow();
+		this.dirty = true;
+		this.updateLoop();
+	}
+
 	get isPlaying(): boolean {
 		return this.playing;
 	}

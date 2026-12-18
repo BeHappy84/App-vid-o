@@ -488,6 +488,8 @@ export function checkClip(input: QcInput): QcReport {
 	const tmp = new THREE.Vector3();
 	const inv = new THREE.Matrix4();
 	const partWorld: THREE.Vector3[][] = parts.map(() => []);
+	/** Secondes depuis le dernier appui de chaque os (bornes « en charge », joint-limits.ts). */
+	const sinceContact = new Map<string, number>();
 	const angleMax = new Map<
 		string,
 		{ excess: number; value: number; limit: number; context: string; time: number }
@@ -501,6 +503,8 @@ export function checkClip(input: QcInput): QcReport {
 
 		// Sommets monde de chaque pièce ; os en appui (sur le sol ou le matériel) à cette image.
 		const touching = new Set<string>();
+		for (const [bone, since] of sinceContact)
+			sinceContact.set(bone, since + (f > 0 ? times[f] - times[f - 1] : 0));
 		let vertexIndex = 0;
 		parts.forEach((part, pi) => {
 			const m = sampler.bones.get(part.bone)!.matrixWorld;
@@ -523,7 +527,10 @@ export function checkClip(input: QcInput): QcReport {
 						if (d >= -T.contactBand && support < 0) support = ci + 1;
 					}
 				});
-				if (support >= 0) touching.add(part.bone);
+				if (support >= 0) {
+					touching.add(part.bone);
+					sinceContact.set(part.bone, 0);
+				}
 				const run = runs.get(vertexIndex);
 				if (support < 0) runs.delete(vertexIndex);
 				else if (!run || run.support !== support)
@@ -582,7 +589,7 @@ export function checkClip(input: QcInput): QcReport {
 		// 3. Amplitudes
 		const q = quats[f];
 		for (const s of anatomicalAngles((bone) => q.get(bone)!)) {
-			const lim = limitFor(s.motion, s.side, { stretch: !!input.stretch, touching });
+			const lim = limitFor(s.motion, s.side, { stretch: !!input.stretch, sinceContact });
 			if (!lim) continue;
 			const key = `${s.motion}|${s.side ?? ''}`;
 			const excess = s.value - lim.max;

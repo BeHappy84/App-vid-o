@@ -3,7 +3,7 @@
  * écrit le tableau des défauts classés par gravité dans docs/QUALITE_CLIPS.md.
  *
  * Lancement : cd web && npm run qc:clips
- * Options : --only=slug1,slug2 (quelques clips, sans rapport) ; --json <fichier> (résultats
+ * Options : --only=slug1,slug2 (quelques clips, détail des défauts, sans rapport) ; --json <fichier> (résultats
  * bruts) ; --write-known (réécrit known-grave-defects.json : à justifier dans le journal).
  */
 import { writeFileSync } from 'node:fs';
@@ -25,6 +25,9 @@ for (const spec of EXERCISE_CLIPS) {
 	const g = report.defects.filter((d) => d.severity === 'grave').length;
 	const m = report.defects.length - g;
 	console.log(`${g ? '✘' : m ? '~' : '✔'} ${spec.slug} : ${g} grave(s), ${m} modéré(s)`);
+	if (only)
+		for (const d of report.defects)
+			console.log(`   ${d.severity.padEnd(6)} ${d.message} (t = ${d.time.toFixed(2)} s)`);
 }
 const jsonAt = process.argv.indexOf('--json');
 if (jsonAt > 0) writeFileSync(process.argv[jsonAt + 1], JSON.stringify(reports, null, 1));
