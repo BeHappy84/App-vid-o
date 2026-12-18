@@ -41,7 +41,11 @@ function isRising(painAfterChrono) {
  *   effortThreshold?: number,     // seuil du kiné, 0 = pas d'alerte d'effort
  *   durationMinutes?: number,     // 0 = non renseignée
  *   heartRate?: number,           // FC de fin saisie par le patient, 0 = non donnée
- *   hrAlert?: number              // seuil de FC du kiné, 0 = pas d'alerte de FC
+ *   hrAlert?: number,             // seuil de FC du kiné, 0 = pas d'alerte de FC
+ *   dyspnea?: number | null,      // essoufflement (Borg 0-10), null = non renseigné (B12)
+ *   dyspneaAlert?: number,        // seuil d'essoufflement du kiné, 0 = pas d'alerte
+ *   spo2?: number,                // saturation de fin (%), 0 = non donnée (B12)
+ *   spo2Alert?: number            // alerte si saturation AU PLUS ce chiffre, 0 = pas d'alerte
  * }} input
  * @returns {{
  *   alerts: Array<{ type: string, programItem: string, message: string }>,
@@ -113,7 +117,46 @@ function evaluateSession(input) {
 		});
 	}
 
+	// 5. Essoufflement au seuil fixé par le kiné ou au-dessus (B12) : information seulement.
+	if (effortAtThreshold(input.dyspnea, input.dyspneaAlert)) {
+		alerts.push({
+			type: 'essoufflement_eleve',
+			programItem: '',
+			message:
+				`Essoufflement ${input.dyspnea}/10 en fin de séance le ${day}${spo2Text(input.spo2)} ` +
+				`(seuil fixé : ${input.dyspneaAlert}/10).`
+		});
+	}
+
+	// 6. Saturation de fin au seuil fixé par le kiné ou en dessous (B12) : information
+	// seulement, aucune pause, aucun message au patient (ses consignes viennent du kiné).
+	if (spo2AtAlert(input.spo2, input.spo2Alert)) {
+		const dyspnea = typeof input.dyspnea === 'number' ? `, essoufflement ${input.dyspnea}/10` : '';
+		alerts.push({
+			type: 'saturation_basse',
+			programItem: '',
+			message:
+				`Saturation de fin ${input.spo2} % le ${day}${dyspnea} ` +
+				`(seuil fixé : ${input.spo2Alert} % ou moins).`
+		});
+	}
+
 	return { alerts, pauses };
+}
+
+function spo2Text(spo2) {
+	return typeof spo2 === 'number' && spo2 > 0 ? `, saturation ${spo2} %` : '';
+}
+
+/** Saturation au seuil du kiné ou en dessous ; non donnée (0) ou seuil 0 = jamais. */
+function spo2AtAlert(spo2, threshold) {
+	return (
+		typeof threshold === 'number' &&
+		threshold > 0 &&
+		typeof spo2 === 'number' &&
+		spo2 > 0 &&
+		spo2 <= threshold
+	);
 }
 
 /** FC de fin au seuil du kiné ou au-dessus ; FC non donnée (0) ou seuil 0 = jamais. */
@@ -226,6 +269,7 @@ module.exports = {
 	isRising,
 	effortAtThreshold,
 	heartRateAtAlert,
+	spo2AtAlert,
 	parseEffort,
 	evaluateSession,
 	inactivityCheck,

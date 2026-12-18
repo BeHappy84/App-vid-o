@@ -27,7 +27,11 @@ const fields: ProgramFields = {
 	ask_heart_rate: false,
 	hr_target_min: 0,
 	hr_target_max: 0,
-	hr_alert: 0
+	hr_alert: 0,
+	ask_dyspnea: false,
+	dyspnea_alert: 0,
+	ask_spo2: false,
+	spo2_alert: 0
 };
 
 const exercise = (id: string) => ({ id, title: id, status: 'valide' as const });
@@ -240,5 +244,16 @@ describe('fréquence cardiaque dans le programme (B11)', () => {
 		expect(
 			validateDraft({ ...fields, ask_heart_rate: true, hr_alert: 20 }, []).program.hr_alert
 		).toMatch(/Entre 30 et 250/);
+	});
+});
+
+describe('essoufflement et saturation dans le programme (B12)', () => {
+	it('réglages vérifiés avec le reste du programme', () => {
+		const ok = { ...fields, ask_dyspnea: true, dyspnea_alert: 6, ask_spo2: true, spo2_alert: 88 };
+		expect(validateDraft(ok, []).program).toEqual({});
+		expect(validateDraft({ ...ok, spo2_alert: 100 }, []).program.spo2_alert).toMatch(
+			/Entre 70 et 99/
+		);
+		expect(validateDraft({ ...ok, ask_dyspnea: false }, []).program.dyspnea_alert).toMatch(/Coche/);
 	});
 });

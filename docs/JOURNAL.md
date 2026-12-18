@@ -1628,3 +1628,44 @@ programmes à domicile (Physitrack, Wibbi) ; ACSM 2009 (déjà cité dans la bib
   développement → Réseau → « 3G rapide » et Performances → processeur ×4 ; se connecter avec
   `leo`, ouvrir l'accueil puis la séance : colonne « Taille » plus petite, en-tête
   `Content-Encoding: gzip` sur les fichiers JS.
+
+## 18/12/2026 — Tâche B12 : essoufflement et saturation de fin de séance (pilote)
+
+- **Pourquoi** : en réadaptation respiratoire (BPCO, suites de covid, insuffisance
+  cardiaque essoufflée), le kiné suit l'essoufflement et la saturation à l'effort autant que
+  l'effort perçu (B5) et la FC (B11). Idée nouvelle, inspirée de : HAS, référentiel
+  « Prescription d'activité physique et sportive — BPCO » (2018, déjà cité dans `effort.ts`) ;
+  Spruit MA et al., ATS/ERS statement on pulmonary rehabilitation, Am J Respir Crit Care Med
+  2013;188(8):e13-e64, doi:10.1164/rccm.201309-1634ST (référence vérifiée en ligne : titre,
+  revue, pages, DOI) ; échelle CR10 de Borg (1982, déjà citée).
+- **Règle 3** : rien n'est jugé ni interprété. Le kiné coche « Demander l'essoufflement »
+  et/ou « Demander la saturation », et fixe s'il le veut un seuil : alerte si l'essoufflement
+  **atteint ou dépasse** son seuil (1-10), si la saturation est **égale ou inférieure** à son
+  seuil (70-99 %). 0 = pas d'alerte (par défaut : l'app n'invente aucun seuil).
+- **Décision : aucun message automatique au patient** sur sa saturation, même basse :
+  ce serait interpréter une mesure ; les consignes de sécurité sont celles du kiné. Alerte
+  d'information au kiné, jamais de pause automatique.
+- **Modèle** (migration `1797040000_breathing.js`, aller-retour vérifié) :
+  `sessions.dyspnea` (select « 0 »…« 10 », vide = non renseigné, comme `effort_rpe`),
+  `sessions.spo2` (0 = non donnée, ≤ 100), `programs.ask_dyspnea`, `dyspnea_alert`,
+  `ask_spo2`, `spo2_alert` ; types d'alerte `essoufflement_eleve`, `saturation_basse`.
+- **Patient** : échelle d'essoufflement en gros boutons (même composant que l'effort, rendu
+  générique : `EffortScale` reçoit ses niveaux ; barre dont la hauteur grandit, pas de
+  couleur) avec « 0 : pas essoufflé du tout. 10 : le plus essoufflé que tu puisses
+  imaginer. » ; champ saturation (70 à 100, « 94 % » accepté ; erreur claire sinon, vide
+  accepté). Libellés de l'échelle : **traduction de travail à faire valider par Nathan**
+  (Pas du tout, Très léger, Léger, Modéré, Un peu fort, Fort, Très fort, Maximal).
+- **Kiné** : section dans l'éditeur de programme ; graphiques « Essoufflement » et
+  « Saturation » (séances sans la mesure : trou relié, aucune valeur devinée), tableau commun
+  avec « (≥ seuil) » / « (≤ seuil) » écrits ; 2 colonnes de plus dans l'export CSV.
+  Démo (seed) : Rose, seuils 6/10 et 90 %, valeurs sous les seuils.
+- **Tests** : `breathing.test.ts` (5), `alert-rules.test.ts` (+3), `session-flow.test.ts`
+  (+3), `program-draft.test.ts` (+1), `charts.test.ts` (+2), `csv-export.test.ts` ; tests de
+  règles (+4) : alertes aux seuils seulement, sans pause et invisibles au patient, valeurs
+  impossibles refusées, réglages réservés au kiné du patient.
+- **Vérifié** (Playwright) : erreur de seuil « Entre 70 et 99 », enregistrement, côté Léo :
+  essoufflement 7/10, erreur pour « 69 », envoi avec 89 % → deux alertes au kiné avec les
+  bons messages, deux graphiques ; axe sur l'écran de fin : 0 défaut en clair et en sombre ;
+  aucune erreur JS.
+- **Comment tester** : `npm run seed` ; Camille → Léo → programme : section
+  « Essoufflement et saturation » ; `leo` → séance → écran de fin.

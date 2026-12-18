@@ -24,6 +24,10 @@ interface Rules {
 		durationMinutes?: number;
 		heartRate?: number;
 		hrAlert?: number;
+		dyspnea?: number | null;
+		dyspneaAlert?: number;
+		spo2?: number;
+		spo2Alert?: number;
 	}): {
 		alerts: { type: string; programItem: string; message: string }[];
 		pauses: { programItem: string; reason: string }[];
@@ -172,6 +176,52 @@ describe('fréquence cardiaque de fin (seuil fixé par le kiné, B11)', () => {
 		expect(rules.evaluateSession({ ...base, heartRate: 135, hrAlert: 120 }).alerts[0].message).toBe(
 			'Fréquence cardiaque de fin 135/min lors de la séance du 10/12 (seuil fixé : 120/min).'
 		);
+	});
+});
+
+describe('essoufflement et saturation de fin (seuils fixés par le kiné, B12)', () => {
+	it('pas de seuil, ou valeur non donnée : jamais d’alerte', () => {
+		expect(rules.evaluateSession({ ...base, dyspnea: 9, spo2: 80 }).alerts).toEqual([]);
+		expect(
+			rules.evaluateSession({ ...base, dyspnea: null, dyspneaAlert: 5, spo2: 0, spo2Alert: 90 })
+				.alerts
+		).toEqual([]);
+		expect(rules.evaluateSession({ ...base, dyspnea: 4, dyspneaAlert: 5 }).alerts).toEqual([]);
+		expect(rules.evaluateSession({ ...base, spo2: 91, spo2Alert: 90 }).alerts).toEqual([]);
+	});
+
+	it('essoufflement au seuil (≥) : alerte d’information avec la saturation si connue', () => {
+		const r = rules.evaluateSession({ ...base, dyspnea: 5, dyspneaAlert: 5, spo2: 93 });
+		expect(r.pauses).toEqual([]);
+		expect(r.alerts).toEqual([
+			{
+				type: 'essoufflement_eleve',
+				programItem: '',
+				message:
+					'Essoufflement 5/10 en fin de séance le 10/12, saturation 93 % (seuil fixé : 5/10).'
+			}
+		]);
+	});
+
+	it('saturation au seuil ou en dessous (≤) : alerte d’information, sans pause', () => {
+		const r = rules.evaluateSession({ ...base, spo2: 90, spo2Alert: 90, dyspnea: 0 });
+		expect(r.pauses).toEqual([]);
+		expect(r.alerts).toEqual([
+			{
+				type: 'saturation_basse',
+				programItem: '',
+				message: 'Saturation de fin 90 % le 10/12, essoufflement 0/10 (seuil fixé : 90 % ou moins).'
+			}
+		]);
+		// Les deux seuils franchis : deux alertes distinctes.
+		const both = rules.evaluateSession({
+			...base,
+			spo2: 86,
+			spo2Alert: 88,
+			dyspnea: 7,
+			dyspneaAlert: 6
+		});
+		expect(both.alerts.map((a) => a.type)).toEqual(['essoufflement_eleve', 'saturation_basse']);
 	});
 });
 

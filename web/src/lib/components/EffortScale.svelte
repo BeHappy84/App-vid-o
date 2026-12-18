@@ -6,29 +6,36 @@
 -->
 <script lang="ts">
 	import { radioGroup } from '#lib/radio-group.ts';
-	import { EFFORT_LEVELS, effortLabel } from '#lib/effort.ts';
+	import { EFFORT_LEVELS, levelLabel, type EffortLevel } from '#lib/effort.ts';
 
 	interface Props {
 		value: number | null;
 		legend: string;
+		/** Échelle sur 10 (effort par défaut ; essoufflement pour B12). */
+		levels?: readonly EffortLevel[];
+		hint?: string;
 	}
 
-	let { value = $bindable(), legend }: Props = $props();
+	let {
+		value = $bindable(),
+		legend,
+		levels = EFFORT_LEVELS,
+		hint = 'Pense à l’ensemble de la séance, pas seulement au dernier exercice.'
+	}: Props = $props();
+	const uid = $props.id();
 </script>
 
 <fieldset class="effort">
 	<legend>{legend}</legend>
-	<p class="hint" id="effort-hint">
-		Pense à l’ensemble de la séance, pas seulement au dernier exercice.
-	</p>
+	<p class="hint" id={`${uid}-hint`}>{hint}</p>
 	<div
 		class="scale"
 		role="radiogroup"
 		use:radioGroup
 		aria-label={legend}
-		aria-describedby="effort-hint"
+		aria-describedby={`${uid}-hint`}
 	>
-		{#each EFFORT_LEVELS as level (level.value)}
+		{#each levels as level (level.value)}
 			<button
 				type="button"
 				role="radio"
@@ -45,7 +52,7 @@
 	</div>
 	{#if value !== null}
 		<p class="chosen" aria-live="polite">
-			Tu as choisi : <strong>{value}/10</strong> — {effortLabel(value)}
+			Tu as choisi : <strong>{value}/10</strong> — {levelLabel(levels, value)}
 		</p>
 	{/if}
 </fieldset>

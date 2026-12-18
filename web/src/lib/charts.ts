@@ -7,6 +7,7 @@
  */
 import type { ChartConfiguration } from 'chart.js';
 import { formatShortDate, parsePbDate } from './dates.ts';
+import type { BreathingPoint } from './breathing.ts';
 import type { EffortPoint, WeekLoad } from './effort.ts';
 import type { HeartRatePoint } from './heart-rate.ts';
 import { startOfWeek } from './session-flow.ts';
@@ -319,6 +320,64 @@ export function heartRateChartConfig(
 					title: { display: true, text: '/min' }
 				}
 			},
+			plugins: { legend: { labels: { usePointStyle: true } } }
+		}
+	} as ChartConfiguration;
+}
+
+/**
+ * Essoufflement (B12, sur 10) ou saturation (%), avec en pointillés le seuil fixé par le kiné.
+ * Les séances sans la mesure laissent un trou relié (`spanGaps`) : on ne devine aucune valeur.
+ */
+export function breathingChartConfig(
+	points: readonly BreathingPoint[],
+	kind: 'dyspnea' | 'spo2',
+	threshold: number
+): ChartConfiguration {
+	const dyspnea = kind === 'dyspnea';
+	const datasets: ChartConfiguration<'line'>['data']['datasets'] = [
+		{
+			label: dyspnea ? 'Essoufflement de fin (/10)' : 'Saturation de fin (%)',
+			data: points.map((p) => (dyspnea ? p.dyspnea : p.spo2)),
+			borderColor: dyspnea ? COLORS.effort : COLORS.after,
+			backgroundColor: dyspnea ? COLORS.effort : COLORS.after,
+			borderWidth: 3,
+			pointStyle: dyspnea ? 'triangle' : 'circle',
+			pointRadius: 5,
+			spanGaps: true
+		}
+	];
+	if (threshold > 0) {
+		datasets.push({
+			label: dyspnea
+				? `Seuil d'alerte (${threshold}/10 ou plus)`
+				: `Seuil d'alerte (${threshold} % ou moins)`,
+			data: points.map(() => threshold),
+			borderColor: COLORS.threshold,
+			borderWidth: 2,
+			borderDash: [2, 3],
+			pointRadius: 0,
+			pointStyle: 'line'
+		});
+	}
+	const values = points
+		.map((p) => p.spo2)
+		.filter((v): v is number => v !== null)
+		.concat(threshold > 0 ? [threshold] : []);
+	const y = dyspnea
+		? { min: 0, max: 10, ticks: { stepSize: 2 }, title: { display: true, text: '/10' } }
+		: {
+				// Échelle serrée (pas de 0 : quelques points d'écart doivent se voir).
+				suggestedMin: Math.max(70, Math.min(...values) - 3),
+				max: 100,
+				title: { display: true, text: '%' }
+			};
+	return {
+		type: 'line',
+		data: { labels: points.map((p) => p.label), datasets },
+		options: {
+			...BASE_OPTIONS,
+			scales: { y },
 			plugins: { legend: { labels: { usePointStyle: true } } }
 		}
 	} as ChartConfiguration;

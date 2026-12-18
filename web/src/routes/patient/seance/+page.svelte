@@ -13,6 +13,8 @@
 	import DurationPicker from '#lib/components/DurationPicker.svelte';
 	import EffortScale from '#lib/components/EffortScale.svelte';
 	import HeartRateField from '#lib/components/HeartRateField.svelte';
+	import Spo2Field from '#lib/components/Spo2Field.svelte';
+	import { DYSPNEA_LEVELS } from '#lib/breathing.ts';
 	import ExerciseStep from '#lib/components/ExerciseStep.svelte';
 	import PainScale from '#lib/components/PainScale.svelte';
 	import VoiceGuideToggle from '#lib/components/VoiceGuideToggle.svelte';
@@ -315,6 +317,19 @@
 			/>
 		{/if}
 
+		{#if program.ask_dyspnea}
+			<EffortScale
+				bind:value={draft.dyspnea}
+				levels={DYSPNEA_LEVELS}
+				legend="Ton essoufflement à la fin de la séance (facultatif)"
+				hint="0 : pas essoufflé du tout. 10 : le plus essoufflé que tu puisses imaginer."
+			/>
+		{/if}
+
+		{#if program.ask_spo2}
+			<Spo2Field bind:value={draft.spo2} />
+		{/if}
+
 		<fieldset class="feelings">
 			<legend>Comment c’était ?</legend>
 			<div role="radiogroup" use:radioGroup aria-label="Comment c’était ?" class="feeling-grid">
@@ -349,8 +364,9 @@
 		</button>
 		{#if !canSubmit(draft)}
 			<p class="muted small">
-				Pour envoyer, choisis ta douleur, ton effort, la durée et ton ressenti{program.ask_heart_rate
-					? ' (et corrige ton pouls, ou laisse-le vide)'
+				Pour envoyer, choisis ta douleur, ton effort, la durée et ton ressenti{program.ask_heart_rate ||
+				program.ask_spo2
+					? ' (et corrige ton pouls ou ta saturation, ou laisse-les vides)'
 					: ''}.
 			</p>
 		{/if}

@@ -1087,6 +1087,41 @@ describe('alertes automatiques (hooks serveur, section 7.3)', () => {
 				.update(ID.programHugo, { ask_heart_rate: false, hr_alert: 0 });
 		}
 	});
+
+	it('essoufflement et saturation aux seuils du kiné (B12) : alertes d’information, sans pause', async () => {
+		const count = (await hugoAlerts()).length;
+		// Sans seuil : rien.
+		await hugoSession(1, 1, { dyspnea: '9', spo2: 82 });
+		expect(await hugoAlerts()).toHaveLength(count);
+		await dominique.collection('programs').update(ID.programHugo, {
+			ask_dyspnea: true,
+			dyspnea_alert: 6,
+			ask_spo2: true,
+			spo2_alert: 88
+		});
+		try {
+			await hugoSession(1, 1, { dyspnea: '5', spo2: 89 });
+			expect(await hugoAlerts()).toHaveLength(count);
+			await hugoSession(1, 1, { dyspnea: '6', spo2: 88 });
+			const alerts = await hugoAlerts();
+			expect(alerts).toHaveLength(count + 2);
+			const types = alerts.slice(0, 2).map((a) => a.type);
+			expect(types.sort()).toEqual(['essoufflement_eleve', 'saturation_basse']);
+			const sat = alerts.find((a) => a.type === 'saturation_basse')!;
+			expect(sat.message).toMatch(
+				/^Saturation de fin 88 % le \d{2}\/\d{2}, essoufflement 6\/10 \(seuil fixé : 88 % ou moins\)\.$/
+			);
+			expect((await admin.collection('program_items').getOne(ID.itemHugo1)).status).toBe('actif');
+			expect(await visibleIds(hugo, 'alerts')).toEqual([]);
+		} finally {
+			await dominique.collection('programs').update(ID.programHugo, {
+				ask_dyspnea: false,
+				dyspnea_alert: 0,
+				ask_spo2: false,
+				spo2_alert: 0
+			});
+		}
+	});
 });
 
 describe('fréquence cardiaque de fin de séance (B11)', () => {
@@ -1117,6 +1152,40 @@ describe('fréquence cardiaque de fin de séance (B11)', () => {
 			hr_target_min: 0,
 			hr_target_max: 0,
 			hr_alert: 0
+		});
+	});
+});
+
+describe('essoufflement et saturation de fin de séance (B12)', () => {
+	const base = { patient: ID.patientLeo, program: ID.programLeo, pain_before: 2, pain_after: 2 };
+
+	it('le patient les note ; son kiné les lit ; il ne peut pas les corriger après', async () => {
+		const s = await leo.collection('sessions').create({ ...base, dyspnea: '3', spo2: 94 });
+		expect([s.dyspnea, s.spo2]).toEqual(['3', 94]);
+		const seen = await camille.collection('sessions').getOne(s.id);
+		expect([seen.dyspnea, seen.spo2]).toEqual(['3', 94]);
+		await expectDenied(leo.collection('sessions').update(s.id, { spo2: 99 }));
+	});
+
+	it('refuse des valeurs impossibles', async () => {
+		for (const bad of [{ spo2: 101 }, { spo2: 93.5 }, { dyspnea: '11' }, { dyspnea: '2.5' }]) {
+			await expectDenied(leo.collection('sessions').create({ ...base, ...bad }));
+		}
+	});
+
+	it('seul le kiné du patient règle les demandes et les seuils', async () => {
+		const change = { ask_dyspnea: true, dyspnea_alert: 5, ask_spo2: true, spo2_alert: 90 };
+		await expectDenied(leo.collection('programs').update(ID.programLeo, change));
+		await expectDenied(dominique.collection('programs').update(ID.programLeo, change));
+		await expectDenied(camille.collection('programs').update(ID.programLeo, { spo2_alert: 100 }));
+		await expectDenied(camille.collection('programs').update(ID.programLeo, { dyspnea_alert: 11 }));
+		const updated = await camille.collection('programs').update(ID.programLeo, change);
+		expect([updated.dyspnea_alert, updated.spo2_alert]).toEqual([5, 90]);
+		await camille.collection('programs').update(ID.programLeo, {
+			ask_dyspnea: false,
+			dyspnea_alert: 0,
+			ask_spo2: false,
+			spo2_alert: 0
 		});
 	});
 });

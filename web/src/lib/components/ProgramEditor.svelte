@@ -84,6 +84,11 @@
 	let hrTargetMin = $state<number | null>(init.program?.hr_target_min || null);
 	let hrTargetMax = $state<number | null>(init.program?.hr_target_max || null);
 	let hrAlert = $state<number | null>(init.program?.hr_alert || null);
+	// Essoufflement et saturation (B12) : même principe, seuils vides = pas d'alerte.
+	let askDyspnea = $state(init.program?.ask_dyspnea ?? false);
+	let dyspneaAlert = $state<number | null>(init.program?.dyspnea_alert || null);
+	let askSpo2 = $state(init.program?.ask_spo2 ?? false);
+	let spo2Alert = $state<number | null>(init.program?.spo2_alert || null);
 	let items = $state<DraftItem[]>(init.originalItems.map(draftFromItem));
 
 	let filters = $state({ ...EMPTY_FILTERS });
@@ -124,7 +129,11 @@
 			ask_heart_rate: askHeartRate,
 			hr_target_min: askHeartRate ? num(hrTargetMin) : 0,
 			hr_target_max: askHeartRate ? num(hrTargetMax) : 0,
-			hr_alert: askHeartRate ? num(hrAlert) : 0
+			hr_alert: askHeartRate ? num(hrAlert) : 0,
+			ask_dyspnea: askDyspnea,
+			dyspnea_alert: askDyspnea ? num(dyspneaAlert) : 0,
+			ask_spo2: askSpo2,
+			spo2_alert: askSpo2 ? num(spo2Alert) : 0
 		};
 	}
 
@@ -442,6 +451,62 @@
 						</span>
 						<FieldError id="hr-alert-error" message={errors.program.hr_alert} />
 					</div>
+				</div>
+			{/if}
+		</section>
+
+		<!-- Essoufflement et saturation (B12) -->
+		<section class="card stack" aria-labelledby="breath-title">
+			<h2 id="breath-title">Essoufflement et saturation en fin de séance</h2>
+			<p id="breath-hint" class="muted small">
+				Facultatif, pour la réadaptation respiratoire. Le patient note son essoufflement (échelle de
+				Borg sur 10) et/ou la saturation lue sur son oxymètre. L’app ne juge pas les valeurs : elle
+				te les montre et t’alerte selon les seuils que tu fixes ici.
+			</p>
+			<label class="inline">
+				<input type="checkbox" bind:checked={askDyspnea} aria-describedby="breath-hint" />
+				Demander l’essoufflement en fin de séance
+			</label>
+			{#if askDyspnea}
+				<div>
+					<label for="dyspnea_alert">M’alerter à partir de (sur 10, facultatif)</label>
+					<input
+						id="dyspnea_alert"
+						type="number"
+						min="1"
+						max="10"
+						bind:value={dyspneaAlert}
+						aria-invalid={!!errors.program.dyspnea_alert}
+						aria-describedby="dyspnea-alert-hint dyspnea-alert-error"
+					/>
+					<span id="dyspnea-alert-hint" class="muted small">
+						Alerte d’information si l’essoufflement atteint ou dépasse ce niveau ; vide = pas
+						d’alerte.
+					</span>
+					<FieldError id="dyspnea-alert-error" message={errors.program.dyspnea_alert} />
+				</div>
+			{/if}
+			<label class="inline">
+				<input type="checkbox" bind:checked={askSpo2} aria-describedby="breath-hint" />
+				Demander la saturation (oxymètre de pouls) en fin de séance
+			</label>
+			{#if askSpo2}
+				<div>
+					<label for="spo2_alert">M’alerter si la saturation est au plus (%, facultatif)</label>
+					<input
+						id="spo2_alert"
+						type="number"
+						min="70"
+						max="99"
+						bind:value={spo2Alert}
+						aria-invalid={!!errors.program.spo2_alert}
+						aria-describedby="spo2-alert-hint spo2-alert-error"
+					/>
+					<span id="spo2-alert-hint" class="muted small">
+						Alerte d’information si la saturation de fin est égale ou inférieure à ce chiffre ; vide
+						= pas d’alerte. Aucune pause, aucun message au patient.
+					</span>
+					<FieldError id="spo2-alert-error" message={errors.program.spo2_alert} />
 				</div>
 			{/if}
 		</section>

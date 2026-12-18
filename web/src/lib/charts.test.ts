@@ -6,6 +6,7 @@ import {
 	activityChartConfig,
 	effortChartConfig,
 	heartRateChartConfig,
+	breathingChartConfig,
 	painChartConfig,
 	painSeries,
 	weeklyChartConfig,
@@ -197,5 +198,32 @@ describe('fréquence cardiaque de fin (B11)', () => {
 		]);
 		const y = (config.options?.scales as { y: { suggestedMin: number; suggestedMax: number } }).y;
 		expect([y.suggestedMin, y.suggestedMax]).toEqual([90, 140]);
+	});
+});
+
+describe('essoufflement et saturation (B12)', () => {
+	const points = [
+		{ date: new Date(2026, 11, 9), label: '09/12', dyspnea: null, spo2: 91 },
+		{ date: new Date(2026, 11, 10), label: '10/12', dyspnea: 3, spo2: 95 },
+		{ date: new Date(2026, 11, 12), label: '12/12', dyspnea: 5, spo2: null }
+	];
+
+	it('essoufflement sur 10, trous reliés sans valeur inventée, seuil nommé', () => {
+		const c = breathingChartConfig(points, 'dyspnea', 6);
+		const [line, threshold] = c.data.datasets;
+		expect(line.data).toEqual([null, 3, 5]);
+		expect((line as { spanGaps?: boolean }).spanGaps).toBe(true);
+		expect(threshold.label).toBe("Seuil d'alerte (6/10 ou plus)");
+		expect(c.options?.scales?.y).toMatchObject({ min: 0, max: 10 });
+	});
+
+	it('saturation : échelle serrée sous 100 %, pas de seuil s’il vaut 0', () => {
+		const c = breathingChartConfig(points, 'spo2', 0);
+		expect(c.data.datasets).toHaveLength(1);
+		expect(c.data.datasets[0].data).toEqual([91, 95, null]);
+		expect(c.options?.scales?.y).toMatchObject({ suggestedMin: 88, max: 100 });
+		expect(breathingChartConfig(points, 'spo2', 90).data.datasets[1].label).toBe(
+			"Seuil d'alerte (90 % ou moins)"
+		);
 	});
 });

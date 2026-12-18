@@ -8,6 +8,7 @@
  */
 import { validatePause } from './program-pause.ts';
 import { pbToDay } from './dates.ts';
+import { validateBreathingSettings } from './breathing.ts';
 import { validateHeartRateSettings } from './heart-rate.ts';
 import type { Exercise, ItemStatus, Program, ProgramItem, Side } from './types.ts';
 
@@ -31,6 +32,10 @@ export type ProgramFields = Pick<
 	| 'hr_target_min'
 	| 'hr_target_max'
 	| 'hr_alert'
+	| 'ask_dyspnea'
+	| 'dyspnea_alert'
+	| 'ask_spo2'
+	| 'spo2_alert'
 >;
 
 export interface DraftItem {
@@ -118,6 +123,7 @@ export function validateDraft(fields: ProgramFields, items: DraftItem[]): DraftE
 	if (!isInt(fields.activity_goal_minutes, 0, 3000))
 		program.activity_goal_minutes = 'Entre 1 et 3000 minutes, ou vide pour aucun objectif.';
 	Object.assign(program, validateHeartRateSettings(fields));
+	Object.assign(program, validateBreathingSettings(fields));
 	Object.assign(
 		program,
 		validatePause(pbToDay(fields.pause_start), pbToDay(fields.pause_end), fields.pause_note)

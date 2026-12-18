@@ -133,7 +133,11 @@ describe('saisie du kiné', () => {
 			ask_heart_rate: false,
 			hr_target_min: 0,
 			hr_target_max: 0,
-			hr_alert: 0
+			hr_alert: 0,
+			ask_dyspnea: false,
+			dyspnea_alert: 0,
+			ask_spo2: false,
+			spo2_alert: 0
 		};
 		expect(Object.keys(validateDraft(fields, []).program)).toEqual(['pause_end']);
 		expect(validateDraft({ ...fields, pause_end: pb('2026-12-30') }, []).program).toEqual({});
