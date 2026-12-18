@@ -42,6 +42,7 @@ import {
 } from './common.ts';
 
 const RAD = Math.PI / 180;
+const DEG = 180 / Math.PI;
 
 /** Élastique fixé à un point (porte, poignée…) et tenu par une main. */
 const bandTo =
@@ -522,10 +523,14 @@ const etirementPectorauxPorte: ClipSpec = {
 	duration: 5,
 	frame(p): FramePose {
 		// Avant-bras contre l'encadrement, coudes à hauteur d'épaule, pied gauche devant : le
-		// buste avance, les bras restent en arrière (étirement à l'avant des épaules).
+		// buste avance de 8 cm, les coudes restent posés (étirement à l'avant des épaules).
+		// Coude fixe : abduction horizontale θ = asin(avancée / longueur du bras), si bien que le
+		// coude garde sa distance au montant (il glisse seulement de 29·(1 − cos θ) ≈ 1 cm vers
+		// l'intérieur, le long du montant).
 		const k = upHoldDown(p, 0.3, 0.4, 0.3);
-		const pelvis: V3 = [0, 0.92, 0.06 + 0.1 * k];
-		const back = 28 * k;
+		const forward = 0.08 * k;
+		const pelvis: V3 = [0, 0.92, 0.06 + forward];
+		const back = Math.asin(forward / 0.29) * DEG;
 		return {
 			pelvis,
 			bones: {
@@ -540,10 +545,13 @@ const etirementPectorauxPorte: ClipSpec = {
 	},
 	ground: 'each',
 	props: (at) => {
-		const z = at('lowerarm_l').z - 0.04;
+		// Montants de porte (0,9 m de large) juste DEVANT les coudes (rayon du bras : 4,6 cm),
+		// bord intérieur 2 cm en dedans du coude.
+		const z = at('lowerarm_l').z + 0.046;
+		const inner = Math.abs(at('lowerarm_l').x) - 0.02;
 		return [
-			{ kind: 'wall', position: [at('upperarm_l').x + 0.5, 0, z], yaw: 0 },
-			{ kind: 'wall', position: [at('upperarm_r').x - 0.5, 0, z], yaw: 0 }
+			{ kind: 'wall', position: [inner + 0.45, 0, z], yaw: 0 },
+			{ kind: 'wall', position: [-inner - 0.45, 0, z], yaw: 0 }
 		];
 	}
 };

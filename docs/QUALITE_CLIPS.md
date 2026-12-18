@@ -3,7 +3,7 @@
 > Fichier généré par `cd web && npm run qc:clips` (module `web/src/lib/viewer/qc/`). Ne pas
 > modifier à la main. Mesures image par image (30 images/s) sur le mannequin de référence.
 
-**148 clips** — 61 sans défaut — **203 défaut(s) grave(s)**, 213 modéré(s).
+**148 clips** — 62 sans défaut — **149 défaut(s) grave(s)**, 216 modéré(s).
 
 ## Seuils
 
@@ -25,7 +25,7 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 
 ## Défauts par gravité
 
-### Graves (203)
+### Graves (149)
 
 | Clip                                          | Contrôle                  | Détail                                                                                                  | Valeur     | Seuil     | Instant |
 | --------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------- | ---------- | --------- | ------- |
@@ -102,26 +102,6 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | marche-sur-la-pointe-des-pieds                | Saut / à-coup             | à-coup sur calf_r : 17076 °/s²                                                                          | 17076 °/s² | 6000 °/s² | 1,3 s   |
 | marche-sur-la-pointe-des-pieds                | Glissement d'un appui     | foot_l glisse de 17.2 cm sur : sol, pendant l'appui                                                     | 17,2 cm    | 1 cm      | 1,03 s  |
 | marche-sur-la-pointe-des-pieds                | Glissement d'un appui     | foot_r glisse de 12.8 cm sur : sol, pendant l'appui                                                     | 12,8 cm    | 1 cm      | 2,33 s  |
-| excentrique-mollet-marche-genou-tendu         | Saut / à-coup             | à-coup sur calf_r : 12438 °/s²                                                                          | 12438 °/s² | 6000 °/s² | 0,87 s  |
-| excentrique-mollet-marche-genou-tendu         | Saut / à-coup             | foot_r tourne à 1290 °/s                                                                                | 1290 °/s   | 400 °/s   | 4,3 s   |
-| excentrique-mollet-marche-genou-tendu         | Saut / à-coup             | à-coup sur foot_r : 38713 °/s²                                                                          | 38713 °/s² | 6000 °/s² | 4,3 s   |
-| excentrique-mollet-marche-genou-tendu         | Mauvais côté animé        | c'est le côté DROIT qui bouge : un exercice d'un seul côté s'anime à GAUCHE (le lecteur fait le miroir) | 116 °      | 33 °      | 0 s     |
-| excentrique-mollet-marche-genou-tendu         | Glissement d'un appui     | foot_l glisse de 4 cm sur : marche, pendant l'appui                                                     | 4 cm       | 1 cm      | 4,33 s  |
-| excentrique-mollet-marche-genou-tendu         | Glissement d'un appui     | foot_r glisse de 21.8 cm sur : marche, pendant l'appui                                                  | 21,8 cm    | 1 cm      | 4,93 s  |
-| excentrique-mollet-marche-genou-tendu         | Pénétration du matériel   | foot_l entre de 3.1 cm dans : marche                                                                    | 3,1 cm     | 1,5 cm    | 4,9 s   |
-| excentrique-mollet-marche-genou-tendu         | Pénétration du matériel   | foot_r entre de 3.6 cm dans : marche                                                                    | 3,6 cm     | 1,5 cm    | 4,9 s   |
-| excentrique-mollet-marche-genou-plie          | Saut / à-coup             | thigh_r tourne à 643 °/s                                                                                | 643 °/s    | 400 °/s   | 4,9 s   |
-| excentrique-mollet-marche-genou-plie          | Saut / à-coup             | à-coup sur thigh_r : 19642 °/s²                                                                         | 19642 °/s² | 6000 °/s² | 0,87 s  |
-| excentrique-mollet-marche-genou-plie          | Saut / à-coup             | calf_r tourne à 1317 °/s                                                                                | 1317 °/s   | 400 °/s   | 4,9 s   |
-| excentrique-mollet-marche-genou-plie          | Saut / à-coup             | à-coup sur calf_r : 40749 °/s²                                                                          | 40749 °/s² | 6000 °/s² | 0,87 s  |
-| excentrique-mollet-marche-genou-plie          | Saut / à-coup             | foot_r tourne à 1290 °/s                                                                                | 1290 °/s   | 400 °/s   | 4,3 s   |
-| excentrique-mollet-marche-genou-plie          | Saut / à-coup             | à-coup sur foot_r : 38713 °/s²                                                                          | 38713 °/s² | 6000 °/s² | 4,3 s   |
-| excentrique-mollet-marche-genou-plie          | Mauvais côté animé        | c'est le côté DROIT qui bouge : un exercice d'un seul côté s'anime à GAUCHE (le lecteur fait le miroir) | 126 °      | 32 °      | 0 s     |
-| excentrique-mollet-marche-genou-plie          | Glissement d'un appui     | foot_l glisse de 4.2 cm sur : marche, pendant l'appui                                                   | 4,2 cm     | 1 cm      | 4,33 s  |
-| excentrique-mollet-marche-genou-plie          | Glissement d'un appui     | foot_r glisse de 37 cm sur : marche, pendant l'appui                                                    | 37 cm      | 1 cm      | 4,9 s   |
-| excentrique-mollet-marche-genou-plie          | Glissement d'un appui     | calf_r glisse de 8 cm sur : marche, pendant l'appui                                                     | 8 cm       | 1 cm      | 4,9 s   |
-| excentrique-mollet-marche-genou-plie          | Pénétration du matériel   | foot_l entre de 3.2 cm dans : marche                                                                    | 3,2 cm     | 1,5 cm    | 4,33 s  |
-| excentrique-mollet-marche-genou-plie          | Pénétration du matériel   | foot_r entre de 8.5 cm dans : marche                                                                    | 8,5 cm     | 1,5 cm    | 4,7 s   |
 | etirement-soleaire-mur                        | Amplitude hors normes     | Cheville — flexion dorsale gauche : 54° (borne en charge 40°)                                           | 54 °       | 40 °      | 1,5 s   |
 | etirement-fascia-plantaire-assis              | Interpénétration du corps | foot_l / thigh_r s'interpénètrent de 4.6 cm                                                             | 4,6 cm     | 1,5 cm    | 0 s     |
 | rotation-lombaire-couche                      | Glissement d'un appui     | foot_l glisse de 4.8 cm sur : tapis, pendant l'appui                                                    | 4,8 cm     | 1 cm      | 1,23 s  |
@@ -129,32 +109,10 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | rotation-lombaire-couche                      | Glissement d'un appui     | foot_r glisse de 5.7 cm sur : tapis, pendant l'appui                                                    | 5,7 cm     | 1 cm      | 4,73 s  |
 | rotation-lombaire-couche                      | Glissement d'un appui     | foot_r glisse de 6.5 cm sur : sol, pendant l'appui                                                      | 6,5 cm     | 1 cm      | 4,73 s  |
 | bascule-bassin-couche                         | Pénétration du matériel   | head entre de 3.1 cm dans : tapis                                                                       | 3,1 cm     | 1,5 cm    | 1,23 s  |
-| extension-lombaire-sur-coudes                 | Amplitude hors normes     | Tronc — extension : 40° (borne 25°)                                                                     | 40 °       | 25 °      | 1,5 s   |
-| extension-lombaire-sur-coudes                 | Glissement d'un appui     | lowerarm_l glisse de 12.1 cm sur : tapis, pendant l'appui                                               | 12,1 cm    | 1 cm      | 1,5 s   |
-| extension-lombaire-sur-coudes                 | Glissement d'un appui     | lowerarm_l glisse de 12.1 cm sur : sol, pendant l'appui                                                 | 12,1 cm    | 1 cm      | 1,5 s   |
-| extension-lombaire-sur-coudes                 | Glissement d'un appui     | hand_l glisse de 12.1 cm sur : sol, pendant l'appui                                                     | 12,1 cm    | 1 cm      | 1,5 s   |
-| extension-lombaire-sur-coudes                 | Glissement d'un appui     | lowerarm_r glisse de 12.1 cm sur : tapis, pendant l'appui                                               | 12,1 cm    | 1 cm      | 1,5 s   |
-| extension-lombaire-sur-coudes                 | Glissement d'un appui     | lowerarm_r glisse de 12.1 cm sur : sol, pendant l'appui                                                 | 12,1 cm    | 1 cm      | 1,5 s   |
-| extension-lombaire-sur-coudes                 | Glissement d'un appui     | hand_r glisse de 12.1 cm sur : sol, pendant l'appui                                                     | 12,1 cm    | 1 cm      | 1,5 s   |
-| extension-lombaire-sur-coudes                 | Glissement d'un appui     | hand_l glisse de 11.7 cm sur : tapis, pendant l'appui                                                   | 11,7 cm    | 1 cm      | 1,5 s   |
-| extension-lombaire-sur-coudes                 | Glissement d'un appui     | hand_r glisse de 11.7 cm sur : tapis, pendant l'appui                                                   | 11,7 cm    | 1 cm      | 1,5 s   |
-| extension-lombaire-bras-tendus                | Amplitude hors normes     | Tronc — extension : 62° (borne 25°)                                                                     | 62 °       | 25 °      | 1,37 s  |
 | gainage-ventral                               | Glissement d'un appui     | foot_l glisse de 7.3 cm sur : tapis, pendant l'appui                                                    | 7,3 cm     | 1 cm      | 1,23 s  |
 | gainage-ventral                               | Glissement d'un appui     | foot_l glisse de 7.9 cm sur : sol, pendant l'appui                                                      | 7,9 cm     | 1 cm      | 1,23 s  |
 | gainage-ventral                               | Glissement d'un appui     | foot_r glisse de 7.3 cm sur : tapis, pendant l'appui                                                    | 7,3 cm     | 1 cm      | 1,23 s  |
 | gainage-ventral                               | Glissement d'un appui     | foot_r glisse de 7.9 cm sur : sol, pendant l'appui                                                      | 7,9 cm     | 1 cm      | 1,23 s  |
-| posture-enfant                                | Amplitude hors normes     | Hanche — flexion gauche : 166° (borne en charge 140°)                                                   | 166 °      | 140 °     | 2,1 s   |
-| posture-enfant                                | Amplitude hors normes     | Hanche — flexion droit(e) : 166° (borne en charge 140°)                                                 | 166 °      | 140 °     | 2,1 s   |
-| posture-enfant                                | Glissement d'un appui     | lowerarm_l glisse de 13.1 cm sur : tapis, pendant l'appui                                               | 13,1 cm    | 1 cm      | 2,1 s   |
-| posture-enfant                                | Glissement d'un appui     | lowerarm_r glisse de 13.1 cm sur : tapis, pendant l'appui                                               | 13,1 cm    | 1 cm      | 2,1 s   |
-| posture-enfant                                | Glissement d'un appui     | lowerarm_l glisse de 10.1 cm sur : sol, pendant l'appui                                                 | 10,1 cm    | 1 cm      | 2,1 s   |
-| posture-enfant                                | Glissement d'un appui     | lowerarm_r glisse de 10.1 cm sur : sol, pendant l'appui                                                 | 10,1 cm    | 1 cm      | 2,1 s   |
-| posture-enfant                                | Interpénétration du corps | spine_01 / thigh_l s'interpénètrent de 7.2 cm                                                           | 7,2 cm     | 1,5 cm    | 1,97 s  |
-| posture-enfant                                | Interpénétration du corps | spine_01 / thigh_r s'interpénètrent de 7.2 cm                                                           | 7,2 cm     | 1,5 cm    | 1,97 s  |
-| posture-enfant                                | Interpénétration du corps | spine_02 / thigh_l s'interpénètrent de 5.8 cm                                                           | 5,8 cm     | 1,5 cm    | 2,1 s   |
-| posture-enfant                                | Interpénétration du corps | spine_02 / thigh_r s'interpénètrent de 5.8 cm                                                           | 5,8 cm     | 1,5 cm    | 2,1 s   |
-| posture-enfant                                | Interpénétration du corps | calf_l / spine_03 s'interpénètrent de 3.7 cm                                                            | 3,7 cm     | 1,5 cm    | 2,1 s   |
-| posture-enfant                                | Interpénétration du corps | calf_r / spine_03 s'interpénètrent de 3.7 cm                                                            | 3,7 cm     | 1,5 cm    | 2,1 s   |
 | inclinaison-laterale-tronc-debout             | Interpénétration du corps | hand_l / thigh_l s'interpénètrent de 3.1 cm                                                             | 3,1 cm     | 1,5 cm    | 1,07 s  |
 | inclinaison-laterale-tronc-debout             | Interpénétration du corps | hand_r / thigh_r s'interpénètrent de 3.1 cm                                                             | 3,1 cm     | 1,5 cm    | 4,07 s  |
 | rotation-cou-active                           | Amplitude hors normes     | Cou — rotation : 65° (borne 60°)                                                                        | 65 °       | 60 °      | 1,07 s  |
@@ -179,18 +137,6 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | glissement-table-epaule                       | Pénétration du matériel   | thigh_l entre de 4 cm dans : table                                                                      | 4 cm       | 1,5 cm    | 0 s     |
 | etirement-bras-croise                         | Interpénétration du corps | lowerarm_l / lowerarm_r s'interpénètrent de 3.9 cm                                                      | 3,9 cm     | 1,5 cm    | 1,1 s   |
 | rotation-interne-serviette-dos                | Amplitude hors normes     | Épaule — rotation interne gauche : 137° (borne passive 90°)                                             | 137 °      | 90 °      | 1,77 s  |
-| etirement-pectoraux-porte                     | Amplitude hors normes     | Épaule — rotation externe gauche : 116° (borne en charge 110°)                                          | 116 °      | 110 °     | 1,5 s   |
-| etirement-pectoraux-porte                     | Amplitude hors normes     | Épaule — rotation externe droit(e) : 116° (borne en charge 110°)                                        | 116 °      | 110 °     | 1,5 s   |
-| etirement-pectoraux-porte                     | Glissement d'un appui     | upperarm_l glisse de 5.9 cm sur : mur, pendant l'appui                                                  | 5,9 cm     | 1 cm      | 1,33 s  |
-| etirement-pectoraux-porte                     | Glissement d'un appui     | lowerarm_l glisse de 7 cm sur : mur, pendant l'appui                                                    | 7 cm       | 1 cm      | 1,5 s   |
-| etirement-pectoraux-porte                     | Glissement d'un appui     | hand_l glisse de 7 cm sur : mur, pendant l'appui                                                        | 7 cm       | 1 cm      | 1,5 s   |
-| etirement-pectoraux-porte                     | Glissement d'un appui     | upperarm_r glisse de 5.9 cm sur : mur, pendant l'appui                                                  | 5,9 cm     | 1 cm      | 1,33 s  |
-| etirement-pectoraux-porte                     | Glissement d'un appui     | lowerarm_r glisse de 7 cm sur : mur, pendant l'appui                                                    | 7 cm       | 1 cm      | 1,5 s   |
-| etirement-pectoraux-porte                     | Glissement d'un appui     | hand_r glisse de 7 cm sur : mur, pendant l'appui                                                        | 7 cm       | 1 cm      | 1,5 s   |
-| etirement-pectoraux-porte                     | Pénétration du matériel   | upperarm_l entre de 3.7 cm dans : mur                                                                   | 3,7 cm     | 1,5 cm    | 4,17 s  |
-| etirement-pectoraux-porte                     | Pénétration du matériel   | lowerarm_l entre de 3.7 cm dans : mur                                                                   | 3,7 cm     | 1,5 cm    | 0,2 s   |
-| etirement-pectoraux-porte                     | Pénétration du matériel   | upperarm_r entre de 3.7 cm dans : mur                                                                   | 3,7 cm     | 1,5 cm    | 4,17 s  |
-| etirement-pectoraux-porte                     | Pénétration du matériel   | lowerarm_r entre de 3.7 cm dans : mur                                                                   | 3,7 cm     | 1,5 cm    | 0,2 s   |
 | prono-supination-marteau                      | Glissement d'un appui     | lowerarm_l glisse de 5.7 cm sur : table, pendant l'appui                                                | 5,7 cm     | 1 cm      | 3,13 s  |
 | marche-rapide                                 | Saut / à-coup             | à-coup sur calf_l : 16604 °/s²                                                                          | 16604 °/s² | 6000 °/s² | 1,7 s   |
 | marche-rapide                                 | Amplitude hors normes     | Cheville — flexion dorsale gauche : 34° (borne 20°)                                                     | 34 °       | 20 °      | 1,33 s  |
@@ -233,7 +179,7 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | marche-avec-respiration-controlee             | Glissement d'un appui     | foot_l glisse de 34.8 cm sur : sol, pendant l'appui                                                     | 34,8 cm    | 1 cm      | 1,57 s  |
 | marche-avec-respiration-controlee             | Glissement d'un appui     | foot_r glisse de 28.5 cm sur : sol, pendant l'appui                                                     | 28,5 cm    | 1 cm      | 2,6 s   |
 
-### Modérés (213)
+### Modérés (216)
 
 | Clip                                          | Contrôle                  | Détail                                                            | Valeur     | Seuil     | Instant |
 | --------------------------------------------- | ------------------------- | ----------------------------------------------------------------- | ---------- | --------- | ------- |
@@ -345,7 +291,11 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | equilibre-pieds-en-tandem                     | Pénétration du matériel   | hand_l entre de 1.8 cm dans : chaise                              | 1,8 cm     | 1,5 cm    | 0,13 s  |
 | marche-sur-la-pointe-des-pieds                | Saut / à-coup             | calf_l tourne à 555 °/s                                           | 555 °/s    | 400 °/s   | 2,57 s  |
 | marche-sur-la-pointe-des-pieds                | Saut / à-coup             | calf_r tourne à 555 °/s                                           | 555 °/s    | 400 °/s   | 1,27 s  |
-| excentrique-mollet-marche-genou-plie          | Pénétration du matériel   | calf_r entre de 1.7 cm dans : marche                              | 1,7 cm     | 1,5 cm    | 4,9 s   |
+| excentrique-mollet-marche-genou-tendu         | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 21° (borne 20°)             | 21 °       | 20 °      | 4,63 s  |
+| excentrique-mollet-marche-genou-tendu         | Glissement d'un appui     | foot_l glisse de 1.9 cm sur : marche, pendant l'appui             | 1,9 cm     | 1 cm      | 4,3 s   |
+| excentrique-mollet-marche-genou-tendu         | Glissement d'un appui     | foot_r glisse de 1.6 cm sur : marche, pendant l'appui             | 1,6 cm     | 1 cm      | 5,17 s  |
+| excentrique-mollet-marche-genou-plie          | Glissement d'un appui     | foot_l glisse de 2 cm sur : marche, pendant l'appui               | 2 cm       | 1 cm      | 4,3 s   |
+| excentrique-mollet-marche-genou-plie          | Glissement d'un appui     | foot_r glisse de 1.9 cm sur : marche, pendant l'appui             | 1,9 cm     | 1 cm      | 5,17 s  |
 | etirement-soleaire-mur                        | Pénétration du matériel   | hand_l entre de 2 cm dans : mur                                   | 2 cm       | 1,5 cm    | 1,33 s  |
 | etirement-soleaire-mur                        | Pénétration du matériel   | hand_r entre de 2 cm dans : mur                                   | 2 cm       | 1,5 cm    | 1,33 s  |
 | genou-poitrine                                | Glissement d'un appui     | foot_l glisse de 1.2 cm sur : tapis, pendant l'appui              | 1,2 cm     | 1 cm      | 4,47 s  |
@@ -363,7 +313,7 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | extension-lombaire-sur-coudes                 | Amplitude hors normes     | Cheville — flexion plantaire droit(e) : 55° (borne 50°)           | 55 °       | 50 °      | 0 s     |
 | extension-lombaire-bras-tendus                | Amplitude hors normes     | Cheville — flexion plantaire gauche : 55° (borne 50°)             | 55 °       | 50 °      | 0 s     |
 | extension-lombaire-bras-tendus                | Amplitude hors normes     | Cheville — flexion plantaire droit(e) : 55° (borne 50°)           | 55 °       | 50 °      | 0 s     |
-| extension-lombaire-bras-tendus                | Glissement d'un appui     | head glisse de 1.1 cm sur : tapis, pendant l'appui                | 1,1 cm     | 1 cm      | 3,83 s  |
+| extension-lombaire-bras-tendus                | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm     | 1 cm      | 3,83 s  |
 | gainage-ventral-genoux                        | Glissement d'un appui     | thigh_l glisse de 1.3 cm sur : tapis, pendant l'appui             | 1,3 cm     | 1 cm      | 5,63 s  |
 | gainage-ventral-genoux                        | Glissement d'un appui     | calf_l glisse de 1.2 cm sur : tapis, pendant l'appui              | 1,2 cm     | 1 cm      | 1,2 s   |
 | gainage-ventral-genoux                        | Glissement d'un appui     | calf_l glisse de 1.2 cm sur : sol, pendant l'appui                | 1,2 cm     | 1 cm      | 1,2 s   |
@@ -389,16 +339,17 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | pont-fessier-marche                           | Glissement d'un appui     | spine_03 glisse de 1.4 cm sur : sol, pendant l'appui              | 1,4 cm     | 1 cm      | 1,07 s  |
 | pont-fessier-marche                           | Pénétration du matériel   | head entre de 2.3 cm dans : tapis                                 | 2,3 cm     | 1,5 cm    | 1,07 s  |
 | pont-fessier-marche                           | Pénétration du sol        | head traverse le sol de 1.5 cm                                    | 1,5 cm     | 1,5 cm    | 1,07 s  |
-| posture-enfant                                | Amplitude hors normes     | Cheville — flexion plantaire gauche : 72° (borne en charge 70°)   | 72 °       | 70 °      | 2,1 s   |
-| posture-enfant                                | Amplitude hors normes     | Cheville — flexion plantaire droit(e) : 72° (borne en charge 70°) | 72 °       | 70 °      | 2,1 s   |
-| posture-enfant                                | Glissement d'un appui     | calf_l glisse de 1.3 cm sur : tapis, pendant l'appui              | 1,3 cm     | 1 cm      | 5,87 s  |
-| posture-enfant                                | Glissement d'un appui     | calf_r glisse de 1.3 cm sur : tapis, pendant l'appui              | 1,3 cm     | 1 cm      | 5,87 s  |
-| posture-enfant                                | Interpénétration du corps | spine_03 / thigh_l s'interpénètrent de 2.3 cm                     | 2,3 cm     | 1,5 cm    | 2,1 s   |
-| posture-enfant                                | Interpénétration du corps | spine_03 / thigh_r s'interpénètrent de 2.3 cm                     | 2,3 cm     | 1,5 cm    | 2,1 s   |
-| posture-enfant                                | Pénétration du matériel   | calf_l entre de 2 cm dans : tapis                                 | 2 cm       | 1,5 cm    | 1,13 s  |
-| posture-enfant                                | Pénétration du matériel   | calf_r entre de 2 cm dans : tapis                                 | 2 cm       | 1,5 cm    | 1,13 s  |
-| posture-enfant                                | Pénétration du matériel   | lowerarm_l entre de 1.7 cm dans : tapis                           | 1,7 cm     | 1,5 cm    | 1,53 s  |
-| posture-enfant                                | Pénétration du matériel   | lowerarm_r entre de 1.7 cm dans : tapis                           | 1,7 cm     | 1,5 cm    | 1,53 s  |
+| posture-enfant                                | Saut / à-coup             | à-coup sur lowerarm_l : 10503 °/s²                                | 10503 °/s² | 6000 °/s² | 1,8 s   |
+| posture-enfant                                | Saut / à-coup             | à-coup sur lowerarm_r : 10503 °/s²                                | 10503 °/s² | 6000 °/s² | 1,8 s   |
+| posture-enfant                                | Amplitude hors normes     | Hanche — flexion gauche : 142° (borne en charge 140°)             | 142 °      | 140 °     | 2,1 s   |
+| posture-enfant                                | Amplitude hors normes     | Hanche — flexion droit(e) : 142° (borne en charge 140°)           | 142 °      | 140 °     | 2,1 s   |
+| posture-enfant                                | Glissement d'un appui     | calf_l glisse de 1.5 cm sur : tapis, pendant l'appui              | 1,5 cm     | 1 cm      | 5,7 s   |
+| posture-enfant                                | Glissement d'un appui     | calf_r glisse de 1.5 cm sur : tapis, pendant l'appui              | 1,5 cm     | 1 cm      | 5,7 s   |
+| posture-enfant                                | Glissement d'un appui     | calf_l glisse de 1.6 cm sur : sol, pendant l'appui                | 1,6 cm     | 1 cm      | 1,6 s   |
+| posture-enfant                                | Glissement d'un appui     | calf_r glisse de 1.7 cm sur : sol, pendant l'appui                | 1,7 cm     | 1 cm      | 1,6 s   |
+| posture-enfant                                | Pénétration du matériel   | calf_l entre de 2.6 cm dans : tapis                               | 2,6 cm     | 1,5 cm    | 5,8 s   |
+| posture-enfant                                | Pénétration du matériel   | calf_r entre de 2.6 cm dans : tapis                               | 2,6 cm     | 1,5 cm    | 5,8 s   |
+| posture-enfant                                | Pénétration du sol        | calf_l traverse le sol de 1.5 cm                                  | 1,5 cm     | 1,5 cm    | 5,8 s   |
 | inclinaison-laterale-tronc-debout             | Interpénétration du corps | lowerarm_l / thigh_l s'interpénètrent de 2.7 cm                   | 2,7 cm     | 1,5 cm    | 1,07 s  |
 | inclinaison-laterale-tronc-debout             | Interpénétration du corps | lowerarm_r / thigh_r s'interpénètrent de 2.7 cm                   | 2,7 cm     | 1,5 cm    | 4,07 s  |
 | flechisseurs-profonds-cou-couche              | Glissement d'un appui     | head glisse de 1.2 cm sur : tapis, pendant l'appui                | 1,2 cm     | 1 cm      | 1 s     |
@@ -421,8 +372,6 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | glissement-table-epaule                       | Glissement d'un appui     | lowerarm_r glisse de 1.2 cm sur : chaise, pendant l'appui         | 1,2 cm     | 1 cm      | 2 s     |
 | glissement-table-epaule                       | Pénétration du matériel   | spine_01 entre de 1.9 cm dans : table                             | 1,9 cm     | 1,5 cm    | 1,8 s   |
 | etirement-bras-croise                         | Interpénétration du corps | hand_r / lowerarm_l s'interpénètrent de 2.5 cm                    | 2,5 cm     | 1,5 cm    | 4,03 s  |
-| etirement-pectoraux-porte                     | Pénétration du matériel   | hand_l entre de 2.4 cm dans : mur                                 | 2,4 cm     | 1,5 cm    | 0,5 s   |
-| etirement-pectoraux-porte                     | Pénétration du matériel   | hand_r entre de 2.4 cm dans : mur                                 | 2,4 cm     | 1,5 cm    | 0,5 s   |
 | etirement-extenseurs-poignet                  | Interpénétration du corps | hand_r / lowerarm_l s'interpénètrent de 2.9 cm                    | 2,9 cm     | 1,5 cm    | 1,5 s   |
 | etirement-extenseurs-poignet                  | Interpénétration du corps | hand_l / hand_r s'interpénètrent de 1.8 cm                        | 1,8 cm     | 1,5 cm    | 1,5 s   |
 | etirement-flechisseurs-poignet                | Interpénétration du corps | hand_r / lowerarm_l s'interpénètrent de 2.9 cm                    | 2,9 cm     | 1,5 cm    | 1,5 s   |
@@ -450,6 +399,29 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | respiration-abdominale                        | Amplitude hors normes     | Épaule — rotation interne gauche : 72° (borne 70°)                | 72 °       | 70 °      | 4,37 s  |
 | marche-avec-respiration-controlee             | Saut / à-coup             | à-coup sur calf_l : 6250 °/s²                                     | 6250 °/s²  | 6000 °/s² | 2,6 s   |
 | marche-avec-respiration-controlee             | Saut / à-coup             | à-coup sur calf_r : 6250 °/s²                                     | 6250 °/s²  | 6000 °/s² | 1,3 s   |
+
+## Exceptions déclarées
+
+Écrites dans le clip (`qc`) ou déduites d’un appui que le clip déplace exprès ; chacune
+a sa raison. À relire : une exception injustifiée cache un défaut.
+
+| Clip                                   | Exception                                                                                                                                     |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| flexion-extension-genou-assis          | glissement voulu (foot_l, ball_l) : le pied glisse au sol pour replier le genou sous la chaise (fiche)                                        |
+| glissement-talon                       | glissement voulu (foot_l, ball_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                             |
+| equilibre-unipodal                     | côté droit qui bouge : équilibre sur la jambe GAUCHE (côté travaillé, miroir si le kiné prescrit la droite) : c'est le pied droit qui se lève |
+| quadrupedie-bras-jambe-opposes         | glissement voulu (foot_r, ball_r, hand_l, foot_l, ball_l, hand_r) : appui déplacé volontairement par le clip (décalage de `lock`)             |
+| flexion-genou-assis-glisse             | glissement voulu (foot_l, ball_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                             |
+| extension-passive-genou-talon-sureleve | glissement voulu (foot_l, ball_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                             |
+| excentrique-mollet-marche-genou-tendu  | côté droit qui bouge : jambe droite levée : le mollet gauche travaille seul                                                                   |
+| excentrique-mollet-marche-genou-plie   | côté droit qui bouge : jambe droite levée : le mollet gauche travaille seul                                                                   |
+| extension-lombaire-sur-coudes          | amplitude passive (trunk.extension) : extension du dos portée par les avant-bras, dos et fesses détendus (fiche)                              |
+| extension-lombaire-bras-tendus         | amplitude passive (trunk.extension) : extension du dos poussée par les bras, dos détendu (fiche, méthode McKenzie)                            |
+| pont-fessier-marche                    | glissement voulu (foot_l, ball_l, foot_r, ball_r) : appui déplacé volontairement par le clip (décalage de `lock`)                             |
+| posture-enfant                         | glissement voulu (hand_l, hand_r, lowerarm_l, lowerarm_r) : les mains glissent vers l’avant sur le tapis (bras allongés devant soi, fiche)    |
+| posture-enfant                         | glissement voulu (hand_l, hand_r) : appui déplacé volontairement par le clip (décalage de `lock`)                                             |
+| marche-des-doigts-mur                  | glissement voulu (hand_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                                     |
+| glissement-table-epaule                | glissement voulu (hand_l) : appui déplacé volontairement par le clip (décalage de `lock`)                                                     |
 
 ## Mesures par clip
 
@@ -518,16 +490,16 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | marche-sur-les-talons                         | 4      | 0       | 0        | 0             | 26              | 0          | 154               | 5327              | 112 / 100          |
 | marche-sur-la-pointe-des-pieds                | 6      | 2       | 0        | 0             | 17,2            | 0          | 555               | 17076             | 98 / 101           |
 | elevation-talons-unipodale                    | 0      | 0       | 0,1      | 0             | 0,9             | 0          | 45                | 168               | 30 / 0             |
-| excentrique-mollet-marche-genou-tendu         | 8      | 0       | 0        | 3,6           | 21,8            | 0          | 1290              | 38713             | 33 / 116           |
-| excentrique-mollet-marche-genou-plie          | 12     | 1       | 0        | 8,5           | 37              | 0          | 1317              | 40749             | 32 / 126           |
+| excentrique-mollet-marche-genou-tendu         | 0      | 3       | 0        | 1             | 1,9             | 0          | 337               | 4403              | 33 / 122           |
+| excentrique-mollet-marche-genou-plie          | 0      | 2       | 0        | 1             | 2               | 0          | 300               | 4164              | 32 / 109           |
 | etirement-soleaire-mur                        | 1      | 2       | 0        | 2             | 0               | 0          | 30                | 121               | 101 / 101          |
 | etirement-fascia-plantaire-assis              | 1      | 0       | 0        | 1,4           | 0               | 4,6        | 20                | 51                | 20 / 0             |
 | genou-poitrine                                | 0      | 1       | 0        | 1,3           | 1,2             | 0          | 90                | 273               | 195 / 98           |
 | deux-genoux-poitrine                          | 0      | 0       | 0,1      | 1,3           | 1               | 0          | 144               | 676               | 200 / 200          |
 | rotation-lombaire-couche                      | 4      | 4       | 1,9      | 3             | 6,5             | 0          | 32                | 98                | 0 / 0              |
 | bascule-bassin-couche                         | 1      | 6       | 2,4      | 3,1           | 1,2             | 0          | 14                | 18                | 12 / 12            |
-| extension-lombaire-sur-coudes                 | 9      | 2       | 0        | 1,1           | 12,1            | 0          | 40                | 116               | 63 / 63            |
-| extension-lombaire-bras-tendus                | 1      | 3       | 0        | 1             | 1,1             | 0          | 55                | 154               | 51 / 51            |
+| extension-lombaire-sur-coudes                 | 0      | 2       | 0        | 1,1           | 0,2             | 0          | 17                | 138               | 12 / 12            |
+| extension-lombaire-bras-tendus                | 0      | 3       | 0        | 1             | 1,2             | 0          | 38                | 106               | 36 / 36            |
 | gainage-ventral-genoux                        | 0      | 10      | 0        | 1,4           | 1,3             | 0          | 23                | 74                | 37 / 37            |
 | gainage-ventral                               | 4      | 0       | 0        | 1,2           | 7,9             | 0          | 43                | 262               | 67 / 67            |
 | gainage-lateral-genoux                        | 0      | 0       | 0        | 1             | 0,3             | 0          | 37                | 145               | 37 / 28            |
@@ -536,7 +508,7 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | insecte-mort-dead-bug                         | 0      | 0       | 0,1      | 1,1           | 0               | 0          | 108               | 333               | 233 / 233          |
 | superman-alterne-ventre                       | 0      | 2       | 0        | 0,8           | 0               | 0          | 28                | 136               | 26 / 26            |
 | pont-fessier-marche                           | 0      | 5       | 1,5      | 2,3           | 2,3             | 0          | 68                | 253               | 85 / 85            |
-| posture-enfant                                | 12     | 10      | 0,8      | 2             | 13,1            | 7,2        | 86                | 1050              | 349 / 349          |
+| posture-enfant                                | 0      | 11      | 1,5      | 2,6           | 1,7             | 1,1        | 350               | 10503             | 345 / 345          |
 | inclinaison-laterale-tronc-debout             | 2      | 2       | 0        | 0             | 0               | 3,1        | 14                | 50                | 8 / 8              |
 | retroversion-bassin-debout-mur                | 0      | 0       | 0        | 0             | 0               | 0          | 12                | 37                | 11 / 11            |
 | flechisseurs-profonds-cou-couche              | 0      | 1       | 0        | 1,3           | 1,2             | 0          | 18                | 67                | 0 / 0              |
@@ -572,7 +544,7 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | glissement-table-epaule                       | 2      | 4       | 0        | 4             | 22,1            | 0          | 41                | 92                | 70 / 0             |
 | etirement-bras-croise                         | 1      | 1       | 0        | 0             | 0               | 3,9        | 48                | 126               | 48 / 35            |
 | rotation-interne-serviette-dos                | 1      | 0       | 0        | 0             | 0               | 0          | 39                | 87                | 60 / 35            |
-| etirement-pectoraux-porte                     | 12     | 2       | 0        | 3,7           | 7               | 0          | 85                | 1586              | 67 / 76            |
+| etirement-pectoraux-porte                     | 0      | 0       | 0        | 0,4           | 0,9             | 0          | 78                | 1170              | 48 / 42            |
 | flexion-coude-poids                           | 0      | 0       | 0        | 0             | 0               | 0          | 152               | 469               | 132 / 0            |
 | extension-coude-poids-au-dessus-tete          | 0      | 0       | 0        | 1,4           | 0               | 0          | 117               | 281               | 125 / 0            |
 | extension-poignet-excentrique                 | 0      | 0       | 0        | 1,4           | 0,6             | 0          | 106               | 334               | 85 / 0             |

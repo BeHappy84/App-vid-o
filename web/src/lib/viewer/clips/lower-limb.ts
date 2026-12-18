@@ -1170,24 +1170,34 @@ function eccentricCalf(slug: string, kneeBent: boolean): ClipSpec {
 		duration: 6,
 		frame(p): FramePose {
 			// Montée sur les deux pointes, pied droit levé, descente lente du talon gauche
-			// sous le niveau de la marche (≈ 3 s), pied droit reposé, retour au niveau.
+			// sous le niveau de la marche (≈ 3 s), pied droit reposé (l'avant-pied d'abord, puis
+			// le talon descend sous charge au niveau du gauche), retour au niveau à deux pieds.
 			const up = span(p, 0, 0.14);
-			const rightOff = p < 0.6 ? span(p, 0.14, 0.24) : 1 - span(p, 0.72, 0.82);
+			const rightOff = p < 0.6 ? span(p, 0.14, 0.24) : 1 - span(p, 0.7, 0.8);
 			const lower = span(p, 0.24, 0.72);
-			const back = span(p, 0.82, 1);
+			const back = span(p, 0.86, 1);
 			const heelL = 28 * up - 43 * lower + 15 * back;
-			const heelR = p < 0.72 ? 28 * up : heelL;
+			// Talon droit (inclinaison du pied dans le monde) : sur la pointe au décollage, presque
+			// à plat (+5°, ou +14° genou plié) pour la pose, puis il rejoint le gauche une fois en appui.
+			// (genou plié : talon un peu plus haut, sinon la cheville dépasse 20° de flexion dorsale)
+			const land = kneeBent ? 14 : 5;
+			let heelR = heelL;
+			if (p < 0.8) heelR = 28 * up + (land - 28 * up) * span(p, 0.45, 0.7);
+			else if (p < 0.86) heelR = land + (heelL - land) * span(p, 0.8, 0.86);
 			const [ly, lz] = heelRaise(heelL);
 			const [ry, rz] = heelRaise(heelR);
 			const ankleL = ankle('l', lz, 0, STEP + ly);
 			const pelvis: V3 = [0.04 * rightOff, ankleL[1] + reach + 0.05, ankleL[2]];
-			const right: Bones = rightOff
-				? {
-						thigh_r: [-20 * rightOff, 0, 0],
-						calf_r: [70 * rightOff, 0, 0],
-						foot_r: [heelR + 10 * rightOff, 0, 0]
-					}
-				: {};
+			// Le pied droit se lève vers l'arrière (genou fléchi) par IK : trajectoire continue,
+			// décollage et pose à la verticale (le recul ne commence qu'une fois le pied levé).
+			const backR = smooth((rightOff - 0.3) / 0.7);
+			const ankleR = ankle('r', rz - 0.14 * backR, 0, STEP + ry + 0.12 * smooth(rightOff / 0.4));
+			const legR = legTo('r', pelvis, ankleR, { foot: heelR });
+			// Jambe reculée : pied détendu (15° de flexion plantaire) plutôt que « à plat » dans
+			// le monde, ce qui demanderait une flexion dorsale au-delà des 20° actifs (AAOS).
+			const relax = smooth((rightOff - 0.1) / 0.5);
+			const footR = legR.foot_r;
+			legR.foot_r = [footR[0] * (1 - relax) + 15 * relax, footR[1], footR[2]];
 			return {
 				pelvis,
 				bones: {
@@ -1195,16 +1205,18 @@ function eccentricCalf(slug: string, kneeBent: boolean): ClipSpec {
 					...ARMS_RELAXED,
 					upperarm_r: [-10, 0, -20],
 					...legTo('l', pelvis, ankleL, { foot: heelL }),
-					...legTo('r', pelvis, ankle('r', rz, 0, STEP + ry), { foot: heelR }),
-					...right
+					...legR
 				}
 			};
 		},
+		// La jambe droite se lève pour laisser tout le poids sur le mollet gauche travaillé.
+		qc: { rightSideMoves: 'jambe droite levée : le mollet gauche travaille seul' },
 		floor: () => STEP,
 		anchors: ['ball_l'],
 		props: (at) => [
-			// Bord de la marche sous l'avant des pieds, talons dans le vide.
-			{ kind: 'step', position: [0, 0, at('ball_l').z - 0.16], height: STEP }
+			// Bord de la marche juste derrière l'avant-pied (marche profonde de 36 cm, centrée
+			// 14 cm devant la base des orteils) : talons dans le vide.
+			{ kind: 'step', position: [0, 0, at('ball_l').z + 0.14], height: STEP }
 		]
 	};
 }

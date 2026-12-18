@@ -184,9 +184,12 @@ const basculeBassin: ClipSpec = {
 const EXT_WEIGHTS: [number, number, number] = [0.45, 0.33, 0.22];
 
 /** Épaule (x, y), monde, avant la mise au sol, pour une extension totale `e` (degrés). */
-function proneShoulder(e: number): [number, number] {
-	const a1 = e * EXT_WEIGHTS[0] * RAD;
-	const a2 = a1 + e * EXT_WEIGHTS[1] * RAD;
+function proneShoulder(
+	e: number,
+	weights: readonly [number, number, number] = EXT_WEIGHTS
+): [number, number] {
+	const a1 = e * weights[0] * RAD;
+	const a2 = a1 + e * weights[1] * RAD;
 	const a3 = e * RAD;
 	const x = PRONE_PELVIS[0] - 0.1 - 0.12 * (Math.cos(a1) + Math.cos(a2) + Math.cos(a3));
 	const y = PRONE_PELVIS[1] + 0.12 * (Math.sin(a1) + Math.sin(a2) + Math.sin(a3));
@@ -213,7 +216,8 @@ function proneArm(shoulder: [number, number], hand: [number, number], e: number)
 }
 
 /** Extension bras tendus : la main reste posée à côté de l'épaule de départ. */
-const PRESS_UP: [number, number] = [6, 62];
+// 45° au plus : borne passive d'extension du tronc (AAOS 25° + 20°, contrôle C2).
+const PRESS_UP: [number, number] = [6, 45];
 const PRESS_HAND: [number, number] = [proneShoulder(PRESS_UP[0])[0] + 0.06, 0.05];
 
 const extensionBrasTendus: ClipSpec = {
@@ -239,15 +243,55 @@ const extensionBrasTendus: ClipSpec = {
 			}
 		};
 	},
+	// Fiche : « le dos détendu (seuls les bras travaillent) ».
+	qc: {
+		passive: {
+			motions: ['trunk.extension'],
+			reason: 'extension du dos poussée par les bras, dos détendu (fiche, méthode McKenzie)'
+		}
+	},
 	props: matUnder()
 };
 
 /**
- * Sphinx : le buste se redresse sur les avant-bras, qui restent à plat. Le coude reste à
- * 29 cm sous l'épaule : il se replace sous l'épaule à mesure que le buste monte (le bassin,
- * lui, ne bouge pas).
+ * Sphinx : le buste se redresse sur les avant-bras, qui restent POSÉS (coudes fixes au sol, le
+ * bassin ne bouge pas). Épaule-coude = longueur du bras (29 cm) à tout instant : la courbure se
+ * répartit différemment le long du dos selon la hauteur (d'abord le bas du dos, puis le haut),
+ * ce qui garde l'épaule à la bonne distance du coude. Coude choisi une fois pour toutes pour que
+ * cela tienne sur toute l'amplitude (écart < 1 mm).
  */
-const SPHINX: [number, number] = [22, 40];
+const SPHINX: [number, number] = [28, 40];
+const UPPER_ARM = 0.29;
+const ELBOW_Y = 0.045;
+/** Répartition de l'extension sur spine_01/02/03 : t = 0 bas du dos, t = 1 haut du dos. */
+const sphinxWeights = (t: number): [number, number, number] => [
+	0.6 - 0.4 * t,
+	0.3 + 0.05 * t,
+	0.1 + 0.35 * t
+];
+const armGap = (e: number, t: number, elbowX: number): number => {
+	const [x, y] = proneShoulder(e, sphinxWeights(t));
+	return Math.hypot(x - elbowX, y - ELBOW_Y) - UPPER_ARM;
+};
+/** Répartition (t) qui met l'épaule à 29 cm du coude, la plus proche possible. */
+function sphinxSpread(e: number, elbowX: number): number {
+	let best = 0;
+	for (let i = 0; i <= 200; i++) {
+		const t = i / 200;
+		if (Math.abs(armGap(e, t, elbowX)) < Math.abs(armGap(e, best, elbowX))) best = t;
+	}
+	return best;
+}
+const SPHINX_ELBOW_X = (() => {
+	let best = { x: 0, worst: Infinity };
+	for (let x = PRONE_PELVIS[0] - 0.9; x <= PRONE_PELVIS[0] - 0.3; x += 0.0025) {
+		let worst = 0;
+		for (let e = SPHINX[0]; e <= SPHINX[1]; e += 1)
+			worst = Math.max(worst, Math.abs(armGap(e, sphinxSpread(e, x), x)));
+		if (worst < best.worst) best = { x, worst };
+	}
+	return best.x;
+})();
 
 const extensionCoudes: ClipSpec = {
 	slug: 'extension-lombaire-sur-coudes',
@@ -255,16 +299,15 @@ const extensionCoudes: ClipSpec = {
 	frame(p): FramePose {
 		const k = upHoldDown(p, 0.25, 0.45, 0.25);
 		const e = SPHINX[0] + (SPHINX[1] - SPHINX[0]) * k;
-		const shoulder = proneShoulder(e);
-		const drop = Math.min(shoulder[1] - 0.045, 0.2899);
-		const elbow: [number, number] = [shoulder[0] - Math.sqrt(0.29 ** 2 - drop ** 2), 0.045];
-		const dir = Math.atan2(elbow[1] - shoulder[1], elbow[0] - shoulder[0]) * DEG;
+		const t = sphinxSpread(e, SPHINX_ELBOW_X);
+		const shoulder = proneShoulder(e, sphinxWeights(t));
+		const dir = Math.atan2(ELBOW_Y - shoulder[1], SPHINX_ELBOW_X - shoulder[0]) * DEG;
 		return {
 			body: PRONE,
 			pelvis: PRONE_PELVIS,
 			bones: {
 				...PRONE_LEGS,
-				...spine(-e, 0, 0, EXT_WEIGHTS),
+				...spine(-e, 0, 0, sphinxWeights(t)),
 				neck_01: [6 - 6 * k, 0, 0],
 				upperarm_l: [dir + e, 0, 0],
 				upperarm_r: [dir + e, 0, 0],
@@ -272,6 +315,13 @@ const extensionCoudes: ClipSpec = {
 				lowerarm_r: [-180 - dir, 0, 0]
 			}
 		};
+	},
+	// Fiche : « fesses détendues », le buste est porté par les avant-bras.
+	qc: {
+		passive: {
+			motions: ['trunk.extension'],
+			reason: 'extension du dos portée par les avant-bras, dos et fesses détendus (fiche)'
+		}
 	},
 	props: matUnder()
 };
@@ -489,19 +539,21 @@ const postureEnfant: ClipSpec = {
 	slug: 'posture-enfant',
 	duration: 7,
 	frame(p): FramePose {
-		// Depuis quatre pattes : fesses vers les talons, bras allongés, tenue, retour.
+		// Depuis quatre pattes, genoux un peu écartés (fiche) : fesses vers les talons, les mains
+		// glissent vers l'avant (bras allongés devant soi), tenue, retour. La flexion vient
+		// surtout du dos qui s'arrondit (bassin en rétroversion), la hanche restant sous 140°.
 		const k = upHoldDown(p, 0.3, 0.4, 0.3);
 		return {
-			body: pitched(QUAD_BODY, 11 * k),
+			body: pitched(QUAD_BODY, -15 * k),
 			pelvis: [QUAD_PELVIS[0] + 0.3 * k, QUAD_PELVIS[1] - 0.27 * k, 0],
 			bones: {
 				...QUADRUPED,
-				thigh_l: [-97 - 40 * k, 0, 0],
-				thigh_r: [-97 - 40 * k, 0, 0],
-				...spine(4 * k),
+				thigh_l: [-97 - 30 * k, 0, 8],
+				thigh_r: [-97 - 30 * k, 0, -8],
+				// 50° de flexion du rachis au total (AAOS thoraco-lombaire : 80°).
+				...spine(50 * k),
 				neck_01: [-8 - 6 * k, 0, 0]
 			},
-			// Les mains glissent vers l'avant : bras allongés devant soi.
 			lock: {
 				hand_l: [-0.17 * k, 0, 0],
 				hand_r: [-0.17 * k, 0, 0],
@@ -509,6 +561,14 @@ const postureEnfant: ClipSpec = {
 				foot_r: [0, 0, 0]
 			}
 		};
+	},
+	qc: {
+		slides: [
+			{
+				bones: ['hand_l', 'hand_r', 'lowerarm_l', 'lowerarm_r'],
+				reason: 'les mains glissent vers l’avant sur le tapis (bras allongés devant soi, fiche)'
+			}
+		]
 	},
 	props: matUnder()
 };
