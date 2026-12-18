@@ -1915,3 +1915,10 @@ tests de règles, lint et build verts sur le résultat de la fusion.
   la protraction de l'omoplate) pendant que le thorax tourne. Test « le corps ne flotte pas »
   (échoue avec la version C2). Capture `docs/captures/c2bis-livre-ouvert-pose.jpg`.
   **Leçon** : le contrôle C1 ne détecte pas un corps qui flotte ; idée C6 au backlog.
+
+## 18/12/2026 — Déploiement lançable par le pilote (note)
+
+- Déploiement lançable par le pilote depuis le PC de Nathan, règle sudoers limitée à
+  `apply-release.sh`, documentée avec son risque (commit `3f1b3ab`, fusionné dans `main` par
+  la session de coordination ; voir docs/DEPLOIEMENT.md et `.claude/agents/pilote.md`). Depuis
+  le cloud, le pilote n'a toujours aucun accès au VPS.
