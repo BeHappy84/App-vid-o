@@ -27,6 +27,12 @@ export const VIEWER_STAGE = {
 } as const;
 
 /**
+ * Ombre de contact sous le corps (B2) : opacité maximale (un peu plus marquée sur fond foncé,
+ * où une ombre noire se voit moins).
+ */
+export const CONTACT_OPACITY = { light: 0.32, dark: 0.5 } as const;
+
+/**
  * Même lumière pour tous (éclairage « studio ») : ambiance d'une pièce, une lumière principale
  * avec une ombre douce, une lumière d'ambiance et un contre-jour qui dessine la silhouette.
  */

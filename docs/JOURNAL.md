@@ -1682,3 +1682,25 @@ programmes à domicile (Physitrack, Wibbi) ; ACSM 2009 (déjà cité dans la bib
   que « FC »), sans jugement.
 - **Vérifié** (Playwright) : Rose (mesures) → colonne présente et remplie, fiche et rapport ;
   Léo (aucune mesure) → pas de colonne ; historique de Rose ; aucune erreur JS.
+
+## 18/12/2026 — Tâche B2 : ombre de contact sous le mannequin (pilote)
+
+- **Pourquoi** : l'ombre de la lumière principale part en biais ; sans tache sous les appuis,
+  le mannequin semble flotter, et le patient voit mal **ce qui touche le sol** (pieds,
+  bassin au pont, genoux et mains à quatre pattes). C'est une aide à la compréhension, pas
+  une décoration.
+- **Fait** : `viewer/contact-shadow.ts` (logique pure, 4 tests) : à partir des os proches du
+  sol (moins de 30 cm, pondérés par leur hauteur), une ellipse orientée (grand axe = axe des
+  appuis) ; le moteur la recalcule à chaque image animée et l'affiche par un dégradé dessiné
+  dans un canvas (aucun fichier). Posée à 1,4 cm (au-dessus du tapis) ; opacité 0,32 en
+  clair, 0,5 en sombre (`style.ts`).
+- **Décision : fond et sol inchangés.** Le sol se fond déjà dans le fond par le brouillard ;
+  un dégradé ou une texture de plus n'aiderait pas le patient (pas de gadget). Abandon de
+  cette partie de B2, noté au backlog.
+- **Vérifié** : captures avant/après de 5 exercices (pont, assis-debout, équilibre,
+  quatre pattes, couché sur le côté) en clair et 2 en sombre :
+  `docs/captures/b2-ombre-contact-clair.png` et `…-sombre.png` (gauche avant, droite après) ;
+  fluidité (Chromium logiciel, processeur ×4, 3 exercices) : 38,8 / 47,0 / 38,2 images/s
+  avant, 39,5 / 44,2 / 41,7 après (écart dans le bruit de mesure) ; aucune erreur JS.
+- **Non refait** : les vignettes (`assets-3d/exercices/*.jpg`) n'ont pas l'ombre de contact ;
+  à régénérer si Nathan le souhaite (`node scripts/make-thumbnails.mjs --all`).
