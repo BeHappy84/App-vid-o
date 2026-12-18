@@ -2554,3 +2554,12 @@ compilée (licences du SDK Android, voir 10/12).
 
 **Autre session** : la branche `origin/c2-defauts-graves` existe sur GitHub (session du PC de
 Nathan). Elle n'est ni fusionnée ni touchée : C9 attend la décision de Nathan.
+
+## 18/12/2026 — Fusion dans `main` : C10 (mise à jour automatique) et C7 (mise à jour à chaud)
+
+- Fusion `--no-ff` de `claude/cool-babbage-3b68w6` (commit 5b9da1a, rien de nouveau sur
+  `origin/main` avant la fusion). Vérifié sur le résultat : check (0 erreur), test (66
+  fichiers, 2138), test:rules (148), lint, build, build natif, shellcheck.
+- **Rien n'est encore actif sur le VPS** : la mise à jour automatique démarre seulement après
+  `bash scripts/vps.sh auto-update-setup` par Nathan. La version en ligne reste `f1a4ab6`
+  (déployée par Nathan à 22:52). Le pilote n'a pas déployé (session cloud, sans accès au VPS).
