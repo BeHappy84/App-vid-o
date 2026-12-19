@@ -2842,3 +2842,20 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   tête, mais la lumière orange teinte aussi le sol en brun : gain faible. Avis du pilote :
   garder la salle actuelle ; si Nathan veut un contour, le faire par un vrai trait de
   silhouette (post-traitement) plutôt que par une lumière colorée. À trancher par Nathan.
+
+## 19/12/2026 — C9c : décision de Nathan « borne en charge », source pas encore trouvée
+
+- Décision de Nathan (19/12) : poignet en appui sur la paume (quadrupédie, autres appuis
+  mains à plat) = borne « en charge » d'environ 90° avec une source vérifiée en ligne ; 70°
+  gardé pour le poignet libre ; les mains ne sont PAS avancées.
+- Recherche faite (5 recherches web) : aucune étude humaine trouvée dont la VALEUR d'extension
+  du poignet en appui soit lisible et vérifiable depuis ici. Pistes trouvées, non utilisables
+  en l'état : Polovinets, Wolf, Wollstein, J Hand Ther 2018;31(3):322-30 (pompes poignet en
+  hyperextension vs neutre, PMID 28684196) — le résumé ne donne pas l'angle ; McLaren et al.
+  2015 (gymnastes, flip arrière, angle moyen de 95° à l'impact) — la convention de mesure n'est
+  pas claire dans le résumé et il s'agit d'un impact, pas d'un appui tenu. Les sites qui disent
+  « 90° en appui » sont des blogs, pas des sources.
+- Décision du pilote : **la borne n'est pas ajoutée sans source vérifiée** (règle
+  d'honnêteté) ; `known-grave-defects.json` inchangé ; C9c reste bloqué. Ce qui débloquerait :
+  autoriser l'accès réseau à pmc.ncbi.nlm.nih.gov et pubmed.ncbi.nlm.nih.gov (texte intégral
+  de ces articles), ou une référence que Nathan connaît (cours, goniométrie en charge).
