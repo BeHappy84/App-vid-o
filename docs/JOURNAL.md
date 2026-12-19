@@ -2831,3 +2831,14 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   montée (test « appuis en place » à 1,53 cm pour 1,5 cm toléré : corrigé, pas de seuil
   touché). Vignettes refaites (regardées : mains posées sur le dossier, coudes souples).
   Cahier B4 régénéré en entier (148 fiches animées). 26 défauts graves, 0 nouveau.
+
+## 19/12/2026 — Graphisme du lecteur : 2 essais de rendu (non fusionnés)
+
+- Branche `lecteur-rendus` (jamais fusionnée) : A « salle claire » (78c8e9a : murs, sol et
+  fond gris clair) et B « contour orange » (ffe168e : contre-jour à la couleur d'accent, salle
+  plus sombre). Planche `docs/captures/lecteur-rendus.jpg` (squat et fente, même instant).
+- Lecture honnête : A rend la pièce plus « hôpital », mais le personnage gris se détache
+  MOINS du fond (mauvais pour les malvoyants) ; B dessine un liseré chaud sur l'épaule et la
+  tête, mais la lumière orange teinte aussi le sol en brun : gain faible. Avis du pilote :
+  garder la salle actuelle ; si Nathan veut un contour, le faire par un vrai trait de
+  silhouette (post-traitement) plutôt que par une lumière colorée. À trancher par Nathan.
