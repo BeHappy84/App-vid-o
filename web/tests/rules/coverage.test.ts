@@ -692,3 +692,24 @@ describe('program_templates (programmes modèles)', () => {
 		expect(Object.keys(rec)).not.toContain('program');
 	});
 });
+
+describe('reference_sync (mémoire de la synchronisation du contenu de référence)', () => {
+	it('aucune action depuis l’app : admin et serveur seulement', async () => {
+		const rec = await admin
+			.collection('reference_sync')
+			.create({ key: 'exercises/essai-regles', hash: 'x', files: {} });
+		try {
+			expect(await listed(admin, 'reference_sync', rec.id)).toBe(true);
+			for (const pb of [camille, leo, client()]) {
+				await expectDenied(pb.collection('reference_sync').getList(1, 1));
+				await expectDenied(pb.collection('reference_sync').getOne(rec.id));
+				await expectDenied(pb.collection('reference_sync').create({ key: 'exercises/pirate' }));
+				await expectDenied(pb.collection('reference_sync').update(rec.id, { hash: 'pirate' }));
+				await expectDenied(pb.collection('reference_sync').delete(rec.id));
+			}
+			expect((await admin.collection('reference_sync').getOne(rec.id)).hash).toBe('x');
+		} finally {
+			await admin.collection('reference_sync').delete(rec.id);
+		}
+	});
+});

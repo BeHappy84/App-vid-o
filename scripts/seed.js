@@ -24,6 +24,7 @@ import { pathToFileURL } from 'node:url';
 import { animationFile, thumbnailFile } from './exercise-assets.js';
 import { EXERCISE_LIBRARY, EXERCISE_LINKS } from './exercise-library.js';
 import { PROGRAM_TEMPLATES } from './program-templates/index.js';
+import { REFERENCE_EXERCISES, sid } from './reference-content.js';
 
 // ---------------------------------------------------------------------------
 // Petit client REST
@@ -121,6 +122,29 @@ function createClient(baseUrl) {
 		},
 
 		/**
+		 * Tous les enregistrements d'une collection (quelques champs seulement).
+		 * @param {string} collection @param {string} fields
+		 * @returns {Promise<Array<Record<string, string>>>}
+		 */
+		async list(collection, fields) {
+			/** @type {Array<Record<string, string>>} */
+			const all = [];
+			for (let page = 1; ; page++) {
+				const data = await request(
+					'GET',
+					`/api/collections/${collection}/records?page=${page}&perPage=500&skipTotal=1&fields=${fields}`
+				);
+				all.push(...data.items);
+				if (data.items.length < 500) return all;
+			}
+		},
+
+		/** @param {string} collection @param {string} id */
+		remove(collection, id) {
+			return request('DELETE', `/api/collections/${collection}/records/${id}`);
+		},
+
+		/**
 		 * Crée l'enregistrement s'il n'existe pas, sinon le met à jour.
 		 * @param {string} collection @param {string} id @param {Record<string, unknown>} data
 		 */
@@ -167,30 +191,16 @@ function localDayPb(/** @type {Date} */ now, /** @type {number} */ offset) {
 	return `${day} 00:00:00.000Z`;
 }
 
-/** Identifiant PocketBase fixe : 15 caractères [a-z0-9]. */
-const sid = (/** @type {string} */ prefix, /** @type {number} */ n) =>
-	(prefix + String(n).padStart(15 - prefix.length, '0')).slice(0, 15);
-
 // ---------------------------------------------------------------------------
 // Contenu de démo
 // ---------------------------------------------------------------------------
 
-const REVIEW_NOTE =
-	'⚠️ Texte de démonstration rédigé automatiquement : à relire et valider par un kiné diplômé.';
-
 /**
- * Exercices sourcés (scripts/exercise-library.js), tous au statut « a_valider » : le kiné
- * diplômé relit, corrige et valide. Les 5 premiers sont ceux de la section 16.
- * Le repère de dosage est rangé à part (collection `exercise_dosages`, lisible par les kinés
- * seulement) : il est retiré ici et envoyé plus bas.
+ * Exercices sourcés (contenu de référence, scripts/reference-content.js), tous « à valider ».
+ * Les mêmes valeurs arrivent sur le serveur en ligne à chaque mise en ligne, sans seed
+ * (pb_hooks/reference_content.pb.js).
  */
-const EXERCISES = EXERCISE_LIBRARY.map(({ dosage_reference: _dosage, ...e }) => ({
-	...e,
-	sources: e.sources.join('\n'),
-	status: 'a_valider',
-	validated_by: '',
-	precautions: `${e.precautions}\n\n${REVIEW_NOTE}`
-}));
+const EXERCISES = REFERENCE_EXERCISES;
 
 /** Patients manifestement inventés. `user: null` = pas encore de compte (invitation en attente). */
 const PATIENTS = [
@@ -385,11 +395,27 @@ export async function seed({
 	const pb = createClient(url);
 	await pb.loginSuperuser(email, password);
 
+	// Contenu de référence déjà en base (synchronisation à la mise en ligne) : retrouvé par son
+	// slug, pour ne jamais créer un doublon.
+	const exerciseBySlug = new Map(
+		(await pb.list('exercises', 'id,slug')).map((r) => [r.slug, r.id])
+	);
+	/** @type {Array<string | undefined>} */
+	const exerciseIds = EXERCISES.map((e) => exerciseBySlug.get(e.slug));
+	const templateBySlug = new Map(
+		(await pb.list('program_templates', 'id,slug')).map((r) => [r.slug, r.id])
+	);
+	const dosageByExercise = new Map(
+		(await pb.list('exercise_dosages', 'id,exercise')).map((r) => [r.exercise, r.id])
+	);
+
 	const ids = {
 		kine: (/** @type {number} */ n) => sid('seedkine', n),
 		patientUser: (/** @type {number} */ n) => sid('seedpatu', n),
 		patient: (/** @type {number} */ n) => sid('seedpati', n),
-		exercise: (/** @type {number} */ n) => sid('seedexer', n),
+		// Exercice n (base 1) : l'identifiant déjà en base pour ce slug s'il existe (fiche créée
+		// par la synchronisation du contenu de référence), sinon l'identifiant fixe du seed.
+		exercise: (/** @type {number} */ n) => exerciseIds[n - 1] ?? sid('seedexer', n),
 		program: (/** @type {number} */ n) => sid('seedprog', n),
 		item: (/** @type {number} */ n) => sid('seeditem', n),
 		session: (/** @type {number} */ n) => sid('seedsess', n),
@@ -480,7 +506,8 @@ export async function seed({
 	}
 	// Repères de dosage (kinés seulement), un par exercice, identifiant fixe.
 	for (const [i, ex] of EXERCISE_LIBRARY.entries()) {
-		await pb.upsert('exercise_dosages', sid('seeddosa', i + 1), {
+		const dosageId = dosageByExercise.get(ids.exercise(i + 1)) ?? sid('seeddosa', i + 1);
+		await pb.upsert('exercise_dosages', dosageId, {
 			exercise: ids.exercise(i + 1),
 			dosage_reference: ex.dosage_reference
 		});
@@ -512,7 +539,7 @@ export async function seed({
 	// Programmes modèles (lisibles par les kinés seulement, « à valider ») : le kiné les copie
 	// lui-même dans le programme d'un patient ; rien n'est relié à un patient ici.
 	for (const [i, t] of PROGRAM_TEMPLATES.entries()) {
-		await pb.upsert('program_templates', sid('seedtmpl', i + 1), t);
+		await pb.upsert('program_templates', templateBySlug.get(t.slug) ?? sid('seedtmpl', i + 1), t);
 		counts.templates++;
 	}
 
@@ -549,6 +576,13 @@ export async function seed({
 			else if (animation?.source === 'blender') counts.blenderAnimations++;
 			else counts.animations++;
 		}
+	}
+
+	// Le seed vient de réécrire le contenu de référence : la mémoire de la synchronisation
+	// (pb_hooks/reference_content.pb.js) est effacée, sinon elle prendrait ces fiches pour des
+	// fiches modifiées par un kiné. Au prochain démarrage avec un paquet, tout est repris.
+	for (const state of await pb.list('reference_sync', 'id')) {
+		await pb.remove('reference_sync', state.id);
 	}
 
 	// Programmes, exercices du programme, séances passées

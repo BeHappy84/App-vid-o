@@ -4,7 +4,8 @@
 #   bash deploy/pack-release.sh <racine-du-dépôt> <dossier-construit> <archive.tgz> <commit>
 #
 # Prend dans le dossier construit (build-release.sh) : pb_public/ et, s'il existe, app-update/.
-# Prend dans le dépôt : migrations, hooks, version de PocketBase, scripts serveur.
+# Prend dans le dépôt : migrations, hooks, version de PocketBase, scripts serveur, et fabrique
+# le paquet de contenu de référence pb_content/ (scripts/make-reference-content.js).
 # Écrit COMMIT (le commit en ligne, lu par la mise à jour automatique).
 set -euo pipefail
 
@@ -31,6 +32,16 @@ cp -R "$SRC/pb/pb_migrations" "$SRC/pb/pb_hooks" "$tmp/release/"
 cp "$SRC/pb/VERSION" "$tmp/release/VERSION"
 cp "$SRC"/deploy/server/*.sh "$tmp/release/server/"
 printf '%s\n' "$COMMIT" >"$tmp/release/COMMIT"
+# Contenu de référence (fiches d'exercices, clips, vignettes, dosages, programmes modèles) :
+# appliqué au démarrage de PocketBase par pb_hooks/reference_content.pb.js (jamais les données
+# des kinés ni des patients). Node : KINE_NODE (VPS : le Node épinglé de la mise à jour auto).
+if [[ -f "$SRC/scripts/make-reference-content.js" ]]; then
+	"${KINE_NODE:-node}" "$SRC/scripts/make-reference-content.js" "$tmp/release/pb_content"
+	[[ -f "$tmp/release/pb_content/manifest.json" ]] || {
+		echo "✗ Contenu de référence non fabriqué (pb_content/manifest.json absent)." >&2
+		exit 1
+	}
+fi
 # Pas de types.d.ts ni de fichiers de dev dans l'archive.
 rm -f "$tmp/release/pb_hooks/types.d.ts"
 # L'archive est écrite À CÔTÉ du dossier archivé : le tar de Git Bash refuse d'archiver un

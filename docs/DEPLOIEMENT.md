@@ -8,15 +8,15 @@ tourne déjà dessus**.
 
 ## Ce qui va se passer, en résumé
 
-| Étape            | Commande (depuis ton PC)          | Ce qu'elle fait sur le VPS                                                                                         |
-| ---------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 1. Audit         | `bash scripts/vps.sh audit`       | **Rien.** Lecture seule : ports, services, nginx/Caddy, pare-feu…                                                  |
-| 2. Installation  | `bash scripts/vps.sh install`     | Crée l'utilisateur `kineapp`, le dossier `/opt/kine-app`, 2 services systemd. **Chaque étape demande ton accord.** |
-| 3. Mise en ligne | `bash scripts/vps.sh deploy`      | Envoie l'app, copie les données, démarre. Retour arrière automatique si ça ne démarre pas.                         |
-| 4. Admin         | `bash scripts/vps.sh admin`       | Crée le compte admin PocketBase (mot de passe fort affiché une fois).                                              |
-| 5. Démo          | `bash scripts/vps.sh seed`        | Crée les comptes de démo **fictifs**.                                                                              |
-| 6. Sauvegarde    | `bash scripts/vps.sh backup-test` | Restaure la dernière sauvegarde dans un dossier temporaire et vérifie qu'elle se relit.                            |
-| 7. Automatique   | `bash scripts/vps.sh auto-update-setup` | Une fois : le VPS met lui-même `main` en ligne et publie l'app signée (voir « Mise à jour automatique »). |
+| Étape            | Commande (depuis ton PC)                | Ce qu'elle fait sur le VPS                                                                                         |
+| ---------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 1. Audit         | `bash scripts/vps.sh audit`             | **Rien.** Lecture seule : ports, services, nginx/Caddy, pare-feu…                                                  |
+| 2. Installation  | `bash scripts/vps.sh install`           | Crée l'utilisateur `kineapp`, le dossier `/opt/kine-app`, 2 services systemd. **Chaque étape demande ton accord.** |
+| 3. Mise en ligne | `bash scripts/vps.sh deploy`            | Envoie l'app, copie les données, démarre. Retour arrière automatique si ça ne démarre pas.                         |
+| 4. Admin         | `bash scripts/vps.sh admin`             | Crée le compte admin PocketBase (mot de passe fort affiché une fois).                                              |
+| 5. Démo          | `bash scripts/vps.sh seed`              | Crée les comptes de démo **fictifs** (le contenu de référence, lui, arrive seul à chaque mise en ligne).           |
+| 6. Sauvegarde    | `bash scripts/vps.sh backup-test`       | Restaure la dernière sauvegarde dans un dossier temporaire et vérifie qu'elle se relit.                            |
+| 7. Automatique   | `bash scripts/vps.sh auto-update-setup` | Une fois : le VPS met lui-même `main` en ligne et publie l'app signée (voir « Mise à jour automatique »).          |
 
 Tout est installé **à part** :
 
@@ -214,6 +214,30 @@ bash scripts/vps.sh seed
 
 Comptes créés : `camille.kine@exemple.test`, `dominique.kine@exemple.test` (kinés) ; `leo`, `rose`,
 `hugo` (patients) ; Jade reçoit un code d'invitation (affiché à la fin). Tous avec ton `SEED_PASSWORD`.
+
+**Ce que le seed écrase** (relancé sur une base qui sert déjà) : les comptes de démo (mot de passe
+remis à `SEED_PASSWORD`), les 4 patients de démo, leurs programmes, séances, mesures, paliers et
+notes (dates recalculées), et le contenu de référence (fiches de la bibliothèque, clips, vignettes,
+repères de dosage, programmes modèles), **y compris une fiche de la bibliothèque qu'un kiné aurait
+modifiée**. Il ne touche pas aux autres comptes, patients ou exercices créés dans l'app.
+
+### Contenu de référence : automatique depuis le 19/12/2026
+
+Les fiches d'exercices de la bibliothèque (texte, clip 3D, vignette), les repères de dosage et
+les programmes modèles n'ont **plus besoin du seed** : chaque version mise en ligne (à la main ou
+par la mise à jour automatique) emporte un paquet `pb_content/` que PocketBase applique à son
+démarrage (`pb_hooks/reference_content.pb.js`), avant de répondre. Règles :
+
+- seules les collections `exercises`, `exercise_dosages` et `program_templates` sont écrites,
+  fiche par fiche, retrouvée par son `slug` ; rien n'est jamais supprimé ;
+- une fiche **modifiée par un kiné** depuis la dernière synchronisation, ou **validée** (statut
+  « validé » ou nom du validateur), n'est plus jamais écrasée : elle est listée comme « gardée »
+  dans le journal ;
+- rien à faire si le paquet n'a pas changé (empreinte) ; la copie `pre-deploy` des données est
+  faite AVANT, par `apply-release.sh`, comme pour toute mise en ligne ;
+- résultat dans le journal : `bash scripts/vps.sh logs` → ligne `[contenu de référence]`
+  (`created`, `updated`, `kept`, `errors`). Une erreur n'empêche pas l'app de démarrer : la
+  synchronisation est retentée au démarrage suivant.
 
 ## 6. Sauvegardes
 

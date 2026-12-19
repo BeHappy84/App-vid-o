@@ -12,7 +12,8 @@
 #    mémoire et le processeur limités par systemd (freqtrade passe avant) ;
 # 5. root assemble la version : l'interface construite (vérifiée : fichiers ordinaires
 #    seulement) + migrations, hooks et scripts serveur pris dans SON dépôt (jamais dans ce
-#    qu'a produit le build) ; puis apply-release.sh (sauvegarde pre-deploy, retour arrière).
+#    qu'a produit le build), et le contenu de référence fabriqué depuis SON dépôt ; puis
+#    apply-release.sh (sauvegarde pre-deploy, retour arrière).
 # Journal : journalctl -u kine-app-update
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -146,7 +147,9 @@ mkdir -p "$STAGE/built"
 cp -R --no-dereference "$WORK/out/." "$STAGE/built/"
 chown -R root:root "$STAGE"
 ARCHIVE="$STATE/release.tgz"
-bash "$TRUSTED/deploy/pack-release.sh" "$TRUSTED" "$STAGE/built" "$ARCHIVE" "$REMOTE" 9>&- ||
+# Node épinglé (root:root, non modifiable par l'utilisateur de build), lancé par root sur la
+# copie de confiance : fabrique le contenu de référence (exercices, clips, modèles).
+KINE_NODE="$NODE_DIR/bin/node" bash "$TRUSTED/deploy/pack-release.sh" "$TRUSTED" "$STAGE/built" "$ARCHIVE" "$REMOTE" 9>&- ||
 	fail "Échec de l'assemblage"
 rm -rf "$STAGE"
 
