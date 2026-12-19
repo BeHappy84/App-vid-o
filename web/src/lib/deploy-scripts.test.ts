@@ -443,6 +443,46 @@ describe.skipIf(!hasTools || !isRoot)('auto-update.sh (VPS simulé)', () => {
 	});
 });
 
+describe.skipIf(!hasTools)('pack-release.sh : contenu de référence dans l’archive', () => {
+	it('pb_content/ : description + clips et vignettes, fabriqué depuis le dépôt', () => {
+		const dir = tempDir();
+		mkdirSync(join(dir, 'built/pb_public'), { recursive: true });
+		writeFileSync(join(dir, 'built/pb_public/index.html'), '<!doctype html>');
+		const archive = join(dir, 'release.tgz');
+		execFileSync(
+			'bash',
+			[join(REPO, 'deploy/pack-release.sh'), REPO, join(dir, 'built'), archive, SHA_A],
+			{ env: { ...process.env, KINE_NODE: process.execPath }, encoding: 'utf8' }
+		);
+		mkdirSync(join(dir, 'out'));
+		execFileSync('tar', ['-xzf', archive, '-C', join(dir, 'out')]);
+		const manifest = JSON.parse(
+			readFileSync(join(dir, 'out/pb_content/manifest.json'), 'utf8')
+		) as { exercises: Array<{ animation: { file: string } | null }>; templates: unknown[] };
+		expect(manifest.templates.length).toBeGreaterThanOrEqual(30);
+		for (const ex of manifest.exercises) {
+			if (ex.animation)
+				expect(existsSync(join(dir, 'out/pb_content', ex.animation.file))).toBe(true);
+		}
+		// Le hook qui l'applique est bien livré avec.
+		expect(existsSync(join(dir, 'out/pb_hooks/reference_content.pb.js'))).toBe(true);
+	});
+
+	it('Node en échec : pas d’archive (jamais une version sans son contenu)', () => {
+		const dir = tempDir();
+		mkdirSync(join(dir, 'built/pb_public'), { recursive: true });
+		writeFileSync(join(dir, 'built/pb_public/index.html'), '<!doctype html>');
+		const archive = join(dir, 'release.tgz');
+		const r = spawnSync(
+			'bash',
+			[join(REPO, 'deploy/pack-release.sh'), REPO, join(dir, 'built'), archive, SHA_A],
+			{ env: { ...process.env, KINE_NODE: '/bin/false' }, encoding: 'utf8' }
+		);
+		expect(r.status).not.toBe(0);
+		expect(existsSync(archive)).toBe(false);
+	});
+});
+
 describe.skipIf(!hasTools)('audit.sh : bilan sur le VPS déjà installé', () => {
 	it('les ports 80/443 tenus par KinéSuivi ne font plus proposer le mode proxy', () => {
 		const root = tempDir();

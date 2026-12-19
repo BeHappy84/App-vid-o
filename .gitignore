@@ -9,6 +9,7 @@ pb/pocketbase
 pb/pocketbase.exe
 pb/pb_data/
 pb/pb_public/
+pb/pb_content/
 pb/CHANGELOG.md
 pb/LICENSE.md
 *.zip
