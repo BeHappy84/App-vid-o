@@ -2800,7 +2800,7 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   avant) : inchangé. Audit A4 : 24 écrans, 0 défaut en clair et en sombre. Images :
   `docs/captures/lancement-images.png`, `docs/captures/lancement.gif`.
 - Travail C9 en cours mis de côté sur la branche `c9-recalage` (pas mélangé), repris ensuite.
-## 18/12/2026 — C9 (partiel) : clips recalés, 45 → 26 défauts graves
+## 19/12/2026 — C9 (partiel) : clips recalés, 45 → 26 défauts graves
 
 - Lu d'abord `origin/c2-defauts-graves` (d810a4d, 2c31929, 90515ed, 75fe4b9). Constat : elle
   part de 6224b22, AVANT la fusion des corrections C2/C3/C5 dans main ; ses lots 1 et 2
@@ -2826,3 +2826,8 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   `docs/captures/c9-avant-apres.jpg` (regardée : mains sur le dossier, chaise du pendulaire,
   fentes et marches correctes ; rien qui flotte à l'œil sur ces images fixes). `make:clips`
   relancé, cahier B4 régénéré.
+- Suite le 19/12 : coudes des deux montées sur la pointe des pieds fléchis à 25° (au lieu de
+  10°) — avec les mains bloquées sur le dossier, le bras presque tendu ne suivait plus la
+  montée (test « appuis en place » à 1,53 cm pour 1,5 cm toléré : corrigé, pas de seuil
+  touché). Vignettes refaites (regardées : mains posées sur le dossier, coudes souples).
+  Cahier B4 régénéré en entier (148 fiches animées). 26 défauts graves, 0 nouveau.

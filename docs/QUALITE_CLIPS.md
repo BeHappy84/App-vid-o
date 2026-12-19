@@ -3,7 +3,7 @@
 > Fichier généré par `cd web && npm run qc:clips` (module `web/src/lib/viewer/qc/`). Ne pas
 > modifier à la main. Mesures image par image (30 images/s) sur le mannequin de référence.
 
-**149 clips** — 78 sans défaut — **26 défaut(s) grave(s)**, 189 modéré(s).
+**149 clips** — 80 sans défaut — **26 défaut(s) grave(s)**, 184 modéré(s).
 
 ## Seuils
 
@@ -56,7 +56,7 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | montees-genoux-assis            | Interpénétration du corps | spine_01 / thigh_l s'interpénètrent de 3.3 cm             | 3,3 cm  | 1,5 cm | 0,4 s   |
 | montees-genoux-assis            | Interpénétration du corps | spine_01 / thigh_r s'interpénètrent de 3.3 cm             | 3,3 cm  | 1,5 cm | 1,2 s   |
 
-### Modérés (189)
+### Modérés (184)
 
 | Clip                                       | Contrôle                  | Détail                                                            | Valeur    | Seuil     | Instant |
 | ------------------------------------------ | ------------------------- | ----------------------------------------------------------------- | --------- | --------- | ------- |
@@ -64,8 +64,6 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | assis-debout-chaise                        | Glissement d'un appui     | pelvis glisse de 2 cm sur : chaise, pendant l'appui               | 2 cm      | 1 cm      | 3,73 s  |
 | assis-debout-chaise                        | Interpénétration du corps | spine_01 / thigh_l s'interpénètrent de 2.2 cm                     | 2,2 cm    | 1,5 cm    | 0,5 s   |
 | assis-debout-chaise                        | Interpénétration du corps | spine_01 / thigh_r s'interpénètrent de 2.2 cm                     | 2,2 cm    | 1,5 cm    | 0,5 s   |
-| elevation-talons-debout                    | Glissement d'un appui     | hand_l glisse de 1.7 cm sur : chaise, pendant l'appui             | 1,7 cm    | 1 cm      | 0,87 s  |
-| elevation-talons-debout                    | Glissement d'un appui     | hand_r glisse de 1.7 cm sur : chaise, pendant l'appui             | 1,7 cm    | 1 cm      | 0,87 s  |
 | quadrupedie-bras-jambe-opposes             | Saut / à-coup             | hand_l tourne à 404 °/s                                           | 404 °/s   | 400 °/s   | 2,83 s  |
 | quadrupedie-bras-jambe-opposes             | Saut / à-coup             | à-coup sur hand_l : 9783 °/s²                                     | 9783 °/s² | 6000 °/s² | 0,1 s   |
 | quadrupedie-bras-jambe-opposes             | Saut / à-coup             | à-coup sur foot_l : 9804 °/s²                                     | 9804 °/s² | 6000 °/s² | 3,6 s   |
@@ -136,9 +134,6 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | equilibre-pieds-en-tandem                  | Glissement d'un appui     | foot_l glisse de 3 cm sur : sol, pendant l'appui                  | 3 cm      | 1 cm      | 1,2 s   |
 | marche-sur-les-talons                      | Amplitude hors normes     | Cheville — flexion dorsale gauche : 23° (borne 20°)               | 23 °      | 20 °      | 2,43 s  |
 | marche-sur-les-talons                      | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 23° (borne 20°)             | 23 °      | 20 °      | 1,13 s  |
-| elevation-talons-unipodale                 | Glissement d'un appui     | hand_l glisse de 1.6 cm sur : chaise, pendant l'appui             | 1,6 cm    | 1 cm      | 1 s     |
-| elevation-talons-unipodale                 | Glissement d'un appui     | hand_r glisse de 1.6 cm sur : chaise, pendant l'appui             | 1,6 cm    | 1 cm      | 1 s     |
-| elevation-talons-unipodale                 | Pénétration du matériel   | hand_r entre de 1.6 cm dans : chaise                              | 1,6 cm    | 1,5 cm    | 3,33 s  |
 | excentrique-mollet-marche-genou-tendu      | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 21° (borne 20°)             | 21 °      | 20 °      | 4,63 s  |
 | excentrique-mollet-marche-genou-tendu      | Glissement d'un appui     | foot_l glisse de 2.2 cm sur : marche, pendant l'appui             | 2,2 cm    | 1 cm      | 4,33 s  |
 | excentrique-mollet-marche-genou-tendu      | Glissement d'un appui     | foot_r glisse de 2.2 cm sur : marche, pendant l'appui             | 2,2 cm    | 1 cm      | 5,17 s  |
@@ -302,7 +297,7 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | rotation-externe-epaule-elastique             | 0      | 0       | 0        | 0             | 0               | 1          | 133               | 401               | 112 / 0            |
 | contraction-statique-quadriceps               | 0      | 0       | 0,1      | 1,3           | 1               | 0          | 45                | 267               | 28 / 0             |
 | glissement-talon                              | 0      | 0       | 0,1      | 1,3           | 0,8             | 0          | 125               | 3079              | 196 / 0            |
-| elevation-talons-debout                       | 0      | 2       | 0        | 1,5           | 1,7             | 0          | 101               | 3035              | 57 / 57            |
+| elevation-talons-debout                       | 0      | 0       | 0        | 0             | 0,7             | 0          | 57                | 280               | 74 / 74            |
 | equilibre-unipodal                            | 0      | 0       | 0        | 0,1           | 0,8             | 0          | 298               | 5318              | 73 / 120           |
 | abduction-hanche-couche-cote                  | 0      | 0       | 0        | 0             | 0               | 0          | 28                | 78                | 25 / 0             |
 | quadrupedie-bras-jambe-opposes                | 2      | 12      | 1,5      | 2,6           | 2,8             | 1,9        | 404               | 9804              | 431 / 431          |
@@ -357,7 +352,7 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | marche-talon-pointe                           | 0      | 0       | 0        | 0             | 0               | 0          | 117               | 2902              | 117 / 105          |
 | marche-sur-les-talons                         | 0      | 2       | 0        | 0             | 0               | 0          | 140               | 2472              | 109 / 117          |
 | marche-sur-la-pointe-des-pieds                | 0      | 0       | 0        | 0             | 0               | 0          | 117               | 1592              | 109 / 89           |
-| elevation-talons-unipodale                    | 0      | 3       | 0        | 1,6           | 1,6             | 0          | 79                | 2139              | 54 / 24            |
+| elevation-talons-unipodale                    | 0      | 0       | 0        | 0             | 0,7             | 0          | 45                | 171               | 72 / 42            |
 | excentrique-mollet-marche-genou-tendu         | 0      | 3       | 0        | 1,2           | 2,2             | 0          | 337               | 4403              | 33 / 122           |
 | excentrique-mollet-marche-genou-plie          | 0      | 2       | 0        | 1,2           | 2,2             | 0          | 300               | 4165              | 32 / 109           |
 | etirement-soleaire-mur                        | 0      | 2       | 0,1      | 0,6           | 1,7             | 0          | 151               | 4522              | 86 / 86            |
