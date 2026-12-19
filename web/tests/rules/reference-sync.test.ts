@@ -195,6 +195,11 @@ describe('synchronisation du contenu de référence', () => {
 			.update(ID.template(1), { status: 'valide', goal: 'Relu.' });
 		await pb.collection('program_templates').delete(ID.template(2));
 		await pb.collection('exercise_dosages').delete(ID.dosage(3));
+		// Repère recopié par la migration A1 (base d'avant le 17/12) : identifiant aléatoire.
+		await pb.collection('exercise_dosages').delete(ID.dosage(4));
+		const migrated = await pb
+			.collection('exercise_dosages')
+			.create({ exercise: ID.exercise(4), dosage_reference: 'Ancien repère.' });
 		before = await userDataSnapshot(pb);
 		await stop();
 
@@ -215,6 +220,9 @@ describe('synchronisation du contenu de référence', () => {
 			readManifest().templates.length
 		);
 		expect(await pb.collection('exercise_dosages').getOne(ID.dosage(3))).toBeTruthy();
+		expect((await pb.collection('exercise_dosages').getOne(migrated.id)).dosage_reference).not.toBe(
+			'Ancien repère.'
+		);
 		expect(await userDataSnapshot(pb)).toEqual(before);
 		await stop();
 	}, 120_000);

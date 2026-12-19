@@ -17,6 +17,7 @@ type Files = Record<string, string>;
 interface Input {
 	exists: boolean;
 	id: string;
+	parentId?: string;
 	collection: string;
 	status: string;
 	validatedBy: string;
@@ -149,6 +150,23 @@ describe('décision par fiche', () => {
 				})
 			);
 			expect(d.action).toBe('skip');
+		});
+
+		it('dosage recopié par la migration A1 (identifiant aléatoire) : suit son exercice', () => {
+			const dosage = {
+				collection: 'exercise_dosages',
+				id: 'r4nd0m1d2345678',
+				status: '',
+				state: null,
+				currentFiles: {},
+				wantedFiles: {},
+				currentHash: 'vieux',
+				wantedHash: 'h2'
+			};
+			expect(rules.decide(synced({ ...dosage, parentId: 'seedexer0000003' })).action).toBe(
+				'update'
+			);
+			expect(rules.decide(synced({ ...dosage, parentId: 'k1n3exerc1ce000' })).action).toBe('skip');
 		});
 
 		it('dosage écrit par le seed : repris', () => {

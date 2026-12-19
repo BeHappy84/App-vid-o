@@ -198,6 +198,12 @@ contenu `scripts/program-templates/` (lots, sources = refs.js seulement, testé 
 le kiné copie un modèle dans le BROUILLON d'un nouveau programme (`/kine/programs/new?patient=…&modele=…`), inactif par défaut,
 côtés à choisir, paliers datés créés avec lui ; jamais de suggestion selon un diagnostic. Relecture : `npm run make:templates-review`.
 30 modèles (lots 1 à 6) ; un palier de modèle ne change que ce qu'il précise ; jamais de seuil (effort, FC, SpO2) dans un modèle.
+Contenu de référence en ligne (19/12) : fiches de la bibliothèque + clips + vignettes, dosages et modèles arrivent
+SANS seed à chaque mise en ligne : `deploy/pack-release.sh` fabrique `pb_content/` (`scripts/make-reference-content.js`,
+valeurs communes avec le seed dans `scripts/reference-content.js`), appliqué au démarrage par `pb_hooks/reference_content.pb.js`
+(lance d'abord les migrations ; décisions pures `lib/reference-sync-rules.js`, mémoire `reference_sync`, admin seulement) ;
+par slug, empreinte du paquet, fiche modifiée ou validée par un kiné jamais écrasée, rien supprimé. **Nouveau champ de
+référence = l'ajouter à `FIELDS`** (test `reference-sync-rules.test.ts`) ; essai réel `tests/rules/reference-sync.test.ts`.
 Consigne de sécurité (A14) : `programs.safety_note` écrite par le kiné, affichée par `SafetyNote.svelte` (début et fin de séance).
 Cahier de relecture (B4, pour N1) : `docs/relecture/` généré par `web/scripts/make-review-sheet.mjs`
 (`--text-only` : pages seules) ; logique `review-sheet.ts`. À régénérer quand une fiche ou un clip change.

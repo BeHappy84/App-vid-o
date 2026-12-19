@@ -101,6 +101,7 @@ function syncOne(app, opts) {
 	const decision = rules.decide({
 		exists: !!record,
 		id: record ? record.id : '',
+		parentId: opts.parentId || '',
 		collection,
 		status: record && collection !== 'exercise_dosages' ? record.getString('status') : '',
 		validatedBy: record && collection === 'exercises' ? record.getString('validated_by') : '',
@@ -217,6 +218,7 @@ function syncReferenceContent(app, contentDir) {
 					record: findOrNull(app, 'exercise_dosages', 'exercise', res.record.id),
 					preferredId: ex.dosage.id,
 					wanted: { dosage_reference: ex.dosage.dosage_reference },
+					parentId: res.record.id,
 					onCreate: { exercise: res.record.id },
 					files: {}
 				});

@@ -121,6 +121,7 @@ function canonicalFields(collection, read) {
  * @param {{
  *   exists: boolean,          // un enregistrement avec ce slug (ou cet exercice) existe
  *   id: string,               // son identifiant (si exists)
+ *   parentId?: string,        // repère de dosage : identifiant de son exercice
  *   collection: string,
  *   status: string,           // statut actuel ('' si la collection n'en a pas)
  *   validatedBy: string,      // champ validated_by ('' si absent)
@@ -159,8 +160,14 @@ function decide(input) {
 		// Première synchronisation de cette base : seuls les enregistrements écrits par le seed
 		// (identifiant fixe « seed… ») et restés « à valider » sont repris. Un exercice créé par
 		// un kiné avec le même slug garde son identifiant aléatoire : jamais touché.
+		// Repère de dosage : suit son exercice (ceux d'avant le 17/12 ont été recopiés par la
+		// migration A1 avec un identifiant aléatoire).
 		const prefix = SEED_PREFIX[input.collection] || '\u0000';
-		owned = String(input.id).startsWith(prefix) && input.status !== 'valide';
+		owned =
+			(String(input.id).startsWith(prefix) ||
+				(input.collection === 'exercise_dosages' &&
+					String(input.parentId || '').startsWith(SEED_PREFIX.exercises))) &&
+			input.status !== 'valide';
 	}
 	if (!owned) return none('skip', 'modifié par un kiné depuis la dernière synchronisation');
 

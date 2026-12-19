@@ -168,7 +168,14 @@ if [[ -n "$FROM" ]]; then
 	[[ "$(count program_templates)" == "$want_tpl" ]] || fail "Modèles en ligne : $(count program_templates) au lieu de $want_tpl."
 	(($(count exercises) >= want_ex)) || fail "Exercices en ligne : $(count exercises), $want_ex attendus au moins."
 	echo "✓ Contenu de référence en ligne : $want_tpl modèles, $want_ex fiches de la bibliothèque."
-	grep '\[contenu de référence\]' "$W/pocketbase.log" | cut -c1-300 || true
+	grep '\[contenu de référence\] {' "$W/pocketbase.log" | python3 -c '
+import json, sys
+for line in sys.stdin:
+    j = json.loads(line[line.index("{"):])
+    print("  synchro :", j["status"], "| créés", j.get("created"), "| mis à jour", j.get("updated"),
+          "| inchangés", j.get("unchanged"), "| gardés", len(j.get("kept", [])), "| erreurs", j.get("errors"))
+    for k in j.get("kept", [])[:10]:
+        print("    gardé :", k)' || true
 fi
 
 say "2e passage : rien à faire"
