@@ -2984,3 +2984,5 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
 - Résultat : 4 défauts graves retirés de `known-grave-defects.json` (extension du poignet,
   gauche et droit, des deux clips) ; `qc:clips` : 22 défauts graves, 0 nouveau. Clips, vignettes
   et cahier B4 de ces 2 fiches refaits.
+- Fusionné dans `main` (0f39f25) après check (0 erreur), test (2196), test:rules (157), lint,
+  build et build natif verts sur le résultat de la fusion.

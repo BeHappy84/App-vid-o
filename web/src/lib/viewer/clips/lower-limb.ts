@@ -5,6 +5,7 @@
  */
 import {
 	BODY,
+	bodyScale,
 	pitched,
 	smooth,
 	upHoldDown,
@@ -52,6 +53,7 @@ import {
 	ANKLE_Y,
 	peelOff,
 	liftLeg,
+	SHIN,
 	stepPath,
 	withProps,
 	withHandsOn,
@@ -61,7 +63,12 @@ import {
 
 /** Hauteur d'une marche d'escalier (m). */
 const STEP = 0.17;
-const SHIN = 0.4;
+/**
+ * Hauteur de la marche dans l'unité des clips (positions × `bodyScale`) : la marche (matériel,
+ * sol) est en mètres, le bassin et les chevilles en unité de clip (C9b : le pied se posait
+ * 2,3 cm DANS la marche, 0,17 × 0,87 = 15 cm au lieu de 17).
+ */
+const STEP_RISE = STEP / bodyScale;
 const RAD = Math.PI / 180;
 
 /** Phase d'une étape [a, b] de la boucle, lissée (0 avant, 1 après). */
@@ -220,11 +227,7 @@ function lunge(slug: string, forward: boolean): ClipSpec {
 						...ARMS_OUT,
 						...relaxFoot(legTo('l', pelvis, step.at, { foot: step.foot }), 'l', air, 0),
 						...legTo('r', pelvis, ankle('r', hz, 0, hy), { foot: heel })
-					},
-					// Cheville arrière placée par l'IK du vrai corps : l'avant du pied reste au sol
-					// (C9 : avec les longueurs de jambe de `legTo`, il décollait de 4 cm en bas).
-					lock: { foot_r: [0, hy, hz] },
-					free: ['foot_r']
+					}
 				};
 			}
 			// Fente arrière : le pied droit décolle en pivotant sur l'avant-pied, recule, et se
@@ -236,7 +239,6 @@ function lunge(slug: string, forward: boolean): ClipSpec {
 			const [hy, hz] = heelRaise(heel);
 			const step = peelOff('r', out, [0, land[0], -0.6 + land[1]], LUNGE_HEEL);
 			const target: V3 = down > 0 ? ankle('r', -0.6 + hz, 0, hy) : step.at;
-			const rest = ankle('r');
 			const air = p < 0.2 || p > 0.82 ? Math.sin(Math.PI * smooth((out - 0.15) / 0.85)) ** 2 : 0;
 			return {
 				pelvis,
@@ -249,10 +251,7 @@ function lunge(slug: string, forward: boolean): ClipSpec {
 						air,
 						0
 					)
-				},
-				// Cheville droite placée par l'IK du vrai corps (C9, comme la fente avant).
-				lock: { foot_r: [target[0] - rest[0], target[1] - rest[1], target[2] - rest[2]] },
-				free: ['foot_r']
+				}
 			};
 		}
 	};
@@ -282,8 +281,8 @@ export function stepUp(slug: string, lateral: boolean): ClipSpec {
 			const q = p < 0.5 ? span(p, 0.15, 0.45) : 1 - span(p, 0.55, 0.8);
 			// Le pied monte au-dessus du nez de marche, avance, puis se pose (et l'inverse à la
 			// descente) : la pointe ne heurte jamais la marche.
-			const [aGo, aUp] = stepPath(a, STEP);
-			const [qGo, qUp] = stepPath(q, STEP);
+			const [aGo, aUp] = stepPath(a, STEP_RISE);
+			const [qGo, qUp] = stepPath(q, STEP_RISE);
 			// Pied qui quitte le sol ou s'y repose en contrebas de la marche : sur l'avant-pied
 			// (talon levé de 18°, la cheville pivote autour de la base des orteils), sinon la
 			// cheville serait en flexion dorsale > 20° jambe en arrière.
@@ -296,15 +295,11 @@ export function stepUp(slug: string, lateral: boolean): ClipSpec {
 			const [qy, qz] = heelRaise(toe(q));
 			// Pas de côté : le bassin glisse un peu vers la marche dès que le pied s'y pose.
 			const pelvis: V3 = lateral
-				? [0.08 * a + (reach - 0.08) * q, 0.92 + STEP * q, 0]
-				: [0, 0.92 + STEP * q, reach * q];
+				? [0.08 * a + (reach - 0.08) * q, 0.92 + STEP_RISE * q, 0]
+				: [0, 0.92 + STEP_RISE * q, reach * q];
 			const pitch = lateral ? 0 : 10 * Math.sin(Math.PI * q);
 			const targetL = offset(at('l', reach * aGo, aUp + ay), az);
 			const targetR = offset(at('r', reach * qGo, qUp + qy), qz);
-			const fromRest = (t: V3, side: 'l' | 'r'): V3 => {
-				const r = ankle(side);
-				return [t[0] - r[0], t[1] - r[1], t[2] - r[2]];
-			};
 			// En l'air, cheville détendue (relative à la jambe) ; à plat au contact.
 			const air = (k: number) => 0.6 * Math.sin(Math.PI * k) ** 2;
 			return {
@@ -315,11 +310,7 @@ export function stepUp(slug: string, lateral: boolean): ClipSpec {
 					...relaxFoot(legTo('l', pelvis, targetL, { pitch, foot: tiltL }), 'l', air(a), -10),
 					...relaxFoot(legTo('r', pelvis, targetR, { pitch, foot: toe(q) }), 'r', air(q), -10),
 					spine_01: lateral ? [0, 0, -4 * Math.sin(Math.PI * q)] : [0, 0, 0]
-				},
-				// Chevilles placées par l'IK du vrai corps : un pied posé sur la marche ou au sol
-				// n'y glisse plus (C9 : jusqu'à 18 cm avec les longueurs de jambe de `legTo`).
-				lock: { foot_l: fromRest(targetL, 'l'), foot_r: fromRest(targetR, 'r') },
-				free: ['foot_l', 'foot_r']
+				}
 			};
 		},
 		floor: (p) => (p >= 0.15 && p < 0.8 ? STEP : 0),
