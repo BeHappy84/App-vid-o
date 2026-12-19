@@ -2778,3 +2778,30 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
 - Vérifié : check, test (2162), test:rules (152), lint, build, build natif ; audit A4
   24 écrans, 0 défaut en clair et en sombre ; relecture régénérée (30 modèles) ; seed rejoué.
   **Non vérifié : relecture clinique, à faire par Nathan** (`docs/relecture/modeles.html`).
+
+## 18/12/2026 — C9 (partiel) : clips recalés, 45 → 26 défauts graves
+
+- Lu d'abord `origin/c2-defauts-graves` (d810a4d, 2c31929, 90515ed, 75fe4b9). Constat : elle
+  part de 6224b22, AVANT la fusion des corrections C2/C3/C5 dans main ; ses lots 1 et 2
+  (243 → 180) sont dépassés par main (45). Repris, adapté à main : (1) dans
+  `clip-builder.ts`, les extrémités bloquées sont replacées APRÈS la mise au sol à chaque image
+  (`applyLocks`, 90515ed) : les mains posées sur le dossier ne montent plus avec le corps ;
+  (2) l'aide `withHandsOn` (75fe4b9), appliquée aux deux montées sur la pointe des pieds.
+  Essayé puis **abandonné** : les longueurs de jambe MPFB dans `legTo` (d810a4d) — sur main,
+  4 défauts en moins mais 8 nouveaux (marche genoux hauts, équilibre yeux fermés) et d'autres
+  fonctions de common.ts gardent les anciennes mesures ; à refaire en une fois (idée C9b).
+- Corrigés à la place, clip par clip : chevilles des fentes et des montées de marche placées
+  par l'IK du vrai corps (`lock` + `free`, cible calculée comme avant) — l'avant du pied
+  arrière d'une fente ne décolle plus de 4 cm, un pied ne glisse plus de 18 cm sur la marche ;
+  pieds fixés au sol dans les deux soulevés de terre ; bras écartés de 14° (enroulements
+  d'épaules) et départ à 10° (ouverture thoracique) pour que les mains ne frottent plus
+  l'assise ; chaise du pendulaire décalée de 6 cm (la main qui tourne la frôlait).
+- Aucun seuil du contrôle relâché ; `known-grave-defects.json` raccourci (45 → 26), 0 défaut
+  nouveau. Restent : posture de l'enfant (10), poignets à 90° en quadrupédie (6 : appui
+  réel sur la paume, voir question à Nathan dans le backlog), genoux vers la poitrine
+  (5), table de glissement d'épaule (2), ischios assis (2), montées de genoux assis (2),
+  bras croisé (1).
+- Vérification à l'image : 14 vignettes refaites dans le vrai lecteur, planche avant/après
+  `docs/captures/c9-avant-apres.jpg` (regardée : mains sur le dossier, chaise du pendulaire,
+  fentes et marches correctes ; rien qui flotte à l'œil sur ces images fixes). `make:clips`
+  relancé, cahier B4 régénéré.
