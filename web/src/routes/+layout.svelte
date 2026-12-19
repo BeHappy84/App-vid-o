@@ -20,13 +20,6 @@
 	// téléphone qui passe en sombre le soir (réglage « automatique »).
 	onMount(() => initTheme());
 
-	// Écran de lancement (app.html) : il s'efface seul en CSS en 0,6 s ; on le retire ensuite de
-	// la page (rien n'attend ce retrait : l'app est déjà utilisable dessous).
-	onMount(() => {
-		const timer = setTimeout(() => document.getElementById('ks-splash')?.remove(), 900);
-		return () => clearTimeout(timer);
-	});
-
 	onMount(() => {
 		void registerServiceWorker();
 		// App native : toucher un rappel de séance ouvre l'accueil patient (la connexion est

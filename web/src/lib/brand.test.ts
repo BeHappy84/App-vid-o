@@ -95,14 +95,28 @@ describe('copies du logo', () => {
 		expect(html).toMatch(/@media print\s*\{\s*#ks-splash\s*\{\s*display: none;/);
 		expect(html).toContain('isNativePlatform');
 		expect(html).toContain('aria-hidden="true"');
-		expect(html).toMatch(/#ks-splash \{[^}]*pointer-events: none;/);
+		expect(html).toContain("matchMedia('(prefers-reduced-motion: reduce)')");
 	});
 
-	it('écran de lancement : dure moins d’une seconde', () => {
+	it('écran de lancement : un toucher ou une touche le fait passer, sans clic à l’aveugle', () => {
+		const html = read('src/app.html');
+		expect(html).toContain("addEventListener('pointerdown', onPointer, true)");
+		expect(html).toContain("addEventListener('keydown', onKey, true)");
+		// Échap et Entrée passent l'animation sans agir sur la page dessous.
+		expect(html).toMatch(/event\.key === 'Enter' \|\| event\.key === 'Escape'/);
+		// Le clic qui suit le toucher « passer » est absorbé une seule fois.
+		expect(html).toContain("addEventListener('click', swallowClick, true)");
+		expect(html).toContain("removeEventListener('click', swallowClick, true)");
+	});
+
+	it('écran de lancement : 2 s au plus (demande de Nathan du 19/12), filet à 2,5 s', () => {
 		const html = read('src/app.html');
 		const out = /animation: ks-out ([\d.]+)s ease-in ([\d.]+)s forwards/.exec(html);
 		expect(out).not.toBeNull();
-		expect(Number(out![1]) + Number(out![2])).toBeLessThanOrEqual(1);
+		const total = Number(out![1]) + Number(out![2]);
+		expect(total).toBeGreaterThanOrEqual(1.5);
+		expect(total).toBeLessThanOrEqual(2);
+		expect(html).toContain('setTimeout(finish, 2500)');
 	});
 
 	it('manifeste PWA et apps natives aux couleurs de la charte', () => {

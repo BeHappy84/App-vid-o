@@ -21,25 +21,72 @@
 				}
 			}
 		</style>
-		<!-- Écran de lancement (18/12/2026, logo « K articulé » de brand.ts) : animation CSS de
-		     0,6 s affichée par-dessus l'app PENDANT qu'elle se charge (rien n'attend la fin de
-		     l'animation, aucun clic bloqué). Une seule fois par lancement (mémoire de session),
-		     coupée si « réduire les animations », jamais à l'impression ni dans l'app native
-		     (qui a déjà son écran de démarrage). -->
+		<!-- Écran de lancement (logo « K articulé » de brand.ts) : animation CSS de 1,85 s
+		     (demande de Nathan du 19/12 : « la voir un peu plus longtemps ») affichée par-dessus
+		     l'app PENDANT qu'elle se charge : rien n'attend la fin de l'animation. Un toucher, un
+		     clic ou une touche la fait disparaître aussitôt ; ce toucher-là ne déclenche rien
+		     dessous (on ne clique pas à l'aveugle sur un bouton caché). Une seule fois par
+		     lancement (mémoire de session), coupée si « réduire les animations », jamais à
+		     l'impression ni dans l'app native (qui a déjà son écran de démarrage). -->
 		<script>
-			try {
-				var ksNative =
-					window.Capacitor &&
-					window.Capacitor.isNativePlatform &&
-					window.Capacitor.isNativePlatform();
-				if (ksNative || sessionStorage.getItem('kinesuivi:splash')) {
-					document.documentElement.classList.add('ks-no-splash');
-				} else {
+			(function () {
+				var root = document.documentElement;
+				try {
+					var ksNative =
+						window.Capacitor &&
+						window.Capacitor.isNativePlatform &&
+						window.Capacitor.isNativePlatform();
+					var reduced =
+						window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+					if (ksNative || reduced || sessionStorage.getItem('kinesuivi:splash')) {
+						root.classList.add('ks-no-splash');
+						return;
+					}
 					sessionStorage.setItem('kinesuivi:splash', '1');
+				} catch (e) {
+					root.classList.add('ks-no-splash');
+					return;
 				}
-			} catch (e) {
-				document.documentElement.classList.add('ks-no-splash');
-			}
+				var done = false;
+				function finish() {
+					if (done) return;
+					done = true;
+					root.classList.add('ks-no-splash');
+					var el = document.getElementById('ks-splash');
+					if (el) el.remove();
+					document.removeEventListener('pointerdown', onPointer, true);
+					document.removeEventListener('keydown', onKey, true);
+					document.removeEventListener('animationend', onEnd, true);
+				}
+				// Le clic qui suit le toucher « passer » est absorbé une fois (sinon il tomberait
+				// sur le bouton caché sous l'écran de lancement).
+				function swallowClick(event) {
+					event.preventDefault();
+					event.stopPropagation();
+					document.removeEventListener('click', swallowClick, true);
+				}
+				function onPointer() {
+					document.addEventListener('click', swallowClick, true);
+					setTimeout(function () {
+						document.removeEventListener('click', swallowClick, true);
+					}, 600);
+					finish();
+				}
+				function onKey(event) {
+					if (event.key === 'Enter' || event.key === 'Escape' || event.key === ' ') {
+						event.preventDefault();
+					}
+					finish();
+				}
+				function onEnd(event) {
+					if (event.animationName === 'ks-out') finish();
+				}
+				document.addEventListener('pointerdown', onPointer, true);
+				document.addEventListener('keydown', onKey, true);
+				document.addEventListener('animationend', onEnd, true);
+				// Filet de sécurité : jamais plus de 2,5 s, même si l'animation ne se termine pas.
+				setTimeout(finish, 2500);
+			})();
 		</script>
 		<style>
 			#ks-splash {
@@ -49,17 +96,25 @@
 				display: grid;
 				place-items: center;
 				background: #1b1c1f;
-				pointer-events: none;
-				animation: ks-out 0.26s ease-in 0.34s forwards;
+				cursor: pointer;
+				/* Tenue du logo complet de 0,9 s à 1,5 s, puis sortie : fin à 1,85 s. */
+				animation: ks-out 0.3s ease-in 1.55s forwards;
 			}
 			.ks-no-splash #ks-splash {
 				display: none;
+			}
+			.ks-splash-inner {
+				display: flex;
+				align-items: center;
+				gap: 1rem;
+				animation: ks-exit 0.4s cubic-bezier(0.6, 0, 0.8, 0.4) 1.45s forwards;
 			}
 			.ks-splash-logo {
 				position: relative;
 				width: 7rem;
 				height: 7rem;
-				animation: ks-whoosh 0.6s cubic-bezier(0.5, 0, 0.2, 1) forwards;
+				flex: none;
+				animation: ks-whoosh 0.6s cubic-bezier(0.3, 0, 0.2, 1) both;
 			}
 			.ks-splash-logo svg {
 				display: block;
@@ -69,7 +124,7 @@
 			}
 			.ks-stem {
 				transform-box: view-box;
-				animation: ks-stem 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+				animation: ks-stem 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both;
 			}
 			.ks-arms,
 			.ks-joint {
@@ -77,10 +132,10 @@
 				transform-origin: 32.5px 32px;
 			}
 			.ks-arms {
-				animation: ks-arms 0.2s cubic-bezier(0.2, 1.5, 0.4, 1) 0.08s both;
+				animation: ks-arms 0.3s cubic-bezier(0.2, 1.5, 0.4, 1) 0.22s both;
 			}
 			.ks-joint {
-				animation: ks-joint 0.2s cubic-bezier(0.2, 1.6, 0.4, 1) 0.14s both;
+				animation: ks-joint 0.3s cubic-bezier(0.2, 1.7, 0.4, 1) 0.38s both;
 			}
 			.ks-streak {
 				position: absolute;
@@ -89,21 +144,34 @@
 				border-radius: 0.15rem;
 				background: #ff7f27;
 				opacity: 0;
-				animation: ks-streak 0.34s ease-out both;
+				animation: ks-streak 0.5s ease-out both;
 			}
 			.ks-streak:nth-child(1) {
 				top: 30%;
-				width: 3.2rem;
+				width: 4rem;
 			}
 			.ks-streak:nth-child(2) {
 				top: 48%;
-				width: 4.6rem;
-				animation-delay: 0.04s;
+				width: 6rem;
+				animation-delay: 0.05s;
 			}
 			.ks-streak:nth-child(3) {
 				top: 66%;
-				width: 2.4rem;
-				animation-delay: 0.08s;
+				width: 3rem;
+				animation-delay: 0.1s;
+			}
+			.ks-word {
+				font-family: Archivo, 'Arial Narrow', system-ui, sans-serif;
+				font-weight: 800;
+				font-stretch: condensed;
+				font-size: 2.4rem;
+				letter-spacing: 0.01em;
+				color: #f4f4f2;
+				animation: ks-word 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.55s both;
+			}
+			.ks-word b {
+				color: #ff7f27;
+				font-weight: inherit;
 			}
 			@keyframes ks-out {
 				to {
@@ -111,21 +179,27 @@
 					visibility: hidden;
 				}
 			}
+			@keyframes ks-exit {
+				to {
+					transform: translateX(4rem) skewX(-12deg) scale(1.08);
+					opacity: 0;
+				}
+			}
 			@keyframes ks-whoosh {
 				0% {
-					transform: translateX(-2.5rem);
+					transform: translateX(-5rem);
 				}
-				45% {
-					transform: translateX(0);
+				70% {
+					transform: translateX(0.4rem);
 				}
 				100% {
-					transform: translateX(2rem) scale(1.12);
+					transform: translateX(0);
 				}
 			}
 			@keyframes ks-stem {
 				from {
 					opacity: 0;
-					transform: translateX(-24px) skewX(-18deg);
+					transform: translateX(-32px) skewX(-22deg);
 				}
 				to {
 					opacity: 1;
@@ -151,14 +225,29 @@
 			@keyframes ks-streak {
 				0% {
 					opacity: 0;
-					transform: translateX(-3rem) scaleX(0.4);
+					transform: translateX(-4rem) scaleX(0.4);
 				}
 				40% {
 					opacity: 1;
 				}
 				100% {
 					opacity: 0;
-					transform: translateX(0.5rem) scaleX(1);
+					transform: translateX(0.75rem) scaleX(1);
+				}
+			}
+			@keyframes ks-word {
+				from {
+					opacity: 0;
+					transform: translateX(1.5rem) skewX(-10deg);
+				}
+				to {
+					opacity: 1;
+					transform: skewX(-10deg);
+				}
+			}
+			@media (max-width: 22rem) {
+				.ks-word {
+					font-size: 1.9rem;
 				}
 			}
 			@media (prefers-reduced-motion: reduce) {
@@ -184,25 +273,28 @@
 	</head>
 	<body data-sveltekit-preload-data="hover">
 		<div id="ks-splash" aria-hidden="true">
-			<div class="ks-splash-logo">
-				<span class="ks-streak"></span><span class="ks-streak"></span
-				><span class="ks-streak"></span>
-				<svg viewBox="0 0 64 64" focusable="false">
-					<defs>
-						<clipPath id="ks-splash-clip"><rect x="0" y="12" width="64" height="40" /></clipPath>
-					</defs>
-					<path class="ks-stem" d="M12 52h10.5l8-40H20z" fill="#f4f4f2" />
-					<path
-						class="ks-arms"
-						d="M55 7.5 32.5 32 55 56.5"
-						fill="none"
-						stroke="#ff7f27"
-						stroke-width="10"
-						stroke-linejoin="round"
-						clip-path="url(#ks-splash-clip)"
-					/>
-					<circle class="ks-joint" cx="32.5" cy="32" r="6.5" fill="#ff7f27" />
-				</svg>
+			<div class="ks-splash-inner">
+				<div class="ks-splash-logo">
+					<span class="ks-streak"></span><span class="ks-streak"></span
+					><span class="ks-streak"></span>
+					<svg viewBox="0 0 64 64" focusable="false">
+						<defs>
+							<clipPath id="ks-splash-clip"><rect x="0" y="12" width="64" height="40" /></clipPath>
+						</defs>
+						<path class="ks-stem" d="M12 52h10.5l8-40H20z" fill="#f4f4f2" />
+						<path
+							class="ks-arms"
+							d="M55 7.5 32.5 32 55 56.5"
+							fill="none"
+							stroke="#ff7f27"
+							stroke-width="10"
+							stroke-linejoin="round"
+							clip-path="url(#ks-splash-clip)"
+						/>
+						<circle class="ks-joint" cx="32.5" cy="32" r="6.5" fill="#ff7f27" />
+					</svg>
+				</div>
+				<span class="ks-word">Kiné<b>Suivi</b></span>
 			</div>
 		</div>
 		<div style="display: contents">%sveltekit.body%</div>
