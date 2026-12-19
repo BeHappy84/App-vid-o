@@ -2436,11 +2436,11 @@ automatiquement faite via VPS ». Deux maillons : (A) `main` → VPS sans interv
 
 **A. Choix du mode de déploiement (comparaison)**
 
-| Option | Pour | Contre |
-| --- | --- | --- |
-| Session Claude sur le PC de Nathan | existe déjà (`vps.sh deploy` sans terminal) | ne marche que PC allumé : pas automatique |
-| GitHub Actions construit, le VPS tire l'archive | build hors du VPS ; minutes gratuites et illimitées pour un dépôt public (politique annoncée par GitHub, page non joignable d'ici) | il faut pousser un `.github/workflows` (jeton avec droit « workflow », non essayé d'ici : `gh` n'a pas de jeton valide dans la session) ; le VPS doit faire confiance à un artefact produit ailleurs (jeton GitHub pour télécharger les artefacts, ou releases publiques) ; la signature de l'app demande soit la clé privée dans les secrets GitHub (elle quitte le VPS), soit une vérification de plus ; plus de pièces mobiles |
-| **Le VPS tire `main` et construit lui-même** (retenu) | marche PC éteint ; une seule clé, **en lecture seule** (clé de déploiement GitHub) ; la clé de signature ne quitte jamais le VPS ; aucun service tiers ; 0 € | consomme le VPS pendant le build |
+| Option                                                | Pour                                                                                                                                                         | Contre                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Session Claude sur le PC de Nathan                    | existe déjà (`vps.sh deploy` sans terminal)                                                                                                                  | ne marche que PC allumé : pas automatique                                                                                                                                                                                                                                                                                                                                                                                         |
+| GitHub Actions construit, le VPS tire l'archive       | build hors du VPS ; minutes gratuites et illimitées pour un dépôt public (politique annoncée par GitHub, page non joignable d'ici)                           | il faut pousser un `.github/workflows` (jeton avec droit « workflow », non essayé d'ici : `gh` n'a pas de jeton valide dans la session) ; le VPS doit faire confiance à un artefact produit ailleurs (jeton GitHub pour télécharger les artefacts, ou releases publiques) ; la signature de l'app demande soit la clé privée dans les secrets GitHub (elle quitte le VPS), soit une vérification de plus ; plus de pièces mobiles |
+| **Le VPS tire `main` et construit lui-même** (retenu) | marche PC éteint ; une seule clé, **en lecture seule** (clé de déploiement GitHub) ; la clé de signature ne quitte jamais le VPS ; aucun service tiers ; 0 € | consomme le VPS pendant le build                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 Le contre a été mesuré : dans un clone propre, `npm ci --ignore-scripts` atteint au plus 0,38 Go,
 le build PWA 0,8 Go et le build natif 0,8 Go (pic de la somme des processus). D'après l'audit
@@ -2532,7 +2532,7 @@ et GitHub Actions devient la piste de repli (idée C11 au backlog).
   d'`apply-release`, lien symbolique refusé, hook glissé par le build ignoré, verrou), bilan
   de l'audit, `install.sh` sur un VPS déjà installé.
 - **Essai à blanc complet** : `sudo bash deploy/dry-run-auto-update.sh --from 85fd164 --user
-  kinedryrun`. Il fait un vrai `npm ci` et de vrais builds sous un utilisateur sans droits
+kinedryrun`. Il fait un vrai `npm ci` et de vrais builds sous un utilisateur sans droits
   (19 s ici, sur 4 cœurs), utilise le vrai `apply-release.sh`, le vrai PocketBase 0.40.6, et
   une base remplie par le seed de `85fd164` (version du 12/12). Toutes les migrations
   s'enchaînent : 156 exercices, **156 repères de dosage repris** par la migration de
@@ -2673,18 +2673,18 @@ pour leur volume d'actes). **Limite honnête** : aucune source publique trouvée
 actes de kiné libéral par pathologie ; la liste combine ces trois sources et le jugement du
 pilote, à revoir par Nathan.
 
-| # | Situation | Catégorie | Lot |
-| - | --------- | --------- | --- |
-| 1 | Lombalgie commune | Rachis | 1 |
-| 2 | Gonarthrose | Membre inférieur | 1 |
-| 3 | Prothèse totale de genou | Post-opératoire | 1 |
-| 4 | Entorse latérale de cheville | Membre inférieur | 1 |
-| 5 | Prévention des chutes (Otago) | Gériatrie | 1 |
-| 6-10 | Lombalgie chronique, cervicalgie, coxarthrose, prothèse totale de hanche, douleur d'épaule non opérée (coiffe) | | 2 |
-| 11-15 | Syndrome fémoro-patellaire, tendinopathie d'Achille, fasciite plantaire, ligamentoplastie du LCA, épicondylalgie latérale | | 3 |
-| 16-20 | Capsulite rétractile, réparation de la coiffe (phase secondaire), méniscectomie, canal carpien, fracture du poignet après immobilisation | | 4 |
-| 21-25 | BPCO (réhabilitation à domicile), réadaptation cardiaque, insuffisance cardiaque stable, AVC (phase chronique), maladie de Parkinson | | 5 |
-| 26-30 | Céphalée cervicogène, tendinopathie patellaire, douleur latérale de hanche, arthrose de la main (rhizarthrose), sarcopénie / fragilité | | 6 |
+| #     | Situation                                                                                                                                | Catégorie        | Lot |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | --- |
+| 1     | Lombalgie commune                                                                                                                        | Rachis           | 1   |
+| 2     | Gonarthrose                                                                                                                              | Membre inférieur | 1   |
+| 3     | Prothèse totale de genou                                                                                                                 | Post-opératoire  | 1   |
+| 4     | Entorse latérale de cheville                                                                                                             | Membre inférieur | 1   |
+| 5     | Prévention des chutes (Otago)                                                                                                            | Gériatrie        | 1   |
+| 6-10  | Lombalgie chronique, cervicalgie, coxarthrose, prothèse totale de hanche, douleur d'épaule non opérée (coiffe)                           |                  | 2   |
+| 11-15 | Syndrome fémoro-patellaire, tendinopathie d'Achille, fasciite plantaire, ligamentoplastie du LCA, épicondylalgie latérale                |                  | 3   |
+| 16-20 | Capsulite rétractile, réparation de la coiffe (phase secondaire), méniscectomie, canal carpien, fracture du poignet après immobilisation |                  | 4   |
+| 21-25 | BPCO (réhabilitation à domicile), réadaptation cardiaque, insuffisance cardiaque stable, AVC (phase chronique), maladie de Parkinson     |                  | 5   |
+| 26-30 | Céphalée cervicogène, tendinopathie patellaire, douleur latérale de hanche, arthrose de la main (rhizarthrose), sarcopénie / fragilité   |                  | 6   |
 
 **Non couvert, dit plutôt qu'inventé** : rééducation pelvi-périnéale (aucune fiche d'exercice
 du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement en partie
@@ -2800,6 +2800,7 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   avant) : inchangé. Audit A4 : 24 écrans, 0 défaut en clair et en sombre. Images :
   `docs/captures/lancement-images.png`, `docs/captures/lancement.gif`.
 - Travail C9 en cours mis de côté sur la branche `c9-recalage` (pas mélangé), repris ensuite.
+
 ## 19/12/2026 — C9 (partiel) : clips recalés, 45 → 26 défauts graves
 
 - Lu d'abord `origin/c2-defauts-graves` (d810a4d, 2c31929, 90515ed, 75fe4b9). Constat : elle
@@ -2859,3 +2860,55 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   d'honnêteté) ; `known-grave-defects.json` inchangé ; C9c reste bloqué. Ce qui débloquerait :
   autoriser l'accès réseau à pmc.ncbi.nlm.nih.gov et pubmed.ncbi.nlm.nih.gov (texte intégral
   de ces articles), ou une référence que Nathan connaît (cours, goniométrie en charge).
+
+## 19/12/2026 — C14 Contenu de référence synchronisé à chaque mise en ligne (priorité de Nathan)
+
+- Constat de Nathan : « Pas de possibilité de voir les différents modèles » dans l'app en
+  ligne. Cause : modèles, fiches de la bibliothèque, clips, vignettes et dosages n'entraient en
+  base QUE par le seed, que la mise à jour automatique ne lance jamais (et ne doit pas lancer :
+  il remet aussi les comptes et les patients de démo).
+- Choix : **paquet livré avec la version + hook au démarrage** plutôt qu'une étape de script
+  avec un compte de service. Raisons : aucun mot de passe admin à stocker sur le VPS ; même
+  chemin pour `vps.sh deploy` et la mise à jour automatique ; écriture directe en base dans le
+  processus PocketBase (aucun envoi HTTP de 15 Mo, aucune limite de débit) ; le retour arrière
+  d'`apply-release.sh` couvre tout (copie `pre-deploy` faite AVANT le démarrage).
+  - `deploy/pack-release.sh` fabrique `pb_content/` (`scripts/make-reference-content.js` :
+    `manifest.json` + `files/<slug>.glb|.jpg`, 156 exercices, 30 modèles, 296 fichiers,
+    13 Mo par version). Sur le VPS, c'est root qui le lance sur SA copie du dépôt avec le Node
+    épinglé (jamais le résultat du build) ; rien de plus en mémoire pendant le build.
+  - `pb_hooks/reference_content.pb.js` (onBootstrap) : PocketBase ne lance les migrations
+    qu'APRÈS ce hook (vérifié : « no rows » sur une base neuve) → le hook lance d'abord
+    `runAllMigrations()` (le passage de PocketBase ne trouve ensuite rien à faire ; une
+    migration en échec empêche le démarrage exactement comme avant). Une erreur de
+    synchronisation n'empêche jamais le démarrage : journal + nouvel essai au démarrage suivant.
+  - Valeurs communes au seed et au paquet : `scripts/reference-content.js`.
+- Règles (décisions pures `pb_hooks/lib/reference-sync-rules.js`, mémoire `reference_sync`,
+  admin seulement) :
+  - écrit seulement `exercises`, `exercise_dosages`, `program_templates`, fiche par fiche,
+    retrouvée par slug (dosage : par exercice) ; **jamais de suppression** ;
+  - champs de référence seulement (texte, zones, type, niveau, matériel, muscles, sources ;
+    clip et vignette) ; jamais `status`, `validated_by`, `default_view`, `easier`/`harder`,
+    `author` (choix du kiné) ;
+  - **fiche modifiée par un kiné** depuis la dernière synchronisation (empreinte des champs ou
+    nom du fichier différent) ou **validée** : plus jamais écrasée, listée « gardée » ;
+  - première synchronisation d'une base (pas de mémoire) : seules les fiches du seed
+    (identifiant `seed…`) restées « à valider » sont reprises — limite connue : une fiche de la
+    bibliothèque modifiée par un kiné AVANT cette version est remise au texte du dépôt (données
+    fictives, copie `pre-deploy` disponible) ; repère de dosage : suit son exercice (ceux de la
+    migration A1 ont un identifiant aléatoire : trouvé par l'essai à blanc, corrigé) ;
+  - empreinte du paquet : rien à faire au redémarrage s'il n'a pas changé ;
+  - le seed retrouve désormais les fiches par slug (aucun doublon) et efface la mémoire de la
+    synchronisation (sinon ses fiches passeraient pour des fiches de kiné).
+- Vérifié : 20 tests purs (`reference-sync-rules.test.ts`, dont accord des champs entre le
+  paquet et le serveur) ; essai réel dans PocketBase (`tests/rules/reference-sync.test.ts`,
+  4 tests : contenu remis à jour sur une base de démo existante, modèle validé gardé, modèle et
+  dosage absents créés, AUCUNE donnée de kiné ou de patient modifiée (12 collections, date de
+  modification de chaque enregistrement), redémarrage sans écriture, fiche modifiée par un
+  kiné gardée et l'autre mise à jour avec son nouveau clip, seed relancé sans doublon) ; grille
+  de règles `reference_sync` ; `pack-release.sh` (archive avec le paquet, pas d'archive si Node
+  échoue) ; **essai à blanc complet** `sudo bash deploy/dry-run-auto-update.sh --from 85fd164`
+  (base, hooks et seed de la version du 12/12, vrai build, vrai apply-release) : 30 modèles
+  créés, 148 fiches mises à jour (clips corrigés compris), 164 inchangées, 0 gardée, 0 erreur ;
+  2e passage : rien à faire.
+- En attendant que la version arrive en ligne, Nathan peut lancer `bash scripts/vps.sh seed`
+  (ce qu'il écrase : `docs/DEPLOIEMENT.md`, section 5).

@@ -8,15 +8,15 @@ tourne déjà dessus**.
 
 ## Ce qui va se passer, en résumé
 
-| Étape            | Commande (depuis ton PC)          | Ce qu'elle fait sur le VPS                                                                                         |
-| ---------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 1. Audit         | `bash scripts/vps.sh audit`       | **Rien.** Lecture seule : ports, services, nginx/Caddy, pare-feu…                                                  |
-| 2. Installation  | `bash scripts/vps.sh install`     | Crée l'utilisateur `kineapp`, le dossier `/opt/kine-app`, 2 services systemd. **Chaque étape demande ton accord.** |
-| 3. Mise en ligne | `bash scripts/vps.sh deploy`      | Envoie l'app, copie les données, démarre. Retour arrière automatique si ça ne démarre pas.                         |
-| 4. Admin         | `bash scripts/vps.sh admin`       | Crée le compte admin PocketBase (mot de passe fort affiché une fois).                                              |
-| 5. Démo          | `bash scripts/vps.sh seed`        | Crée les comptes de démo **fictifs** (le contenu de référence, lui, arrive seul à chaque mise en ligne).          |
-| 6. Sauvegarde    | `bash scripts/vps.sh backup-test` | Restaure la dernière sauvegarde dans un dossier temporaire et vérifie qu'elle se relit.                            |
-| 7. Automatique   | `bash scripts/vps.sh auto-update-setup` | Une fois : le VPS met lui-même `main` en ligne et publie l'app signée (voir « Mise à jour automatique »). |
+| Étape            | Commande (depuis ton PC)                | Ce qu'elle fait sur le VPS                                                                                         |
+| ---------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 1. Audit         | `bash scripts/vps.sh audit`             | **Rien.** Lecture seule : ports, services, nginx/Caddy, pare-feu…                                                  |
+| 2. Installation  | `bash scripts/vps.sh install`           | Crée l'utilisateur `kineapp`, le dossier `/opt/kine-app`, 2 services systemd. **Chaque étape demande ton accord.** |
+| 3. Mise en ligne | `bash scripts/vps.sh deploy`            | Envoie l'app, copie les données, démarre. Retour arrière automatique si ça ne démarre pas.                         |
+| 4. Admin         | `bash scripts/vps.sh admin`             | Crée le compte admin PocketBase (mot de passe fort affiché une fois).                                              |
+| 5. Démo          | `bash scripts/vps.sh seed`              | Crée les comptes de démo **fictifs** (le contenu de référence, lui, arrive seul à chaque mise en ligne).           |
+| 6. Sauvegarde    | `bash scripts/vps.sh backup-test`       | Restaure la dernière sauvegarde dans un dossier temporaire et vérifie qu'elle se relit.                            |
+| 7. Automatique   | `bash scripts/vps.sh auto-update-setup` | Une fois : le VPS met lui-même `main` en ligne et publie l'app signée (voir « Mise à jour automatique »).          |
 
 Tout est installé **à part** :
 
