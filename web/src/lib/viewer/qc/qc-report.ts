@@ -13,7 +13,9 @@ const CHECK_LABEL: Record<CheckId, string> = {
 	interpenetration: 'Interpénétration du corps',
 	'a-coup': 'Saut / à-coup',
 	boucle: 'Boucle qui saute',
-	cote: 'Mauvais côté animé'
+	cote: 'Mauvais côté animé',
+	flotte: 'Corps qui flotte',
+	parasite: 'Geste parasite'
 };
 
 const fmt = (n: number) => String(n).replace('.', ',');

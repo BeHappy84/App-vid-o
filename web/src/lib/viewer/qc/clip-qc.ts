@@ -36,7 +36,9 @@ export type CheckId =
 	| 'interpenetration'
 	| 'a-coup'
 	| 'boucle'
-	| 'cote';
+	| 'cote'
+	| 'flotte'
+	| 'parasite';
 
 export interface Defect {
 	check: CheckId;
@@ -76,6 +78,12 @@ export const QC_THRESHOLDS = {
 	angularAcceleration: { moderate: 6000, severe: 12000 },
 	pelvisSpeed: { moderate: 1.5, severe: 3 },
 	loop: { distance: 0.001, angle: 0.5 },
+	/**
+	 * Corps qui flotte (C6) : écart entre un os qui doit toucher et son appui (sol, matériel ou
+	 * corps), au-delà de la bande de contact. Mêmes valeurs que la pénétration : 1,5 cm = à peine
+	 * visible, 3 cm = nettement visible (la revue de C2 a trouvé 6 cm et 21 cm).
+	 */
+	floating: { moderate: 0.015, severe: 0.03 },
 	/** Côté : un côté est « actif » s'il bouge 2 fois plus que l'autre et d'au moins 20°. */
 	side: { ratio: 2, minExcursion: 20 }
 } as const;
@@ -92,6 +100,24 @@ export interface QcNotes {
 	 * Clés de `JOINT_LIMITS` (ex. `trunk.extension`). Toujours avec la raison (fiche).
 	 */
 	passive?: { motions: string[]; reason: string };
+	/**
+	 * Os qui doivent TOUCHER pendant tout le clip (C6, corps qui flotte) : chaque os de la liste,
+	 * à chaque image, à moins de la bande de contact de son appui — `support` = sol ou matériel,
+	 * `body` = une autre partie du corps (mains posées sur le ventre…).
+	 */
+	contacts?: {
+		bones: string[];
+		on: 'support' | 'body';
+		/** `body` : parties du corps visées (ex. le ventre) ; par défaut, toute partie éloignée. */
+		targets?: string[];
+		reason: string;
+	}[];
+	/**
+	 * Os dont l'articulation (origine de l'os) doit rester presque IMMOBILE pendant tout le clip
+	 * (C6, geste parasite : genou qui part en avant pendant un talon-fesse…). `tolerance` en m :
+	 * au-delà = modéré, au-delà du double = grave.
+	 */
+	still?: { bones: string[]; tolerance: number; reason: string }[];
 }
 
 export interface QcInput {
@@ -443,6 +469,39 @@ function pairDepth(
 	return depth;
 }
 
+/** Distance (m) d'un point au sol ou au matériel le plus proche (0 = au contact ou dedans). */
+function supportGap(v: THREE.Vector3, colliders: readonly Collider[], tmp: THREE.Vector3): number {
+	let gap = Math.max(v.y, 0);
+	for (const c of colliders) {
+		if (c.bound.distanceToPoint(v) >= gap) continue;
+		gap = Math.min(gap, Math.max(-colliderDepth(c, v, tmp), 0));
+	}
+	return gap;
+}
+
+/**
+ * Distance (m, approchée) d'un point de l'os `bone` à la surface d'une AUTRE partie du corps
+ * éloignée dans la hiérarchie (une main posée sur le ventre ; pas l'avant-bras de cette main).
+ */
+function bodyGap(
+	v: THREE.Vector3,
+	bone: string,
+	parts: readonly BodyPart[],
+	centers: readonly THREE.Vector3[],
+	inverses: readonly THREE.Matrix4[],
+	tmp: THREE.Vector3,
+	targets?: readonly string[]
+): number {
+	let gap = Infinity;
+	parts.forEach((part, pi) => {
+		if (part.bone === bone || nearInHierarchy(part.bone, bone)) return;
+		if (targets && !targets.includes(part.bone)) return;
+		if (centers[pi].distanceTo(v) - part.bound >= gap) return;
+		gap = Math.min(gap, Math.max(-depthInShape(part, tmp.copy(v).applyMatrix4(inverses[pi])), 0));
+	});
+	return gap;
+}
+
 const sevOf = (value: number, t: { moderate: number; severe: number }): Severity | null =>
 	value > t.severe ? 'grave' : value > t.moderate ? 'modéré' : null;
 
@@ -462,6 +521,15 @@ export function checkClip(input: QcInput): QcReport {
 	const add = (d: Defect) => defects.push(d);
 
 	const declaredSlides = new Set((input.notes?.slides ?? []).flatMap((s) => s.bones));
+	const contactNotes = input.notes?.contacts ?? [];
+	const stillNotes = input.notes?.still ?? [];
+	for (const bone of [
+		...[...contactNotes, ...stillNotes].flatMap((n) => n.bones),
+		...contactNotes.flatMap((n) => n.targets ?? [])
+	])
+		if (!sampler.bones.has(bone))
+			throw new Error(`${input.slug} : os inconnu dans spec.qc : ${bone}`);
+	const stillStart = new Map<string, THREE.Vector3>();
 
 	// Paires de pièces à tester (os éloignés dans la hiérarchie), avec leur recouvrement au
 	// repos (debout, bras le long du corps) : seul l'excédent compte.
@@ -560,6 +628,48 @@ export function checkClip(input: QcInput): QcReport {
 		const centers = parts.map((p) =>
 			p.center.clone().applyMatrix4(sampler.bones.get(p.bone)!.matrixWorld)
 		);
+
+		// 2 ter. Corps qui flotte (C6). Le corps entier : son point le plus bas doit toucher le sol
+		// ou le matériel à chaque image (aucun exercice de la bibliothèque ne saute).
+		let lowest = Infinity;
+		partWorld.forEach((list) => {
+			for (const v of list) lowest = Math.min(lowest, supportGap(v, colliders, tmp));
+		});
+		if (lowest > T.contactBand) keep('flotte|corps entier|sol ou matériel', lowest, time);
+		// Os déclarés au contact (`notes.contacts`) : chacun, à chaque image.
+		const inverses = contactNotes.some((c) => c.on === 'body')
+			? parts.map((p) => sampler.bones.get(p.bone)!.matrixWorld.clone().invert())
+			: [];
+		for (const c of contactNotes) {
+			for (const bone of c.bones) {
+				let gap = Infinity;
+				parts.forEach((part, pi) => {
+					if (part.bone !== bone) return;
+					for (const v of partWorld[pi]) {
+						gap = Math.min(
+							gap,
+							c.on === 'support'
+								? supportGap(v, colliders, tmp)
+								: bodyGap(v, bone, parts, centers, inverses, world, c.targets)
+						);
+					}
+				});
+				if (gap === Infinity) continue;
+				const target =
+					c.on === 'support' ? 'sol ou matériel' : c.targets ? c.targets.join(', ') : 'corps';
+				keep(`flotte|${bone}|${target}`, gap > T.contactBand ? gap : 0, time);
+			}
+		}
+		// Geste parasite (C6) : articulations qui doivent rester en place (`notes.still`).
+		for (const sNote of stillNotes) {
+			for (const bone of sNote.bones) {
+				const at = sampler.bones.get(bone)?.getWorldPosition(new THREE.Vector3());
+				if (!at) continue;
+				const start = stillStart.get(bone) ?? at.clone();
+				stillStart.set(bone, start);
+				keep(`parasite|${bone}|${sNote.tolerance}`, at.distanceTo(start), time);
+			}
+		}
 		// 2 bis. Matériel DANS le corps (une planche fine qui traverse une cuisse : aucun point du
 		// corps n'est profond dans la planche, mais la planche est profonde dans la cuisse).
 		parts.forEach((part, pi) => {
@@ -659,6 +769,33 @@ export function checkClip(input: QcInput): QcReport {
 					unit: 'cm',
 					time,
 					message: `${rest[0]} glisse de ${cm(value)} cm sur : ${rest[1]}, pendant l'appui`
+				});
+		} else if (check === 'flotte') {
+			const sev = sevOf(value, T.floating);
+			if (sev)
+				add({
+					check: 'flotte',
+					severity: sev,
+					subject: `${rest[0]} → ${rest[1]}`,
+					value: cm(value),
+					limit: cm(T.floating.moderate),
+					unit: 'cm',
+					time,
+					message: `${rest[0]} flotte à ${cm(value)} cm au-dessus de : ${rest[1]}`
+				});
+		} else if (check === 'parasite') {
+			const tolerance = Number(rest[1]);
+			const sev = sevOf(value, { moderate: tolerance, severe: 2 * tolerance });
+			if (sev)
+				add({
+					check: 'parasite',
+					severity: sev,
+					subject: rest[0],
+					value: cm(value),
+					limit: cm(tolerance),
+					unit: 'cm',
+					time,
+					message: `${rest[0]} se déplace de ${cm(value)} cm (doit rester en place)`
 				});
 		} else if (check === 'interpenetration') {
 			maxSelfPenetration = Math.max(maxSelfPenetration, value);
@@ -824,7 +961,14 @@ export function checkClip(input: QcInput): QcReport {
 		...(notes.rightSideMoves ? [`côté droit qui bouge : ${notes.rightSideMoves}`] : []),
 		...(notes.passive
 			? [`amplitude passive (${notes.passive.motions.join(', ')}) : ${notes.passive.reason}`]
-			: [])
+			: []),
+		...(notes.contacts ?? []).map(
+			(c) =>
+				`au contact ${c.on === 'body' ? 'du corps' : 'du sol ou du matériel'} (${c.bones.join(', ')}) : ${c.reason}`
+		),
+		...(notes.still ?? []).map(
+			(c) => `immobile à ${cm(c.tolerance)} cm près (${c.bones.join(', ')}) : ${c.reason}`
+		)
 	];
 	return {
 		slug: input.slug,

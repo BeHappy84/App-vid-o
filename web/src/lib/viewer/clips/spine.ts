@@ -199,6 +199,17 @@ const basculeBassin: ClipSpec = {
 			lock: FEET_LOCK
 		};
 	},
+	// C6 : avant C2 bis, les avant-bras restaient dressés vers le plafond.
+	qc: {
+		contacts: [
+			{
+				bones: ['hand_l', 'hand_r'],
+				on: 'body',
+				targets: ['pelvis', 'spine_01', 'spine_02'],
+				reason: 'fiche : mains posées sur le ventre'
+			}
+		]
+	},
 	props: matUnder()
 };
 
@@ -858,8 +869,10 @@ const livreOuvert: ClipSpec = {
 			pelvis: SIDE_PELVIS,
 			bones: {
 				...SIDE_LYING,
-				thigh_l: [-90, 0, 0],
-				thigh_r: [-90, 0, 0],
+				// Cuisses rapprochées du sol de 6° (adduction) : C6, sans elles la jambe du dessous
+				// restait 3 à 5 cm au-dessus du tapis (le corps reposait sur le seul bras).
+				thigh_l: [-90, 0, -6],
+				thigh_r: [-90, 0, -6],
 				calf_l: [90, 0, 0],
 				calf_r: [90, 0, 0],
 				// Bras du dessous posé sur le tapis (main bloquée) pendant que le thorax tourne
@@ -880,6 +893,19 @@ const livreOuvert: ClipSpec = {
 			},
 			lock: { hand_r: [0, 0, 0] }
 		};
+	},
+	// C6 : la version C2 flottait de 21 cm au-dessus du tapis (bras du dessous en béquille).
+	qc: {
+		contacts: [
+			{
+				// Pas le bassin : la forme du bassin du mannequin de contrôle est plus étroite que les
+				// hanches ; c'est le haut de la cuisse (grand trochanter) qui porte.
+				bones: ['thigh_r', 'calf_r', 'upperarm_r', 'hand_r'],
+				on: 'support',
+				reason:
+					'couché sur le côté droit : hanche, jambe, bras et main du dessous posés sur le tapis'
+			}
+		]
 	},
 	// Tapis décalé vers l'avant : couché sur le côté, genoux et main tendue dépassent de 40 cm
 	// devant le bassin ; centré sur le bassin, les pieds sortaient du tapis (vu à l'image).

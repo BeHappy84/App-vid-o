@@ -52,6 +52,24 @@ async function loadGlb(path: string) {
 	);
 }
 
+/**
+ * Entrée du contrôle pour un fichier .glb quelconque, lu comme le lecteur le lit (ex. ancienne
+ * version d'un clip gardée pour les tests C6). Exceptions : celles de la spécification du code.
+ */
+export async function glbQcInput(path: string, slug: string): Promise<QcInput> {
+	const gltf = await loadGlb(path);
+	const { clip } = prepareClip(gltf.animations, gltf.scene, createBones());
+	const spec = EXERCISE_CLIPS.find((s) => s.slug === slug);
+	const sheet = EXERCISE_LIBRARY.find((e) => e.slug === slug);
+	return {
+		slug,
+		clip,
+		props: propsOfScene(gltf.scene),
+		notes: spec?.qc,
+		stretch: sheet?.type === 'etirement'
+	};
+}
+
 /** Entrée du contrôle pour le clip Blender d'un exercice. */
 export async function blenderQcInput(slug: string): Promise<QcInput> {
 	const file = animationFile(slug);

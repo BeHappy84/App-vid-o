@@ -257,11 +257,24 @@ const transfertPoids: ClipSpec = {
 			lock: { hand_l: [0, 0, 0], hand_r: [0, 0, 0] }
 		};
 	},
-	// Chaise dont le dossier arrive sous les paumes (coudes fléchis de 30°) : assise à
-	// ≈ 51 cm. C2 bis : avec la chaise standard, les mains flottaient 6 cm au-dessus.
+	// C6 : avant C2 bis, les mains flottaient 6 cm au-dessus du dossier.
+	qc: {
+		contacts: [
+			{
+				bones: ['hand_l', 'hand_r'],
+				on: 'support',
+				reason: 'fiche : mains posées sur le dossier de la chaise'
+			}
+		]
+	},
+	// Chaise dont la barre du dossier passe SOUS les paumes (coudes fléchis de 30°). C2 bis :
+	// avec la chaise standard, les mains flottaient 6 cm au-dessus ; C6 : la chaise de C2 bis
+	// (calée avant le corps MPFB) laissait encore les mains 5,6 cm au-dessus et devant la barre.
+	// Barre à 18 cm de l'assise vers le patient (comme `chairUnderHand`), haut du dossier
+	// 3,5 cm sous l'axe du poignet (la paume repose dessus).
 	props: (at) => {
 		const hand = at('hand_l');
-		return [{ kind: 'chair', position: [0, 0, hand.z + 0.27], height: 0.45 + hand.y - 0.989 }];
+		return [{ kind: 'chair', position: [0, 0, hand.z + 0.18], height: hand.y - 0.035 - 0.405 }];
 	}
 };
 

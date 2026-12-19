@@ -2912,3 +2912,44 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   2e passage : rien à faire.
 - En attendant que la version arrive en ligne, Nathan peut lancer `bash scripts/vps.sh seed`
   (ce qu'il écrase : `docs/DEPLOIEMENT.md`, section 5).
+
+## 19/12/2026 — C6 : corps qui flotte et geste parasite détectés par le contrôle
+
+- Deux nouveaux contrôles dans `viewer/qc/clip-qc.ts` :
+  - **corps qui flotte** (`flotte`) : à chaque image, le point le plus bas du corps entier doit
+    toucher le sol ou le matériel (aucun exercice de la bibliothèque ne saute ; vérifié : aucun
+    clip actuel n'est signalé) ; et, par clip, les os déclarés dans `spec.qc.contacts` doivent
+    toucher, à chaque image, le sol ou le matériel (`on: 'support'`) ou une partie du corps
+    (`on: 'body'`, `targets` = le ventre…). Seuils : ceux de la pénétration (1,5 cm modéré,
+    3 cm grave) ;
+  - **geste parasite** (`parasite`) : les articulations déclarées dans `spec.qc.still` ne
+    s'éloignent pas de leur position de départ de plus de `tolerance` (modéré), du double
+    (grave).
+  - Les repères sont des EXCEPTIONS écrites à la main, avec leur raison, listées dans le
+    rapport comme les autres : le contrôle ne devine pas ce qui doit toucher.
+- Critère de fin vérifié (`viewer/qc/c6-floating.test.ts`) : les anciennes versions des clips
+  corrigés à l'image en C2 bis (tirées de l'historique Git, gardées dans `qc/fixtures-c6/`,
+  250 ko) sont signalées en **grave** : livre ouvert (cuisse du dessous à 28 cm du tapis),
+  bascule du bassin (mains à distance du ventre), transfert de poids (mains 7,3 cm au-dessus du
+  dossier), talon-fesse debout et étirement du quadriceps debout (genou qui part de 21 et
+  26 cm) ; les versions actuelles n'ont aucun grave de ce type.
+- **Deux défauts encore présents** trouvés par ces repères (et visibles sur les vignettes
+  regardées) :
+  - transfert de poids : mains 5,6 cm au-dessus et en avant de la barre du dossier (la chaise de
+    C2 bis avait été calée avant le corps MPFB). Chaise recalée comme `chairUnderHand` (barre
+    18 cm vers le patient, haut 3,5 cm sous le poignet) : mains posées, seul reste un glissement
+    modéré de 1,2 cm quand le poids passe sur les talons ;
+  - livre ouvert : le corps reposait sur le seul bras du dessous, jambe du dessous 3 à 5 cm
+    au-dessus du tapis ; cuisses rapprochées du sol de 6° : hanche, jambe, bras et main du
+    dessous au contact (< 1,5 cm). Repère sur la cuisse et non sur le bassin : la forme du
+    bassin du mannequin de contrôle est plus étroite que les hanches. Vérification à l'image :
+    hanche sur le tapis ; le contact des jambes ne se juge pas bien à l'œil sous ces angles
+    (le chiffre fait foi ici).
+- Restent en **modéré** (dans le rapport) : mains à 2,8 cm du ventre (bascule du bassin : forme
+  du ventre du mannequin de contrôle plus plate que l'avatar, à regarder), genou qui avance de
+  7 cm au début du talon-fesse (5 cm tolérés).
+- Clips refaits (`make:clips` : 2 fichiers changent), vignettes et cahier B4 de ces 2 fiches
+  refaits (`make-review-sheet.mjs --only=…`, nouvelle option : les pages sont refaites en
+  entier, seules ces fiches sont recapturées). `qc:clips` : 26 défauts graves, 0 nouveau.
+- Vu en passant : `npm run seed` relancé un autre jour sur la même base échoue sur
+  `daily_activities` (jour déjà pris par une autre ligne de démo) ; noté au backlog (C15).

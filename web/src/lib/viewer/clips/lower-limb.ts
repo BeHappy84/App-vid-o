@@ -428,6 +428,17 @@ const extensionGenouElastique: ClipSpec = {
  */
 const GRAB: V3 = [0.07, 0.05, -0.06];
 
+/**
+ * C6 (geste parasite) : talon vers la fesse debout, la cuisse reste verticale, le genou ne part
+ * pas en avant (avant C2 bis, il avançait de 20 à 30 cm). 5 cm de jeu : le bassin se décale un
+ * peu sur la jambe d'appui.
+ */
+const KNEE_UNDER_HIP = {
+	bones: ['calf_l'],
+	tolerance: 0.05,
+	reason: 'talon vers la fesse, cuisse verticale : le genou reste sous la hanche'
+};
+
 const flexionGenouDebout: ClipSpec = {
 	slug: 'flexion-genou-debout-elastique',
 	duration: 4,
@@ -439,6 +450,7 @@ const flexionGenouDebout: ClipSpec = {
 			lock: HANDS_LOCK
 		};
 	},
+	qc: { still: [KNEE_UNDER_HIP] },
 	props: withProps(chairInFront, bandAnkles)
 };
 
@@ -699,6 +711,7 @@ const quadricepsDebout: ClipSpec = {
 			reach: { hand_l: { bone: 'foot_l', offset: GRAB, weight: smooth((k - 0.55) / 0.4) } }
 		};
 	},
+	qc: { still: [KNEE_UNDER_HIP] },
 	props: chairAtRightHand
 };
 

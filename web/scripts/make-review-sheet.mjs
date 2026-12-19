@@ -8,6 +8,7 @@
  * Lancement : cd web && node scripts/make-review-sheet.mjs [http://127.0.0.1:8090] [--text-only]
  * --text-only : régénère seulement les pages (après une correction de texte), sans capture ;
  * les images déjà présentes sont reprises.
+ * --only=<slug>,<slug> : capture seulement ces fiches (clips modifiés), pages refaites en entier.
  */
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -28,6 +29,11 @@ import {
 const args = process.argv.slice(2);
 const base = args.find((a) => !a.startsWith('--')) ?? 'http://127.0.0.1:8090';
 const textOnly = args.includes('--text-only');
+const only = args
+	.find((a) => a.startsWith('--only='))
+	?.slice('--only='.length)
+	.split(',')
+	.filter(Boolean);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const clipsDir = resolve(root, 'assets-3d/exercices');
 const outDir = resolve(root, 'docs/relecture');
@@ -91,6 +97,7 @@ if (!textOnly) {
 	};
 
 	for (const ex of animated) {
+		if (only && !only.includes(ex.slug)) continue;
 		const index = EXERCISE_LIBRARY.indexOf(ex);
 		const peak = peakTime(ex.slug);
 		await page.goto(`${base}/kine/library/${sid(index + 1)}`);
