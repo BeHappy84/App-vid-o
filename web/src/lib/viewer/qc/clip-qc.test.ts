@@ -213,4 +213,11 @@ describe('angles anatomiques', () => {
 		expect(lifted(0.125)).toBe(30);
 		expect(lifted(0.3)).toBe(20);
 	});
+
+	it('bornes : poignet paume au sol 85° en charge (Mullerpatan 2019), 70° libre', () => {
+		const ctx = (bone: string) => ({ stretch: false, sinceContact: new Map([[bone, 0]]) });
+		expect(limitFor('wrist.extension', 'l', ctx('hand_l'))?.max).toBe(85);
+		expect(limitFor('wrist.extension', 'r', ctx('hand_l'))?.max).toBe(70);
+		expect(limitFor('wrist.flexion', 'l', ctx('hand_l'))?.max).toBe(100);
+	});
 });

@@ -181,7 +181,7 @@ Barres de navigation anthracite : classe `.on-nav` (palette sombre dans les deux
 Polices (OFL, servies par l'app) : Archivo (titres, boutons en capitales condensées), Atkinson Hyperlegible Next.
 Animations en natif : cache-first dans `viewer/file-cache.ts` (le service worker le fait en PWA).
 Contrôle qualité des clips (C1) : `viewer/qc/` (sol, matériel, glissement des appuis, amplitudes
-sourcées `joint-limits.ts`, interpénétration, à-coups, boucle, côté), `npm run qc:clips` →
+sourcées `joint-limits.ts` (en charge : cheville 40°, poignet paume au sol 85° — Mullerpatan 2019), interpénétration, à-coups, boucle, côté), `npm run qc:clips` →
 docs/QUALITE_CLIPS.md ; défauts graves restants listés dans `qc/known-grave-defects.json` (ne
 s'allonge jamais sans raison dans le journal) ; exceptions voulues d'un clip : `spec.qc` (`slides`,
 `rightSideMoves`, `passive`, toujours avec raison, listées dans le rapport). Le mannequin du contrôle

@@ -1,8 +1,6 @@
 [
 	"deux-genoux-poitrine | interpenetration | spine_01 / thigh_l",
 	"deux-genoux-poitrine | interpenetration | spine_01 / thigh_r",
-	"dos-rond-dos-creux | amplitude | Poignet — extension droit(e)",
-	"dos-rond-dos-creux | amplitude | Poignet — extension gauche",
 	"dos-rond-dos-creux | interpenetration | spine_01 / thigh_l",
 	"dos-rond-dos-creux | interpenetration | spine_01 / thigh_r",
 	"etirement-bras-croise | interpenetration | lowerarm_l / lowerarm_r",
@@ -22,7 +20,5 @@
 	"posture-enfant | interpenetration | spine_02 / thigh_l",
 	"posture-enfant | interpenetration | spine_02 / thigh_r",
 	"posture-enfant | interpenetration | spine_03 / thigh_l",
-	"posture-enfant | interpenetration | spine_03 / thigh_r",
-	"quadrupedie-bras-jambe-opposes | amplitude | Poignet — extension droit(e)",
-	"quadrupedie-bras-jambe-opposes | amplitude | Poignet — extension gauche"
+	"posture-enfant | interpenetration | spine_03 / thigh_r"
 ]
