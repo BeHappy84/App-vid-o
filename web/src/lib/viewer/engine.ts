@@ -281,7 +281,9 @@ export class ViewerEngine {
 		key.shadow.normalBias = 0.02;
 		this.scene.add(key);
 
-		const rim = new THREE.DirectionalLight(0xffffff, VIEWER_LIGHTS.rimIntensity);
+		// ESSAI « contour orange » (branche lecteur-rendus, jamais fusionné) : contre-jour à la couleur
+		// d'accent, plus fort, pour détacher la silhouette du fond sombre (malvoyants).
+		const rim = new THREE.DirectionalLight(VIEWER_COLORS.accent, 4.5);
 		rim.position.set(...VIEWER_LIGHTS.rimPosition);
 		this.scene.add(rim);
 	}

@@ -69,14 +69,14 @@ export const AVATAR_FILES: Record<ViewerScene, string> = {
 	salle: '3d/avatar-gris.glb'
 };
 
-/** ESSAI « salle claire » (branche lecteur-rendus, jamais fusionnée). Couleurs de la salle de sport (style `salle`), mêmes teintes que l'essai dans Blender. */
+/** Couleurs de la salle de sport (style `salle`), mêmes teintes que l'essai dans Blender. */
 export const GYM_ROOM_COLORS = {
 	/** Fond et brouillard : la salle se perd dans la pénombre au loin. */
-	background: 0x9ea4aa,
+	background: 0x1f2124,
 	/** Murs gris anthracite. */
-	wall: 0xc5c9cd,
+	wall: 0x2c3033,
 	accent: VIEWER_COLORS.accent,
-	baseboard: 0x7d8288,
+	baseboard: 0x1f2023,
 	/** Métal noir (râtelier, cadre, kettlebells). */
 	metal: 0x1c1d20,
 	board: 0xcfd0d2,
@@ -84,7 +84,7 @@ export const GYM_ROOM_COLORS = {
 	wood: 0xc8a27a,
 	ball: 0x5b8fd0,
 	/** Sol : caoutchouc foncé moucheté. */
-	floor: 0x8e9297,
-	floorSeam: 0x72767b,
-	floorFlecks: ['#b9bdc2', '#a0a4a9', '#7a7e83'] as const
+	floor: 0x4a4d50,
+	floorSeam: 0x2f3134,
+	floorFlecks: ['#8d9196', '#6a6e73', '#3a3d40'] as const
 } as const;
