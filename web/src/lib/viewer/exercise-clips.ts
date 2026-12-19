@@ -388,7 +388,8 @@ const quadrupedie: ClipSpec = {
 			0
 		];
 		return {
-			body: QUAD_BODY,
+			// C9c : 3° vers l'avant, paumes posées sur le tapis (2,3 cm au-dessus sans eux).
+			body: pitched(QUAD_BODY, 3),
 			pelvis: QUAD_PELVIS,
 			bones: {
 				...QUADRUPED,
@@ -421,7 +422,9 @@ const dosRondDosCreux: ClipSpec = {
 		const spine = 14 * round - 8 * hollow;
 		return {
 			// Le bassin bascule pour que les épaules restent au-dessus des mains.
-			body: pitched(QUAD_BODY, -23 * round + 22 * hollow),
+			// +3° : C9c, sans eux les paumes restaient 2,3 cm au-dessus du tapis (poignet jamais
+			// « en charge » pour le contrôle) ; les mains ne sont pas avancées (décision de Nathan).
+			body: pitched(QUAD_BODY, 3 - 23 * round + 22 * hollow),
 			pelvis: QUAD_PELVIS,
 			bones: {
 				...QUADRUPED,

@@ -823,7 +823,8 @@ export function checkClip(input: QcInput): QcReport {
 		const ctx = context ? ` ${context}` : '';
 		add({
 			check: 'amplitude',
-			severity: excess > ROM_MARGIN ? 'grave' : 'modéré',
+			// Arrondi au dixième : 90,00000000000003° (bruit de calcul) n'est pas « au-delà » de 90°.
+			severity: Math.round(excess * 10) / 10 > ROM_MARGIN ? 'grave' : 'modéré',
 			subject: `${limit.label}${sideLabel}`,
 			value: Math.round(value),
 			limit: max,

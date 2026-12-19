@@ -2953,3 +2953,34 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   entier, seules ces fiches sont recapturées). `qc:clips` : 26 défauts graves, 0 nouveau.
 - Vu en passant : `npm run seed` relancé un autre jour sur la même base échoue sur
   `daily_activities` (jour déjà pris par une autre ligne de démo) ; noté au backlog (C15).
+
+## 19/12/2026 — C9c débloquée : borne « en charge » du poignet, sourcée
+
+- Accès à PubMed et PMC ouvert par Nathan. PubMed répond par une page anti-robot ; les pages
+  d'articles PMC aussi (reCAPTCHA) ; le service OAI de PMC (`pmc.ncbi.nlm.nih.gov/api/oai`)
+  donne les résumés, et le texte intégral des articles en accès libre.
+- Source retenue (texte intégral relu, tableau 1) : **Mullerpatan RP et al., Kinematics of
+  Suryanamaskar Using Three-Dimensional Motion Capture, Int J Yoga 2019;12(2):124-31,
+  doi:10.4103/ijoy.IJOY_26_18, PMID 31143020, PMC6521759** — capture 3D (Vicon, 10 pratiquants
+  de yoga entraînés) : extension du poignet **85,4° ± 13,4° (61,6° à 105°)** dans la posture
+  « huit points » (Ashtanganamaskara), paumes à plat au sol sous les épaules ; 66,5° ± 44,2°
+  en posture du cobra. Écartées : Polovinets 2018 (pas d'angle dans le résumé), l'étude IRM de
+  la douleur dorsale du poignet en appui (J Wrist Surg 2017, PMC5658215 : aucune mesure
+  d'angle), McLaren 2015 (impact, pas appui tenu).
+- Décision : borne « en charge » de l'extension du poignet = **85°** (la moyenne mesurée), avec
+  la marge de mesure habituelle (5°) : grave seulement au-delà de 90°, ce qui rejoint le
+  « environ 90° » de Nathan. 70° reste la borne du poignet libre. Limite à relire par Nathan :
+  sujets entraînés et souples, petit effectif. `joint-limits.ts` (SOURCE.mullerpatan2019,
+  `WEIGHT_BEARING_WRIST_EXTENSION`), référence aussi dans `scripts/exercises/refs.js`.
+- Ce que la borne seule ne suffisait pas à régler : pour le contrôle, les paumes du dos rond /
+  dos creux et de la quadrupédie restaient **2,3 cm au-dessus du tapis** (mesuré avec les
+  repères de C6), donc le poignet n'était jamais « en charge » et gardait la borne de 70°.
+  Corrigé en basculant le corps de 3° vers l'avant (les épaules descendent, les paumes se
+  posent) ; les mains ne sont PAS avancées. Vu à l'image : paumes à plat, épaules au-dessus des
+  mains.
+- Le poignet mesure 90,00000000000003° : un défaut « grave » par bruit de calcul. Le contrôle
+  compare maintenant le dépassement arrondi au dixième de degré (aucun autre défaut n'a changé :
+  26 − 4 = 22).
+- Résultat : 4 défauts graves retirés de `known-grave-defects.json` (extension du poignet,
+  gauche et droit, des deux clips) ; `qc:clips` : 22 défauts graves, 0 nouveau. Clips, vignettes
+  et cahier B4 de ces 2 fiches refaits.

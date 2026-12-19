@@ -128,7 +128,11 @@ export const REF = {
 	mellor2018:
 		'Mellor R et al. Education plus exercise versus corticosteroid injection use versus a wait and see approach on global outcome and pain from gluteal tendinopathy: prospective, single blinded, randomised clinical trial (LEAP). BMJ. 2018;361:k1662. https://pubmed.ncbi.nlm.nih.gov/29720374/',
 	izquierdo2021:
-		'Izquierdo M et al. International Exercise Recommendations in Older Adults (ICFSR): Expert Consensus Guidelines. J Nutr Health Aging. 2021;25(7):824-53. https://pubmed.ncbi.nlm.nih.gov/34409961/'
+		'Izquierdo M et al. International Exercise Recommendations in Older Adults (ICFSR): Expert Consensus Guidelines. J Nutr Health Aging. 2021;25(7):824-53. https://pubmed.ncbi.nlm.nih.gov/34409961/',
+	// Extension du poignet en appui sur les paumes (85,4° ± 13,4°) : borne « en charge » du
+	// contrôle des clips (web/src/lib/viewer/qc/joint-limits.ts, C9c).
+	mullerpatan2019:
+		'Mullerpatan RP et al. Kinematics of Suryanamaskar Using Three-Dimensional Motion Capture. Int J Yoga. 2019;12(2):124-31. https://pubmed.ncbi.nlm.nih.gov/31143020/'
 };
 
 /** Repère générique pour le renforcement (réutilisé, toujours avec sa source). */

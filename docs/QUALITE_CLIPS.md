@@ -3,7 +3,7 @@
 > Fichier généré par `cd web && npm run qc:clips` (module `web/src/lib/viewer/qc/`). Ne pas
 > modifier à la main. Mesures image par image (30 images/s) sur le mannequin de référence.
 
-**149 clips** — 76 sans défaut — **26 défaut(s) grave(s)**, 190 modéré(s).
+**149 clips** — 76 sans défaut — **22 défaut(s) grave(s)**, 199 modéré(s).
 
 ## Seuils
 
@@ -21,18 +21,14 @@
 
 Bornes articulaires (degrés) : Hanche — flexion 120 · Hanche — extension 30 · Hanche — abduction 45 · Hanche — adduction 30 · Hanche — rotation interne 45 · Hanche — rotation externe 45 · Genou — flexion 135 · Genou — hyperextension 5 · Genou — varus/valgus 5 · Genou — rotation axiale 5 · Cheville — flexion dorsale 20 · Cheville — flexion plantaire 50 · Pied — inversion 35 · Pied — éversion 15 · Épaule — élévation (flexion/abduction) 180 · Épaule — extension 60 · Épaule — rotation interne 70 · Épaule — rotation externe 90 · Coude — flexion 150 · Coude — hyperextension 5 · Poignet — flexion 80 · Poignet — extension 70 · Poignet — inclinaison radiale 20 · Poignet — inclinaison ulnaire 30 · Tronc — flexion 80 · Tronc — extension 25 · Tronc — inclinaison latérale 35 · Tronc — rotation 45 · Cou — flexion 45 · Cou — extension 45 · Cou — inclinaison latérale 45 · Cou — rotation 60.
 
-Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometry. 5e éd. F.A. Davis ; 2016. Annexe A (valeurs normatives AAOS). — American Academy of Orthopaedic Surgeons. Joint Motion: Method of Measuring and Recording. Chicago : AAOS ; 1965. — Soucie JM et al. Range of motion measurements: reference values and a database for comparison studies. Haemophilia. 2011;17(3):500-7. https://pubmed.ncbi.nlm.nih.gov/21070485/ — Gajdosik RL, Bohannon RW. Clinical measurement of range of motion. Review of goniometry emphasizing reliability and validity. Phys Ther. 1987;67(12):1867-72. doi:10.1093/ptj/67.12.1867 — Bennell KL et al. Intra-rater and inter-rater reliability of a weight-bearing lunge measure of ankle dorsiflexion. Aust J Physiother. 1998;44(3):175-80. https://pubmed.ncbi.nlm.nih.gov/11676731/ — Wu G et al. ISB recommendation on definitions of joint coordinate systems of various joints for the reporting of human joint motion — Part II: shoulder, elbow, wrist and hand. J Biomech. 2005;38(5):981-92. https://pubmed.ncbi.nlm.nih.gov/15844264/ — Kovar L, Schreiner J, Gleicher M. Footskate cleanup for motion capture editing. ACM SIGGRAPH/Eurographics Symposium on Computer Animation (SCA) 2002. https://research.cs.wisc.edu/graphics/Gallery/kovar.vol/Cleanup/
+Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometry. 5e éd. F.A. Davis ; 2016. Annexe A (valeurs normatives AAOS). — American Academy of Orthopaedic Surgeons. Joint Motion: Method of Measuring and Recording. Chicago : AAOS ; 1965. — Soucie JM et al. Range of motion measurements: reference values and a database for comparison studies. Haemophilia. 2011;17(3):500-7. https://pubmed.ncbi.nlm.nih.gov/21070485/ — Gajdosik RL, Bohannon RW. Clinical measurement of range of motion. Review of goniometry emphasizing reliability and validity. Phys Ther. 1987;67(12):1867-72. doi:10.1093/ptj/67.12.1867 — Bennell KL et al. Intra-rater and inter-rater reliability of a weight-bearing lunge measure of ankle dorsiflexion. Aust J Physiother. 1998;44(3):175-80. https://pubmed.ncbi.nlm.nih.gov/11676731/ — Wu G et al. ISB recommendation on definitions of joint coordinate systems of various joints for the reporting of human joint motion — Part II: shoulder, elbow, wrist and hand. J Biomech. 2005;38(5):981-92. https://pubmed.ncbi.nlm.nih.gov/15844264/ — Mullerpatan RP, Agarwal BM, Shetty T, Nehete GR, Narasipura OS. Kinematics of Suryanamaskar using three-dimensional motion capture. Int J Yoga. 2019;12(2):124-31. doi:10.4103/ijoy.IJOY_26_18. PMID 31143020, PMC6521759 (texte intégral libre, tableau 1 : poignet 85,4° ± 13,4° d’extension en appui « huit points », paumes à plat au sol). — Kovar L, Schreiner J, Gleicher M. Footskate cleanup for motion capture editing. ACM SIGGRAPH/Eurographics Symposium on Computer Animation (SCA) 2002. https://research.cs.wisc.edu/graphics/Gallery/kovar.vol/Cleanup/
 
 ## Défauts par gravité
 
-### Graves (26)
+### Graves (22)
 
 | Clip                            | Contrôle                  | Détail                                                    | Valeur  | Seuil  | Instant |
 | ------------------------------- | ------------------------- | --------------------------------------------------------- | ------- | ------ | ------- |
-| quadrupedie-bras-jambe-opposes  | Amplitude hors normes     | Poignet — extension gauche : 90° (borne 70°)              | 90 °    | 70 °   | 0 s     |
-| quadrupedie-bras-jambe-opposes  | Amplitude hors normes     | Poignet — extension droit(e) : 90° (borne 70°)            | 90 °    | 70 °   | 0 s     |
-| dos-rond-dos-creux              | Amplitude hors normes     | Poignet — extension gauche : 90° (borne 70°)              | 90 °    | 70 °   | 0 s     |
-| dos-rond-dos-creux              | Amplitude hors normes     | Poignet — extension droit(e) : 90° (borne 70°)            | 90 °    | 70 °   | 0 s     |
 | dos-rond-dos-creux              | Interpénétration du corps | spine_01 / thigh_l s'interpénètrent de 3.6 cm             | 3,6 cm  | 1,5 cm | 4,5 s   |
 | dos-rond-dos-creux              | Interpénétration du corps | spine_01 / thigh_r s'interpénètrent de 3.6 cm             | 3,6 cm  | 1,5 cm | 4,5 s   |
 | etirement-ischio-jambiers-assis | Glissement d'un appui     | pelvis glisse de 3.4 cm sur : chaise, pendant l'appui     | 3,4 cm  | 1 cm   | 1,5 s   |
@@ -56,7 +52,7 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | montees-genoux-assis            | Interpénétration du corps | spine_01 / thigh_l s'interpénètrent de 3.3 cm             | 3,3 cm  | 1,5 cm | 0,4 s   |
 | montees-genoux-assis            | Interpénétration du corps | spine_01 / thigh_r s'interpénètrent de 3.3 cm             | 3,3 cm  | 1,5 cm | 1,2 s   |
 
-### Modérés (190)
+### Modérés (199)
 
 | Clip                                       | Contrôle                  | Détail                                                            | Valeur    | Seuil     | Instant |
 | ------------------------------------------ | ------------------------- | ----------------------------------------------------------------- | --------- | --------- | ------- |
@@ -66,18 +62,24 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | assis-debout-chaise                        | Interpénétration du corps | spine_01 / thigh_r s'interpénètrent de 2.2 cm                     | 2,2 cm    | 1,5 cm    | 0,5 s   |
 | quadrupedie-bras-jambe-opposes             | Saut / à-coup             | hand_l tourne à 404 °/s                                           | 404 °/s   | 400 °/s   | 2,83 s  |
 | quadrupedie-bras-jambe-opposes             | Saut / à-coup             | à-coup sur hand_l : 9783 °/s²                                     | 9783 °/s² | 6000 °/s² | 0,1 s   |
+| quadrupedie-bras-jambe-opposes             | Saut / à-coup             | à-coup sur calf_l : 9443 °/s²                                     | 9443 °/s² | 6000 °/s² | 5,8 s   |
 | quadrupedie-bras-jambe-opposes             | Saut / à-coup             | à-coup sur foot_l : 9804 °/s²                                     | 9804 °/s² | 6000 °/s² | 3,6 s   |
 | quadrupedie-bras-jambe-opposes             | Saut / à-coup             | hand_r tourne à 404 °/s                                           | 404 °/s   | 400 °/s   | 6,33 s  |
 | quadrupedie-bras-jambe-opposes             | Saut / à-coup             | à-coup sur hand_r : 9783 °/s²                                     | 9783 °/s² | 6000 °/s² | 3,6 s   |
+| quadrupedie-bras-jambe-opposes             | Saut / à-coup             | à-coup sur calf_r : 9443 °/s²                                     | 9443 °/s² | 6000 °/s² | 2,3 s   |
 | quadrupedie-bras-jambe-opposes             | Saut / à-coup             | à-coup sur foot_r : 9804 °/s²                                     | 9804 °/s² | 6000 °/s² | 0,1 s   |
-| quadrupedie-bras-jambe-opposes             | Glissement d'un appui     | calf_l glisse de 2.8 cm sur : tapis, pendant l'appui              | 2,8 cm    | 1 cm      | 3,6 s   |
-| quadrupedie-bras-jambe-opposes             | Glissement d'un appui     | calf_r glisse de 2.8 cm sur : tapis, pendant l'appui              | 2,8 cm    | 1 cm      | 0,1 s   |
+| quadrupedie-bras-jambe-opposes             | Amplitude hors normes     | Poignet — extension gauche : 90° (borne en charge 85°)            | 90 °      | 85 °      | 0 s     |
+| quadrupedie-bras-jambe-opposes             | Amplitude hors normes     | Poignet — extension droit(e) : 90° (borne en charge 85°)          | 90 °      | 85 °      | 0 s     |
+| quadrupedie-bras-jambe-opposes             | Glissement d'un appui     | calf_l glisse de 2.4 cm sur : tapis, pendant l'appui              | 2,4 cm    | 1 cm      | 3,7 s   |
+| quadrupedie-bras-jambe-opposes             | Glissement d'un appui     | calf_r glisse de 2.4 cm sur : tapis, pendant l'appui              | 2,4 cm    | 1 cm      | 0,2 s   |
 | quadrupedie-bras-jambe-opposes             | Interpénétration du corps | spine_01 / thigh_l s'interpénètrent de 1.9 cm                     | 1,9 cm    | 1,5 cm    | 0 s     |
 | quadrupedie-bras-jambe-opposes             | Interpénétration du corps | spine_01 / thigh_r s'interpénètrent de 1.9 cm                     | 1,9 cm    | 1,5 cm    | 0 s     |
-| quadrupedie-bras-jambe-opposes             | Pénétration du matériel   | foot_l entre de 2.6 cm dans : tapis                               | 2,6 cm    | 1,5 cm    | 3,6 s   |
-| quadrupedie-bras-jambe-opposes             | Pénétration du matériel   | foot_r entre de 2.6 cm dans : tapis                               | 2,6 cm    | 1,5 cm    | 0,1 s   |
+| quadrupedie-bras-jambe-opposes             | Pénétration du matériel   | foot_r entre de 1.5 cm dans : tapis                               | 1,5 cm    | 1,5 cm    | 0,1 s   |
+| quadrupedie-bras-jambe-opposes             | Pénétration du matériel   | foot_l entre de 1.5 cm dans : tapis                               | 1,5 cm    | 1,5 cm    | 3,6 s   |
 | dos-rond-dos-creux                         | Amplitude hors normes     | Cheville — flexion plantaire gauche : 71° (borne en charge 70°)   | 71 °      | 70 °      | 4,5 s   |
+| dos-rond-dos-creux                         | Amplitude hors normes     | Poignet — extension gauche : 90° (borne en charge 85°)            | 90 °      | 85 °      | 0 s     |
 | dos-rond-dos-creux                         | Amplitude hors normes     | Cheville — flexion plantaire droit(e) : 71° (borne en charge 70°) | 71 °      | 70 °      | 4,5 s   |
+| dos-rond-dos-creux                         | Amplitude hors normes     | Poignet — extension droit(e) : 90° (borne en charge 85°)          | 90 °      | 85 °      | 0 s     |
 | pendulaire-epaule                          | Pénétration du matériel   | hand_r entre de 1.6 cm dans : chaise                              | 1,6 cm    | 1,5 cm    | 1,7 s   |
 | squat-dos-au-mur                           | Glissement d'un appui     | foot_l glisse de 1.7 cm sur : sol, pendant l'appui                | 1,7 cm    | 1 cm      | 1,5 s   |
 | squat-dos-au-mur                           | Glissement d'un appui     | foot_r glisse de 1.7 cm sur : sol, pendant l'appui                | 1,7 cm    | 1 cm      | 1,5 s   |
@@ -133,6 +135,7 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | genou-au-mur-flexion-dorsale               | Pénétration du matériel   | hand_l entre de 1.9 cm dans : mur                                 | 1,9 cm    | 1,5 cm    | 2,43 s  |
 | genou-au-mur-flexion-dorsale               | Pénétration du matériel   | hand_r entre de 1.9 cm dans : mur                                 | 1,9 cm    | 1,5 cm    | 2,43 s  |
 | equilibre-unipodal-yeux-fermes             | Glissement d'un appui     | foot_r glisse de 1.5 cm sur : sol, pendant l'appui                | 1,5 cm    | 1 cm      | 0,23 s  |
+| equilibre-pieds-en-tandem                  | Amplitude hors normes     | Poignet — extension gauche : 88° (borne en charge 85°)            | 88 °      | 85 °      | 1,2 s   |
 | equilibre-pieds-en-tandem                  | Glissement d'un appui     | foot_l glisse de 3 cm sur : sol, pendant l'appui                  | 3 cm      | 1 cm      | 1,2 s   |
 | marche-sur-les-talons                      | Amplitude hors normes     | Cheville — flexion dorsale gauche : 23° (borne 20°)               | 23 °      | 20 °      | 2,43 s  |
 | marche-sur-les-talons                      | Amplitude hors normes     | Cheville — flexion dorsale droit(e) : 23° (borne 20°)             | 23 °      | 20 °      | 1,13 s  |
@@ -226,6 +229,8 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | demi-tour-sur-place                        | Glissement d'un appui     | foot_r glisse de 1.6 cm sur : sol, pendant l'appui                | 1,6 cm    | 1 cm      | 5,1 s   |
 | portee-avant-debout                        | Glissement d'un appui     | foot_l glisse de 1.3 cm sur : sol, pendant l'appui                | 1,3 cm    | 1 cm      | 2,4 s   |
 | portee-avant-debout                        | Glissement d'un appui     | foot_r glisse de 1.3 cm sur : sol, pendant l'appui                | 1,3 cm    | 1 cm      | 2,4 s   |
+| pompes-sur-les-genoux                      | Amplitude hors normes     | Poignet — extension gauche : 89° (borne en charge 85°)            | 89 °      | 85 °      | 0 s     |
+| pompes-sur-les-genoux                      | Amplitude hors normes     | Poignet — extension droit(e) : 89° (borne en charge 85°)          | 89 °      | 85 °      | 0 s     |
 | pompes-sur-les-genoux                      | Glissement d'un appui     | calf_l glisse de 1.1 cm sur : tapis, pendant l'appui              | 1,1 cm    | 1 cm      | 1,8 s   |
 | pompes-sur-les-genoux                      | Glissement d'un appui     | foot_l glisse de 1.1 cm sur : tapis, pendant l'appui              | 1,1 cm    | 1 cm      | 1,8 s   |
 | pompes-sur-les-genoux                      | Glissement d'un appui     | calf_r glisse de 1.1 cm sur : tapis, pendant l'appui              | 1,1 cm    | 1 cm      | 1,8 s   |
@@ -311,8 +316,8 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | elevation-talons-debout                       | 0      | 0       | 0        | 0             | 0,7             | 0          | 57                | 280               | 74 / 74            |
 | equilibre-unipodal                            | 0      | 0       | 0        | 0,1           | 0,8             | 0          | 298               | 5318              | 73 / 120           |
 | abduction-hanche-couche-cote                  | 0      | 0       | 0        | 0             | 0               | 0          | 28                | 78                | 25 / 0             |
-| quadrupedie-bras-jambe-opposes                | 2      | 12      | 1,5      | 2,6           | 2,8             | 1,9        | 404               | 9804              | 431 / 431          |
-| dos-rond-dos-creux                            | 4      | 2       | 0        | 1,1           | 0,2             | 3,6        | 93                | 4488              | 108 / 108          |
+| quadrupedie-bras-jambe-opposes                | 0      | 16      | 0,8      | 1,5           | 2,4             | 1,9        | 404               | 9804              | 453 / 453          |
+| dos-rond-dos-creux                            | 2      | 4       | 0        | 1,1           | 0,3             | 3,6        | 93                | 4488              | 108 / 108          |
 | pendulaire-epaule                             | 0      | 1       | 0        | 1,6           | 0               | 0,1        | 28                | 89                | 23 / 21            |
 | rentree-menton                                | 0      | 0       | 0        | 0,5           | 0               | 1,5        | 30                | 137               | 0 / 0              |
 | etirement-mollet-mur                          | 0      | 0       | 0        | 0,7           | 0               | 0          | 66                | 415               | 125 / 140          |
@@ -359,7 +364,7 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | mobilisation-cheville-cercles                 | 0      | 0       | 0        | 0,5           | 0               | 1,5        | 46                | 1011              | 20 / 0             |
 | genou-au-mur-flexion-dorsale                  | 0      | 3       | 0        | 1,9           | 2,1             | 0          | 67                | 1311              | 193 / 149          |
 | equilibre-unipodal-yeux-fermes                | 0      | 1       | 0        | 0,5           | 1,5             | 0          | 251               | 3929              | 16 / 131           |
-| equilibre-pieds-en-tandem                     | 0      | 1       | 0        | 0,5           | 3               | 0          | 180               | 5409              | 103 / 37           |
+| equilibre-pieds-en-tandem                     | 0      | 2       | 0        | 0,5           | 3               | 0          | 180               | 5409              | 103 / 37           |
 | marche-talon-pointe                           | 0      | 0       | 0        | 0             | 0               | 0          | 117               | 2902              | 117 / 105          |
 | marche-sur-les-talons                         | 0      | 2       | 0        | 0             | 0               | 0          | 140               | 2472              | 109 / 117          |
 | marche-sur-la-pointe-des-pieds                | 0      | 0       | 0        | 0             | 0               | 0          | 117               | 1592              | 109 / 89           |
@@ -441,7 +446,7 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | marche-arriere-appui                          | 0      | 2       | 0        | 0             | 0               | 0          | 265               | 7952              | 128 / 99           |
 | demi-tour-sur-place                           | 0      | 10      | 0        | 0             | 1,6             | 0          | 517               | 8314              | 107 / 84           |
 | portee-avant-debout                           | 0      | 2       | 0,4      | 0,5           | 1,3             | 0          | 199               | 1190              | 130 / 179          |
-| pompes-sur-les-genoux                         | 0      | 12      | 1        | 2,1           | 1,2             | 0,1        | 118               | 2162              | 224 / 224          |
+| pompes-sur-les-genoux                         | 0      | 14      | 1        | 2,1           | 1,2             | 0,1        | 118               | 2162              | 224 / 224          |
 | souleve-de-terre-jambes-tendues-poids         | 0      | 0       | 0        | 0             | 0               | 1,1        | 55                | 118               | 147 / 147          |
 | respiration-abdominale                        | 0      | 1       | 0        | 0,5           | 0               | 1,5        | 1                 | 2                 | 4 / 2              |
 | respiration-levres-pincees                    | 0      | 0       | 0        | 0,5           | 0               | 1,5        | 2                 | 4                 | 2 / 2              |

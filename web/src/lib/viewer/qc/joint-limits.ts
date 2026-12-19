@@ -28,6 +28,8 @@ export const SOURCE = {
 		'Bennell KL et al. Intra-rater and inter-rater reliability of a weight-bearing lunge measure of ankle dorsiflexion. Aust J Physiother. 1998;44(3):175-80. https://pubmed.ncbi.nlm.nih.gov/11676731/',
 	wu2005:
 		'Wu G et al. ISB recommendation on definitions of joint coordinate systems of various joints for the reporting of human joint motion — Part II: shoulder, elbow, wrist and hand. J Biomech. 2005;38(5):981-92. https://pubmed.ncbi.nlm.nih.gov/15844264/',
+	mullerpatan2019:
+		'Mullerpatan RP, Agarwal BM, Shetty T, Nehete GR, Narasipura OS. Kinematics of Suryanamaskar using three-dimensional motion capture. Int J Yoga. 2019;12(2):124-31. doi:10.4103/ijoy.IJOY_26_18. PMID 31143020, PMC6521759 (texte intégral libre, tableau 1 : poignet 85,4° ± 13,4° d’extension en appui « huit points », paumes à plat au sol).',
 	kovar:
 		'Kovar L, Schreiner J, Gleicher M. Footskate cleanup for motion capture editing. ACM SIGGRAPH/Eurographics Symposium on Computer Animation (SCA) 2002. https://research.cs.wisc.edu/graphics/Gallery/kovar.vol/Cleanup/'
 } as const;
@@ -105,11 +107,21 @@ export const ROM_MARGIN = 5;
  * au sol en quadrupédie, cheville d'un pied d'appui en fente…) : l'articulation dépasse l'amplitude
  * active mesurée par l'AAOS. Seule la flexion dorsale de cheville en charge a une référence
  * mesurée (test de fente en charge, SOURCE.bennell : de l'ordre de 40° chez l'adulte sain, valeur
- * à relire sur le texte intégral). Pour les autres, AUCUNE norme passive n'a été retrouvée en ligne
+ * à relire sur le texte intégral) ; l'extension du poignet paume au sol aussi (85°,
+ * SOURCE.mullerpatan2019, voir WEIGHT_BEARING_WRIST_EXTENSION). Pour les autres, AUCUNE norme passive n'a été retrouvée en ligne
  * le 18/12/2026 : borne provisoire = borne active + 20°, choix technique à valider par Nathan.
  */
 export const PASSIVE_EXTRA = 20;
 export const WEIGHT_BEARING_DORSIFLEXION = 40;
+/**
+ * Extension du poignet EN CHARGE, paume à plat au sol (décision de Nathan du 19/12/2026 :
+ * « borne en charge », mains non avancées). Valeur mesurée : 85,4° ± 13,4° (min. 61,6°,
+ * max. 105°) en appui sur les paumes, capture du mouvement 3D chez 10 pratiquants de yoga
+ * entraînés (SOURCE.mullerpatan2019, texte intégral relu le 19/12/2026). Borne = la moyenne
+ * mesurée ; avec la marge de mesure (ROM_MARGIN), un défaut n'est « grave » qu'au-delà de 90°.
+ * Limite : sujets entraînés et souples, petit effectif — valeur à relire par Nathan.
+ */
+export const WEIGHT_BEARING_WRIST_EXTENSION = 85;
 
 /** Os dont l'appui met une articulation « en charge » (chaîne fermée). */
 const LOADED_BY: Record<string, string[]> = {
@@ -161,7 +173,11 @@ export function limitFor(
 	}
 	if (load <= 0) return { max: active, context: activeContext };
 	const loaded =
-		motion === 'ankle.dorsiflexion' ? WEIGHT_BEARING_DORSIFLEXION : limit.max + PASSIVE_EXTRA;
+		motion === 'ankle.dorsiflexion'
+			? WEIGHT_BEARING_DORSIFLEXION
+			: motion === 'wrist.extension'
+				? WEIGHT_BEARING_WRIST_EXTENSION
+				: limit.max + PASSIVE_EXTRA;
 	const max = active + (Math.max(loaded, active) - active) * load;
 	return { max: Math.round(max * 10) / 10, context: load >= 1 ? 'en charge' : 'après appui' };
 }
