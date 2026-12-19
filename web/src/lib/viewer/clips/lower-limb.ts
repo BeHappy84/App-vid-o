@@ -54,6 +54,7 @@ import {
 	liftLeg,
 	stepPath,
 	withProps,
+	withHandsOn,
 	type Bones,
 	type WalkStyle
 } from './common.ts';
@@ -219,7 +220,11 @@ function lunge(slug: string, forward: boolean): ClipSpec {
 						...ARMS_OUT,
 						...relaxFoot(legTo('l', pelvis, step.at, { foot: step.foot }), 'l', air, 0),
 						...legTo('r', pelvis, ankle('r', hz, 0, hy), { foot: heel })
-					}
+					},
+					// Cheville arrière placée par l'IK du vrai corps : l'avant du pied reste au sol
+					// (C9 : avec les longueurs de jambe de `legTo`, il décollait de 4 cm en bas).
+					lock: { foot_r: [0, hy, hz] },
+					free: ['foot_r']
 				};
 			}
 			// Fente arrière : le pied droit décolle en pivotant sur l'avant-pied, recule, et se
@@ -231,6 +236,7 @@ function lunge(slug: string, forward: boolean): ClipSpec {
 			const [hy, hz] = heelRaise(heel);
 			const step = peelOff('r', out, [0, land[0], -0.6 + land[1]], LUNGE_HEEL);
 			const target: V3 = down > 0 ? ankle('r', -0.6 + hz, 0, hy) : step.at;
+			const rest = ankle('r');
 			const air = p < 0.2 || p > 0.82 ? Math.sin(Math.PI * smooth((out - 0.15) / 0.85)) ** 2 : 0;
 			return {
 				pelvis,
@@ -243,7 +249,10 @@ function lunge(slug: string, forward: boolean): ClipSpec {
 						air,
 						0
 					)
-				}
+				},
+				// Cheville droite placée par l'IK du vrai corps (C9, comme la fente avant).
+				lock: { foot_r: [target[0] - rest[0], target[1] - rest[1], target[2] - rest[2]] },
+				free: ['foot_r']
 			};
 		}
 	};
@@ -290,6 +299,12 @@ export function stepUp(slug: string, lateral: boolean): ClipSpec {
 				? [0.08 * a + (reach - 0.08) * q, 0.92 + STEP * q, 0]
 				: [0, 0.92 + STEP * q, reach * q];
 			const pitch = lateral ? 0 : 10 * Math.sin(Math.PI * q);
+			const targetL = offset(at('l', reach * aGo, aUp + ay), az);
+			const targetR = offset(at('r', reach * qGo, qUp + qy), qz);
+			const fromRest = (t: V3, side: 'l' | 'r'): V3 => {
+				const r = ankle(side);
+				return [t[0] - r[0], t[1] - r[1], t[2] - r[2]];
+			};
 			// En l'air, cheville détendue (relative à la jambe) ; à plat au contact.
 			const air = (k: number) => 0.6 * Math.sin(Math.PI * k) ** 2;
 			return {
@@ -297,20 +312,14 @@ export function stepUp(slug: string, lateral: boolean): ClipSpec {
 				pelvis,
 				bones: {
 					...ARMS_OUT,
-					...relaxFoot(
-						legTo('l', pelvis, offset(at('l', reach * aGo, aUp + ay), az), { pitch, foot: tiltL }),
-						'l',
-						air(a),
-						-10
-					),
-					...relaxFoot(
-						legTo('r', pelvis, offset(at('r', reach * qGo, qUp + qy), qz), { pitch, foot: toe(q) }),
-						'r',
-						air(q),
-						-10
-					),
+					...relaxFoot(legTo('l', pelvis, targetL, { pitch, foot: tiltL }), 'l', air(a), -10),
+					...relaxFoot(legTo('r', pelvis, targetR, { pitch, foot: toe(q) }), 'r', air(q), -10),
 					spine_01: lateral ? [0, 0, -4 * Math.sin(Math.PI * q)] : [0, 0, 0]
-				}
+				},
+				// Chevilles placées par l'IK du vrai corps : un pied posé sur la marche ou au sol
+				// n'y glisse plus (C9 : jusqu'à 18 cm avec les longueurs de jambe de `legTo`).
+				lock: { foot_l: fromRest(targetL, 'l'), foot_r: fromRest(targetR, 'r') },
+				free: ['foot_l', 'foot_r']
 			};
 		},
 		floor: (p) => (p >= 0.15 && p < 0.8 ? STEP : 0),
@@ -918,7 +927,8 @@ const souleveTerreUnipodal: ClipSpec = {
 				neck_01: [-pitch * 0.4, 0, 0]
 			},
 			// Main(s) posée(s) sur le dossier : elles ne glissent pas quand le corps bouge.
-			lock: { hand_l: [0, 0, 0] }
+			// et pied d'appui fixé au sol (C9 : il glissait de 3,5 cm).
+			lock: { hand_l: [0, 0, 0], foot_l: [0, 0, 0] }
 		};
 	},
 	props: chairAtLeftHand
@@ -1356,7 +1366,7 @@ const marchePointes = walk(
 	2.6
 );
 
-const talonsUnipodal: ClipSpec = {
+const talonsUnipodal: ClipSpec = withHandsOn(['hand_l', 'hand_r'], {
 	slug: 'elevation-talons-unipodale',
 	duration: 4,
 	frame(p): FramePose {
@@ -1366,6 +1376,9 @@ const talonsUnipodal: ClipSpec = {
 			pelvis: [0.04, 0.95, 0],
 			bones: {
 				...HANDS_ON_CHAIR,
+				// Coudes un peu fléchis : de la marge pour rester sur le dossier en montant (C9).
+				lowerarm_l: [-25, 0, 0],
+				lowerarm_r: [-25, 0, 0],
 				foot_l: [30 * k, 0, 0],
 				thigh_r: [-12, 0, 0],
 				calf_r: [70, 0, 0],
@@ -1376,7 +1389,7 @@ const talonsUnipodal: ClipSpec = {
 	ground: 'each',
 	anchors: ['ball_l'],
 	props: chairInFront
-};
+});
 
 /** Excentrique du mollet sur une marche (genou tendu ou plié). */
 function eccentricCalf(slug: string, kneeBent: boolean): ClipSpec {

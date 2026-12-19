@@ -356,7 +356,9 @@ const souleveTerreJambesTendues: ClipSpec = {
 				lowerarm_l: [0, 0, 0],
 				lowerarm_r: [0, 0, 0],
 				neck_01: [-pitch * 0.4, 0, 0]
-			}
+			},
+			// Pieds fixés au sol (C9 : ils glissaient de 3 cm quand les fesses reculaient).
+			lock: { foot_l: [0, 0, 0], foot_r: [0, 0, 0] }
 		};
 	},
 	props: dumbbells('hand_l', 'hand_r')
@@ -517,8 +519,10 @@ const ouvertureThoracique: ClipSpec = {
 			bones: {
 				...SEATED,
 				...seatedBreath(b),
-				upperarm_l: limb(-10 * (1 - b), 6 + 74 * b, 60 * b),
-				upperarm_r: limb(-10 * (1 - b), -6 - 74 * b, -60 * b),
+				// Départ à 10° d'écart : les mains ne frottent pas l'assise en montant (C9 : à 6°,
+				// elles glissaient de 3 cm sur la chaise).
+				upperarm_l: limb(-10 * (1 - b), 10 + 70 * b, 60 * b),
+				upperarm_r: limb(-10 * (1 - b), -10 - 70 * b, -60 * b),
 				lowerarm_l: [-15, 0, 0],
 				lowerarm_r: [-15, 0, 0]
 			}

@@ -36,6 +36,7 @@ import {
 	SEATED_PELVIS,
 	SUPINE_KNEES_BENT,
 	SUPINE_PELVIS,
+	withHandsOn,
 	type Bones
 } from './clips/common.ts';
 import { LOWER_LIMB_CLIPS } from './clips/lower-limb.ts';
@@ -235,7 +236,8 @@ const glissementTalon: ClipSpec = {
 	props: matUnder()
 };
 
-const elevationTalons: ClipSpec = {
+// Mains posées sur le dossier : elles y restent quand le corps monte (C9).
+const elevationTalons: ClipSpec = withHandsOn(['hand_l', 'hand_r'], {
 	slug: 'elevation-talons-debout',
 	duration: 3.5,
 	frame(p): FramePose {
@@ -245,8 +247,9 @@ const elevationTalons: ClipSpec = {
 			// Bout des doigts posés sur le dossier de la chaise devant soi.
 			upperarm_l: [-35, 0, 4],
 			upperarm_r: [-35, 0, -4],
-			lowerarm_l: [-10, 0, 0],
-			lowerarm_r: [-10, 0, 0]
+			// Coudes un peu fléchis : de la marge pour rester sur le dossier quand on monte (C9).
+			lowerarm_l: [-25, 0, 0],
+			lowerarm_r: [-25, 0, 0]
 		};
 		return { bones: { ...arms, foot_l: [32 * k, 0, 0], foot_r: [32 * k, 0, 0] } };
 	},
@@ -257,7 +260,7 @@ const elevationTalons: ClipSpec = {
 		// Dossier (côté patient) sous le bout des doigts.
 		return [{ kind: 'chair', position: [0, 0, hand.z + 0.27], height: 0.45 }];
 	}
-};
+});
 
 const equilibreUnipodal: ClipSpec = {
 	slug: 'equilibre-unipodal',
@@ -468,8 +471,9 @@ const pendulaire: ClipSpec = {
 	},
 	props: (at) => {
 		const hand = at('hand_r');
-		// Main en appui sur l'avant de l'assise.
-		return [{ kind: 'chair', position: [hand.x, 0, hand.z + 0.14], yaw: 180, height: 0.45 }];
+		// Main en appui sur l'avant de l'assise, chaise décalée de 6 cm vers la droite : la main
+		// gauche qui tourne ne la frôle plus (C9 : elle « glissait » de 15 cm sur l'assise).
+		return [{ kind: 'chair', position: [hand.x - 0.06, 0, hand.z + 0.14], yaw: 180, height: 0.45 }];
 	}
 };
 
