@@ -345,22 +345,25 @@ export function buildClip(spec: ClipSpec): BuiltClip {
 		rig.model.updateMatrixWorld(true);
 
 		// 3. Blocage des extrémités (position + orientation de la plante / de la paume).
-		for (const [name, offset] of Object.entries(pose.lock ?? {}) as [Effector, V3][]) {
-			const ref = lockStart.get(name)!;
-			const goal = ref.pos.clone().add(new THREE.Vector3(...offset).multiplyScalar(bodyScale));
-			// Le calcul est exact dans le plan du membre ; les petits décalages hors du plan
-			// (avant-bras décalé de 2 cm…) sont rattrapés en visant un peu à côté, 3 fois.
-			const aim = goal.clone();
-			for (let i = 0; i < 4; i++) {
-				solveTwoBone(rig, name, aim);
-				aim.add(goal.clone().sub(worldPos(rig, name)));
+		const applyLocks = () => {
+			for (const [name, offset] of Object.entries(pose.lock ?? {}) as [Effector, V3][]) {
+				const ref = lockStart.get(name)!;
+				const goal = ref.pos.clone().add(new THREE.Vector3(...offset).multiplyScalar(bodyScale));
+				// Le calcul est exact dans le plan du membre ; les petits décalages hors du plan
+				// (avant-bras décalé de 2 cm…) sont rattrapés en visant un peu à côté, 3 fois.
+				const aim = goal.clone();
+				for (let i = 0; i < 4; i++) {
+					solveTwoBone(rig, name, aim);
+					aim.add(goal.clone().sub(worldPos(rig, name)));
+				}
+				if (pose.free?.includes(name)) continue;
+				const end = rig.bones.get(name)!;
+				const parentQuat = end.parent!.getWorldQuaternion(new THREE.Quaternion());
+				end.quaternion.copy(parentQuat.invert().multiply(ref.quat));
+				rig.model.updateMatrixWorld(true);
 			}
-			if (pose.free?.includes(name)) continue;
-			const end = rig.bones.get(name)!;
-			const parentQuat = end.parent!.getWorldQuaternion(new THREE.Quaternion());
-			end.quaternion.copy(parentQuat.invert().multiply(ref.quat));
-			rig.model.updateMatrixWorld(true);
-		}
+		};
+		applyLocks();
 
 		// 4. Au sol à chaque image (le corps monte et descend : montée sur pointe…).
 		if (spec.ground === 'each') {
@@ -372,6 +375,11 @@ export function buildClip(spec: ClipSpec): BuiltClip {
 				rig.root.position.x += shift.x;
 				rig.root.position.z += shift.z;
 			}
+			// La mise au sol a déplacé tout le corps (montée sur la pointe des pieds…) : les
+			// extrémités bloquées (mains sur le dossier) sont replacées sur leur appui (C9, repris
+			// de la branche c2-defauts-graves).
+			rig.model.updateMatrixWorld(true);
+			applyLocks();
 		}
 		rig.model.updateMatrixWorld(true);
 

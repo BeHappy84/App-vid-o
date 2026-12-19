@@ -142,6 +142,23 @@ const BACKREST_TOP = 0.405;
 const PALM_Y = 0.025;
 
 /**
+ * Mains posées sur un appui (dossier de chaise, table) : elles y restent fixes pendant tout le
+ * clip (IK de clip-builder.ts), même quand le corps monte sur la pointe des pieds ou se penche.
+ * Le bras garde la pose donnée au départ. Repris de la branche c2-defauts-graves (C9).
+ */
+export function withHandsOn(hands: readonly ('hand_l' | 'hand_r')[], spec: ClipSpec): ClipSpec {
+	return {
+		...spec,
+		frame(p) {
+			const pose = spec.frame(p);
+			const lock = { ...pose.lock };
+			for (const hand of hands) lock[hand] ??= [0, 0, 0];
+			return { ...pose, lock };
+		}
+	};
+}
+
+/**
  * Chaise de côté, dossier sous la PAUME de la main posée à plat dessus (poignet en extension,
  * `LEFT_HAND_ON_CHAIR.hand_l`). La hauteur d'assise suit la main au début du clip (≈ 0,42 m).
  * C3 : avant, la main pendait le long du montant et y entrait de 1,8 cm.

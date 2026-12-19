@@ -784,8 +784,10 @@ const enroulementsEpaules: ClipSpec = {
 			pelvis: SEATED_PELVIS,
 			bones: {
 				...SEATED,
-				upperarm_l: [0, 0, 6],
-				upperarm_r: [0, 0, -6],
+				// Bras écartés de 14° : les mains pendent à côté de l'assise sans la frotter (C9 :
+				// à 6°, elles glissaient de 7 cm sur la chaise à chaque cercle).
+				upperarm_l: [0, 0, 14],
+				upperarm_r: [0, 0, -14],
 				lowerarm_l: [-8, 0, 0],
 				lowerarm_r: [-8, 0, 0],
 				clavicle_l: [0, back, up],
