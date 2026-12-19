@@ -175,7 +175,8 @@ seulement), **par défaut** (`DEFAULT_THEME_PREF`, `theme.svelte.ts`) ; clair = 
 `theme-contrast.test.ts` ; graphiques : `recolorChart` ; audit sombre : `a11y-audit.mjs --dark`.
 Logo « K articulé » (18/12) : dessin unique `web/src/lib/brand.ts` → `npm run make:brand` (favicon, icônes PWA, `web/assets/`)
 puis `make:native-assets` ; dans l'interface = `<img src="/favicon.svg">` (pas de composant : un module de plus coûte 0,5 s en 3G) ;
-écran de lancement CSS dans `app.html` (≤ 1 s, coupé en mouvement réduit et en natif), testé par `brand.test.ts`.
+écran de lancement CSS dans `app.html` (1,85 s, ≤ 2 s depuis la demande de Nathan du 19/12 ; l'app se charge dessous ;
+toucher ou touche = passer, ce toucher n'active rien dessous ; une fois par lancement ; coupé en mouvement réduit, à l'impression et en natif), testé par `brand.test.ts`.
 Barres de navigation anthracite : classe `.on-nav` (palette sombre dans les deux thèmes).
 Polices (OFL, servies par l'app) : Archivo (titres, boutons en capitales condensées), Atkinson Hyperlegible Next.
 Animations en natif : cache-first dans `viewer/file-cache.ts` (le service worker le fait en PWA).

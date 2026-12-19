@@ -2778,3 +2778,25 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
 - Vérifié : check, test (2162), test:rules (152), lint, build, build natif ; audit A4
   24 écrans, 0 défaut en clair et en sombre ; relecture régénérée (30 modèles) ; seed rejoué.
   **Non vérifié : relecture clinique, à faire par Nathan** (`docs/relecture/modeles.html`).
+
+## 19/12/2026 — Écran de lancement allongé (demande de Nathan)
+
+- Demande de Nathan (19/12 au matin) : « Super animation, il faudrait la voir un peu plus
+  longtemps, sinon pas trop d'intérêt ». Décision : 1,85 s au total (règle « ≤ 1 s » remplacée
+  par « ≤ 2 s », CLAUDE.md et `brand.test.ts`). Mêmes gestes, plus amples : glissé du logo de
+  5 rem, traînées plus longues, barre puis chevron puis point (rebond) ; le nom « KinéSuivi »
+  arrive à 0,55 s ; tenue du logo complet de 0,9 à 1,45 s ; sortie penchée vers la droite et
+  fondu jusqu'à 1,85 s. Filet de sécurité : retiré à 2,5 s quoi qu'il arrive.
+- Toujours rien de bloqué : l'app se charge dessous ; un toucher, un clic ou une touche fait
+  disparaître l'écran aussitôt. Décision : **le toucher qui fait passer l'animation n'active
+  rien dessous** (sinon on appuierait à l'aveugle sur un bouton caché) ; le clic suivant est
+  reçu normalement. Entrée, Échap et Espace font passer sans valider le formulaire. Le retrait
+  est désormais fait par le script en ligne d'`app.html` (le minuteur du layout est supprimé) ;
+  mouvement réduit détecté aussi en JS (aucun écouteur posé).
+- Vérifié dans le navigateur (Playwright, script de la session) : toucher à 0,3 s → écran
+  retiré, 0 clic transmis, clic suivant reçu (champ focalisé) ; Entrée → retiré, formulaire non
+  envoyé ; fin seule à 2 s ; rechargement dans la session → pas d'animation ; mouvement réduit →
+  coupé. Mesure A5 (3G rapide, CPU ×4, médiane de 3) : connexion affichée à 4,54 s (4,55 s
+  avant) : inchangé. Audit A4 : 24 écrans, 0 défaut en clair et en sombre. Images :
+  `docs/captures/lancement-images.png`, `docs/captures/lancement.gif`.
+- Travail C9 en cours mis de côté sur la branche `c9-recalage` (pas mélangé), repris ensuite.
