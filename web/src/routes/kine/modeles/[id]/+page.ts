@@ -9,7 +9,9 @@ export const load: PageLoad = async ({ params, url }) => {
 		// Les patients du kiné connecté (règle d'accès) : il choisit lui-même à qui l'ouvrir.
 		pb.collection('patients').getFullList<Patient>({
 			sort: 'last_name,first_name',
-			fields: 'id,first_name,last_name'
+			// Identifiant de connexion du patient : on le cherche aussi (recherche du 20/12).
+			expand: 'user',
+			fields: 'id,first_name,last_name,reason,expand.user.username'
 		})
 	]);
 	return { template, exercises, patients, patientId: url.searchParams.get('patient') ?? '' };

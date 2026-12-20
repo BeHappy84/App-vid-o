@@ -13,7 +13,10 @@
 		setEasyRead
 	} from '#lib/display-prefs.svelte.ts';
 	import { reminderSync } from '#lib/reminder-sync.ts';
+	import AppMenu from '#lib/components/AppMenu.svelte';
+	import TextScaleSelect from '#lib/components/TextScaleSelect.svelte';
 	import ThemeSelect from '#lib/components/ThemeSelect.svelte';
+	import VoiceGuideToggle from '#lib/components/VoiceGuideToggle.svelte';
 	import AppVersion from '#lib/components/AppVersion.svelte';
 	import type { LayoutProps } from './$types';
 
@@ -48,10 +51,31 @@
 {#if !inSession}
 	<header class="top on-nav">
 		<a class="brand" href="/patient">
-			<img class="logo" src="/favicon.svg" alt="" width="36" height="36" /><span class="brand-name">
-				KinéSuivi
+			<span class="wordmark brand-name">
+				<svg class="wordmark-k" viewBox="12 12 47 40" aria-hidden="true" focusable="false">
+					<path class="stem" d="M12 52h10.5l8-40H20z" /><path
+						class="arms"
+						d="M55 7.5 32.5 32 55 56.5"
+					/><circle class="joint" cx="32.5" cy="32" r="6.5" />
+				</svg><span class="wordmark-rest" aria-hidden="true">inéSuivi</span><span class="sr-only">
+					KinéSuivi
+				</span>
 			</span>
 		</a>
+		<AppMenu>
+			<section class="menu-section" aria-labelledby="patient-settings-title">
+				<h2 id="patient-settings-title">Réglages</h2>
+				<TextScaleSelect />
+				<ThemeSelect />
+				<VoiceGuideToggle userId={data.user.id} />
+			</section>
+			<section class="menu-section" aria-labelledby="patient-account-title">
+				<h2 id="patient-account-title">Mon compte</h2>
+				<p class="small">Connecté : {data.user.name}</p>
+				<button class="btn btn-secondary" type="button" onclick={logout}>Se déconnecter</button>
+				<AppVersion />
+			</section>
+		</AppMenu>
 		<nav aria-label="Menu patient">
 			<a href="/patient" aria-current={page.url.pathname === '/patient' ? 'page' : undefined}>
 				Accueil
@@ -86,21 +110,11 @@
 
 <main class="patient">
 	{@render children()}
-
-	{#if !inSession}
-		<footer class="foot">
-			<ThemeSelect />
-			<span class="muted small">Connecté : {data.user.name}</span>
-			<button class="btn btn-secondary btn-small" type="button" onclick={logout}>
-				Se déconnecter
-			</button>
-			<AppVersion />
-		</footer>
-	{/if}
 </main>
 
 <style>
 	.top {
+		position: relative; /* le panneau du menu se place sous la barre */
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -122,15 +136,16 @@
 		text-decoration: none;
 	}
 
+	/* Nom en titre : le K articulé est la première lettre (styles .wordmark d'app.css). */
 	.brand-name {
-		font-family: var(--font-display);
-		font-stretch: var(--font-display-stretch);
-		font-weight: 850;
 		font-size: 1.35rem;
-		text-transform: uppercase;
-		letter-spacing: var(--letter-spacing-caps);
-		display: inline-block;
-		transform: skewX(-10deg);
+		color: var(--color-on-nav);
+	}
+
+	/* Menu à droite du logo (première ligne), puis rubriques et lecture facile : la barre reste
+	   basse sur téléphone. Même ordre dans le code qu'à l'écran (ordre du clavier). */
+	.top :global(.app-menu) {
+		margin-left: auto;
 	}
 
 	nav {
@@ -197,15 +212,29 @@
 		font-size: 1.0625rem;
 	}
 
-	.foot {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		flex-wrap: wrap;
-		margin-top: 2.5rem;
+	.menu-section {
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.menu-section + .menu-section {
+		margin-top: 1rem;
 		padding-top: 1rem;
 		border-top: 1px solid var(--color-border);
+	}
+
+	.menu-section h2 {
+		margin: 0;
+		font-size: 1.1rem;
+	}
+
+	.menu-section p {
+		margin: 0;
+	}
+
+	/* Dans le menu aussi, 48 px minimum (patients âgés). */
+	.top :global(.btn) {
+		min-height: var(--tap-min);
 	}
 
 	/* Espace patient (téléphone, personnes âgées) : même les boutons compacts font 48 px. */

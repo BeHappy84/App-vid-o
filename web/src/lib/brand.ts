@@ -11,9 +11,10 @@
  *
  * Ce fichier est la SEULE source du dessin : `static/favicon.svg`, l'écran de lancement
  * d'`app.html`, les icônes PNG et les images des apps natives en découlent (`npm run
- * make:brand`, vérifié par `brand.test.ts`). Dans l'interface, le logo est l'image
- * `/favicon.svg` (balise <img>) : aucun module JavaScript de plus à charger avant la page
- * de connexion (mesure A5 du 18/12 : un composant importé ajoutait 0,5 s en 3G).
+ * make:brand`, vérifié par `brand.test.ts`). Dans l'interface (charte du 20/12/2026), le K
+ * articulé est la PREMIÈRE LETTRE du nom : un SVG en ligne (`.wordmark`, mêmes tracés,
+ * recadré y 12 → 52) écrit dans les barres, la connexion et l'écran de lancement, sans module
+ * JavaScript de plus (mesure A5 du 18/12 : un composant importé ajoutait 0,5 s en 3G).
  * Ce module ne sert donc qu'aux scripts et aux tests.
  */
 

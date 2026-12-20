@@ -21,6 +21,21 @@
 				}
 			}
 		</style>
+		<!-- Taille du texte choisie dans l'app (text-scale.ts) : posée AVANT le premier affichage,
+		     sinon le texte grandirait sous les yeux une fois l'app chargée. Mêmes valeurs que
+		     TEXT_SCALES (vérifié par text-scale.test.ts). -->
+		<script>
+			(function () {
+				try {
+					var f = { normal: 1, grand: 1.15, tres_grand: 1.3 }[
+						localStorage.getItem('kinesuivi:text-scale')
+					];
+					if (f) document.documentElement.style.setProperty('--text-scale', String(f));
+				} catch (e) {
+					/* stockage indisponible : taille normale */
+				}
+			})();
+		</script>
 		<!-- Écran de lancement (logo « K articulé » de brand.ts) : animation CSS de 1,85 s
 		     (demande de Nathan du 19/12 : « la voir un peu plus longtemps ») affichée par-dessus
 		     l'app PENDANT qu'elle se charge : rien n'attend la fin de l'animation. Un toucher, un
@@ -109,17 +124,30 @@
 				gap: 1rem;
 				animation: ks-exit 0.4s cubic-bezier(0.6, 0, 0.8, 0.4) 1.45s forwards;
 			}
+			/* Le K a la hauteur d'une capitale d'Archivo (0,69 em) et repose sur la ligne de base ;
+			   le dessin (y 12 → 52 du repère 64) est recadré par .ks-k. */
 			.ks-splash-logo {
 				position: relative;
-				width: 7rem;
-				height: 7rem;
+				display: inline-block;
 				flex: none;
+				height: 0.69em;
+				width: calc(0.69em * 47 / 40);
+				margin-right: -0.04em;
 				animation: ks-whoosh 0.6s cubic-bezier(0.3, 0, 0.2, 1) both;
 			}
-			.ks-splash-logo svg {
+			.ks-k {
+				position: absolute;
+				inset: 0;
+				overflow: hidden;
+			}
+			.ks-k svg {
+				position: absolute;
 				display: block;
-				width: 100%;
-				height: 100%;
+				width: calc(0.69em * 64 / 40);
+				height: calc(0.69em * 64 / 40);
+				left: calc(-0.69em * 12 / 40);
+				top: calc(-0.69em * 12 / 40);
+				max-width: none; /* app.css borne les svg à leur cadre : pas celui-ci, recadré exprès */
 				overflow: visible;
 			}
 			.ks-stem {
@@ -140,33 +168,41 @@
 			.ks-streak {
 				position: absolute;
 				right: 92%;
-				height: 0.3rem;
-				border-radius: 0.15rem;
+				height: 0.07em;
+				border-radius: 0.035em;
 				background: #ff7f27;
 				opacity: 0;
 				animation: ks-streak 0.5s ease-out both;
 			}
 			.ks-streak:nth-child(1) {
-				top: 30%;
-				width: 4rem;
+				top: 25%;
+				width: 0.9em;
 			}
 			.ks-streak:nth-child(2) {
 				top: 48%;
-				width: 6rem;
+				width: 1.3em;
 				animation-delay: 0.05s;
 			}
 			.ks-streak:nth-child(3) {
-				top: 66%;
-				width: 3rem;
+				top: 71%;
+				width: 0.7em;
 				animation-delay: 0.1s;
 			}
 			.ks-word {
-				font-family: Archivo, 'Arial Narrow', system-ui, sans-serif;
-				font-weight: 800;
-				font-stretch: condensed;
-				font-size: 2.4rem;
+				display: inline-flex;
+				align-items: baseline;
+				font-family: 'Archivo Variable', Archivo, 'Arial Narrow', system-ui, sans-serif;
+				font-weight: 850;
+				font-stretch: 75%;
+				font-size: min(4.5rem, 17vw);
+				line-height: 1;
 				letter-spacing: 0.01em;
+				white-space: nowrap;
 				color: #f4f4f2;
+			}
+			.ks-rest {
+				display: inline-block;
+				transform-origin: left bottom;
 				animation: ks-word 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.55s both;
 			}
 			.ks-word b {
@@ -245,11 +281,6 @@
 					transform: skewX(-10deg);
 				}
 			}
-			@media (max-width: 22rem) {
-				.ks-word {
-					font-size: 1.9rem;
-				}
-			}
 			@media (prefers-reduced-motion: reduce) {
 				#ks-splash {
 					display: none;
@@ -274,27 +305,37 @@
 	<body data-sveltekit-preload-data="hover">
 		<div id="ks-splash" aria-hidden="true">
 			<div class="ks-splash-inner">
-				<div class="ks-splash-logo">
-					<span class="ks-streak"></span><span class="ks-streak"></span
-					><span class="ks-streak"></span>
-					<svg viewBox="0 0 64 64" focusable="false">
-						<defs>
-							<clipPath id="ks-splash-clip"><rect x="0" y="12" width="64" height="40" /></clipPath>
-						</defs>
-						<path class="ks-stem" d="M12 52h10.5l8-40H20z" fill="#f4f4f2" />
-						<path
-							class="ks-arms"
-							d="M55 7.5 32.5 32 55 56.5"
-							fill="none"
-							stroke="#ff7f27"
-							stroke-width="10"
-							stroke-linejoin="round"
-							clip-path="url(#ks-splash-clip)"
-						/>
-						<circle class="ks-joint" cx="32.5" cy="32" r="6.5" fill="#ff7f27" />
-					</svg>
-				</div>
-				<span class="ks-word">Kiné<b>Suivi</b></span>
+				<!-- Le K articulé est la première lettre du mot (charte du 20/12/2026). -->
+				<span class="ks-word"
+					><span class="ks-splash-logo"
+						><span class="ks-streak"></span><span class="ks-streak"></span
+						><span class="ks-streak"></span
+						><span class="ks-k"
+							><svg viewBox="0 0 64 64" focusable="false">
+								<defs>
+									<clipPath id="ks-splash-clip">
+										<rect x="0" y="12" width="64" height="40" />
+									</clipPath>
+								</defs>
+								<path class="ks-stem" d="M12 52h10.5l8-40H20z" fill="#f4f4f2" />
+								<path
+									class="ks-arms"
+									d="M55 7.5 32.5 32 55 56.5"
+									fill="none"
+									stroke="#ff7f27"
+									stroke-width="10"
+									stroke-linejoin="round"
+									clip-path="url(#ks-splash-clip)"
+								/>
+								<circle
+									class="ks-joint"
+									cx="32.5"
+									cy="32"
+									r="6.5"
+									fill="#ff7f27"
+								/></svg></span></span
+					><span class="ks-rest">iné<b>Suivi</b></span></span
+				>
 			</div>
 		</div>
 		<div style="display: contents">%sveltekit.body%</div>

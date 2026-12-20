@@ -133,3 +133,45 @@ describe('copies du logo', () => {
 		expect(native.match(/#[0-9a-f]{6}/g)).toEqual(Array(4).fill(BRAND_COLORS.tile));
 	});
 });
+
+describe('nom « KinéSuivi » : le K articulé est la première lettre (charte du 20/12/2026)', () => {
+	const files = [
+		'src/routes/kine/+layout.svelte',
+		'src/routes/patient/+layout.svelte',
+		'src/routes/login/+page.svelte'
+	];
+	const { clip, joint } = MARK_PATHS;
+
+	it.each(files)('%s : même dessin que brand.ts, recadré sur la hauteur du K', (file) => {
+		const src = read(file).replace(/\s+/g, ' ');
+		expect(src).toContain(`viewBox="12 ${clip.y} 47 ${clip.height}"`);
+		expect(src).toContain(`d="${MARK_PATHS.stem}"`);
+		expect(src).toContain(`d="${MARK_PATHS.arms}"`);
+		expect(src).toContain(`cx="${joint.cx}" cy="${joint.cy}" r="${joint.r}"`);
+		// Plus de logo posé à côté du mot.
+		expect(src).not.toContain('src="/favicon.svg"');
+	});
+
+	it.each(files)(
+		'%s : lu « KinéSuivi » par les lecteurs d’écran, jamais « K inéSuivi »',
+		(file) => {
+			const src = read(file).replace(/\s+/g, ' ');
+			expect(src).toMatch(/<svg class="wordmark-k"[^>]*aria-hidden="true"/);
+			expect(src).toMatch(/<span class="wordmark-rest" aria-hidden="true">inéSuivi<\/span>/);
+			expect(src).toMatch(/<span class="sr-only" ?> ?KinéSuivi ?<\/span/);
+		}
+	);
+
+	it('écran de lancement : le K articulé suivi de « iné » puis « Suivi » en orange', () => {
+		const html = read('src/app.html').replace(/\s+/g, ' ');
+		expect(html).toContain('<span class="ks-rest">iné<b>Suivi</b></span>');
+		expect(html).not.toContain('Kiné<b>Suivi</b>');
+		// Hauteur d'une capitale d'Archivo, même réglage que .wordmark-k d'app.css.
+		expect(html).toContain('height: 0.69em;');
+		expect(read('src/app.css')).toMatch(/\.wordmark-k \{[^}]*height: 0\.69em;/);
+	});
+
+	it('favicon et icônes : le K seul (trop petit pour le mot)', () => {
+		expect(read('static/favicon.svg')).not.toMatch(/inéSuivi|<text/);
+	});
+});
