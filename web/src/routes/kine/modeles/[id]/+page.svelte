@@ -3,9 +3,8 @@
 	programme pour le patient que le kiné choisit ; rien n'est enregistré à ce stade.
 -->
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { untrack } from 'svelte';
 	import Badge from '#lib/components/Badge.svelte';
+	import PatientPicker from '#lib/components/PatientPicker.svelte';
 	import { SIDE_LABELS } from '#lib/labels.ts';
 	import { platform } from '#lib/platform.ts';
 	import { CATEGORY_LABELS } from '#lib/program-templates.ts';
@@ -17,18 +16,9 @@
 	const t = $derived(data.template);
 	const titles = $derived(new Map(data.exercises.map((e) => [e.slug, e])));
 	const sources = $derived(parseSources(t.sources));
-	// Patient venu de sa fiche (lien « Partir d'un modèle »), sinon choisi ici par le kiné.
-	let patientId = $state(untrack(() => data.patientId));
-
 	function openSource(event: MouseEvent, url: string) {
 		event.preventDefault();
 		platform.openExternal(url);
-	}
-
-	function use(event: SubmitEvent) {
-		event.preventDefault();
-		if (!patientId) return;
-		void goto(`/kine/programs/new?patient=${patientId}&modele=${t.id}`);
 	}
 </script>
 
@@ -42,6 +32,8 @@
 
 <div class="page-header">
 	<h1>{t.title}</h1>
+	<!-- Sur téléphone, le choix du patient est en bas de la page : raccourci vers lui. -->
+	<a class="btn btn-secondary jump" href="#use-title">Utiliser pour un patient</a>
 	<Badge tone={t.status === 'valide' ? 'ok' : 'warn'}>
 		{#if t.status === 'valide'}<span aria-hidden="true">✓</span> Validé{:else}À valider par Nathan{/if}
 	</Badge>
@@ -137,18 +129,12 @@
 		{#if data.patients.length === 0}
 			<p class="muted">Tu n'as pas encore de patient.</p>
 		{:else}
-			<form class="stack" onsubmit={use}>
-				<div>
-					<label for="patient">Patient</label>
-					<select id="patient" bind:value={patientId} required>
-						<option value="" disabled>— choisir —</option>
-						{#each data.patients as p (p.id)}
-							<option value={p.id}>{p.last_name} {p.first_name}</option>
-						{/each}
-					</select>
-				</div>
-				<button class="btn" type="submit" disabled={!patientId}>Ouvrir le brouillon</button>
-			</form>
+			<PatientPicker
+				patients={data.patients}
+				selectedId={data.patientId}
+				actionLabel="Ouvrir le brouillon"
+				hrefFor={(p) => `/kine/programs/new?patient=${p.id}&modele=${t.id}`}
+			/>
 		{/if}
 	</aside>
 </div>
@@ -164,6 +150,12 @@
 	@media (max-width: 60rem) {
 		.layout {
 			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@media (min-width: 60.01rem) {
+		.jump {
+			display: none;
 		}
 	}
 

@@ -11,7 +11,10 @@ export const load: PageLoad = async ({ depends }) => {
 
 	// Les règles d'accès limitent déjà chaque liste aux patients de ce kiné.
 	const [patients, activePrograms, sessions, alerts, invitations, dueStages] = await Promise.all([
-		pb.collection('patients').getFullList<Patient>({ sort: 'last_name,first_name' }),
+		// `user` développé : on cherche aussi par identifiant de connexion (recherche du 20/12).
+		pb
+			.collection('patients')
+			.getFullList<Patient>({ sort: 'last_name,first_name', expand: 'user' }),
 		pb.collection('programs').getFullList<Program>({ filter: 'active = true' }),
 		// Dernière séance de chaque patient + séances récentes : seuls 2 champs sont utiles.
 		pb.collection('sessions').getFullList<Session>({

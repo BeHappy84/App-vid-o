@@ -216,7 +216,13 @@ canvas {
 /* Lecture facile (B8, espace patient) : tout le texte un quart plus grand (les tailles sont en
    rem : elles suivent), interlignes plus aérés. S'ajoute au réglage de taille du téléphone. */
 html.easy-read {
-	font-size: 125%;
+	font-size: calc(125% * var(--text-scale, 1));
+}
+
+/* Taille du texte choisie dans l'app (menu « Réglages », text-scale.ts), posée sur <html> par
+   app.html avant le premier affichage ; s'ajoute au réglage du téléphone. */
+html {
+	font-size: calc(100% * var(--text-scale, 1));
 }
 
 html.easy-read body {
@@ -598,4 +604,58 @@ tbody tr:hover {
 		color: inherit;
 		text-decoration: none;
 	}
+}
+
+/* ---------- Nom « KinéSuivi » (charte, 20/12/2026) ----------
+   Le « K articulé » (brand.ts, MARK_PATHS) EST la première lettre du mot : un SVG en ligne,
+   recadré sur la hauteur du dessin (y 12 → 52 du repère 64), posé sur la ligne de base et
+   haut comme une capitale d'Archivo (0,69 em, mesuré le 20/12). Le fût prend la couleur du
+   texte, les branches l'orange du thème : lisible dans les deux thèmes. Le dessin et le reste
+   du mot sont cachés aux lecteurs d'écran, qui lisent un texte « KinéSuivi » (jamais
+   « K inéSuivi »). */
+.wordmark {
+	display: inline-flex;
+	align-items: baseline;
+	font-family: var(--font-display);
+	font-stretch: var(--font-display-stretch);
+	font-weight: 850;
+	text-transform: uppercase;
+	letter-spacing: var(--letter-spacing-caps);
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.wordmark-k {
+	flex: none;
+	height: 0.69em;
+	width: calc(0.69em * 47 / 40);
+	/* Le K est déjà penché ; on le rapproche du « i » comme une lettre du mot. */
+	margin-right: -0.04em;
+	overflow: hidden;
+}
+
+.wordmark-k .stem {
+	fill: currentColor;
+}
+
+.wordmark-k .arms {
+	fill: none;
+	stroke: var(--color-primary);
+	stroke-width: 10;
+	stroke-linejoin: round;
+}
+
+.wordmark-k .joint {
+	fill: var(--color-primary);
+}
+
+/* Le reste du mot en italique dessiné (inclinaison, aucune police de plus), comme le K. */
+.wordmark-rest {
+	display: inline-block;
+	transform: skewX(-10deg);
+	transform-origin: left bottom;
+}
+
+.wordmark .sr-only {
+	text-transform: none; /* lu comme un mot, pas épelé */
 }

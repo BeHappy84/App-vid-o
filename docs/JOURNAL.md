@@ -3213,3 +3213,49 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   pendant la séance (rien ne déborde, mais il faut défiler pour atteindre « Fait ») ; idée
   notée dans docs/IDEES.md.
 - Vérifié : check 0 erreur, test 2239, test:rules 163, lint, build, build natif verts.
+
+## 20/12/2026 — D4, D5, D6 : recherche de patient, menu de la barre, K articulé dans le nom
+
+Trois demandes de Nathan transmises en cours de session, faites ensemble (mêmes fichiers : barres
+kiné et patient) sur la branche `claude/recherche-patients`.
+
+- **D4 — Recherche de patient** : logique pure `patient-search.ts` (accents, casse et apostrophes
+  ignorés ; chaque mot tapé doit se trouver dans le prénom, le nom, l'identifiant de connexion
+  ou le motif ; d'abord les noms qui commencent par le premier mot ; testée). Fiche d'un modèle :
+  la liste déroulante « Patient » est remplacée par `PatientPicker.svelte` (champ de recherche
+  avec libellé et aide, nombre de résultats annoncé par une zone `status`, résultats = liens
+  ordinaires « Ouvrir le brouillon pour … » vers `/kine/programs/new?patient=…&modele=…`,
+  8 au plus puis « affine ta recherche ») ; patient venu de sa fiche montré en premier ; lien
+  « Utiliser pour un patient » en haut de la fiche sur téléphone (le choix est en bas).
+  Tableau de bord : champ « Chercher un patient » au-dessus de « Mes patients » (même logique).
+  L'identifiant de connexion vient de `expand: 'user'` (règle existante : le kiné voit le compte
+  de ses patients) ; aucune règle d'accès ne change.
+- **D5 — Menu de la barre** : `AppMenu.svelte`, modèle « disclosure » du W3C (APG) plutôt
+  qu'un `role="menu"` (liens et réglages ordinaires, aucun mode spécial pour les lecteurs
+  d'écran) : bouton « Menu » écrit, `aria-expanded`/`aria-controls`, 48 px, focus au premier
+  élément à l'ouverture, Échap ferme et rend le focus, toucher dehors ou changement de page
+  ferme ; panneau sous la barre, jamais plus large que l'écran (zones sûres), qui défile en
+  lui-même (`overscroll-behavior: contain`). Kiné : rubriques (dans la barre sur tablette et
+  ordinateur, dans le menu seulement sur téléphone), « + Nouveau patient », réglages de
+  l'appareil (thème, taille du texte), compte (déconnexion, version). Patient : menu à droite
+  du nom ; rubriques et « Lecture facile » restent visibles dans la barre (un réglage
+  d'accessibilité ne se cache pas) ; le menu range taille du texte, thème, guide vocal, compte ;
+  le pied de page (thème, déconnexion, version) disparaît (déplacé dans le menu).
+  **Taille du texte** (nouveau réglage, demandé dans la liste de Nathan) : `text-scale.ts`
+  (normale, grande ×1,15, très grande ×1,3), réglage de l'appareil, posé sur `<html>` par un
+  petit script d'`app.html` AVANT le premier affichage (pas de texte qui grandit sous les yeux),
+  s'ajoute à la taille du téléphone et à la lecture facile.
+- **D6 — Le K articulé devient le K de « KinéSuivi »** : plus de logo à côté du mot ; SVG en
+  ligne `.wordmark` (styles dans app.css, tracés de `MARK_PATHS` recadrés y 12 → 52), haut
+  comme une capitale d'Archivo (0,69 em, mesuré sur la police servie), posé sur la ligne de
+  base ; fût = couleur du texte, branches = orange du thème (lisible en clair comme en sombre).
+  Barres kiné et patient, connexion, écran de lancement (1,85 s inchangé, mêmes règles ; « iné »
+  blanc et « Suivi » orange comme avant). Lecteurs d'écran : dessin et « inéSuivi » cachés, un
+  texte caché « KinéSuivi » (non épelé : `text-transform: none`). Pas de composant (règle A5) :
+  le balisage est écrit dans les trois fichiers et vérifié contre `brand.ts` par `brand.test.ts`.
+  Favicon et icônes restent le K seul. Pages imprimables : pas de nom en titre, rien à changer.
+  Trouvé en route : la règle `svg { max-width: 100% }` de C16 réduisait le SVG recadré de
+  l'écran de lancement (corrigé par `max-width: none` sur ce SVG seulement).
+- Captures : `docs/charte-nom/` (avant/après : connexion clair et sombre, barres, lancement).
+- `layout-audit.mjs` ouvre aussi le menu (rien ne déborde, focus dans le panneau, Échap ferme
+  et rend le focus) sur l'accueil patient et le tableau de bord kiné.

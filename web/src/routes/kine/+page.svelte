@@ -7,12 +7,24 @@
 	import { dosageSummary } from '#lib/stages.ts';
 	import { toFormError } from '#lib/errors.ts';
 	import { ALERT_TYPE_LABELS } from '#lib/labels.ts';
+	import { searchPatients, searchStatus } from '#lib/patient-search.ts';
 	import { pb } from '#lib/pocketbase.ts';
 	import type { Alert } from '#lib/types.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	let error = $state<string | null>(null);
+	let query = $state('');
+	// Recherche dans « Mes patients » (accents et casse ignorés, patient-search.ts).
+	const rows = $derived.by(() => {
+		const found = new Set(
+			searchPatients(
+				data.rows.map((r) => r.patient),
+				query
+			)
+		);
+		return data.rows.filter((r) => found.has(r.patient));
+	});
 
 	const fullName = (p: { first_name: string; last_name: string }) =>
 		`${p.first_name} ${p.last_name}`;
@@ -101,8 +113,24 @@
 			(données fictives uniquement).
 		</p>
 	{:else}
+		<div class="search">
+			<label for="patients-search">Chercher un patient</label>
+			<input
+				id="patients-search"
+				type="search"
+				autocomplete="off"
+				spellcheck="false"
+				enterkeyhint="search"
+				aria-describedby="patients-search-status"
+				aria-controls="patients-table"
+				bind:value={query}
+			/>
+			<p id="patients-search-status" class="muted small" role="status">
+				{searchStatus(rows.length, data.rows.length, query)}
+			</p>
+		</div>
 		<div class="table-wrap">
-			<table>
+			<table id="patients-table">
 				<thead>
 					<tr>
 						<th scope="col">Patient</th>
@@ -114,7 +142,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each data.rows as row (row.patient.id)}
+					{#each rows as row (row.patient.id)}
 						<tr>
 							<td>
 								<a href="/kine/patients/{row.patient.id}">
@@ -201,6 +229,15 @@
 	.stages li {
 		padding: 0.5rem 0;
 		border-top: 1px solid var(--color-border);
+	}
+
+	.search {
+		max-width: 28rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.search p {
+		margin: 0.25rem 0 0;
 	}
 
 	.alert-body {

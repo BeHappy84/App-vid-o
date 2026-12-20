@@ -170,7 +170,7 @@ function measure() {
 const results = [];
 let shotCount = 0;
 
-async function check(page, label, vp) {
+async function check(page, label, vp, extra = []) {
 	await page.waitForLoadState('networkidle').catch(() => {});
 	await page.waitForTimeout(500);
 	// Sauts de mise en page relevés AVANT d'ouvrir quoi que ce soit (ouvrir déplace la page).
@@ -200,7 +200,7 @@ async function check(page, label, vp) {
 				delete d.dataset.auditOpened;
 			}
 		});
-	const problems = [];
+	const problems = [...extra];
 	if (m.scrollWidth > m.viewportWidth + 1 || m.scrollX > 0)
 		problems.push(
 			`la page défile de côté (largeur ${m.scrollWidth} pour ${m.viewportWidth}, décalage ${m.scrollX})`
@@ -223,6 +223,42 @@ async function check(page, label, vp) {
 		const file = `${String(++shotCount).padStart(3, '0')}-${label.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png`;
 		writeFileSync(join(SHOTS, file), shot ?? (await page.screenshot()));
 	}
+}
+
+/**
+ * Menu de la barre (20/12/2026) : ouvert, il ne doit rien faire déborder ; le focus entre dans
+ * le panneau ; Échap le ferme et rend le focus au bouton.
+ */
+async function checkMenu(page, label, vp) {
+	const button = page.getByRole('button', { name: 'Menu', exact: true });
+	if (!(await button.count())) return;
+	await button.click();
+	await page.waitForTimeout(200);
+	const state = await page.evaluate(() => {
+		const b = document.querySelector('.menu-button');
+		const panel = document.getElementById(b?.getAttribute('aria-controls') ?? '');
+		return {
+			expanded: b?.getAttribute('aria-expanded'),
+			focusInside: !!panel && panel.contains(document.activeElement)
+		};
+	});
+	const extra = [];
+	if (state.expanded !== 'true') extra.push('menu : aria-expanded ne passe pas à true');
+	if (!state.focusInside) extra.push('menu : le focus n’entre pas dans le panneau');
+	await check(page, `${label} · menu ouvert`, vp, extra);
+	await page.keyboard.press('Escape');
+	await page.waitForTimeout(150);
+	const after = await page.evaluate(() => {
+		const b = document.querySelector('.menu-button');
+		return { expanded: b?.getAttribute('aria-expanded'), focused: document.activeElement === b };
+	});
+	const problems = [];
+	if (after.expanded !== 'false') problems.push('menu : Échap ne le ferme pas');
+	if (!after.focused) problems.push('menu : le focus ne revient pas au bouton');
+	results.push({ label: `${label} · menu fermé par Échap`, problems });
+	console.log(
+		`${problems.length ? '✗' : '✓'} ${label} · menu fermé par Échap${problems.length ? '\n    - ' + problems.join('\n    - ') : ''}`
+	);
 }
 
 /** Fait tourner le mannequin au doigt : la page ne doit pas défiler pendant ce temps. */
@@ -293,6 +329,7 @@ async function patientRun(browser, vp, theme, easy) {
 	await p.goto(B + '/patient');
 	await p.getByRole('heading', { name: /Bonjour/ }).waitFor();
 	await check(p, `${tag} · accueil`, vp);
+	await checkMenu(p, `${tag} · accueil`, vp);
 	await p.goto(B + '/patient/historique');
 	await check(p, `${tag} · historique`, vp);
 	await p.goto(B + '/patient/rappels');
@@ -333,6 +370,7 @@ async function kineRun(browser, vp, theme) {
 	for (const [name, url] of KINE_PAGES) {
 		await k.goto(B + url);
 		await check(k, `${tag} · ${name}`, vp);
+		if (name === 'tableau de bord') await checkMenu(k, `${tag} · ${name}`, vp);
 		if (name === 'fiche exercice') await dragViewer(k, `${tag} · ${name}`);
 	}
 	await context.close();

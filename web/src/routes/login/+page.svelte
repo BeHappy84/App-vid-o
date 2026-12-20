@@ -47,8 +47,18 @@
 <main class="wrap">
 	<header class="hero">
 		<div class="hero-title">
-			<img class="logo" src="/favicon.svg" alt="" width="64" height="64" />
-			<h1 class="wordmark">KinéSuivi</h1>
+			<h1 class="hero-name">
+				<span class="wordmark">
+					<svg class="wordmark-k" viewBox="12 12 47 40" aria-hidden="true" focusable="false">
+						<path class="stem" d="M12 52h10.5l8-40H20z" /><path
+							class="arms"
+							d="M55 7.5 32.5 32 55 56.5"
+						/><circle class="joint" cx="32.5" cy="32" r="6.5" />
+					</svg><span class="wordmark-rest" aria-hidden="true">inéSuivi</span><span class="sr-only">
+						KinéSuivi
+					</span>
+				</span>
+			</h1>
 		</div>
 		<p class="tagline">Tes exercices de rééducation, pas à pas, suivis par ton kiné.</p>
 	</header>
@@ -117,7 +127,7 @@
 		}
 	}
 
-	/* En-tête : logo + nom en italique (élan), une barre orange en diagonale qui file vers la
+	/* En-tête : nom (K articulé en première lettre) en italique (élan), une barre orange en diagonale qui file vers la
 	   droite. Rien n'est porté par la couleur : c'est du décor. */
 	.hero {
 		position: relative;
@@ -151,13 +161,11 @@
 		transform-origin: left;
 	}
 
-	.wordmark {
+	/* Nom en titre : le K articulé est la première lettre (styles .wordmark d'app.css). */
+	.hero-name {
 		margin: 0;
 		font-size: clamp(2.25rem, 11vw, 3.25rem);
 		line-height: 1;
-		/* Italique dessiné par inclinaison : aucune police de plus à télécharger. */
-		transform: skewX(-10deg);
-		transform-origin: left bottom;
 	}
 
 	.tagline {

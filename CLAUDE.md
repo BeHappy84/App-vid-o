@@ -119,6 +119,7 @@ Alertes (section 7.3) : décisions pures dans `pb/pb_hooks/lib/alert-rules.js` (
 Graphiques : Chart.js chargé à la demande (`ChartCanvas.svelte`), toujours avec résumé + tableau.
 Export CSV (kiné) : `csv-export.ts` (`;`, BOM, heure de Paris, anti-injection), fichier via `platform.download()` (navigateur : téléchargement ; natif : fichier dans le cache puis feuille de partage, plugins Filesystem + Share) ; détail par exercice (rapport imprimable) : `sessions-export.ts`, même format.
 Affichage sur téléphone (C16) : `npm run audit:layout` (`web/scripts/layout-audit.mjs`, PocketBase + seed + build, Playwright hors dépôt) échoue si une page déborde, saute (CLS), rebondit ou bloque le zoom ; colonnes de grille en `minmax(0, 1fr)`, tableau large dans `.table-wrap`, jamais `user-scalable=no` ni `overflow-x: hidden` global.
+Menu de la barre (20/12) : `AppMenu.svelte` (modèle « disclosure » du W3C, Échap, focus rendu) : rubriques kiné, réglages de l'appareil (thème, taille du texte `text-scale.ts` posée par app.html avant l'affichage, guide vocal côté patient), compte. Recherche de patient : `patient-search.ts` (accents et casse ignorés), `PatientPicker.svelte` (fiche modèle), filtre du tableau de bord.
 Accessibilité : groupes de choix faits main (`role="radiogroup"`) → `use:radioGroup` (`radio-group.ts`, flèches + un seul arrêt de tabulation) ; audit rejouable `web/scripts/a11y-audit.mjs` (rapport : docs/AUDIT_ACCESSIBILITE.md).
 Vues du lecteur 3D (`viewer/views.ts`) : vue de départ = `exercises.default_view` choisie par le kiné ; en miroir la caméra passe de l'autre côté ; tronc horizontal (allongé, quatre pattes) : vues tournées par `bodyYaw` pour que « Profil » reste sur le côté du corps.
 Effort perçu (CR10 de Borg, version séance de Foster) et durée : logique pure `effort.ts` ;
@@ -175,7 +176,7 @@ seulement), **par défaut** (`DEFAULT_THEME_PREF`, `theme.svelte.ts`) ; clair = 
 (aussi à l'impression) ; noms de la charte (`--color-success`…) = alias des noms B1b ; contrastes testés par
 `theme-contrast.test.ts` ; graphiques : `recolorChart` ; audit sombre : `a11y-audit.mjs --dark`.
 Logo « K articulé » (18/12) : dessin unique `web/src/lib/brand.ts` → `npm run make:brand` (favicon, icônes PWA, `web/assets/`)
-puis `make:native-assets` ; dans l'interface = `<img src="/favicon.svg">` (pas de composant : un module de plus coûte 0,5 s en 3G) ;
+puis `make:native-assets` ; dans l'interface, le K articulé EST la première lettre du nom (20/12) : SVG en ligne `.wordmark` (styles d'app.css, mêmes tracés que `MARK_PATHS`, lu « KinéSuivi » par un texte caché) dans les barres kiné/patient, la connexion et l'écran de lancement ; favicon et icônes = K seul (pas de composant : un module de plus coûte 0,5 s en 3G) ;
 écran de lancement CSS dans `app.html` (1,85 s, ≤ 2 s depuis la demande de Nathan du 19/12 ; l'app se charge dessous ;
 toucher ou touche = passer, ce toucher n'active rien dessous ; une fois par lancement ; coupé en mouvement réduit, à l'impression et en natif), testé par `brand.test.ts`.
 Barres de navigation anthracite : classe `.on-nav` (palette sombre dans les deux thèmes).
