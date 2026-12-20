@@ -114,30 +114,34 @@
 			<AdherenceBadge ratio={overall} label="Assiduité depuis le début" />
 			<span>Séances enregistrées : <strong>{data.sessions.length}</strong></span>
 		</p>
-		<table>
-			<thead>
-				<tr>
-					<th scope="col">Exercice</th>
-					<th scope="col">Dosage</th>
-					<th scope="col">Statut</th>
-					<th scope="col">Fait</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each data.items as item (item.id)}
+		<div class="table-wrap">
+			<table>
+				<thead>
 					<tr>
-						<td>{item.expand?.exercise?.title ?? '—'}</td>
-						<td>{formatDosage(item)}</td>
-						<td>
-							{ITEM_STATUS_LABELS[item.status]}{item.pause_reason ? ` (${item.pause_reason})` : ''}
-						</td>
-						<td>
-							{formatPercent(exerciseAdherence(doneCount(item.id), data.sessions.length))}
-						</td>
+						<th scope="col">Exercice</th>
+						<th scope="col">Dosage</th>
+						<th scope="col">Statut</th>
+						<th scope="col">Fait</th>
 					</tr>
-				{/each}
-			</tbody>
-		</table>
+				</thead>
+				<tbody>
+					{#each data.items as item (item.id)}
+						<tr>
+							<td>{item.expand?.exercise?.title ?? '—'}</td>
+							<td>{formatDosage(item)}</td>
+							<td>
+								{ITEM_STATUS_LABELS[item.status]}{item.pause_reason
+									? ` (${item.pause_reason})`
+									: ''}
+							</td>
+							<td>
+								{formatPercent(exerciseAdherence(doneCount(item.id), data.sessions.length))}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
 	</section>
 
 	<section class="card">
@@ -151,28 +155,30 @@
 			{#each seriesByTest(data.assessments) as s (s.test)}
 				<h3>{ASSESSMENT_TESTS[s.test].label}</h3>
 				<p>{seriesSummary(s)}</p>
-				<table>
-					<thead>
-						<tr>
-							<th scope="col">Date</th>
-							<th scope="col">Résultat</th>
-							<th scope="col">FC fin</th>
-							<th scope="col">Effort</th>
-							<th scope="col">Conditions</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each s.points as a (a.id)}
+				<div class="table-wrap">
+					<table>
+						<thead>
 							<tr>
-								<td>{formatTestDay(a.day)}</td>
-								<td>{formatAssessmentValue(a.test, a.value)}</td>
-								<td>{a.heart_rate ? `${a.heart_rate} bpm` : '—'}</td>
-								<td>{a.effort ? `${a.effort}/10` : '—'}</td>
-								<td>{a.note || '—'}</td>
+								<th scope="col">Date</th>
+								<th scope="col">Résultat</th>
+								<th scope="col">FC fin</th>
+								<th scope="col">Effort</th>
+								<th scope="col">Conditions</th>
 							</tr>
-						{/each}
-					</tbody>
-				</table>
+						</thead>
+						<tbody>
+							{#each s.points as a (a.id)}
+								<tr>
+									<td>{formatTestDay(a.day)}</td>
+									<td>{formatAssessmentValue(a.test, a.value)}</td>
+									<td>{a.heart_rate ? `${a.heart_rate} bpm` : '—'}</td>
+									<td>{a.effort ? `${a.effort}/10` : '—'}</td>
+									<td>{a.note || '—'}</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
 			{/each}
 		</section>
 	{/if}
@@ -182,26 +188,28 @@
 		{#if data.alerts.length === 0}
 			<p class="muted">Aucune alerte depuis le début du programme.</p>
 		{:else}
-			<table>
-				<thead>
-					<tr>
-						<th scope="col">Date</th>
-						<th scope="col">Type</th>
-						<th scope="col">Détail</th>
-						<th scope="col">Lue</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each data.alerts as a (a.id)}
+			<div class="table-wrap">
+				<table>
+					<thead>
 						<tr>
-							<td>{formatDateTime(a.created)}</td>
-							<td>{ALERT_TYPE_LABELS[a.type]}</td>
-							<td>{a.message}</td>
-							<td>{a.read ? 'oui' : 'non'}</td>
+							<th scope="col">Date</th>
+							<th scope="col">Type</th>
+							<th scope="col">Détail</th>
+							<th scope="col">Lue</th>
 						</tr>
-					{/each}
-				</tbody>
-			</table>
+					</thead>
+					<tbody>
+						{#each data.alerts as a (a.id)}
+							<tr>
+								<td>{formatDateTime(a.created)}</td>
+								<td>{ALERT_TYPE_LABELS[a.type]}</td>
+								<td>{a.message}</td>
+								<td>{a.read ? 'oui' : 'non'}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
 		{/if}
 	</section>
 
@@ -210,34 +218,36 @@
 		{#if data.sessions.length === 0}
 			<p class="muted">Aucune séance enregistrée.</p>
 		{:else}
-			<table>
-				<thead>
-					<tr>
-						<th scope="col">Date</th>
-						<th scope="col">Douleur avant → après</th>
-						<th scope="col">Douleur max. pendant</th>
-						<th scope="col">Effort · durée</th>
-						{#if hasEndMeasures}<th scope="col">Mesures de fin</th>{/if}
-						<th scope="col">Ressenti</th>
-						<th scope="col">Exercices faits</th>
-						<th scope="col">Commentaire</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each data.sessions as s (s.id)}
+			<div class="table-wrap">
+				<table>
+					<thead>
 						<tr>
-							<td>{formatDate(s.performed_at)}</td>
-							<td>{s.pain_before}/10 → {s.pain_after}/10</td>
-							<td>{maxPain(s.id)}/10</td>
-							<td>{formatEffortDuration(s)}</td>
-							{#if hasEndMeasures}<td>{formatEndMeasures(s) || '—'}</td>{/if}
-							<td>{s.feeling ? FEELING_LABELS[s.feeling] : '—'}</td>
-							<td>{summary(s.id)}</td>
-							<td class="small">{s.comment || '—'}</td>
+							<th scope="col">Date</th>
+							<th scope="col">Douleur avant → après</th>
+							<th scope="col">Douleur max. pendant</th>
+							<th scope="col">Effort · durée</th>
+							{#if hasEndMeasures}<th scope="col">Mesures de fin</th>{/if}
+							<th scope="col">Ressenti</th>
+							<th scope="col">Exercices faits</th>
+							<th scope="col">Commentaire</th>
 						</tr>
-					{/each}
-				</tbody>
-			</table>
+					</thead>
+					<tbody>
+						{#each data.sessions as s (s.id)}
+							<tr>
+								<td>{formatDate(s.performed_at)}</td>
+								<td>{s.pain_before}/10 → {s.pain_after}/10</td>
+								<td>{maxPain(s.id)}/10</td>
+								<td>{formatEffortDuration(s)}</td>
+								{#if hasEndMeasures}<td>{formatEndMeasures(s) || '—'}</td>{/if}
+								<td>{s.feeling ? FEELING_LABELS[s.feeling] : '—'}</td>
+								<td>{summary(s.id)}</td>
+								<td class="small">{s.comment || '—'}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
 		{/if}
 	</section>
 </article>

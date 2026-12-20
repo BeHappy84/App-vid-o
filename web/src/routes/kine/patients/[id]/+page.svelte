@@ -488,7 +488,7 @@
 
 	.layout {
 		display: grid;
-		grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+		grid-template-columns: minmax(0, 2fr) minmax(min(100%, 16rem), 1fr);
 		gap: 1.5rem;
 		align-items: start;
 		margin-top: 1rem;
@@ -496,7 +496,9 @@
 
 	@media (max-width: 900px) {
 		.layout {
-			grid-template-columns: 1fr;
+			/* minmax(0, …) : une colonne « 1fr » ne descend pas sous la largeur de son contenu le
+			   plus large, ce qui poussait la page de côté sur téléphone. */
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 

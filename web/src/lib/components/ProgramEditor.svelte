@@ -942,7 +942,7 @@
 
 	@media (max-width: 1000px) {
 		.layout {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 
@@ -989,7 +989,7 @@
 
 	.dosage {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
 		gap: 0.75rem;
 	}
 

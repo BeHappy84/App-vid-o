@@ -178,6 +178,39 @@
 
 html {
 	-webkit-text-size-adjust: 100%;
+	/* La page ne « rebondit » plus et ne se recharge plus en tirant vers le bas (demande de Nathan
+	   du 20/12/2026 : « des possibilités de mouvement ») : un patient qui fait défiler sa séance
+	   d'un geste un peu ample ne perd pas l'écran en cours. Les zones qui défilent à l'intérieur
+	   (tableaux larges, listes) gardent leur propre défilement, et le zoom à deux doigts reste
+	   permis partout (WCAG 1.4.4 : il n'est JAMAIS bloqué, ni ici ni dans app.html). */
+	overscroll-behavior: none;
+}
+
+body {
+	overscroll-behavior: none;
+}
+
+/* Boutons, liens et champs : un double toucher rapide (« Fait » tapé deux fois) ne zoome plus la
+   page d'un coup sur téléphone. `manipulation` garde le défilement et le zoom à deux doigts. */
+a,
+button,
+input,
+select,
+textarea,
+label,
+summary,
+[role='button'],
+[role='radio'],
+[role='checkbox'] {
+	touch-action: manipulation;
+}
+
+/* Médias et tableaux ne poussent jamais la page plus large que l'écran. */
+img,
+svg,
+video,
+canvas {
+	max-width: 100%;
 }
 
 /* Lecture facile (B8, espace patient) : tout le texte un quart plus grand (les tailles sont en
@@ -415,6 +448,16 @@ textarea {
 	border-radius: var(--radius);
 }
 
+/* Écran tactile : un champ écrit en moins de 16 px fait zoomer l'iPhone quand on le touche, et la
+   page reste décalée ensuite (espace kiné en 15 px). Sur écran tactile, 16 px minimum. */
+@media (pointer: coarse) {
+	input:not([type='checkbox']):not([type='radio']):not([type='file']),
+	select,
+	textarea {
+		font-size: max(16px, 1em);
+	}
+}
+
 textarea {
 	min-height: 6rem;
 	resize: vertical;
@@ -544,6 +587,11 @@ tbody tr:hover {
 	.card {
 		border-color: #bbb;
 		break-inside: avoid;
+	}
+
+	/* Sur papier, le tableau entier s'imprime (pas de cadre qui défile). */
+	.table-wrap {
+		overflow: visible;
 	}
 
 	a {

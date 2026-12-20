@@ -95,7 +95,8 @@
 	{#if children}
 		<details class="data no-print">
 			<summary>Voir les données</summary>
-			{@render children()}
+			<!-- Tableau large sur téléphone : il défile dans son cadre, la page ne bouge pas. -->
+			<div class="table-wrap">{@render children()}</div>
 		</details>
 	{/if}
 </figure>
