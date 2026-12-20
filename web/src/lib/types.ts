@@ -329,6 +329,18 @@ export interface ProgramTemplate extends RecordModel {
 	red_flags: string;
 	kine_notes: string;
 	missing: string;
+	/** « Pour qui » (20/12/2026) ; absent sur une base pas encore synchronisée. */
+	for_whom?: TemplateForWhom | null;
 	sources: string;
 	status: 'a_valider' | 'valide';
+}
+
+/** « Pour qui » d'un modèle : description du modèle, jamais une suggestion pour un patient. */
+export interface TemplateForWhom {
+	profile: string;
+	phase: string;
+	entry: string[];
+	not_covered: string[];
+	/** Numéros (à partir de 1) dans la liste `sources` du modèle. */
+	refs: number[];
 }

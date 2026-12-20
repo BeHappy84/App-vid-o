@@ -159,6 +159,13 @@ describe('page des programmes modèles', () => {
 					red_flags: 'r',
 					kine_notes: '',
 					missing: '',
+					for_whom: {
+						profile: 'Adulte <test>',
+						phase: 'Subaiguë',
+						entry: ['Critère 1', 'Critère 2'],
+						not_covered: ['Hors champ'],
+						refs: [1, 2]
+					},
 					sources: 'Réf A\nRéf B'
 				}
 			],
@@ -170,6 +177,9 @@ describe('page des programmes modèles', () => {
 		expect(html).toContain('<strong>Pont fessier</strong> — 2 × 10 · repos 45 s · côté à choisir');
 		expect(html).toContain('semaine 3 : 3 × 12 · repos 45 s');
 		expect(html).toContain('<li>Réf B</li>');
+		expect(html).toContain('<dd>Adulte &lt;test&gt;</dd>');
+		expect(html).toContain('<dd>Critère 1 · Critère 2</dd>');
+		expect(html).toContain('<dd>1, 2</dd>');
 		expect(html).toContain('Prototype — données fictives uniquement');
 		expect(reviewDosage({ sets: 3, reps: 0, hold_seconds: 30, rest_seconds: 0, load: '' })).toBe(
 			'3 × maintien 30 s'

@@ -356,6 +356,14 @@ export interface ReviewTemplate {
 	red_flags: string;
 	kine_notes: string;
 	missing: string;
+	/** « Pour qui » (20/12/2026) : absent d'un modèle plus ancien. */
+	for_whom?: {
+		profile: string;
+		phase: string;
+		entry: string[];
+		not_covered: string[];
+		refs: number[];
+	};
 	sources: string;
 }
 
@@ -392,12 +400,18 @@ function templateCard(
 			return `<li><strong>${escapeHtml(titles.get(i.exercise) ?? i.exercise)}</strong> — ${escapeHtml(reviewDosage(i))} · ${escapeHtml(SIDE_TEXT[i.side] ?? i.side)}${i.note ? ` · consigne : ${escapeHtml(i.note)}` : ''}${stages ? `<ul>${stages}</ul>` : ''}</li>`;
 		})
 		.join('');
+	const fw = t.for_whom;
 	const fields: [string, string][] = [
 		['Situation', t.condition],
 		['Résumé', t.summary],
+		['Profil visé', fw?.profile ?? ''],
+		['Stade ou phase', fw?.phase ?? ''],
+		['À vérifier avant de l’utiliser', fw?.entry.join(' · ') ?? ''],
+		['Ne couvre pas', fw?.not_covered.join(' · ') ?? ''],
+		['« Pour qui » d’après les sources n°', fw?.refs.join(', ') ?? ''],
 		['Objectif proposé', t.goal],
 		['Fréquence', `${t.sessions_per_week} séances par semaine, ${t.duration_weeks} semaines`],
-		['Drapeaux rouges', t.red_flags],
+		['Précautions et contre-indications', t.red_flags],
 		['Notes pour le kiné', t.kine_notes],
 		['Absent de la bibliothèque', t.missing],
 		['Pourquoi dans la liste', frequency]

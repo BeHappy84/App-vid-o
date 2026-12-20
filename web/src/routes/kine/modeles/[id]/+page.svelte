@@ -16,6 +16,7 @@
 	const t = $derived(data.template);
 	const titles = $derived(new Map(data.exercises.map((e) => [e.slug, e])));
 	const sources = $derived(parseSources(t.sources));
+	const fw = $derived(t.for_whom ?? null);
 	function openSource(event: MouseEvent, url: string) {
 		event.preventDefault();
 		platform.openExternal(url);
@@ -41,11 +42,19 @@
 
 <div class="layout">
 	<div class="stack">
-		<section class="card stack">
-			<h2>Pour qui</h2>
+		<section class="card stack" aria-labelledby="for-whom-title">
+			<h2 id="for-whom-title">Pour qui</h2>
 			<p><strong>{t.condition}</strong></p>
 			<p>{t.summary}</p>
+			<!-- Description du modèle tel qu'il a été écrit, jamais une suggestion pour un patient :
+			     c'est le kiné qui choisit (règle 3). -->
 			<dl>
+				{#if fw}
+					<dt>Profil visé</dt>
+					<dd>{fw.profile}</dd>
+					<dt>Stade ou phase</dt>
+					<dd>{fw.phase}</dd>
+				{/if}
 				<dt>Catégorie</dt>
 				<dd>{CATEGORY_LABELS[t.category]}</dd>
 				<dt>Objectif proposé</dt>
@@ -55,6 +64,25 @@
 				{#if t.duration_weeks}<dt>Durée indicative</dt>
 					<dd>{t.duration_weeks} semaines</dd>{/if}
 			</dl>
+			{#if fw}
+				<h3>À vérifier avant de l'utiliser</h3>
+				<ul class="list">
+					{#each fw.entry as e, i (i)}<li>{e}</li>{/each}
+				</ul>
+			{/if}
+			<div class="red-flags stack">
+				<h3><span aria-hidden="true">⚠️</span> Précautions et contre-indications</h3>
+				<p class="pre">{t.red_flags || '—'}</p>
+			</div>
+			{#if fw}
+				<h3>Ce que ce modèle ne couvre pas</h3>
+				<ul class="list">
+					{#each fw.not_covered as e, i (i)}<li>{e}</li>{/each}
+				</ul>
+				<p class="small muted">
+					D'après les sources n° {fw.refs.join(', ')} (liste en bas de page). Contenu à valider par Nathan.
+				</p>
+			{/if}
 		</section>
 
 		<section class="card stack" aria-labelledby="items-title">
@@ -82,11 +110,6 @@
 					</li>
 				{/each}
 			</ol>
-		</section>
-
-		<section class="card stack red-flags" aria-labelledby="flags-title">
-			<h2 id="flags-title"><span aria-hidden="true">⚠️</span> Drapeaux rouges et précautions</h2>
-			<p class="pre">{t.red_flags || '—'}</p>
 		</section>
 
 		<section class="card stack">
@@ -166,6 +189,14 @@
 
 	.red-flags {
 		border-left: var(--accent-bar) solid var(--color-danger);
+		padding-left: 0.75rem;
+	}
+
+	.list {
+		margin: 0;
+		padding-left: 1.25rem;
+		display: grid;
+		gap: 0.3rem;
 	}
 
 	h2,

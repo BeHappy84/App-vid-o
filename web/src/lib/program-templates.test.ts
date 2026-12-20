@@ -83,6 +83,43 @@ describe('contenu des modèles', () => {
 		}
 		for (const f of TEMPLATE_FREQUENCY) expect(f.frequency, f.slug).toMatch(/https:\/\//);
 	});
+
+	it('« Pour qui » complet pour chaque modèle, appuyé sur ses propres sources', () => {
+		for (const t of PROGRAM_TEMPLATES) {
+			const fw = t.for_whom;
+			expect(fw, t.slug).toBeDefined();
+			expect(fw.profile.length, t.slug).toBeGreaterThan(10);
+			expect(fw.phase.length, t.slug).toBeGreaterThan(5);
+			expect(fw.entry.length, t.slug).toBeGreaterThan(0);
+			expect(fw.not_covered.length, t.slug).toBeGreaterThan(0);
+			const nbSources = t.sources.split('\n').length;
+			expect(fw.refs.length, t.slug).toBeGreaterThan(0);
+			for (const r of fw.refs) expect(isInt(r, 1, nbSources), `${t.slug} : source ${r}`).toBe(true);
+			for (const line of [...fw.entry, ...fw.not_covered]) expect(line.length).toBeGreaterThan(5);
+			// Taille stockée (champ JSON limité à 20 000 octets par la migration).
+			expect(JSON.stringify(fw).length, t.slug).toBeLessThan(20000);
+		}
+	});
+
+	it('« Pour qui » décrit le modèle : ni suggestion selon un diagnostic, ni seuil', () => {
+		// Règle 3 : l'app ne propose jamais un modèle à partir d'un diagnostic ; les seuils
+		// (effort, FC, saturation) restent fixés par le kiné dans le programme.
+		const suggestion =
+			/recommand|choisi[rs]? ce modèle|à proposer|indiqué (pour|chez)|idéal|convient à tous/i;
+		const threshold = /\d+\s*(bpm|batt)|spo2\s*[<>≤≥]|borg\s*[<>≤≥]|fc\s*[<>≤≥]/i;
+		for (const t of PROGRAM_TEMPLATES) {
+			const text = [
+				t.for_whom.profile,
+				t.for_whom.phase,
+				...t.for_whom.entry,
+				...t.for_whom.not_covered
+			];
+			for (const line of text) {
+				expect(line, `${t.slug} : ${line}`).not.toMatch(suggestion);
+				expect(line, `${t.slug} : ${line}`).not.toMatch(threshold);
+			}
+		}
+	});
 });
 
 // ---------------------------------------------------------------------------
