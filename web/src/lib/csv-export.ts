@@ -9,7 +9,7 @@
  * pour une formule par le tableur (« injection CSV », OWASP) : on la préfixe d'une apostrophe.
  */
 import { parseEffort, sessionLoad } from './effort.ts';
-import { ASSESSMENT_TESTS, formatDay, seriesByTest } from './assessments.ts';
+import { AID_LABELS, ASSESSMENT_TESTS, formatDay, seriesByTest } from './assessments.ts';
 import type { Assessment, Program, Session, SessionItem } from './types.ts';
 
 export type Cell = string | number | null;
@@ -148,7 +148,8 @@ export function weeklyCsv(programTitle: string, weeks: readonly WeekRow[]): stri
 
 /**
  * Mesures de suivi (A8) : une ligne par mesure, rangées par test puis par date. FC et effort
- * non mesurés (0) restent vides : un 0 serait lu comme une vraie valeur.
+ * non mesurés (0) restent vides : un 0 serait lu comme une vraie valeur. Conditions de passation
+ * (tests de terrain, 20/12) : une colonne chacune, vide si non notée.
  */
 export function assessmentsCsv(list: readonly Assessment[]): string {
 	const header: Cell[] = [
@@ -158,7 +159,13 @@ export function assessmentsCsv(list: readonly Assessment[]): string {
 		'Unité',
 		'FC en fin de test (bpm)',
 		'Effort en fin de test (/10)',
-		'Conditions'
+		'Aide technique',
+		'Arrêts',
+		'Couloir (m)',
+		'Oxygène (l/min)',
+		'SpO2 en fin de test (%)',
+		'Essoufflement en fin de test (/10)',
+		'Remarques'
 	];
 	const rows = seriesByTest(list).flatMap((s) =>
 		s.points.map((a): Cell[] => [
@@ -168,6 +175,13 @@ export function assessmentsCsv(list: readonly Assessment[]): string {
 			ASSESSMENT_TESTS[a.test].unitLong,
 			a.heart_rate > 0 ? a.heart_rate : null,
 			a.effort > 0 ? a.effort : null,
+			a.aid ? AID_LABELS[a.aid] : null,
+			a.stops ? Number(a.stops) : null,
+			a.track_m > 0 ? a.track_m : null,
+			// Oxygène : 0 = sans oxygène pour la marche de 6 min ; vide pour les autres tests.
+			a.test === 'marche_6min' ? (a.oxygen_lpm ?? 0) : null,
+			a.spo2 > 0 ? a.spo2 : null,
+			a.dyspnea ? Number(a.dyspnea) : null,
 			a.note
 		])
 	);

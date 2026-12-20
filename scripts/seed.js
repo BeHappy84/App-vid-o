@@ -713,12 +713,21 @@ export async function seed({
 		[1, 1, 'lever_chaise_30s', 42, 8, 0, 0, 'Appui d’une main sur la cuisse (démo).'],
 		[1, 1, 'lever_chaise_30s', 21, 10, 0, 0, ''],
 		[1, 1, 'lever_chaise_30s', 3, 12, 0, 0, ''],
-		[1, 1, 'tug', 42, 13.4, 0, 0, 'Avec une canne (démo).'],
-		[1, 1, 'tug', 3, 10.9, 0, 0, 'Sans aide technique.'],
-		[2, 1, 'marche_6min', 35, 360, 118, 5, 'Un arrêt de 20 s (démo).'],
+		[1, 1, 'tug', 42, 13.4, 0, 0, 'Canne tenue à droite (démo).'],
+		[1, 1, 'tug', 3, 10.9, 0, 0, ''],
+		[2, 1, 'marche_6min', 35, 360, 118, 5, 'Arrêt de 20 s au 4e tour (démo).'],
 		[2, 1, 'marche_6min', 7, 410, 112, 4, ''],
 		[3, 2, 'lever_chaise_30s', 10, 11, 0, 0, '']
 	];
+	// Conditions de passation (tests de terrain, 20/12), par rang dans la liste ci-dessus. Le TUG
+	// de Léo change d'aide technique : la fiche le signale au kiné (constat, pas jugement).
+	/** @type {Record<number, Record<string, string | number>>} */
+	const DEMO_CONDITIONS = {
+		3: { aid: 'canne' },
+		4: { aid: 'aucune' },
+		5: { aid: 'aucune', stops: '1', track_m: 30, oxygen_lpm: 0, spo2: 93, dyspnea: '5' },
+		6: { aid: 'aucune', stops: '0', track_m: 30, oxygen_lpm: 0, spo2: 94, dyspnea: '4' }
+	};
 	for (const [
 		n,
 		[patientN, kineN, test, days, value, heartRate, effort, note]
@@ -731,7 +740,14 @@ export async function seed({
 			value,
 			heart_rate: heartRate,
 			effort,
-			note
+			note,
+			aid: '',
+			stops: '',
+			track_m: 0,
+			oxygen_lpm: 0,
+			spo2: 0,
+			dyspnea: '',
+			...DEMO_CONDITIONS[n]
 		});
 		counts.assessments++;
 	}

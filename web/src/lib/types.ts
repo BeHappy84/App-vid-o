@@ -107,9 +107,23 @@ export interface Assessment extends RecordModel {
 	/** Effort ressenti en fin de test (Borg CR10) ; 0 = non noté ou nul. */
 	effort: number;
 	note: string;
+	/** Conditions de passation (20/12/2026) : aide technique habituelle ; '' = non précisée. */
+	aid: AssessmentAid | '';
+	/** Arrêts pendant la marche de 6 min, "0"…"10" ; '' = non noté. */
+	stops: string;
+	/** Longueur du couloir de la marche de 6 min (m) ; 0 = non notée. */
+	track_m: number;
+	/** Oxygène pendant le test (l/min) ; 0 = sans. */
+	oxygen_lpm: number;
+	/** Saturation en fin de test (%) ; 0 = non mesurée. */
+	spo2: number;
+	/** Essoufflement en fin de test (Borg 0 à 10), "0"…"10" ; '' = non noté. */
+	dyspnea: string;
 	created: PbDate;
 	updated: PbDate;
 }
+
+export type AssessmentAid = 'aucune' | 'canne' | 'deux_cannes' | 'deambulateur' | 'autre';
 
 export interface Invitation extends RecordModel {
 	patient: string;
