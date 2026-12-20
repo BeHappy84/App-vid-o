@@ -424,6 +424,19 @@ export async function seed({
 		assessment: (/** @type {number} */ n) => sid('seedasse', n),
 		stage: (/** @type {number} */ n) => sid('seedstag', n)
 	};
+	// Carnet d'activité de démo (C15, 20/12/2026) : les jours sont recalculés à chaque seed ; relancé
+	// un autre jour, la ligne de démo n°4 tombait sur le jour d'une autre (index unique patient +
+	// jour + type) et le seed échouait. Les lignes de démo sont donc effacées puis réécrites ; une
+	// ligne saisie par un patient sur le même jour est gardée et seulement mise à jour.
+	const existingActivities = await pb.list('daily_activities', 'id,patient,day,kind');
+	for (const a of existingActivities) {
+		if (a.id.startsWith('seedacti')) await pb.remove('daily_activities', a.id);
+	}
+	const userActivityByKey = new Map(
+		existingActivities
+			.filter((a) => !a.id.startsWith('seedacti'))
+			.map((a) => [`${a.patient}|${a.day}|${a.kind}`, a.id])
+	);
 	const counts = {
 		users: 0,
 		patients: 0,
@@ -631,12 +644,12 @@ export async function seed({
 				String(date.getMonth() + 1).padStart(2, '0'),
 				String(date.getDate()).padStart(2, '0')
 			].join('-');
-			await pb.upsert('daily_activities', ids.activity(pi * 100 + w + 1), {
-				patient: ids.patient(patient.n),
-				day,
-				kind: 'marche',
-				minutes
-			});
+			const patientId = ids.patient(patient.n);
+			await pb.upsert(
+				'daily_activities',
+				userActivityByKey.get(`${patientId}|${day}|marche`) ?? ids.activity(pi * 100 + w + 1),
+				{ patient: patientId, day, kind: 'marche', minutes }
+			);
 		}
 
 		const itemIds = [];
