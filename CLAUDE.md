@@ -93,7 +93,7 @@ mannequin MakeHuman : `npm run make:avatar -- <clone makehuman>`. Noms d'os = `v
 Exercice d'un seul côté : animé à GAUCHE, miroir automatique si le kiné prescrit le côté droit.
 Clips de démo générés par le code : 15 de base dans `viewer/exercise-clips.ts`, les autres par
 région dans `viewer/clips/` (poses et aides communes : `clips/common.ts` — `legTo` jambe par IK
-exacte (abduction, pied à plat, option `yaw`), `liftLeg`/`peelOff`/`stepPath` (pied qui quitte ou
+exacte aux longueurs de `skeleton.ts` (`THIGH`, `SHIN`, `HIP_X`, `HIP_DROP`, C9b) (abduction, pied à plat, option `yaw`), `liftLeg`/`peelOff`/`stepPath` (pied qui quitte ou
 retrouve le sol sans frotter), `curlLeg` (talon-fesse, cuisse verticale), `chairUnderHand`,
 `relaxFoot`, `limb`, `armPose`, `thenAbout`, `swivel`, `walkPose`) ; moteur (IK 3D, sol, appuis
 fixes `lock`, `free`, `reach` = main vers un os du corps avec `weight`, `floor` pour une marche ;

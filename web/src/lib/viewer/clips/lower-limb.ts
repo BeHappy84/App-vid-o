@@ -53,8 +53,11 @@ import {
 	ANKLE_Y,
 	peelOff,
 	liftLeg,
+	HIP_DROP,
+	HIP_X,
 	SHIN,
 	stepPath,
+	THIGH,
 	withProps,
 	withHandsOn,
 	type Bones,
@@ -831,13 +834,14 @@ function straightLift(
 	const h = smooth((k - 0.12) / 0.88);
 	// Décollage de 2 cm, rendu une fois la jambe écartée (elle monte alors d'elle-même).
 	const lift = 0.02 * smooth(k / 0.12) * (1 - smooth((k - 0.6) / 0.4));
-	// Jambe tendue (0,82 m) tournée de `thigh` (X, + = extension) puis `abd` (Z) : cheville.
-	const L = 0.82;
+	// Jambe tendue (longueurs du vrai corps, C9b) tournée de `thigh` (X, + = extension) puis
+	// `abd` (Z) : cheville.
+	const L = THIGH + SHIN;
 	const ax = pose.thigh * h * RAD;
 	const az = (pose.abd ?? 0) * h * RAD;
 	const target: V3 = [
-		pelvis[0] + 0.09 + L * Math.sin(az),
-		pelvis[1] - 0.05 - L * Math.cos(az) * Math.cos(ax) + lift,
+		pelvis[0] + HIP_X + L * Math.sin(az),
+		pelvis[1] - HIP_DROP - L * Math.cos(az) * Math.cos(ax) + lift,
 		pelvis[2] - L * Math.cos(az) * Math.sin(ax)
 	];
 	// Une fois décollé, le pied suit la jambe (pas d'inversion forcée pour rester à plat).

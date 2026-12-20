@@ -3030,3 +3030,35 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   erreur), 30 modèles et 156 fiches en ligne, 2e passage « rien à faire ». Compteur d'échecs : par
   commit, remis à zéro pour un nouveau commit (test existant, repassé) : la fusion de ce
   correctif part donc en ligne seule au prochain passage du timer.
+- Fusionné dans `main` (45cfaef) après check (0 erreur), test (2203), test:rules (158), lint,
+  build et build natif verts sur le résultat de la fusion.
+
+## 20/12/2026 — C9b : longueurs de jambe du vrai corps dans `legTo` et les aides de common.ts
+
+- `clips/common.ts` : cuisse, jambe, écart et descente de la hanche, avant-pied lus dans
+  `skeleton.ts` (÷ `bodyScale`) au lieu des mesures de l'ancien squelette (0,42 / 0,40 / 9 cm /
+  5 cm) : `THIGH`, `SHIN`, `HIP_X`, `HIP_DROP` exportés ; `ANKLE_Y` et `STAND_PELVIS` en découlent
+  (cheville debout 7,2 cm au lieu de 8). Mêmes valeurs dans `curlLeg`, `liftLeg`, la marche
+  (`walkAnkle`, `walkLeg`) et `straightLift` (abduction / extension de hanche debout).
+- Pivot de l'avant-pied (`heelRaise`) : décision prise à la mesure. L'os `ball` (5,1 cm sous la
+  cheville) donnait une IK exacte mais un pied qui « roule » : le bout de la semelle (rigide, les
+  orteils ne plient pas) descend sous l'os et touchait le sol pendant que le pied se déplaçait
+  encore (4 à 5 cm de glissement dans les fentes). Retenu : le centre de la sphère avant du pied
+  du mannequin de contrôle (3,4 cm sous la cheville, 11 cm devant), autour duquel la semelle
+  garde la même hauteur. Essayé et écarté : 14 cm devant (+7 défauts graves).
+- `peelOff` : le pied part à k = 0,32 (et non 0,25) et arrive à 0,82, bosse de 5 cm : avec le
+  vrai pivot, la pointe n'était qu'à 0,5 cm du sol au départ du déplacement.
+- Montées de marche : la marche (matériel et sol) est en mètres, le bassin et les chevilles en
+  unité de clip : le pied se posait 2,3 cm DANS la marche (17 × 0,87). Hauteur passée en unité
+  de clip (`STEP_RISE`).
+- **Plus aucun `lock` de contournement** dans les fentes avant/arrière et les montées de marche
+  (critère de C9b) : l'IK seule place les pieds.
+- Contrôle : 22 défauts graves (0 nouveau, liste connue inchangée), modérés 199 → 180, sans défaut
+  76 → 83 (fentes latérale et arrière, marche arrière, équilibres, portée avant…). Restent
+  modérés : la fente avant (avant-pied arrière qui roule de 2,6 cm, pied rigide), la montée de
+  côté (cheville à 22-23° de flexion dorsale en l'air).
+- Vérification à l'image : 47 vignettes refaites dans le vrai lecteur, planches regardées
+  (fentes, marches, squats, marche genoux hauts, étirement du quadriceps, équilibre, abduction et
+  extension de hanche : pieds posés, jambe d'appui tendue, rien qui flotte). `make:clips`,
+  vignettes, cahier B4 des 47 fiches refaits. Test de repères « jambe presque tendue » (abduction,
+  extension) : il échouait à 31,8° tant que `straightLift` gardait l'ancienne jambe de 0,82 m.

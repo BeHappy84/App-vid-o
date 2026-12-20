@@ -321,9 +321,9 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | clam-elastique                                | 0      | 0       | 0        | 0             | 0               | 0          | 50                | 157               | 40 / 0             |
 | pont-fessier-unipodal                         | 0      | 1       | 0        | 1,3           | 1,2             | 0          | 48                | 142               | 80 / 39            |
 | marche-laterale-elastique                     | 0      | 4       | 0        | 0             | 2,1             | 0          | 65                | 1982              | 34 / 34            |
-| abduction-hanche-debout                       | 0      | 0       | 0        | 1,4           | 0,9             | 0          | 102               | 1691              | 81 / 16            |
-| abduction-hanche-debout-elastique             | 0      | 0       | 0        | 1,4           | 0,9             | 0          | 102               | 1691              | 78 / 16            |
-| extension-hanche-debout                       | 0      | 0       | 0        | 1,4           | 0,9             | 0          | 102               | 1691              | 48 / 4             |
+| abduction-hanche-debout                       | 0      | 0       | 0        | 1,4           | 0,9             | 0          | 143               | 2115              | 90 / 16            |
+| abduction-hanche-debout-elastique             | 0      | 0       | 0        | 1,4           | 0,9             | 0          | 143               | 2115              | 87 / 16            |
+| extension-hanche-debout                       | 0      | 0       | 0        | 1,4           | 0,9             | 0          | 143               | 2115              | 64 / 4             |
 | extension-hanche-sur-le-ventre                | 0      | 1       | 0        | 1,2           | 0               | 2,2        | 19                | 62                | 14 / 0             |
 | souleve-de-terre-unipodal                     | 0      | 1       | 0        | 0,5           | 0               | 1,8        | 61                | 211               | 255 / 107          |
 | fente-laterale                                | 0      | 0       | 0        | 0             | 0,4             | 0          | 182               | 2104              | 126 / 105          |
