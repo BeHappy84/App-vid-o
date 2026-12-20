@@ -83,8 +83,16 @@ ln -sfn "releases/$STAMP" "$APP_DIR/current.new" && mv -T "$APP_DIR/current.new"
 ln -sfn "pocketbase-$VERSION" "$APP_DIR/bin/pocketbase"
 "$SYSTEMCTL" start "$SERVICE"
 
-if wait_healthy 40; then
+# Attente large (19/12/2026) : sur le VPS (2 vCPU partagés), les migrations d'une version qui en
+# apporte beaucoup prennent du temps. Le contenu de référence, lui, n'est plus appliqué pendant
+# le démarrage (pb_hooks/reference_content.pb.js : tâche planifiée APRÈS le démarrage) : il ne
+# peut plus faire juger « ne répond pas » une version saine.
+HEALTH_WAIT="${KINE_HEALTH_WAIT:-120}"
+info "Attente de la réponse de la nouvelle version (jusqu'à ${HEALTH_WAIT} s)…"
+if wait_healthy "$HEALTH_WAIT"; then
 	ok "KinéSuivi répond. Version en ligne : $STAMP"
+	info "Contenu de référence (fiches, modèles) : appliqué dans la minute, en tâche de fond"
+	info "(journal : « [contenu de référence] », bash scripts/vps.sh logs)."
 	keep_newest "$APP_DIR/releases" 5
 	keep_newest "$APP_DIR/backups/pre-deploy" 3
 	if [[ "$MODE" == direct ]]; then
@@ -114,7 +122,7 @@ if [[ -n "$PREVIOUS_RELEASE" ]]; then
 	cp -a "$SNAPSHOT/." "$APP_DIR/data/"
 	chown -R "$APP_USER:$APP_USER" "$APP_DIR/data"
 	"$SYSTEMCTL" start "$SERVICE"
-	if wait_healthy 40; then
+	if wait_healthy "$HEALTH_WAIT"; then
 		warn "Ancienne version remise en ligne ($PREVIOUS_RELEASE)."
 	else
 		warn "L'ancienne version ne répond pas non plus : regarde « bash scripts/vps.sh logs »."

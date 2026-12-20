@@ -218,7 +218,44 @@ function validateManifest(manifest) {
 	return problems;
 }
 
+/**
+ * Synchronisation APRÈS le démarrage (correctif du 19/12/2026) : lancée par une tâche planifiée
+ * (chaque minute) ou à la demande (route admin), jamais pendant le démarrage. Faite AVANT, elle
+ * retardait la réponse de /api/health au-delà de l'attente d'apply-release.sh sur le VPS (CPU
+ * lent) : chaque nouvelle version était jugée « ne répond pas » et retirée.
+ *
+ * Décision pure : faut-il lancer la synchronisation maintenant ?
+ * `memory` = état gardé en mémoire par le serveur (vide après un redémarrage : la synchro est
+ * donc toujours retentée au démarrage suivant) : { busySince, doneStamp, failedStamp, failedAt }.
+ * `stamp` = signature bon marché du paquet (taille + date du manifeste), lue sans l'ouvrir.
+ *   'absent' pas de paquet ; 'busy' une synchro tourne déjà ; 'done' ce paquet est déjà traité
+ *   dans ce processus ; 'wait' il a échoué il y a moins de RETRY_DELAY_MS ; 'run' sinon.
+ */
+const BUSY_TIMEOUT_MS = 30 * 60 * 1000;
+const RETRY_DELAY_MS = 15 * 60 * 1000;
+
+function syncRunDecision(stamp, memory, now) {
+	if (!stamp) return 'absent';
+	const m = memory || {};
+	if (m.busySince && now - m.busySince < BUSY_TIMEOUT_MS) return 'busy';
+	if (m.doneStamp === stamp) return 'done';
+	if (m.failedStamp === stamp && now - (m.failedAt || 0) < RETRY_DELAY_MS) return 'wait';
+	return 'run';
+}
+
+/** Mémoire après une synchro : réussie (ou rien à faire) → 'done' ; sinon échec daté. */
+function memoryAfterSync(stamp, summary, now) {
+	if (summary && (summary.status === 'synced' || summary.status === 'unchanged')) {
+		return { doneStamp: stamp, lastSummary: summary };
+	}
+	return { failedStamp: stamp, failedAt: now, lastSummary: summary };
+}
+
 module.exports = {
+	BUSY_TIMEOUT_MS,
+	RETRY_DELAY_MS,
+	syncRunDecision,
+	memoryAfterSync,
 	SYNC_FORMAT,
 	FIELDS,
 	SEED_PREFIX,

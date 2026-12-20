@@ -41,6 +41,10 @@ interface Rules {
 	canonicalFields(collection: string, read: (name: string, kind: string) => unknown): string;
 	decide(input: Input): Decision;
 	validateManifest(manifest: unknown): string[];
+	BUSY_TIMEOUT_MS: number;
+	RETRY_DELAY_MS: number;
+	syncRunDecision(stamp: string, memory: Record<string, unknown> | null, now: number): string;
+	memoryAfterSync(stamp: string, summary: unknown, now: number): Record<string, unknown>;
 }
 
 const rules = createRequire(import.meta.url)(
@@ -74,6 +78,40 @@ function synced(over: Partial<Input> = {}): Input {
 		...over
 	};
 }
+
+describe('quand synchroniser (après le démarrage, correctif du 19/12)', () => {
+	const now = 10_000_000;
+	it('sans paquet : rien', () => {
+		expect(rules.syncRunDecision('', {}, now)).toBe('absent');
+	});
+	it('redémarrage (mémoire vide) : la synchro est toujours relancée', () => {
+		expect(rules.syncRunDecision('12:34', {}, now)).toBe('run');
+		expect(rules.syncRunDecision('12:34', null, now)).toBe('run');
+	});
+	it('une seule synchro à la fois, sauf si elle semble bloquée depuis 30 min', () => {
+		expect(rules.syncRunDecision('a', { busySince: now - 60_000 }, now)).toBe('busy');
+		expect(rules.syncRunDecision('a', { busySince: now - rules.BUSY_TIMEOUT_MS - 1 }, now)).toBe(
+			'run'
+		);
+	});
+	it('paquet déjà traité : plus rien (une lecture de date par minute)', () => {
+		const memory = rules.memoryAfterSync('a', { status: 'synced' }, now);
+		expect(rules.syncRunDecision('a', memory, now + 60_000)).toBe('done');
+		expect(
+			rules.syncRunDecision('a', rules.memoryAfterSync('a', { status: 'unchanged' }, now), now)
+		).toBe('done');
+		// Nouveau paquet (autre date ou taille) : synchro.
+		expect(rules.syncRunDecision('b', memory, now)).toBe('run');
+	});
+	it('échec : retenté 15 min plus tard (ou au redémarrage), jamais en boucle', () => {
+		for (const summary of [{ status: 'partial' }, { status: 'error' }, null]) {
+			const memory = rules.memoryAfterSync('a', summary, now);
+			expect(rules.syncRunDecision('a', memory, now + 60_000)).toBe('wait');
+			expect(rules.syncRunDecision('a', memory, now + rules.RETRY_DELAY_MS)).toBe('run');
+			expect(rules.syncRunDecision('a', {}, now + 60_000)).toBe('run');
+		}
+	});
+});
 
 describe('décision par fiche', () => {
 	it('fiche absente : créée, avec ses fichiers', () => {

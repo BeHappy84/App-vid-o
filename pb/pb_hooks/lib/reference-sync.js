@@ -255,4 +255,74 @@ function syncReferenceContent(app, contentDir) {
 	return summary;
 }
 
-module.exports = { hasPackage, syncReferenceContent };
+/** Signature bon marché du paquet : taille et date du manifeste ('' sans paquet). */
+function packageStamp(contentDir) {
+	try {
+		const info = $os.stat(`${contentDir}/manifest.json`);
+		return `${info.size()}:${info.modTime().unixNano()}`;
+	} catch (_) {
+		return '';
+	}
+}
+
+const MEMORY_KEY = 'kinesuivi.referenceSync';
+
+function readMemory(app) {
+	const raw = app.store().get(MEMORY_KEY);
+	if (!raw) return {};
+	try {
+		return JSON.parse(String(raw));
+	} catch (_) {
+		return {};
+	}
+}
+
+function writeMemory(app, memory) {
+	app.store().set(MEMORY_KEY, JSON.stringify(memory));
+}
+
+/**
+ * Synchronisation lancée APRÈS le démarrage (tâche planifiée ou route admin), jamais pendant :
+ * le serveur répond déjà. Une seule à la fois ; une erreur est journalisée et retentée plus tard
+ * (au plus tôt 15 min, ou au redémarrage), sans jamais arrêter le serveur.
+ * Renvoie { decision, summary } (summary = dernier résultat connu pour ce paquet).
+ */
+function runReferenceSync(app, contentDir, origin) {
+	const stamp = packageStamp(contentDir);
+	const memory = readMemory(app);
+	const decision = rules.syncRunDecision(stamp, memory, Date.now());
+	if (decision !== 'run') return { decision, summary: memory.lastSummary || null };
+
+	writeMemory(app, Object.assign({}, memory, { busySince: Date.now() }));
+	console.log(`[contenu de référence] synchronisation en cours (${origin})`);
+	let summary;
+	try {
+		summary = syncReferenceContent(app, contentDir);
+		console.log(`[contenu de référence] ${JSON.stringify(summary)}`);
+		if (summary.status === 'partial') {
+			app
+				.logger()
+				.error('Contenu de référence : synchronisation incomplète', 'errors', summary.errors);
+		} else if (summary.status === 'synced') {
+			app
+				.logger()
+				.info(
+					'Contenu de référence synchronisé',
+					'created',
+					summary.created,
+					'updated',
+					summary.updated,
+					'kept',
+					summary.kept.length
+				);
+		}
+	} catch (err) {
+		summary = { status: 'error', errors: [String(err)] };
+		console.log(`[contenu de référence] ERREUR ${String(err)}`);
+		app.logger().error('Contenu de référence : synchronisation impossible', 'error', String(err));
+	}
+	writeMemory(app, rules.memoryAfterSync(stamp, summary, Date.now()));
+	return { decision, summary };
+}
+
+module.exports = { hasPackage, syncReferenceContent, runReferenceSync };
