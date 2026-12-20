@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { auth } from '#lib/auth.svelte.ts';
 	import ThemeSelect from '#lib/components/ThemeSelect.svelte';
+	import UpdateStatusBanner from '#lib/components/UpdateStatusBanner.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -59,6 +60,7 @@
 </header>
 
 <main class="container espace-kine">
+	<UpdateStatusBanner />
 	{@render children()}
 </main>
 

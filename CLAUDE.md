@@ -139,7 +139,7 @@ migrations et scripts pris dans le dépôt, jamais dans le résultat du build ; 
 après 2 échecs) ; décisions pures `update-lib.sh` (Node épinglé + SHA-256, clé SSH de GitHub
 épinglée) ; mise en place `auto-update-setup.sh` (`vps.sh auto-update-setup`) ; tests
 `web/src/lib/deploy-scripts.test.ts` (Linux, root) ; essai complet `sudo bash
-deploy/dry-run-auto-update.sh --from 85fd164 --user <u>`. `pb_public/version.json` = commit en ligne. Scripts serveur dans `deploy/server/` (bash, `set -euo pipefail`, shellcheck propre,
+deploy/dry-run-auto-update.sh --from 85fd164 --user <u>`. `pb_public/version.json` = commit en ligne. Échec de mise à jour (C12) : `auto-update.sh` écrit `/opt/kine-app/status/update-status.json` (cause d'une liste fermée, `public_cause`), route kiné `GET /api/kinesuivi/update-status` (`update_status.pb.js`, revérifié par `lib/update-status-rules.js`), bandeau `UpdateStatusBanner.svelte`. Scripts serveur dans `deploy/server/` (bash, `set -euo pipefail`, shellcheck propre,
 toute action passe par `step` = accord de Nathan, rien d'existant modifié). Installation dans
 `/opt/kine-app` (utilisateur `kineapp`, service `kine-app`, `TZ=Europe/Paris`). Réglages de prod
 (sauvegardes, limites, proxy de confiance, noindex) : `pb_hooks/production.pb.js`, actif seulement

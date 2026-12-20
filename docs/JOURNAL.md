@@ -3064,3 +3064,28 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   extension) : il échouait à 31,8° tant que `straightLift` gardait l'ancienne jambe de 0,82 m.
 - Fusionné dans `main` (2ac6473) après check (0 erreur), test (2203), test:rules (158), lint,
   build et build natif verts sur le résultat de la fusion. Branche `c9b-jambes` fusionnée.
+
+## 20/12/2026 — C12 : échec de mise à jour visible dans l'espace kiné
+
+- Choix : un fichier d'état écrit par `auto-update.sh` HORS des versions
+  (`/opt/kine-app/status/update-status.json`, 0644 ; il survit au retour arrière d'apply-release),
+  lu par une route réservée aux kinés (`GET /api/kinesuivi/update-status`,
+  `pb_hooks/update_status.pb.js`). Pas dans `pb_public` : pas de fichier public de plus, et rien
+  à recopier à chaque version. Pas de collection : `auto-update.sh` n'a pas d'accès à la base.
+- Contenu : commits refusé et en ligne, essais / maximum, date UTC, **cause = code d'une liste
+  fermée** (`build`, `assemblage`, `demarrage`, `preparation`, choisi par `public_cause` dans
+  `update-lib.sh`) : jamais un chemin, un message brut ou une ligne de journal. Le serveur
+  revérifie chaque champ (`lib/update-status-rules.js`) et ne renvoie que l'état résumé ; un
+  commit refusé qui est en fait celui en ligne n'est pas montré. Fichier effacé après une mise à
+  jour réussie.
+- Bandeau sobre en tête de l'espace kiné (`UpdateStatusBanner.svelte`, phrases pures
+  `update-status.ts`) : titre « La dernière mise à jour n'a pas pu être installée. », version en
+  ligne, version refusée, date, cause, et ce qui va se passer (nouvel essai ou abandon). Icône +
+  texte, `role="status"`, couleurs de `.notice-warn` (variables de la charte). Vu à l'image
+  (mobile sombre, tablette claire) ; axe-core sur le bandeau : 0 défaut.
+- Limite assumée (même raison que la panne du 19/12) : c'est l'`auto-update.sh` INSTALLÉ qui
+  écrit l'état ; il ne le fait donc qu'une fois C12 en ligne. Jusque-là, rien ne s'affiche.
+- Tests : `deploy-scripts.test.ts` (cause, JSON refusé si une valeur est inattendue, fichier
+  écrit au 1er et 2e échec puis effacé après réussite, droits 0644), `update-status-rules.test.ts`,
+  `update-status.test.ts`, `tests/rules/update-status.test.ts` (kiné lit, patient 403, visiteur
+  401, champ en trop jamais renvoyé, fichier illisible → rien).
