@@ -468,6 +468,62 @@ describe.skipIf(!hasTools)('pack-release.sh : contenu de référence dans l’ar
 		expect(existsSync(join(dir, 'out/pb_hooks/reference_content.pb.js'))).toBe(true);
 	});
 
+	/**
+	 * Panne du 19/12/2026 : le VPS lance le pack-release.sh du NOUVEAU commit avec l'auto-update.sh
+	 * de la version en ligne (d'avant C14), qui ne donne pas KINE_NODE ; root n'a pas de node
+	 * dans son PATH (systemd) → chaque assemblage échouait. pack-release trouve lui-même le Node
+	 * épinglé de la mise à jour automatique.
+	 */
+	it('appelé comme par l’ancien auto-update.sh (sans KINE_NODE, sans node dans le PATH) : Node épinglé', () => {
+		const dir = tempDir();
+		mkdirSync(join(dir, 'built/pb_public'), { recursive: true });
+		writeFileSync(join(dir, 'built/pb_public/index.html'), '<!doctype html>');
+		const version = /^NODE_VERSION="([0-9.]+)"/m.exec(
+			readFileSync(join(SERVER, 'update-lib.sh'), 'utf8')
+		)![1];
+		const pinned = join(dir, 'updater', `node-v${version}`, 'bin');
+		mkdirSync(pinned, { recursive: true });
+		symlinkSync(process.execPath, join(pinned, 'node'));
+		const archive = join(dir, 'release.tgz');
+		const { KINE_NODE: _ignored, ...env } = process.env;
+		const r = spawnSync(
+			'bash',
+			[join(REPO, 'deploy/pack-release.sh'), REPO, join(dir, 'built'), archive, SHA_A],
+			{
+				env: { ...env, PATH: '/usr/sbin:/usr/bin:/sbin:/bin', KINE_APP_DIR: dir },
+				encoding: 'utf8'
+			}
+		);
+		expect(r.stderr).toBe('');
+		expect(r.status).toBe(0);
+		expect(r.stdout).toContain(`Contenu de référence : ${join(pinned, 'node')}`);
+		mkdirSync(join(dir, 'out'));
+		execFileSync('tar', ['-xzf', archive, '-C', join(dir, 'out')]);
+		expect(existsSync(join(dir, 'out/pb_content/manifest.json'))).toBe(true);
+	});
+
+	it.skipIf(existsSync('/usr/bin/node') || existsSync('/bin/node'))(
+		'aucun Node nulle part : échec clair, pas d’archive',
+		() => {
+			const dir = tempDir();
+			mkdirSync(join(dir, 'built/pb_public'), { recursive: true });
+			writeFileSync(join(dir, 'built/pb_public/index.html'), '<!doctype html>');
+			const archive = join(dir, 'release.tgz');
+			const { KINE_NODE: _ignored, ...env } = process.env;
+			const r = spawnSync(
+				'bash',
+				[join(REPO, 'deploy/pack-release.sh'), REPO, join(dir, 'built'), archive, SHA_A],
+				{
+					env: { ...env, PATH: '/usr/sbin:/usr/bin:/sbin:/bin', KINE_APP_DIR: dir },
+					encoding: 'utf8'
+				}
+			);
+			expect(r.status).not.toBe(0);
+			expect(r.stderr).toContain('Node introuvable');
+			expect(existsSync(archive)).toBe(false);
+		}
+	);
+
 	it('Node en échec : pas d’archive (jamais une version sans son contenu)', () => {
 		const dir = tempDir();
 		mkdirSync(join(dir, 'built/pb_public'), { recursive: true });
