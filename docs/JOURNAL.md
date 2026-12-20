@@ -3166,3 +3166,7 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   régénéré (il demande PocketBase + seed + captures) : à faire avec les clips en D3b.
 - Comment tester : `npm run seed` puis, côté kiné, Bibliothèque → filtre matériel « Vélo
   d’appartement » ; Nouveau programme → modèle « Gonarthrose » : le vélo est dans le brouillon.
+- Fusionné dans `main` (d1703f2) : check 0 erreur, test 2239, test:rules 163 (dont la vraie
+  synchronisation du contenu de référence avec les 163 fiches et la nouvelle migration), lint,
+  build et build natif verts sur le résultat de la fusion. En ligne au moment de la fusion :
+  90ddc72 (C15, déployé à 21:02 UTC), donc C12 est en place sur le serveur.
