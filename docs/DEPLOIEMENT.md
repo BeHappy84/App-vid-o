@@ -243,6 +243,11 @@ minute, depuis le 20/12 ; l'app répond déjà pendant ce temps). Règles :
 - l'administrateur peut la lancer tout de suite : `POST /api/kinesuivi/reference-sync`
   (connecté en administrateur), qui renvoie le résumé.
 
+**Échec visible dans l'app (C12, 20/12/2026)** : quand une mise à jour échoue, `auto-update.sh`
+écrit `/opt/kine-app/status/update-status.json` (commits, essais, date, cause courte) et l'espace
+kiné affiche un bandeau « La dernière mise à jour n'a pas pu être installée ». Le fichier est
+effacé dès qu'une mise à jour réussit.
+
 **Panne du 19/12 au 20/12/2026** (version en ligne bloquée sur 12be523) : la mise à jour
 automatique lance le `pack-release.sh` du nouveau commit avec l'`auto-update.sh` déjà installé ;
 celui d'avant C14 ne lui donnait pas de Node et root n'en a pas dans son PATH : « Échec de

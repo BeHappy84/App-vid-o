@@ -19,6 +19,7 @@ import {
 	readFileSync,
 	readdirSync,
 	rmSync,
+	statSync,
 	symlinkSync,
 	writeFileSync
 } from 'node:fs';
@@ -85,6 +86,46 @@ describe.skipIf(!hasTools)('update-lib.sh (décisions pures)', () => {
 		const sha = 'abc1234' + '0'.repeat(33);
 		expect(lib(`app_version ${epoch} ${sha}`).out).toBe(versionFrom(epoch, sha));
 		expect(lib(`app_version pas-un-nombre ${sha}`).status).toBe(1);
+	});
+	it('état pour l’espace kiné (C12) : cause courte d’une liste fermée, valeurs vérifiées', () => {
+		expect(lib(`public_cause 'Échec du build'`).out).toBe('build');
+		expect(lib(`public_cause 'Résultat du build refusé (lien ou fichier spécial)'`).out).toBe(
+			'build'
+		);
+		expect(lib(`public_cause "Échec de l'assemblage"`).out).toBe('assemblage');
+		expect(
+			lib(`public_cause 'Mise en ligne annulée par apply-release.sh (retour arrière fait)'`).out
+		).toBe('demarrage');
+		expect(lib(`public_cause 'Node 24 absent (/opt/kine-app/updater/node) : relance'`).out).toBe(
+			'preparation'
+		);
+		const json = lib(`update_status_json ${SHA_B} ${SHA_A} 1 2 2026-12-20T18:00:00Z build`).out;
+		expect(JSON.parse(json)).toEqual({
+			state: 'failed',
+			failedCommit: SHA_B,
+			onlineCommit: SHA_A,
+			attempts: 1,
+			maxAttempts: 2,
+			failedAt: '2026-12-20T18:00:00Z',
+			cause: 'build'
+		});
+		// En ligne inconnu (« aucun ») : vide ; valeur inattendue : rien n'est écrit.
+		expect(
+			JSON.parse(lib(`update_status_json ${SHA_B} aucun 1 2 2026-12-20T18:00:00Z build`).out)
+				.onlineCommit
+		).toBe('');
+		expect(
+			lib(`update_status_json ${SHA_B} ${SHA_A} 1 2 2026-12-20T18:00:00Z '/etc/passwd'`).status
+		).toBe(1);
+		expect(lib(`update_status_json 'x"; y' ${SHA_A} 1 2 2026-12-20T18:00:00Z build`).status).toBe(
+			1
+		);
+		const file = join(tempDir(), 'status/update-status.json');
+		lib(`write_update_status ${file} ${SHA_B} ${SHA_A} 2 2 "Échec de l'assemblage"`);
+		expect(JSON.parse(readFileSync(file, 'utf8'))).toMatchObject({
+			attempts: 2,
+			cause: 'assemblage'
+		});
 	});
 	it('Node épinglé : somme connue pour x86_64 et arm64 seulement', () => {
 		expect(lib('node_sha256 x86_64').out).toMatch(/^[0-9a-f]{64}$/);
@@ -392,9 +433,31 @@ describe.skipIf(!hasTools || !isRoot)('auto-update.sh (VPS simulé)', () => {
 		const vps = makeVps();
 		const good = vps.commit('ok', 'bon');
 		expect(vps.run().status).toBe(0);
-		vps.commit('fail', 'cassé');
+		const broken = vps.commit('fail', 'cassé');
 		expect(vps.run().stderr).toMatch(/essai 1\/2/);
+		// État lu par l'espace kiné (C12) : commits, essais, cause courte, rien d'autre.
+		const statusFile = join(vps.app, 'status/update-status.json');
+		const st = JSON.parse(readFileSync(statusFile, 'utf8'));
+		expect(st).toMatchObject({
+			state: 'failed',
+			failedCommit: broken,
+			onlineCommit: good,
+			attempts: 1,
+			maxAttempts: 2,
+			cause: 'build'
+		});
+		expect(Object.keys(st).sort()).toEqual([
+			'attempts',
+			'cause',
+			'failedAt',
+			'failedCommit',
+			'maxAttempts',
+			'onlineCommit',
+			'state'
+		]);
+		expect(statSync(statusFile).mode & 0o777).toBe(0o644);
 		expect(vps.run().stderr).toMatch(/essai 2\/2/);
+		expect(JSON.parse(readFileSync(statusFile, 'utf8')).attempts).toBe(2);
 		const third = vps.run();
 		expect(third.status).toBe(0);
 		expect(third.stderr).toMatch(/n'est plus retenté/);
@@ -403,6 +466,7 @@ describe.skipIf(!hasTools || !isRoot)('auto-update.sh (VPS simulé)', () => {
 		expect(vps.run().status).toBe(0);
 		expect(vps.online()).toBe(fixed);
 		expect(existsSync(join(vps.app, 'updater/state/failures'))).toBe(false);
+		expect(existsSync(join(vps.app, 'status/update-status.json'))).toBe(false);
 	});
 
 	it('échec de la mise en ligne (retour arrière d’apply-release) : compté comme un essai', () => {

@@ -79,8 +79,12 @@ gave-up)
 esac
 
 title "Nouvelle version sur $BRANCH : ${REMOTE:0:12} (en ligne : ${DEPLOYED:0:12})"
+# État lu par l'espace kiné (C12) : hors des versions (survit au retour arrière), non secret.
+STATUS_FILE="${KINE_UPDATE_STATUS_FILE:-$APP_DIR/status/update-status.json}"
 fail() {
 	record_failure "$STATE/failures" "$REMOTE"
+	write_update_status "$STATUS_FILE" "$REMOTE" "$DEPLOYED" \
+		"$(failure_count "$STATE/failures" "$REMOTE")" "$MAX_ATTEMPTS" "$*"
 	die "$* — essai $(failure_count "$STATE/failures" "$REMOTE")/$MAX_ATTEMPTS pour ce commit."
 }
 
@@ -156,4 +160,5 @@ rm -rf "$STAGE"
 "$APPLY" "$ARCHIVE" 9>&- || fail "Mise en ligne annulée par apply-release.sh (retour arrière fait)"
 rm -f "$ARCHIVE"
 clear_failures "$STATE/failures"
+rm -f "$STATUS_FILE"
 ok "Mise à jour automatique réussie : ${REMOTE:0:12} ($APP_VERSION)."

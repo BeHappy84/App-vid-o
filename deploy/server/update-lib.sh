@@ -130,3 +130,41 @@ safe_tree() {
 	odd="$(find "$dir" ! -type f ! -type d -print -quit)"
 	[[ -z "$odd" ]]
 }
+
+# --- État de la dernière mise à jour, lu par l'espace kiné (C12, 20/12/2026) ------------------
+# Fichier NON secret : commits, nombre d'essais, date et une cause COURTE choisie dans une liste
+# fermée (jamais un chemin, un message brut ou une ligne du journal). Lu par
+# pb_hooks/update_status.pb.js (kinés connectés seulement), qui revérifie chaque champ.
+
+# public_cause MESSAGE → build | assemblage | demarrage | preparation
+public_cause() {
+	case "${1:-}" in
+	*"du build"*) echo build ;;
+	*assemblage*) echo assemblage ;;
+	*apply-release*) echo demarrage ;;
+	*) echo preparation ;;
+	esac
+}
+
+# update_status_json COMMIT_REFUSÉ COMMIT_EN_LIGNE ESSAIS MAX DATE_ISO CAUSE → JSON sur la sortie.
+# Renvoie 1 si une valeur n'a pas le format attendu (rien n'est alors écrit).
+update_status_json() {
+	local failed="$1" online="$2" attempts="$3" max="$4" at="$5" cause="$6"
+	is_commit_sha "$failed" || return 1
+	is_commit_sha "$online" || online=""
+	[[ "$attempts" =~ ^[0-9]{1,3}$ && "$max" =~ ^[0-9]{1,3}$ ]] || return 1
+	[[ "$at" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] || return 1
+	[[ "$cause" =~ ^(build|assemblage|demarrage|preparation)$ ]] || return 1
+	printf '{"state":"failed","failedCommit":"%s","onlineCommit":"%s","attempts":%d,"maxAttempts":%d,"failedAt":"%s","cause":"%s"}\n' \
+		"$failed" "$online" "$attempts" "$max" "$at" "$cause"
+}
+
+# write_update_status FICHIER COMMIT_REFUSÉ COMMIT_EN_LIGNE ESSAIS MAX MESSAGE : écriture
+# atomique, lisible par tous (0644, dossier 0755). Un échec d'écriture n'arrête rien.
+write_update_status() {
+	local file="$1" json
+	json="$(update_status_json "$2" "$3" "$4" "$5" "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$(public_cause "$6")")" ||
+		return 0
+	mkdir -p "$(dirname "$file")" && chmod 0755 "$(dirname "$file")" || return 0
+	printf '%s\n' "$json" >"$file.tmp" && chmod 0644 "$file.tmp" && mv -f "$file.tmp" "$file" || true
+}

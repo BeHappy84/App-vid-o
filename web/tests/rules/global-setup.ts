@@ -22,6 +22,8 @@ const BINARY = join(PB_DIR, process.platform === 'win32' ? 'pocketbase.exe' : 'p
 
 declare module 'vitest' {
 	export interface ProvidedContext {
+		/** Fichier d'état de mise à jour lu par le serveur (C12) : les tests l'écrivent. */
+		updateStatusFile: string;
 		pbUrl: string;
 	}
 }
@@ -77,12 +79,16 @@ export default async function setup(project: TestProject) {
 		...common
 	]);
 
+	const updateStatusFile = join(dataDir, 'update-status.json');
 	const port = await freePort();
 	const url = `http://127.0.0.1:${port}`;
 	const server: ChildProcess = spawn(
 		BINARY,
 		['serve', `--http=127.0.0.1:${port}`, '--hooksDir', join(PB_DIR, 'pb_hooks'), ...common],
-		{ stdio: ['ignore', 'ignore', 'inherit'] }
+		{
+			stdio: ['ignore', 'ignore', 'inherit'],
+			env: { ...process.env, KINESUIVI_UPDATE_STATUS_FILE: updateStatusFile }
+		}
 	);
 
 	try {
@@ -95,6 +101,7 @@ export default async function setup(project: TestProject) {
 	}
 
 	project.provide('pbUrl', url);
+	project.provide('updateStatusFile', updateStatusFile);
 
 	return async () => {
 		server.kill();
