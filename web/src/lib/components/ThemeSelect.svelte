@@ -37,8 +37,11 @@
 
 	.compact {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem;
+		min-width: 0;
+		max-width: 100%;
 	}
 
 	.compact label {
@@ -46,8 +49,11 @@
 		white-space: nowrap;
 	}
 
+	/* Sur un téléphone étroit, la liste se resserre au lieu de pousser la page de côté. */
 	.compact select {
 		width: auto;
+		max-width: 100%;
+		min-width: 0;
 		min-height: 40px;
 		padding: 0.25rem 0.5rem;
 	}

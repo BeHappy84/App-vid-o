@@ -3170,3 +3170,46 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   synchronisation du contenu de référence avec les 163 fiches et la nouvelle migration), lint,
   build et build natif verts sur le résultat de la fusion. En ligne au moment de la fusion :
   90ddc72 (C15, déployé à 21:02 UTC), donc C12 est en place sur le serveur.
+
+## 20/12/2026 — C16 : affichage stable sur téléphone (« décalages et possibilités de mouvement »)
+
+- Demande de Nathan : « il y a des décalages de l'affichage et des possibilités de mouvement sur
+  l'appli ». Interprétation : sur téléphone, la page bouge alors qu'elle ne devrait pas.
+- **Audit rejouable** `web/scripts/layout-audit.mjs` (`npm run audit:layout`, Playwright hors
+  dépôt comme pour l'audit A4) : téléphones émulés en vrai mode mobile (`isMobile`, `hasTouch` :
+  Chrome dézoome alors la page entière dès qu'un élément déborde, c'est le « décalage » vu sur
+  un vrai téléphone). Patient : 360×640, 390×844, 412×915, paysage 844×390, tablette 768×1024 ×
+  sombre/clair × avec/sans lecture facile (connexion, activation, accueil, historique, rappels,
+  séance : douleur, exercice avec le 3D, fin). Kiné : 360, 390, tablette, ordinateur × 2 thèmes,
+  15 écrans. Par écran : largeur de la page, éléments hors écran (volets « Voir les données »
+  ouverts), CLS > 0,1, rebond, zoom bloqué ; mannequin tourné au doigt (événements tactiles CDP)
+  sans que la page défile. Code de sortie 1 s'il reste un défaut.
+- **Avant : 288 vérifications, 230 en défaut.** Côté patient : aucun débordement, aucun saut de
+  mise en page, le 3D ne fait pas défiler la page (`touch-action: none` déjà posé sur le
+  canevas), mais la page rebondit et se recharge en tirant vers le bas. Côté kiné sur téléphone :
+  la liste « Couleurs de l'écran » sortait de la barre (page dézoomée, 438 px pour 390), la fiche
+  patient poussait à 543 px (`grid-template-columns: 1fr` ne descend pas sous son contenu), les
+  tableaux du rapport et de la fiche imprimable jusqu'à 630 px.
+- **Corrections à la racine** :
+  - `app.css` : `overscroll-behavior: none` sur la page (plus de rebond ni de rechargement par
+    erreur pendant une séance ; les zones internes gardent leur défilement) ;
+    `touch-action: manipulation` sur boutons, liens, champs et groupes de choix (un « Fait » tapé
+    deux fois vite ne zoome plus ; le zoom à deux doigts reste permis : rien n'a été touché dans
+    la balise viewport, WCAG 1.4.4) ; `max-width: 100%` sur images, svg, vidéos, canevas ;
+    champs à 16 px minimum sur écran tactile (`pointer: coarse`) : en dessous, l'iPhone zoome au
+    toucher d'un champ et la page reste décalée (espace kiné en 15 px) — non vérifiable ici (pas
+    de Safari iOS), c'est le comportement documenté de Safari ;
+  - grilles : `minmax(0, 1fr)` pour les colonnes uniques, `minmax(min(100%, Nrem), 1fr)` pour
+    les grilles de cartes (12 composants) ; liste du thème et zone du nom qui passent à la ligne ;
+  - tableaux larges dans `.table-wrap` (défilement dans leur cadre) : rapport, fiche imprimable,
+    et tous les tableaux « Voir les données » des graphiques (`ChartCanvas`) ; à l'impression le
+    cadre ne coupe rien (`overflow: visible`).
+- **Après : 288 vérifications, 0 en défaut.** Captures avant/après (×2) :
+  `docs/affichage-mobile/` (barre kiné, fiche patient, rapport à 390 px).
+- Décision : pas de `overflow-x: hidden` global sur la page. Il aurait caché le symptôme en
+  coupant du contenu (un texte agrandi coupé = défaut WCAG 1.4.10) ; les causes sont corrigées
+  et l'audit échoue si une page redéborde.
+- À regarder par Nathan sur son téléphone : en paysage, le lecteur 3D occupe toute la hauteur
+  pendant la séance (rien ne déborde, mais il faut défiler pour atteindre « Fait ») ; idée
+  notée dans docs/IDEES.md.
+- Vérifié : check 0 erreur, test 2239, test:rules 163, lint, build, build natif verts.

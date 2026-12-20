@@ -173,14 +173,14 @@
 <style>
 	.layout {
 		display: grid;
-		grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+		grid-template-columns: minmax(0, 2fr) minmax(min(100%, 16rem), 1fr);
 		gap: 1.5rem;
 		align-items: start;
 	}
 
 	@media (max-width: 900px) {
 		.layout {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 

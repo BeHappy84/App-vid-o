@@ -90,22 +90,24 @@
 
 	<section class="card track">
 		<h2>Coche tes séances</h2>
-		<table>
-			<thead>
-				<tr>
-					<th scope="col">Semaine</th>
-					{#each DAYS as d (d)}<th scope="col">{d}</th>{/each}
-				</tr>
-			</thead>
-			<tbody>
-				{#each Array.from({ length: WEEKS }, (_, w) => w + 1) as w (w)}
+		<div class="table-wrap">
+			<table>
+				<thead>
 					<tr>
-						<th scope="row">{w}</th>
-						{#each DAYS as d (d)}<td><span class="box" aria-hidden="true"></span></td>{/each}
+						<th scope="col">Semaine</th>
+						{#each DAYS as d (d)}<th scope="col">{d}</th>{/each}
 					</tr>
-				{/each}
-			</tbody>
-		</table>
+				</thead>
+				<tbody>
+					{#each Array.from({ length: WEEKS }, (_, w) => w + 1) as w (w)}
+						<tr>
+							<th scope="row">{w}</th>
+							{#each DAYS as d (d)}<td><span class="box" aria-hidden="true"></span></td>{/each}
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
 	</section>
 
 	<footer class="muted small">

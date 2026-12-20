@@ -163,7 +163,7 @@
 
 	@media (max-width: 60rem) {
 		.layout {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 
