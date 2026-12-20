@@ -3259,3 +3259,30 @@ kiné et patient) sur la branche `claude/recherche-patients`.
 - Captures : `docs/charte-nom/` (avant/après : connexion clair et sombre, barres, lancement).
 - `layout-audit.mjs` ouvre aussi le menu (rien ne déborde, focus dans le panneau, Échap ferme
   et rend le focus) sur l'accueil patient et le tableau de bord kiné.
+
+## 20/12/2026 — D7 : « Pour qui » des programmes modèles plus clair
+
+Demande de Nathan transmise en cours de session (branche `claude/pour-qui`).
+
+- **Contenu** : `scripts/program-templates/for-whom.js`, une entrée par modèle (30) : profil
+  visé, stade ou phase, critères à vérifier avant de l'utiliser, ce que le modèle ne couvre pas,
+  et les numéros des sources du modèle dont ces textes viennent (`refs`). Tout est tiré des
+  sources DÉJÀ citées par chaque modèle (refs.js, vérifiées) ; aucune nouvelle référence (le
+  réseau de la session bloque PubMed, HAS et DOI : rien n'a pu être relu en ligne). Contenu
+  « à valider » par Nathan, comme les modèles.
+- **Ce n'est jamais une suggestion** (règle 3) : le texte décrit pour qui le modèle a été
+  ÉCRIT ; l'app ne propose aucun modèle à partir d'un diagnostic. Testé : pas de formule de
+  recommandation (« recommandé », « indiqué pour », « idéal »…) ni de seuil (FC, SpO2, Borg)
+  dans ces textes (`program-templates.test.ts`), chaque modèle a son entrée complète et des
+  numéros de sources valides.
+- **Base** : champ JSON `program_templates.for_whom` (migration `1797100000`, aucune règle
+  d'accès changée : les kinés lisent, personne n'écrit depuis l'app). Ajouté à `FIELDS` de la
+  synchronisation du contenu de référence (C14) : il arrive en ligne sans seed.
+- **Écran** (fiche d'un modèle) : le bloc « Pour qui » réunit situation, résumé, profil visé,
+  stade ou phase, catégorie, objectif, fréquence, « À vérifier avant de l'utiliser »,
+  « Précautions et contre-indications » (les drapeaux rouges, déplacés dans ce bloc, toujours
+  avec leur barre rouge et leur titre écrit), « Ce que ce modèle ne couvre pas » et « D'après les
+  sources n° … », puis « Contenu à valider par Nathan ». Sans le champ (base pas encore
+  synchronisée), le bloc s'affiche comme avant.
+- **Cahier de relecture** des modèles régénéré (`npm run make:templates-review`) avec ces
+  nouvelles lignes.
