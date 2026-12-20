@@ -225,8 +225,9 @@ modifiée**. Il ne touche pas aux autres comptes, patients ou exercices créés 
 
 Les fiches d'exercices de la bibliothèque (texte, clip 3D, vignette), les repères de dosage et
 les programmes modèles n'ont **plus besoin du seed** : chaque version mise en ligne (à la main ou
-par la mise à jour automatique) emporte un paquet `pb_content/` que PocketBase applique à son
-démarrage (`pb_hooks/reference_content.pb.js`), avant de répondre. Règles :
+par la mise à jour automatique) emporte un paquet `pb_content/` que PocketBase applique
+**juste après** son démarrage (`pb_hooks/reference_content.pb.js` : tâche planifiée chaque
+minute, depuis le 20/12 ; l'app répond déjà pendant ce temps). Règles :
 
 - seules les collections `exercises`, `exercise_dosages` et `program_templates` sont écrites,
   fiche par fiche, retrouvée par son `slug` ; rien n'est jamais supprimé ;
@@ -236,8 +237,20 @@ démarrage (`pb_hooks/reference_content.pb.js`), avant de répondre. Règles :
 - rien à faire si le paquet n'a pas changé (empreinte) ; la copie `pre-deploy` des données est
   faite AVANT, par `apply-release.sh`, comme pour toute mise en ligne ;
 - résultat dans le journal : `bash scripts/vps.sh logs` → ligne `[contenu de référence]`
-  (`created`, `updated`, `kept`, `errors`). Une erreur n'empêche pas l'app de démarrer : la
-  synchronisation est retentée au démarrage suivant.
+  (`created`, `updated`, `kept`, `errors`), précédée de « synchronisation en cours ». Une
+  erreur ne touche jamais à l'app en ligne (aucun retour arrière) : la synchronisation est
+  retentée 15 min plus tard, ou au démarrage suivant ;
+- l'administrateur peut la lancer tout de suite : `POST /api/kinesuivi/reference-sync`
+  (connecté en administrateur), qui renvoie le résumé.
+
+**Panne du 19/12 au 20/12/2026** (version en ligne bloquée sur 12be523) : la mise à jour
+automatique lance le `pack-release.sh` du nouveau commit avec l'`auto-update.sh` déjà installé ;
+celui d'avant C14 ne lui donnait pas de Node et root n'en a pas dans son PATH : « Échec de
+l'assemblage », commit abandonné après 2 essais, et de même pour chaque commit suivant (chaque
+nouveau commit repart de zéro essai). `pack-release.sh` cherche maintenant lui-même le Node
+épinglé (`/opt/kine-app/updater/node-v…`). Pour le vérifier : `bash scripts/vps.sh
+auto-update-status` (dernières lignes : « Échec de l'assemblage » puis, après le correctif,
+« Mise à jour automatique réussie »).
 
 ## 6. Sauvegardes
 

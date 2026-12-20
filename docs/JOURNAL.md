@@ -2984,3 +2984,47 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
 - Résultat : 4 défauts graves retirés de `known-grave-defects.json` (extension du poignet,
   gauche et droit, des deux clips) ; `qc:clips` : 22 défauts graves, 0 nouveau. Clips, vignettes
   et cahier B4 de ces 2 fiches refaits.
+
+## 20/12/2026 — Mise en ligne bloquée depuis C14 : cause trouvée et reproduite, corrigée
+
+- Constat (coordinateur, lecture du site public) : `version.json` toujours en 12be523 (19/12,
+  08:20 UTC) ; C14, C6 et C9c jamais en ligne, donc aucun modèle visible pour Nathan.
+- Hypothèse examinée d'abord : la synchro du contenu (dans `onBootstrap`, avant que le serveur
+  réponde) trop lente pour les 40 s d'`apply-release.sh`. Mesurée : base de 85fd164 seedée,
+  PocketBase sur un cœur saturé par un autre processus → `/api/health` en 1,5 s, synchro
+  comprise. Pas la cause (à elle seule).
+- **Cause trouvée** : la mise à jour automatique lance le `pack-release.sh` du NOUVEAU commit,
+  mais avec l'`auto-update.sh` DÉJÀ installé dans `/opt/kine-app/bin` (celui de 12be523 : les
+  scripts ne sont remplacés que par une mise en ligne réussie). Celui-là ne donne pas
+  `KINE_NODE` ; root, sous systemd, n'a pas de `node` dans son PATH (le Node épinglé n'est
+  donné qu'à l'utilisateur de build) → `node: command not found`, « Échec de l'assemblage »,
+  commit abandonné au 2e essai ; de même pour chaque commit suivant. Mon essai à blanc du 19/12
+  ne l'avait pas vu : il installait les scripts du commit essayé et gardait le Node de l'essai
+  dans le PATH.
+- **Reproduit** avec l'essai à blanc complété (`--installed 12be523` : scripts en place comme
+  sur le VPS, PATH de systemd sans Node ; `--slow` ; base de 12be523) sur 0f39f25 :
+  `pack-release.sh: line 39: node: command not found` → « Échec de l'assemblage — essai 1/2 ».
+  Sans les journaux du VPS je ne peux pas prouver que c'est la même ligne là-bas ; Nathan peut le
+  voir avec `bash scripts/vps.sh auto-update-status` (attendu : « Échec de l'assemblage »).
+- **Correctifs** :
+  1. `deploy/pack-release.sh` trouve seul son Node : `KINE_NODE`, sinon le Node épinglé
+     `/opt/kine-app/updater/node-v<version de update-lib.sh>`, sinon `node` du PATH, sinon
+     échec clair. Pris dans le dépôt : effectif dès le prochain passage du timer, avec l'ancien
+     auto-update.sh. Tests : `deploy-scripts.test.ts` (appel comme l'ancien auto-update, sans
+     Node nulle part).
+  2. Par sécurité (demande du coordinateur), la synchro du contenu ne se fait plus pendant le
+     démarrage : tâche planifiée (`cronAdd`, chaque minute) + route admin `POST
+/api/kinesuivi/reference-sync` ; une seule à la fois ; décisions pures
+     `syncRunDecision`/`memoryAfterSync` (`lib/reference-sync-rules.js`, 5 tests) : paquet déjà
+     traité → une lecture de date par minute ; échec → retenté 15 min plus tard ou au
+     redémarrage, jamais de retour arrière ; mémoire vide au redémarrage → reprise. Plus de
+     `runAllMigrations()` dans le hook : PocketBase les lance lui-même. Test réel : le serveur
+     répond AVANT toute synchro, puis la tâche planifiée synchronise (≈ 1 min d'attente).
+  3. `apply-release.sh` : attente de 120 s (`KINE_HEALTH_WAIT`) au lieu de 40, pour les
+     migrations sur un serveur lent.
+- **Vérifié** : essai à blanc `--from 12be523 --installed 12be523 --slow` sur a46ac63 → Node
+  épinglé trouvé, archive faite, « KinéSuivi répond » (serveur prêt en 1 s), synchro par la
+  tâche planifiée à la minute suivante (3 s sur le cœur saturé : 148 fiches mises à jour, 0
+  erreur), 30 modèles et 156 fiches en ligne, 2e passage « rien à faire ». Compteur d'échecs : par
+  commit, remis à zéro pour un nouveau commit (test existant, repassé) : la fusion de ce
+  correctif part donc en ligne seule au prochain passage du timer.

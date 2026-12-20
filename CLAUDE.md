@@ -203,8 +203,10 @@ côtés à choisir, paliers datés créés avec lui ; jamais de suggestion selon
 30 modèles (lots 1 à 6) ; un palier de modèle ne change que ce qu'il précise ; jamais de seuil (effort, FC, SpO2) dans un modèle.
 Contenu de référence en ligne (19/12) : fiches de la bibliothèque + clips + vignettes, dosages et modèles arrivent
 SANS seed à chaque mise en ligne : `deploy/pack-release.sh` fabrique `pb_content/` (`scripts/make-reference-content.js`,
-valeurs communes avec le seed dans `scripts/reference-content.js`), appliqué au démarrage par `pb_hooks/reference_content.pb.js`
-(lance d'abord les migrations ; décisions pures `lib/reference-sync-rules.js`, mémoire `reference_sync`, admin seulement) ;
+valeurs communes avec le seed dans `scripts/reference-content.js`), appliqué APRÈS le démarrage par `pb_hooks/reference_content.pb.js`
+(tâche planifiée chaque minute + route admin `POST /api/kinesuivi/reference-sync` ; jamais pendant le démarrage, un échec ne fait
+jamais revenir en arrière ; décisions pures `lib/reference-sync-rules.js`, mémoire `reference_sync`, admin seulement) ;
+`pack-release.sh` trouve seul le Node épinglé (l'auto-update.sh EN PLACE sur le VPS est celui de la version en ligne) ;
 par slug, empreinte du paquet, fiche modifiée ou validée par un kiné jamais écrasée, rien supprimé. **Nouveau champ de
 référence = l'ajouter à `FIELDS`** (test `reference-sync-rules.test.ts`) ; essai réel `tests/rules/reference-sync.test.ts`.
 Consigne de sécurité (A14) : `programs.safety_note` écrite par le kiné, affichée par `SafetyNote.svelte` (début et fin de séance).
