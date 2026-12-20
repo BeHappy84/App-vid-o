@@ -3089,3 +3089,17 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   écrit au 1er et 2e échec puis effacé après réussite, droits 0644), `update-status-rules.test.ts`,
   `update-status.test.ts`, `tests/rules/update-status.test.ts` (kiné lit, patient 403, visiteur
   401, champ en trop jamais renvoyé, fichier illisible → rien).
+- Fusionné dans `main` (b00d828) : check 0 erreur, test 2211, test:rules 162, lint, build et
+  build natif verts sur le résultat de la fusion.
+
+## 20/12/2026 — C15 : seed relançable un autre jour sur la même base
+
+- Cause : les jours du carnet d'activité de démo sont recalculés depuis la date du seed ; le
+  lendemain, la ligne de démo n° 4 prenait le jour qu'occupait encore une autre ligne de démo →
+  index unique (patient, jour, type) violé, seed arrêté.
+- Correctif (`scripts/seed.js`) : les lignes de démo (`seedacti…`) sont effacées puis réécrites ;
+  une ligne saisie par un patient sur le même jour est gardée (seules ses minutes reçoivent la
+  valeur de démo). Rien d'autre n'est effacé.
+- Test réel `tests/rules/seed-rerun.test.ts` (PocketBase à part) : seed le 18/12, saisie d'un
+  patient, puis seed le 19 et le 20 : aucune erreur, aucun doublon, la saisie du patient est
+  toujours là. Vérifié qu'il échoue sans le correctif (même erreur `validation_not_unique`).
