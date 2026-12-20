@@ -8,9 +8,16 @@
 	import FieldError from './FieldError.svelte';
 	import FormNotice from './FormNotice.svelte';
 	import {
+		AID_LABELS,
+		AID_ORDER,
 		ASSESSMENT_ORDER,
 		ASSESSMENT_TESTS,
+		CONDITION_FIELDS,
+		EMPTY_CONDITIONS,
 		checkDraft,
+		conditionChanges,
+		conditionsText,
+		draftFromAssessment,
 		formatAssessmentValue,
 		formatDay,
 		seriesByTest,
@@ -38,7 +45,8 @@
 		value: '',
 		heartRate: '',
 		effort: '',
-		note: ''
+		note: '',
+		...EMPTY_CONDITIONS
 	});
 
 	let draft = $state<AssessmentDraft>(emptyDraft());
@@ -49,6 +57,7 @@
 	let saved = $state<string | null>(null);
 
 	const def = $derived(ASSESSMENT_TESTS[draft.test]);
+	const conditions = $derived(CONDITION_FIELDS[draft.test]);
 	const series = $derived(seriesByTest(assessments));
 	const errorFor = (field: string) =>
 		fieldError?.field === field ? fieldError.message : undefined;
@@ -89,14 +98,7 @@
 		editingId = a.id;
 		fieldError = null;
 		saved = null;
-		draft = {
-			test: a.test,
-			day: a.day,
-			value: String(a.value).replace('.', ','),
-			heartRate: a.heart_rate ? String(a.heart_rate) : '',
-			effort: a.effort ? String(a.effort) : '',
-			note: a.note
-		};
+		draft = draftFromAssessment(a);
 		document.getElementById('assessment-test')?.focus();
 	}
 
@@ -210,9 +212,108 @@
 				<FieldError id="assessment-effort-error" message={errorFor('effort')} />
 			</div>
 		</div>
+		{#if conditions.length > 0}
+			<fieldset class="conditions">
+				<legend>Conditions du test <span class="muted">(facultatif)</span></legend>
+				<p class="muted small">
+					À garder identiques d’une fois à l’autre pour comparer les mesures (protocole ci-dessous).
+				</p>
+				<div class="form-grid">
+					{#if conditions.includes('aid')}
+						<div>
+							<label for="assessment-aid">Aide technique</label>
+							<select id="assessment-aid" bind:value={draft.aid}>
+								<option value="">Non précisée</option>
+								{#each AID_ORDER as aid (aid)}
+									<option value={aid}>{AID_LABELS[aid]}</option>
+								{/each}
+							</select>
+						</div>
+					{/if}
+					{#if conditions.includes('stops')}
+						<div>
+							<label for="assessment-stops">Nombre d’arrêts</label>
+							<input
+								id="assessment-stops"
+								inputmode="numeric"
+								autocomplete="off"
+								bind:value={draft.stops}
+								aria-invalid={!!errorFor('stops')}
+								aria-describedby="assessment-stops-error"
+							/>
+							<FieldError id="assessment-stops-error" message={errorFor('stops')} />
+						</div>
+					{/if}
+					{#if conditions.includes('track_m')}
+						<div>
+							<label for="assessment-trackM">
+								Longueur du couloir <span class="muted">(m)</span>
+							</label>
+							<input
+								id="assessment-trackM"
+								inputmode="numeric"
+								autocomplete="off"
+								bind:value={draft.trackM}
+								aria-invalid={!!errorFor('trackM')}
+								aria-describedby="assessment-trackM-error"
+							/>
+							<FieldError id="assessment-trackM-error" message={errorFor('trackM')} />
+						</div>
+					{/if}
+					{#if conditions.includes('oxygen_lpm')}
+						<div>
+							<label for="assessment-oxygen">
+								Oxygène pendant le test <span class="muted">(l/min, vide = sans)</span>
+							</label>
+							<input
+								id="assessment-oxygen"
+								inputmode="decimal"
+								autocomplete="off"
+								bind:value={draft.oxygen}
+								aria-invalid={!!errorFor('oxygen')}
+								aria-describedby="assessment-oxygen-error"
+							/>
+							<FieldError id="assessment-oxygen-error" message={errorFor('oxygen')} />
+						</div>
+					{/if}
+					{#if conditions.includes('spo2')}
+						<div>
+							<label for="assessment-spo2">
+								SpO2 en fin de test <span class="muted">(%)</span>
+							</label>
+							<input
+								id="assessment-spo2"
+								inputmode="numeric"
+								autocomplete="off"
+								bind:value={draft.spo2}
+								aria-invalid={!!errorFor('spo2')}
+								aria-describedby="assessment-spo2-error"
+							/>
+							<FieldError id="assessment-spo2-error" message={errorFor('spo2')} />
+						</div>
+					{/if}
+					{#if conditions.includes('dyspnea')}
+						<div>
+							<label for="assessment-dyspnea">
+								Essoufflement en fin de test <span class="muted">(Borg 0 à 10)</span>
+							</label>
+							<input
+								id="assessment-dyspnea"
+								inputmode="numeric"
+								autocomplete="off"
+								bind:value={draft.dyspnea}
+								aria-invalid={!!errorFor('dyspnea')}
+								aria-describedby="assessment-dyspnea-error"
+							/>
+							<FieldError id="assessment-dyspnea-error" message={errorFor('dyspnea')} />
+						</div>
+					{/if}
+				</div>
+			</fieldset>
+		{/if}
 		<div>
 			<label for="assessment-note">
-				Conditions <span class="muted">(facultatif : aide technique, arrêts, douleur…)</span>
+				Remarques <span class="muted">(facultatif : douleur, raison d’un arrêt…)</span>
 			</label>
 			<textarea id="assessment-note" rows="2" maxlength="1000" bind:value={draft.note}></textarea>
 		</div>
@@ -260,6 +361,7 @@
 							<th scope="col">FC fin</th>
 							<th scope="col">Effort</th>
 							<th scope="col">Conditions</th>
+							<th scope="col">Remarques</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -269,6 +371,7 @@
 								<td>{formatAssessmentValue(a.test, a.value)}</td>
 								<td>{a.heart_rate ? `${a.heart_rate} bpm` : '—'}</td>
 								<td>{a.effort ? `${a.effort}/10` : '—'}</td>
+								<td>{conditionsText(a) || '—'}</td>
 								<td>{a.note || '—'}</td>
 							</tr>
 						{/each}
@@ -276,10 +379,18 @@
 				</table>
 			</ChartCanvas>
 			<ul class="entries">
-				{#each [...s.points].reverse() as a (a.id)}
+				{#each [...s.points].reverse() as a, i (a.id)}
+					{@const changes = conditionChanges(s.points[s.points.length - 2 - i], a)}
+					{@const noted = conditionsText(a)}
 					<li>
 						<span>
 							{formatDay(a.day)} : <strong>{formatAssessmentValue(a.test, a.value)}</strong>
+							{#if noted}<span class="muted small"> — {noted}</span>{/if}
+							{#if changes.length > 0}
+								<span class="changed small">
+									Conditions différentes de la mesure précédente : {changes.join(' ; ')}.
+								</span>
+							{/if}
 						</span>
 						<span class="row">
 							<button
@@ -320,6 +431,19 @@
 	.series {
 		border-top: 1px solid var(--color-border);
 		padding-top: 0.75rem;
+	}
+
+	.conditions {
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius);
+		padding: 0.75rem;
+		margin: 0;
+	}
+
+	/* Constat factuel (pas une alerte) : texte sur sa ligne, sans couleur de jugement. */
+	.changed {
+		display: block;
+		font-style: italic;
 	}
 
 	.entries {
