@@ -132,7 +132,22 @@ export const REF = {
 	// Extension du poignet en appui sur les paumes (85,4° ± 13,4°) : borne « en charge » du
 	// contrôle des clips (web/src/lib/viewer/qc/joint-limits.ts, C9c).
 	mullerpatan2019:
-		'Mullerpatan RP et al. Kinematics of Suryanamaskar Using Three-Dimensional Motion Capture. Int J Yoga. 2019;12(2):124-31. https://pubmed.ncbi.nlm.nih.gov/31143020/'
+		'Mullerpatan RP et al. Kinematics of Suryanamaskar Using Three-Dimensional Motion Capture. Int J Yoga. 2019;12(2):124-31. https://pubmed.ncbi.nlm.nih.gov/31143020/',
+
+	// --- Ajoutées le 20/12/2026 (tâche D3 : exercices qui manquaient aux modèles ; résumé
+	//     relu sur PubMed ou PMC) ---
+	// Essai DUALITY : 121 patients, 6 semaines à domicile, double tâche intégrée ou séparée ;
+	// vitesse de marche en double tâche améliorée, sans hausse des chutes.
+	strouwen2017:
+		'Strouwen C et al. Training dual tasks together or apart in Parkinson’s disease: Results from the DUALITY trial. Mov Disord. 2017;32(8):1201-10. doi:10.1002/mds.27014. https://pubmed.ncbi.nlm.nih.gov/28440888/',
+	// Essai randomisé, 39 hommes, 12 semaines : squat déclive excentrique et renforcement lourd
+	// et lent efficaces et durables, infiltration bonne à court terme seulement.
+	kongsgaard2009:
+		'Kongsgaard M et al. Corticosteroid injections, eccentric decline squat training and heavy slow resistance training in patellar tendinopathy. Scand J Med Sci Sports. 2009;19(6):790-802. https://pubmed.ncbi.nlm.nih.gov/19793213/',
+	// Revue systématique (16 études) : le renforcement des muscles intrinsèques du pied (dont
+	// le « pied court ») améliore l'arche et l'équilibre dynamique ; niveau de preuve modeste.
+	wei2022:
+		'Wei Z, Zeng Z, Liu M, Wang L. Effect of intrinsic foot muscles training on foot function and dynamic postural balance: A systematic review and meta-analysis. PLoS One. 2022;17(4):e0266525. doi:10.1371/journal.pone.0266525. https://pubmed.ncbi.nlm.nih.gov/35442981/'
 };
 
 /** Repère générique pour le renforcement (réutilisé, toujours avec sa source). */

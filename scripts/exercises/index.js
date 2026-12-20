@@ -5,6 +5,7 @@
  * toujours à la FIN (nouveau fichier en dernier, ou fin du tableau de la dernière région).
  */
 import { CHEVILLE } from './cheville.js';
+import { COMPLEMENTS_D3 } from './complements-d3.js';
 import { EPAULE } from './epaule.js';
 import { GENOU } from './genou.js';
 import { GLOBAL } from './global.js';
@@ -21,7 +22,8 @@ export const EXTRA_EXERCISES = [
 	...RACHIS_CERVICAL,
 	...EPAULE,
 	...MEMBRE_SUPERIEUR_DISTAL,
-	...GLOBAL
+	...GLOBAL,
+	...COMPLEMENTS_D3
 ];
 
 /**

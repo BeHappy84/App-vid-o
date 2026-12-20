@@ -20,7 +20,18 @@ const AREAS = [
 	'global'
 ];
 const TYPES = ['mobilite', 'renforcement', 'etirement', 'proprioception', 'cardio', 'respiratoire'];
-const EQUIPMENT = ['aucun', 'chaise', 'elastique', 'ballon', 'step', 'tapis', 'poids'];
+// Valeurs du matériel : 1796920000_create_schema.js puis 1797080000_equipment_more.js.
+const EQUIPMENT = [
+	'aucun',
+	'chaise',
+	'elastique',
+	'ballon',
+	'step',
+	'tapis',
+	'poids',
+	'velo',
+	'plan_incline'
+];
 /** Mention ajoutée par le seed à la fin des précautions (voir scripts/seed.js). */
 const REVIEW_NOTE_ROOM = 120;
 

@@ -3103,3 +3103,66 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
 - Test réel `tests/rules/seed-rerun.test.ts` (PocketBase à part) : seed le 18/12, saisie d'un
   patient, puis seed le 19 et le 20 : aucune erreur, aucun doublon, la saisie du patient est
   toujours là. Vérifié qu'il échoue sans le correctif (même erreur `validation_not_unique`).
+- Fusionné dans `main` (90ddc72) : check 0 erreur, test 2211, test:rules 163, lint, build et
+  build natif verts sur le résultat de la fusion.
+
+## 20/12/2026 — A5b (première ouverture plus rapide) : essayé, aucun gain, abandonné
+
+- Méthode A5 (Playwright hors dépôt, première visite sans service worker, 390 px, CPU ×4,
+  « 3G rapide » 563 ms / 1,44 Mbit/s, médiane de 3), page de connexion jusqu'au champ e-mail.
+  Mesurée aussi derrière un petit proxy **HTTP/2 + TLS** local : le site en ligne (PocketBase en
+  HTTPS) sert en HTTP/2, alors que la mesure A5 passait par le HTTP/1.1 local (6 connexions,
+  33 fichiers : d'où les 4,7 s).
+
+  | Mesure (médiane de 3)                             | HTTP/1.1 | HTTP/2 |
+  | ------------------------------------------------- | -------- | ------ |
+  | Aujourd'hui                                       | 4,62 s   | 3,13 s |
+  | + préchargement de tous les fichiers de démarrage | 5,57 s   | 3,19 s |
+  | HTTP/2, réseau 3G seul (CPU normal)               |          | 2,96 s |
+  | HTTP/2, CPU ×4 seul (réseau local)                |          | 0,81 s |
+
+- Conclusion : le réseau (allers-retours) fait l'essentiel ; précharger les 22 fichiers du
+  démarrage (liens `modulepreload` dans index.html) ne gagne rien en HTTP/2 et fait perdre
+  0,9 s en HTTP/1.1 (les fichiers se disputent les 6 connexions). Rien n'est changé dans le
+  code. Sur le site en ligne, l'ouverture est donc plutôt de l'ordre de 3,1 s que de 4,7 s.
+  Piste restante, plus lourde (à ne reprendre que si un vrai téléphone le montre) : moins de
+  fichiers au démarrage (regroupement des petits morceaux par Rolldown).
+
+## 20/12/2026 — D3 (exercices qui manquaient aux programmes modèles), première partie
+
+- Liste de départ = champ « missing » des 30 modèles. Choisi ce qui sert le plus de modèles
+  avec une source vérifiable : **7 fiches** (statut « à valider »), dans
+  `scripts/exercises/complements-d3.js`, chargé EN DERNIER (l'ordre fixe les identifiants du
+  seed : les fiches et programmes de démo existants ne bougent pas).
+  - `velo-appartement` (OMS 2020, Spruit 2013, Ambrosetti 2021, Kolasinski 2020) ;
+  - `marche-double-tache` (**Strouwen 2017**, essai DUALITY, PMID 28440888 ; Osborne 2022) ;
+  - `lever-rapide-chaise` (puissance, Izquierdo 2021 ; Jones 1999) ;
+  - `pied-court` (**Wei 2022**, revue systématique PLoS One, PMID 35442981) ;
+  - `abduction-hanche-isometrique-couche` (Mellor 2018, Rio 2015 : extrapolation dite) ;
+  - `squat-declive-excentrique` (**Kongsgaard 2009**, PMID 19793213 ; protocole 25°, 3 × 15,
+    2 fois par jour d'après les revues, méthode de l'article non relue : écrit « à vérifier ») ;
+  - `abduction-pouce-elastique` (Kloppenburg 2019).
+    Les trois nouvelles références ont été relues (résumé PubMed ou PMC) avant d'être ajoutées à
+    `refs.js`. Les chiffres de dosage que je n'ai pas pu relire ont été retirés des fiches.
+- **Sans animation** : aucun de ces gestes ne se fait proprement avec le moteur actuel sans
+  nouveau matériel (vélo, planche inclinée) ou sans travail de détail (pied, pouce). Je n'ai pas
+  voulu livrer un clip approximatif : fiches seules, clips notés en **D3b**.
+- Matériel : migration `1797080000_equipment_more.js` ajoute `velo` (« Vélo d’appartement ») et
+  `plan_incline` (« Plan incliné ») au champ `exercises.equipment` (types, libellés, test de la
+  bibliothèque). Aucune règle d'accès ne change. Le contenu de référence en ligne arrive par la
+  synchronisation (les migrations passent avant) ; aucun nouveau champ, `FIELDS` inchangé.
+- **13 modèles complétés** : vélo dans gonarthrose, PTG (« seulement quand la flexion le
+  permet »), coxarthrose, méniscectomie, BPCO, réadaptation cardiaque, insuffisance cardiaque
+  (avec la note « autre choix que la marche : le kiné garde l'un ou l'autre ») ; double tâche
+  dans Parkinson ; lever rapide dans sarcopénie ; pied court dans fasciite plantaire ; squat
+  déclive dans tendinopathie rotulienne ; abduction statique dans douleur latérale de hanche ;
+  abduction du pouce dans rhizarthrose. Champs « missing » mis à jour, références des fiches
+  ajoutées aux sources des modèles concernés. Aucun seuil ajouté, rien d'automatique.
+- Décisions : pas de double tâche dans AVC et sarcopénie (la source est dans la maladie de
+  Parkinson) ; pas de sauts dans le modèle LCA (il couvre les semaines 2 à 12).
+- Restent (D3b) : sauts et course, changements de direction, transferts, escalier avec canne,
+  plancher pelvien, aquagym (hors domicile), muscles inspiratoires (matériel), clips des 7 fiches.
+- Cahier des modèles régénéré (`npm run make:templates-review`). Cahier B4 des fiches non
+  régénéré (il demande PocketBase + seed + captures) : à faire avec les clips en D3b.
+- Comment tester : `npm run seed` puis, côté kiné, Bibliothèque → filtre matériel « Vélo
+  d’appartement » ; Nouveau programme → modèle « Gonarthrose » : le vélo est dans le brouillon.

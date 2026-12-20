@@ -108,13 +108,20 @@ export const LOT1 = [
 				hold_seconds: 600,
 				side: 'sans_objet',
 				stages: [{ week: 4, sets: 2, hold_seconds: 600 }]
+			}),
+			item('velo-appartement', {
+				sets: 1,
+				hold_seconds: 600,
+				side: 'sans_objet',
+				note: 'Autre choix que la marche active : le kiné garde l’un ou l’autre, ou alterne.',
+				stages: [{ week: 4, sets: 2, hold_seconds: 600, rest_seconds: 120 }]
 			})
 		],
 		red_flags:
 			'Genou chaud, rouge, très gonflé avec fièvre (arthrite septique : avis médical urgent) ; mollet douloureux et gonflé (thrombose) ; blocage vrai ou dérobements répétés avec chutes ; douleur nocturne inexpliquée ou altération de l’état général. Une poussée inflammatoire impose d’alléger le programme (décision du kiné).',
 		kine_notes:
 			'Le nombre de répétitions se règle sur la tolérance : la douleur pendant l’exercice doit rester acceptable et ne pas augmenter durablement le lendemain (règle de tolérance à expliquer par le kiné). Ajouter de la charge (élastique, lest) quand 3 × 12 devient facile (ACSM 2009). La perte de poids et l’activité physique régulière sont aussi recommandées (ACR 2019).',
-		missing: 'Pas de fiche de vélo d’appartement ni d’aquagym (activités recommandées).',
+		missing: 'Pas de fiche d’aquagym (activité recommandée).',
 		sources: [REF.kolasinski2020, REF.acsm2009, REF.garber2011, REF.bull2020],
 		frequency: `${FREQ.cieza2021} ${FREQ.drees2023}`
 	},
@@ -177,14 +184,20 @@ export const LOT1 = [
 				rest_seconds: 30,
 				side: 'sans_objet',
 				stages: [{ week: 5, sets: 3, hold_seconds: 30 }]
+			}),
+			item('velo-appartement', {
+				sets: 1,
+				hold_seconds: 300,
+				side: 'sans_objet',
+				note: 'Seulement quand la flexion le permet (décision du kiné) ; sans résistance au début.',
+				stages: [{ week: 4, sets: 1, hold_seconds: 600 }]
 			})
 		],
 		red_flags:
 			'Signes d’infection de la cicatrice (rougeur qui s’étend, chaleur, écoulement, fièvre) ; mollet douloureux, chaud ou gonflé (thrombose) ; essoufflement brutal ou douleur dans la poitrine (embolie : URGENCE) ; douleur qui augmente nettement d’une séance à l’autre ; raideur qui ne progresse plus (avis du chirurgien). Les consignes du chirurgien (appui, amplitude, délais) priment toujours sur ce modèle.',
 		kine_notes:
 			'Priorité à l’extension complète (talon surélevé, serviette) et au contrôle du quadriceps. Le travail d’équilibre suppose un appui complet autorisé : sinon, retirer l’exercice. Ajouter la montée de marche quand l’assis-debout est facile. Repères de suivi : amplitude mesurée en séance, lever de chaise en 30 s et Timed Up and Go (Mesures de suivi).',
-		missing:
-			'Pas de fiche de vélo d’appartement (souvent utilisé pour la flexion) ni d’électrostimulation (recommandée par l’APTA, faite en cabinet).',
+		missing: 'Pas de fiche d’électrostimulation (recommandée par l’APTA, faite en cabinet).',
 		sources: [REF.jette2020, REF.hasPtg2008, REF.acsm2009],
 		frequency: `${FREQ.hasRefsPthPtg} ${FREQ.drees2023}`
 	},

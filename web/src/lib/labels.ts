@@ -38,7 +38,9 @@ export const EQUIPMENT_LABELS: Record<Equipment, string> = {
 	ballon: 'Ballon',
 	step: 'Step',
 	tapis: 'Tapis',
-	poids: 'Poids'
+	poids: 'Poids',
+	velo: 'Vélo d’appartement',
+	plan_incline: 'Plan incliné'
 };
 
 export const EXERCISE_STATUS_LABELS: Record<ExerciseStatus, string> = {

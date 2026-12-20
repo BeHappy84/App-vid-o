@@ -149,13 +149,18 @@ export const LOT4 = [
 				rest_seconds: 30,
 				side: 'a_choisir',
 				stages: [{ week: 3, sets: 3, hold_seconds: 30 }]
+			}),
+			item('velo-appartement', {
+				sets: 1,
+				hold_seconds: 600,
+				side: 'sans_objet',
+				note: 'Sans résistance au début ; selle haute.'
 			})
 		],
 		red_flags:
 			'Genou chaud, rouge, cicatrices qui coulent ou fièvre (infection : avis rapide) ; mollet douloureux et gonflé (thrombose) ; épanchement qui augmente après les exercices ; blocage du genou ; douleur qui s’aggrave au lieu de diminuer après la 2e semaine.',
 		kine_notes:
 			'Ne concerne pas la suture méniscale (appui et flexion souvent limités par le chirurgien : autre programme). Surveiller l’épanchement d’une séance à l’autre pour régler la progression. Si genou arthrosique associé, voir aussi le modèle « gonarthrose ».',
-		missing: 'Pas de fiche de vélo d’appartement.',
 		sources: [REF.logerstedt2018, REF.acsm2009],
 		frequency: `${FREQ.hasRefsMs}`
 	},

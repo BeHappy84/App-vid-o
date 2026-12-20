@@ -61,12 +61,19 @@ export const LOT5 = [
 				sets: 1,
 				hold_seconds: 60,
 				side: 'sans_objet'
+			}),
+			item('velo-appartement', {
+				sets: 2,
+				hold_seconds: 600,
+				rest_seconds: 120,
+				side: 'sans_objet',
+				note: 'Autre choix que la marche : le kiné garde l’un ou l’autre, ou alterne.'
 			})
 		],
 		red_flags:
 			'Exacerbation : essoufflement inhabituel au repos, crachats plus abondants ou qui changent de couleur, fièvre (arrêter l’exercice et prévenir le médecin) ; douleur dans la poitrine, malaise, palpitations (URGENCE) ; saturation sous le seuil fixé par l’équipe ; œdème des jambes qui apparaît ; confusion ou somnolence inhabituelle.',
 		kine_notes: `${EFFORT_NOTE} L’oxygène, s’il est prescrit, est utilisé pendant l’effort selon la prescription médicale. Intensité : essoufflement « modéré à fort » acceptable, sans dépasser ce que le patient peut tenir en parlant par phrases courtes (à ajuster par le kiné). Le désencombrement est à garder si le patient est encombré, sinon à retirer.`,
-		missing: 'Pas de fiche de vélo d’appartement ni de travail des muscles inspiratoires.',
+		missing: 'Pas de fiche de travail des muscles inspiratoires (matériel spécifique).',
 		sources: [REF.spruit2013, REF.hasRehabResp2014, REF.hasBpco2019],
 		frequency: `${FREQ.cieza2021}`
 	},
@@ -106,12 +113,19 @@ export const LOT5 = [
 				stages: [{ week: 4, sets: 3, reps: 12, rest_seconds: 60 }]
 			}),
 			item('pompes-mur-plus', { sets: 2, reps: 10, rest_seconds: 60, side: 'sans_objet' }),
-			item('elevation-talons-debout', { sets: 2, reps: 15, rest_seconds: 45, side: 'sans_objet' })
+			item('elevation-talons-debout', { sets: 2, reps: 15, rest_seconds: 45, side: 'sans_objet' }),
+			item('velo-appartement', {
+				sets: 2,
+				hold_seconds: 600,
+				rest_seconds: 120,
+				side: 'sans_objet',
+				note: 'Autre choix que la marche active : le kiné garde l’un ou l’autre, ou alterne.'
+			})
 		],
 		red_flags:
 			'Douleur ou serrement dans la poitrine, la mâchoire ou le bras, malaise, essoufflement anormal, palpitations ou sensation de cœur irrégulier : ARRÊTER et appeler le 15 si cela ne cède pas au repos ou à la trinitrine prescrite. Vertiges, sueurs froides, fatigue inhabituelle les jours suivants : prévenir le médecin avant de reprendre.',
 		kine_notes: `${EFFORT_NOTE} L’intensité de la marche se règle sur l’épreuve d’effort (fréquence cardiaque cible donnée par le cardiologue) ou sur l’effort perçu. Échauffement et retour au calme de quelques minutes autour de chaque séance. Pas de blocage de la respiration pendant le renforcement.`,
-		missing: 'Pas de fiche de vélo d’appartement ni d’échauffement guidé.',
+		missing: 'Pas de fiche d’échauffement guidé.',
 		sources: [REF.ambrosetti2021, REF.garber2011, REF.bull2020],
 		frequency: `${FREQ.cieza2021}`
 	},
@@ -141,12 +155,20 @@ export const LOT5 = [
 			item('extension-genou-assis-elastique', { sets: 2, reps: 10, rest_seconds: 60 }),
 			item('elevation-talons-debout', { sets: 2, reps: 10, rest_seconds: 60, side: 'sans_objet' }),
 			item('tirage-elastique-rowing', { sets: 2, reps: 10, rest_seconds: 60, side: 'sans_objet' }),
-			item('respiration-abdominale', { sets: 1, reps: 10, rest_seconds: 30, side: 'sans_objet' })
+			item('respiration-abdominale', { sets: 1, reps: 10, rest_seconds: 30, side: 'sans_objet' }),
+			item('velo-appartement', {
+				sets: 2,
+				hold_seconds: 300,
+				rest_seconds: 120,
+				side: 'sans_objet',
+				note: 'Autre choix que la marche : le kiné garde l’un ou l’autre, ou alterne.',
+				stages: [{ week: 6, sets: 2, hold_seconds: 600, rest_seconds: 120 }]
+			})
 		],
 		red_flags:
 			'Prise de poids rapide (par exemple plus de 2 kg en 3 jours), chevilles qui gonflent, essoufflement en position couchée ou la nuit, toux nocturne (décompensation : ne pas faire la séance et prévenir le médecin) ; douleur dans la poitrine, malaise, palpitations, syncope (URGENCE) ; fatigue anormale qui dure le lendemain d’une séance.',
 		kine_notes: `${EFFORT_NOTE} Intensité de départ basse, progression d’abord par la durée puis par le nombre de fractions. Le suivi du poids reste fait par le patient selon les consignes du médecin. Avec un défibrillateur implanté, la fréquence de déclenchement est à connaître.`,
-		missing: 'Pas de fiche de vélo d’appartement ni de pesée quotidienne.',
+		missing: 'Pas de fiche de pesée quotidienne.',
 		sources: [REF.ambrosetti2021, REF.bull2020, REF.acsm2009],
 		frequency: `${FREQ.cieza2021}`
 	},
@@ -243,14 +265,26 @@ export const LOT5 = [
 				side: 'sans_objet',
 				stages: [{ week: 6, sets: 3, hold_seconds: 30 }]
 			}),
-			item('rotation-thoracique-assis', { sets: 2, reps: 10, rest_seconds: 20, side: 'sans_objet' })
+			item('rotation-thoracique-assis', {
+				sets: 2,
+				reps: 10,
+				rest_seconds: 20,
+				side: 'sans_objet'
+			}),
+			item('marche-double-tache', {
+				sets: 2,
+				hold_seconds: 120,
+				rest_seconds: 60,
+				side: 'sans_objet',
+				note: 'Tâche choisie et montrée en séance ; près d’un appui au début.'
+			})
 		],
 		red_flags:
 			'Chutes qui se répètent ou blocages (freezing) de plus en plus fréquents (réévaluation) ; malaise ou chute de tension en se levant ; hallucinations ou confusion nouvelles ; fièvre ; troubles de la déglutition (fausses routes) ; nouveau déficit brutal (URGENCE).',
 		kine_notes:
 			'Faire les séances pendant les périodes « on » (traitement efficace). Repères externes à montrer en séance : compter, métronome ou musique, lignes au sol, consigne « grands pas ». Exercices debout près d’un appui. Le « se relever du sol » peut être ajouté par le kiné si le patient a déjà chuté.',
-		missing: 'Pas de fiche de double tâche ni de marche avec métronome.',
-		sources: [REF.osborne2022, REF.bull2020],
+		missing: 'Pas de fiche de marche avec métronome.',
+		sources: [REF.osborne2022, REF.strouwen2017, REF.bull2020],
 		frequency: `${FREQ.cieza2021}`
 	}
 ];
