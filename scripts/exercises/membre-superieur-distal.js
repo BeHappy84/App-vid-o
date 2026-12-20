@@ -4,7 +4,7 @@ import { MOBILITY_DOSAGE, REF, STRENGTH_DOSAGE, STRETCH_DOSAGE } from './refs.js
 import { p, sheet } from './sheet.js';
 
 /** Repère commun : arthrose de la main (EULAR 2018). */
-const HAND_OA =
+export const HAND_OA =
 	'EULAR 2018 (Kloppenburg) : des exercices pour améliorer la fonction et la force, et diminuer la douleur, devraient être envisagés pour chaque patient atteint d’arthrose de la main.';
 
 /** Repère commun : épicondylalgie latérale (guide APTA 2022). */

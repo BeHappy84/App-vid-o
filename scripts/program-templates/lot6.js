@@ -115,15 +115,21 @@ export const LOT6 = [
 				rest_seconds: 60,
 				side: 'a_choisir'
 			}),
-			item('pont-fessier', { sets: 3, reps: 12, rest_seconds: 45, side: 'sans_objet' })
+			item('pont-fessier', { sets: 3, reps: 12, rest_seconds: 45, side: 'sans_objet' }),
+			item('squat-declive-excentrique', {
+				sets: 3,
+				reps: 15,
+				rest_seconds: 60,
+				side: 'a_choisir',
+				note: 'Douleur modérée acceptée si le kiné l’a dit ; elle doit redescendre en 24 h.'
+			})
 		],
 		red_flags:
 			'Douleur brutale avec impossibilité d’étendre le genou (rupture du tendon : urgence) ; genou gonflé, chaud ou fièvre ; douleur de plusieurs tendons ou articulations ; chez l’adolescent en croissance, douleur de la pointe de la rotule ou de la tubérosité tibiale (Sinding-Larsen, Osgood-Schlatter : prise en charge différente).',
 		kine_notes:
 			'Règle de douleur à expliquer : la douleur au tendon pendant l’exercice reste tolérable et revient à son niveau habituel le lendemain matin (test du squat sur une jambe). La charge est fixée et augmentée par le kiné. La course et les sauts sont repris en séance puis ajoutés par le kiné.',
-		missing:
-			'Pas de fiche de squat sur plan incliné (decline squat), ni de sauts, ni de presse à cuisses.',
-		sources: [REF.rio2015, REF.acsm2009],
+		missing: 'Pas de fiche de sauts ni de presse à cuisses.',
+		sources: [REF.rio2015, REF.kongsgaard2009, REF.acsm2009],
 		frequency: `${FREQ.cieza2021}`
 	},
 	{
@@ -170,13 +176,18 @@ export const LOT6 = [
 				rest_seconds: 60,
 				side: 'a_choisir',
 				stages: [{ week: 5, sets: 3, reps: 10 }]
+			}),
+			item('abduction-hanche-isometrique-couche', {
+				sets: 5,
+				hold_seconds: 30,
+				rest_seconds: 60,
+				side: 'sans_objet'
 			})
 		],
 		red_flags:
 			'Douleur de l’aine plutôt que du côté (articulation de la hanche) ; douleur nocturne ou permanente, fièvre ; douleur qui descend sous le genou avec fourmillements (origine lombaire) ; chute récente chez une personne âgée (fracture) ; antécédent de cancer.',
 		kine_notes:
 			'Éviter dans le programme les exercices qui compriment le tendon (étirement de la bandelette en adduction, abduction couché sur le côté au début). Mellor 2018 : isométriques d’abduction en début de programme (montrés en séance), puis charge progressive sur 8 semaines. L’éducation sur les positions est la base : à donner en séance.',
-		missing: 'Pas de fiche d’isométrique d’abduction de hanche debout ou couché sur le dos.',
 		sources: [REF.mellor2018, REF.selkowitz2013, REF.boren2011],
 		frequency: `${FREQ.cieza2021}`
 	},
@@ -220,14 +231,14 @@ export const LOT6 = [
 				rest_seconds: 30,
 				side: 'a_choisir',
 				stages: [{ week: 4, sets: 3, reps: 10, hold_seconds: 5 }]
-			})
+			}),
+			item('abduction-pouce-elastique', { sets: 2, reps: 10, rest_seconds: 30, side: 'a_choisir' })
 		],
 		red_flags:
 			'Articulations des doigts gonflées, chaudes, raides le matin plus d’une heure, surtout aux deux mains (polyarthrite : avis médical) ; fièvre ; fourmillements des doigts (canal carpien associé) ; traumatisme récent du pouce.',
 		kine_notes:
 			'Le côté « à choisir » est la main la plus gênée ; prescrire les deux mains si besoin (deux exercices ou côté « les deux »). L’orthèse de pouce et les aides techniques sont conseillées en séance. Exercices dans une amplitude peu douloureuse.',
-		missing:
-			'Pas de fiche d’abduction du pouce contre élastique ni de conseils d’économie articulaire.',
+		missing: 'Pas de fiche de conseils d’économie articulaire.',
 		sources: [REF.kloppenburg2019, REF.acsm2009],
 		frequency: `${FREQ.cieza2021}`
 	},
@@ -280,13 +291,15 @@ export const LOT6 = [
 				hold_seconds: 600,
 				side: 'sans_objet',
 				stages: [{ week: 6, sets: 2, hold_seconds: 600, rest_seconds: 120 }]
-			})
+			}),
+			item('lever-rapide-chaise', { sets: 2, reps: 8, rest_seconds: 90, side: 'sans_objet' })
 		],
 		red_flags:
 			'Perte de poids involontaire, fatigue qui s’aggrave, chutes à répétition (bilan médical) ; douleur dans la poitrine, malaise, essoufflement anormal à l’effort (arrêter, URGENCE si cela persiste) ; vertiges en se levant ; confusion nouvelle ; douleur après une chute.',
 		kine_notes:
 			'Izquierdo 2021 : renforcement 2 à 3 fois par semaine, 1 à 3 séries de 8 à 12 répétitions, en augmentant la charge progressivement ; l’équilibre et la marche complètent. Exercices debout près d’un appui stable. Les apports en protéines et le suivi de la dénutrition relèvent du médecin. Suivi possible : lever de chaise 30 s, vitesse de marche, SPPB.',
-		missing: 'Pas de fiche de double tâche ni de travail de puissance (lever rapide).',
+		missing:
+			'Pas de fiche de double tâche adaptée à la personne âgée fragile (la fiche « marche en double tâche » s’appuie sur une étude dans la maladie de Parkinson).',
 		sources: [REF.izquierdo2021, REF.sherrington2019, REF.acsm2009],
 		frequency: `${FREQ.cieza2021} ${FREQ.drees2023}`
 	}

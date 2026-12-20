@@ -31,7 +31,9 @@ export const EQUIPMENT = [
 	'ballon',
 	'step',
 	'tapis',
-	'poids'
+	'poids',
+	'velo',
+	'plan_incline'
 ] as const;
 export const EXERCISE_STATUSES = ['brouillon', 'a_valider', 'valide'] as const;
 export const SIDES = ['les_deux', 'gauche', 'droite', 'sans_objet'] as const;

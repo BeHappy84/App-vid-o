@@ -175,13 +175,20 @@ export const LOT2 = [
 				hold_seconds: 600,
 				side: 'sans_objet',
 				stages: [{ week: 4, sets: 2, hold_seconds: 600 }]
+			}),
+			item('velo-appartement', {
+				sets: 1,
+				hold_seconds: 600,
+				side: 'sans_objet',
+				note: 'Autre choix que la marche active : le kiné garde l’un ou l’autre, ou alterne.',
+				stages: [{ week: 4, sets: 2, hold_seconds: 600, rest_seconds: 120 }]
 			})
 		],
 		red_flags:
 			'Douleur de l’aine brutale, nocturne ou au repos (ostéonécrose, fracture de fatigue, chute récente : radiographie) ; fièvre ; douleur d’origine lombaire ou abdominale à éliminer ; mollet douloureux et gonflé. Une boiterie qui s’aggrave vite justifie un avis médical.',
 		kine_notes:
 			'La douleur pendant l’exercice doit rester tolérable et revenir à son niveau habituel dans la journée (règle à expliquer par le kiné). Ajouter un élastique (« coquillage avec élastique », « écarté de la jambe debout avec élastique ») quand 3 × 15 est facile. Suivi : lever de chaise 30 s, test de marche de 6 min.',
-		missing: 'Pas de fiche de vélo d’appartement ni d’aquagym.',
+		missing: 'Pas de fiche d’aquagym.',
 		sources: [REF.koc2025, REF.cibulka2017, REF.kolasinski2020, REF.acsm2009],
 		frequency: `${FREQ.cieza2021} ${FREQ.drees2023}`
 	},

@@ -144,15 +144,20 @@ export const LOT3 = [
 				side: 'a_choisir',
 				stages: [{ week: 5, sets: 3, reps: 12 }]
 			}),
-			item('flexion-plantaire-cheville-elastique', { sets: 2, reps: 15, rest_seconds: 30 })
+			item('flexion-plantaire-cheville-elastique', { sets: 2, reps: 15, rest_seconds: 30 }),
+			item('pied-court', {
+				sets: 3,
+				reps: 10,
+				hold_seconds: 5,
+				rest_seconds: 30,
+				side: 'a_choisir'
+			})
 		],
 		red_flags:
 			'Douleur nocturne ou permanente, fièvre ; fourmillements ou brûlures de la plante (atteinte nerveuse, tarsien) ; douleur après une augmentation brutale de la course avec douleur à la pression du calcanéum (fracture de fatigue) ; atteinte des deux talons avec raideur matinale du dos ou d’autres articulations (maladie inflammatoire) ; traumatisme.',
 		kine_notes:
 			'Étirement du fascia de préférence avant les premiers pas du matin. Le renforcement unipodal peut se faire sur une marche avec une serviette roulée sous les orteils (variante de Rathleff, à montrer en séance). Les étirements sont proposés tous les jours ; le renforcement peut être ramené à un jour sur deux.',
-		missing:
-			'Pas de fiche de renforcement des muscles intrinsèques du pied (exercice du « pied court »).',
-		sources: [REF.koc2023, REF.garber2011, REF.acsm2009],
+		sources: [REF.koc2023, REF.wei2022, REF.garber2011, REF.acsm2009],
 		frequency: `${FREQ.cieza2021}`
 	},
 	{
