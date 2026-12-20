@@ -6,7 +6,9 @@ import * as THREE from 'three';
 import {
 	BODY,
 	bodyBasis,
+	bodyScale,
 	pitched,
+	SPEC_PELVIS_Y,
 	smooth,
 	type ClipSpec,
 	type Deg3,
@@ -14,6 +16,7 @@ import {
 	type V3
 } from '../clip-builder.ts';
 import type { QcNotes } from '../qc/clip-qc.ts';
+import { BONES } from '../skeleton.ts';
 
 export type Bones = Partial<Record<string, Deg3>>;
 
@@ -222,16 +225,32 @@ export { smooth };
 // Jambes placées par cinématique inverse (debout)
 // ---------------------------------------------------------------------------------------------
 
-const THIGH = 0.42;
-const SHIN = 0.4;
+/**
+ * Dimensions de la jambe dans l'unité des clips (bassin debout à 0,95 : voir `bodyScale`),
+ * TIRÉES DE skeleton.ts (C9b, 19/12/2026) : l'IK calcule les angles du VRAI corps. Avant, elles
+ * valaient celles du premier squelette (cuisse 0,42, jambe 0,40, hanche 9 cm à côté et 5 cm
+ * sous le bassin) : avec le corps MPFB (cuisse plus courte, jambe plus longue), la cheville
+ * n'arrivait pas tout à fait sur sa cible, d'où des `lock` de contournement.
+ */
+const boneOffset = (name: string) =>
+	new THREE.Vector3(...BONES.find((b) => b.name === name)!.offset);
+export const THIGH = boneOffset('calf_l').length() / bodyScale;
+export const SHIN = boneOffset('foot_l').length() / bodyScale;
+/** Écart latéral et descente de la hanche par rapport au bassin. */
+export const HIP_X = boneOffset('thigh_l').x / bodyScale;
+export const HIP_DROP = -boneOffset('thigh_l').y / bodyScale;
+/** Avant du pied (os `ball`) par rapport à la cheville : descente et avancée. */
+const BALL_DOWN = 0.034 / bodyScale;
+const BALL_FWD = 0.11 / bodyScale;
 const DEG = 180 / Math.PI;
 const RAD = Math.PI / 180;
 
 /** Bassin debout (avant la mise au sol) et chevilles pieds à plat sous les hanches. */
-export const STAND_PELVIS: V3 = [0, 0.95, 0];
-export const ANKLE_Y = 0.08;
+export const STAND_PELVIS: V3 = [0, SPEC_PELVIS_Y, 0];
+/** Hauteur de la cheville debout, jambe tendue, pied à plat. */
+export const ANKLE_Y = SPEC_PELVIS_Y - HIP_DROP - THIGH - SHIN;
 export const ankle = (side: 'l' | 'r', z = 0, x = 0, y = 0): V3 => [
-	(side === 'l' ? 0.09 : -0.09) + x,
+	(side === 'l' ? HIP_X : -HIP_X) + x,
 	ANKLE_Y + y,
 	z
 ];
@@ -255,9 +274,9 @@ export function legTo(
 	const pitch = (opts.pitch ?? 0) * RAD;
 	const wantedYaw = (opts.yaw ?? 0) * RAD;
 	const hip = new THREE.Vector3(
-		pelvis[0] + (side === 'l' ? 0.09 : -0.09),
-		pelvis[1] - 0.05 * Math.cos(pitch),
-		pelvis[2] - 0.05 * Math.sin(pitch)
+		pelvis[0] + (side === 'l' ? HIP_X : -HIP_X),
+		pelvis[1] - HIP_DROP * Math.cos(pitch),
+		pelvis[2] - HIP_DROP * Math.sin(pitch)
 	);
 	const d = new THREE.Vector3(...target).sub(hip);
 	const reach = THREE.MathUtils.clamp(d.length(), 0.05, THIGH + SHIN - 1e-4);
@@ -386,13 +405,15 @@ export function peelOff(
 	const g = smooth((k - 0.15) / 0.85);
 	// Déplacement horizontal (et inclinaison) commencé APRÈS le décollage et terminé AVANT la
 	// pose : le pied monte et se pose à la verticale, sans glisser sur le sol (C2).
-	const h = smooth((k - 0.25) / 0.65);
+	// C9b : départ à k = 0,32 et fin à 0,82 (et non 0,25 → 0,9), bosse de 5 cm : avec le vrai
+	// pivot de l'avant-pied, la pointe n'était qu'à 0,5 cm du sol quand le pied partait.
+	const h = smooth((k - 0.32) / 0.5);
 	const rest = ankle(side);
 	return {
 		at: [
 			rest[0] + to[0] * h,
-			// + bosse de 4 cm : la pointe reste au-dessus du sol pendant que le pied se déplace.
-			rest[1] + py * (1 - g) + to[1] * g + 0.04 * Math.sin(Math.PI * g),
+			// + bosse de 5 cm : la pointe reste au-dessus du sol pendant que le pied se déplace.
+			rest[1] + py * (1 - g) + to[1] * g + 0.05 * Math.sin(Math.PI * g),
 			rest[2] + pz * (1 - h) + to[2] * h
 		],
 		foot: t0 * (1 - h) + tilt * h
@@ -436,7 +457,7 @@ export function liftLeg(
 	const shin = new THREE.Vector3(0, -SHIN, 0)
 		.applyQuaternion(quatOf([pose.calf * gKnee, 0, 0]))
 		.applyQuaternion(thighQ);
-	const hip: V3 = [pelvis[0] + sign * 0.09, pelvis[1] - 0.05, pelvis[2]];
+	const hip: V3 = [pelvis[0] + sign * HIP_X, pelvis[1] - HIP_DROP, pelvis[2]];
 	const rest = ankle(side);
 	const at: V3 = [
 		hip[0] + knee.x + shin.x,
@@ -523,8 +544,8 @@ export function heelTiltFor(rise: number): number {
 export function heelRaise(degrees: number): [number, number] {
 	const t = degrees * RAD;
 	return [
-		0.06 * Math.cos(t) + 0.13 * Math.sin(t) - 0.06,
-		0.06 * Math.sin(t) - 0.13 * Math.cos(t) + 0.13
+		BALL_DOWN * Math.cos(t) + BALL_FWD * Math.sin(t) - BALL_DOWN,
+		BALL_DOWN * Math.sin(t) - BALL_FWD * Math.cos(t) + BALL_FWD
 	];
 }
 
@@ -591,7 +612,7 @@ function walkAnkle(
 ): { at: V3; foot: number; relax: number; swingFoot: number } {
 	const f = ((phase % 1) + 1) % 1;
 	const outward = side === 'l' ? 1 : -1;
-	const x = outward * (0.09 - style.narrow);
+	const x = outward * (HIP_X - style.narrow);
 	const s = style.stride * style.dir;
 	const rolls = style.dir === 1 && style.foot >= 0;
 	// Cheville en flexion plantaire légère pendant l'envol ; sur les talons, pointe tenue relevée
@@ -645,7 +666,7 @@ function walkLeg(side: 'l' | 'r', pelvis: V3, a: ReturnType<typeof walkAnkle>, y
 	// Toute la jambe tourne autour de l'axe vertical de SA hanche (rotation de hanche) ; on vise
 	// donc, avant cette rotation, le point qui retombe sur la cheville tournée autour du bassin :
 	// T = n + h − R(−yaw)·h (h : hanche, horizontalement).
-	const hx = side === 'l' ? 0.09 : -0.09;
+	const hx = side === 'l' ? HIP_X : -HIP_X;
 	const c = Math.cos(yaw * RAD);
 	const sn = Math.sin(yaw * RAD);
 	const [nx, ny, nz] = a.at;
