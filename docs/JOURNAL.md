@@ -3286,3 +3286,32 @@ Demande de Nathan transmise en cours de session (branche `claude/pour-qui`).
   synchronisée), le bloc s'affiche comme avant.
 - **Cahier de relecture** des modèles régénéré (`npm run make:templates-review`) avec ces
   nouvelles lignes.
+
+## 20/12/2026 — A15 : tests de terrain, conditions de passation notées
+
+Demande de la session (priorité 2) : suivre le test de marche de 6 minutes, le lever de chaise en
+30 s et le TUG dans le temps. Ces trois tests existaient déjà (A8 : saisie par le kiné, courbe,
+résumé, tableau, export, rapport). Ce qui manquait pour que deux mesures soient **comparables** :
+les conditions de passation, que les protocoles demandent de garder identiques (ATS 2002 pour le
+6MWT : longueur du couloir, oxygène, arrêts, SpO2 et dyspnée de Borg en fin de test ; Podsiadlo
+1991 pour le TUG : aide technique habituelle). Aucune nouvelle référence (déjà citées).
+
+- **Base** : 6 champs facultatifs sur `assessments` (migration `1797090000`) : `aid` (aucune,
+  canne, deux cannes, déambulateur, autre), `stops` et `dyspnea` en `select` "0"…"10" (vide =
+  non noté, même raison que `effort_rpe`), `track_m`, `oxygen_lpm`, `spo2` (0 = non noté).
+  Règles d'accès inchangées (kiné du patient écrit, patient lit) ; test de règles ajouté
+  (`coverage.test.ts` : le kiné écrit, le patient lit sans modifier, valeurs hors bornes refusées).
+- **Quels champs pour quel test** (`CONDITION_FIELDS`, `assessments.ts`) : TUG = aide technique ;
+  6MWT = les six ; lever de chaise = aucun (protocole sans aide, bras croisés). Un champ qui ne
+  concerne pas le test est vidé à l'enregistrement.
+- **Écran kiné** : groupe « Conditions du test (facultatif) » sous le résultat ; la note devient
+  « Remarques ». Dans la liste et le tableau : les conditions en clair, et une phrase
+  « Conditions différentes de la mesure précédente : … » quand l'aide, le couloir ou l'oxygène
+  ont changé. C'est un constat, jamais un jugement : pas de couleur, pas de norme, pas
+  d'interprétation de l'écart.
+- **Export CSV et rapport imprimable** : colonnes Aide technique, Arrêts, Couloir, Oxygène, SpO2,
+  Essoufflement, Remarques. **Historique patient** : l'aide technique est rappelée.
+- Données de démo : le TUG de Léo passe d'une canne à sans aide (la phrase s'affiche) ; les deux
+  6MWT de Rose ont leurs conditions.
+- Vérifié à l'image (téléphone 390 px et ordinateur, clair et sombre) : fiche de Léo et de Rose,
+  groupe des conditions du 6MWT, aucun débordement.

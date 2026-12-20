@@ -120,7 +120,7 @@ export function formatOxygen(lpm: number): string {
 
 /**
  * Conditions notées d'une mesure, en clair (tableaux, rapport) : seulement ce qui a été saisi.
- * Ex. « Une canne · 2 arrêts · couloir 30 m · sans oxygène · SpO2 fin 91 % · essoufflement 5/10 ».
+ * Ex. « Une canne · 2 arrêts · couloir 30 m · SpO2 fin 91 % · essoufflement 5/10 » (oxygène : seulement si un débit est noté, 0 = non noté).
  */
 export function conditionsText(a: Assessment): string {
 	const fields = CONDITION_FIELDS[a.test];
