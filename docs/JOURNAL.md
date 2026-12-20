@@ -3315,3 +3315,26 @@ les conditions de passation, que les protocoles demandent de garder identiques (
   6MWT de Rose ont leurs conditions.
 - Vérifié à l'image (téléphone 390 px et ordinateur, clair et sombre) : fiche de Léo et de Rose,
   groupe des conditions du 6MWT, aucun débordement.
+
+## 20/12/2026 — D3b (première partie) : fiches de reprise du sport
+
+- **3 fiches « à valider », sans animation** (`scripts/exercises/complements-d3b.js`, chargé en
+  dernier) : « Reprise de la course (marche et course alternées) », « Petits sauts avec
+  réception amortie », « Pas chassés et changements de direction ». Elles comblent le champ
+  « missing » des modèles LCA, entorse du genou et tendinopathies (sauts, course, changements de
+  direction).
+- **Source** : guide KNGF (van Melick 2016), déjà vérifié dans `refs.js` et cité par le modèle
+  LCA, plus les repères généraux ACSM / OMS déjà utilisés. Le réseau de la session refuse
+  PubMed, HAS, DOI, Crossref et Cochrane : je n'ai pas pu relire le texte intégral, donc **aucun
+  chiffre de critère** n'est écrit (« à relire dans la recommandation ») ; seule la logique du
+  guide est reprise (phases franchies sur critères décidés par le kiné). Chaque fiche dit
+  « seulement quand ton kiné te l'a proposé ».
+- **Pas fait, faute de source vérifiable accessible** : transferts lit/voiture, escalier avec
+  canne, plancher pelvien. Je n'écris pas de contenu clinique sur une source que je ne peux pas
+  relire (charte). Reste au backlog (D3b) avec la question pour Nathan.
+- **Pas fait : clips 3D des 7 fiches D3** (et des 3 nouvelles) : chaque clip demande le contrôle
+  `qc:clips`, une vérification à l'image et une vignette ; pas le temps dans cette session.
+- **Modèles non modifiés** : ajouter ces fiches à un modèle est un choix clinique de phase
+  (après critères) ; à faire après la relecture de Nathan.
+- Cahier de relecture B4 régénéré en texte (`make-review-sheet.mjs --text-only`) : il contient
+  maintenant les 7 fiches D3 et les 3 nouvelles (« Pas d'animation pour cette fiche »).
