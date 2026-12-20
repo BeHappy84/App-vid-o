@@ -3338,3 +3338,11 @@ les conditions de passation, que les protocoles demandent de garder identiques (
   (après critères) ; à faire après la relecture de Nathan.
 - Cahier de relecture B4 régénéré en texte (`make-review-sheet.mjs --text-only`) : il contient
   maintenant les 7 fiches D3 et les 3 nouvelles (« Pas d'animation pour cette fiche »).
+
+## 20/12/2026 — Liste d'idées priorisée (`docs/IDEES.md`)
+
+29 idées rangées par intérêt pour le patient et le kiné (tout de suite, réentraînement à
+l'effort, patient, kiné, technique), chacune avec son effort et son autonomie (🟢🟡🔴), plus les
+idées gardées en 🔴 parce que l'app déciderait à la place du kiné, et ce qui attend Nathan.
+Document de travail : le backlog reste le plan ; une idée y entre quand elle est choisie.
+
