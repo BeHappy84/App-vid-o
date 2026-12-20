@@ -6,7 +6,11 @@
  *
  * Vérifie : contenu créé ou mis à jour, rien ne bouge au redémarrage (idempotence), fiche
  * modifiée ou validée par un kiné jamais écrasée, AUCUNE donnée de kiné ou de patient modifiée,
- * et le seed relancé ensuite ne crée pas de doublon.
+ * le seed relancé ensuite ne crée pas de doublon, et (correctif du 19/12) le serveur répond
+ * AVANT la synchronisation, faite ensuite par la tâche planifiée.
+ *
+ * La synchro est déclenchée par la route admin (tâche planifiée coupée : résultats sans course),
+ * sauf dans le dernier essai qui attend la vraie tâche planifiée (jusqu'à ~1 min 40).
  *
  * Base et serveur à part (ce fichier n'utilise pas le PocketBase des autres tests de règles).
  */
@@ -71,8 +75,9 @@ function freePort(): Promise<number> {
 	});
 }
 
-/** Démarre PocketBase sur la « version » ; renvoie le résumé de synchronisation affiché. */
-async function start(): Promise<Record<string, unknown> | null> {
+/** Démarre PocketBase sur la « version » et attend /api/health ; renvoie la durée (ms). */
+async function start(schedule = 'off'): Promise<number> {
+	const t0 = Date.now();
 	const port = await freePort();
 	url = `http://127.0.0.1:${port}`;
 	output = '';
@@ -88,7 +93,10 @@ async function start(): Promise<Record<string, unknown> | null> {
 			'--hooksDir',
 			join(release, 'pb_hooks')
 		],
-		{ stdio: ['ignore', 'pipe', 'pipe'] }
+		{
+			stdio: ['ignore', 'pipe', 'pipe'],
+			env: { ...process.env, KINESUIVI_REFERENCE_SYNC_SCHEDULE: schedule }
+		}
 	);
 	server.stdout?.on('data', (d) => (output += String(d)));
 	server.stderr?.on('data', (d) => (output += String(d)));
@@ -103,10 +111,19 @@ async function start(): Promise<Record<string, unknown> | null> {
 		if (Date.now() > deadline) throw new Error(`PocketBase ne répond pas :\n${output}`);
 		await new Promise((r) => setTimeout(r, 150));
 	}
-	const line = output.split('\n').find((l) => l.includes('[contenu de référence]'));
-	if (!line) return null;
-	const json = line.slice(line.indexOf(']') + 1).trim();
-	return json.startsWith('{') ? (JSON.parse(json) as Record<string, unknown>) : { raw: json };
+	return Date.now() - t0;
+}
+
+/** Résumé de synchronisation écrit dans le journal du serveur (null s'il n'y en a pas). */
+function loggedSummary(): Record<string, unknown> | null {
+	const line = output.split('\n').find((l) => l.includes('[contenu de référence] {'));
+	return line ? (JSON.parse(line.slice(line.indexOf('{'))) as Record<string, unknown>) : null;
+}
+
+/** Synchronisation à la demande (route admin) : décision et résumé. */
+async function syncNow(): Promise<{ decision: string; summary: Record<string, unknown> | null }> {
+	const pb = await admin();
+	return pb.send('/api/kinesuivi/reference-sync', { method: 'POST' });
 }
 
 async function stop(): Promise<void> {
@@ -170,7 +187,8 @@ beforeAll(async () => {
 		join(release, 'pb_migrations')
 	]);
 	// Base « déjà en ligne » : sans paquet, rien n'est synchronisé ; le seed de démo la remplit.
-	expect(await start()).toBeNull();
+	await start();
+	expect(await syncNow()).toMatchObject({ decision: 'absent' });
 	await seed({ url, ...SUPERUSER, demoPassword: DEMO_PASSWORD });
 	await stop();
 }, 180_000);
@@ -207,7 +225,8 @@ describe('synchronisation du contenu de référence', () => {
 			join(ROOT, 'scripts/make-reference-content.js'),
 			join(release, 'pb_content')
 		]);
-		const summary = await start();
+		await start();
+		const { summary } = await syncNow();
 		expect(summary).toMatchObject({ status: 'synced', errors: [] });
 		expect(summary?.created).toBe(2); // le modèle et le dosage absents
 		expect(summary?.kept).toEqual([expect.stringContaining(`modèle`)]);
@@ -234,7 +253,8 @@ describe('synchronisation du contenu de référence', () => {
 			(r) => `${r.id}:${r.updated}`
 		);
 		await stop();
-		expect(await start()).toMatchObject({ status: 'unchanged' });
+		await start();
+		expect((await syncNow()).summary).toMatchObject({ status: 'unchanged' });
 		const again = await admin();
 		const after = (await again.collection('exercises').getFullList({ fields: 'id,updated' })).map(
 			(r) => `${r.id}:${r.updated}`
@@ -267,7 +287,8 @@ describe('synchronisation du contenu de référence', () => {
 			}
 		}
 		writeManifest(m);
-		const summary = await start();
+		await start();
+		const { summary } = await syncNow();
 		expect(summary).toMatchObject({ status: 'synced', updated: 1, created: 0, errors: [] });
 		expect(summary?.kept).toEqual(
 			expect.arrayContaining([expect.stringContaining('exercice pont-fessier')])
@@ -295,9 +316,32 @@ describe('synchronisation du contenu de référence', () => {
 		expect(await pb.collection('reference_sync').getFullList()).toEqual([]);
 		await stop();
 		// Même paquet, mémoire effacée par le seed : les fiches du seed sont reprises.
-		const summary = await start();
+		await start();
+		const { summary } = await syncNow();
 		expect(summary).toMatchObject({ status: 'synced', errors: [] });
 		expect((summary?.kept as string[]).filter((k) => k.startsWith('exercice'))).toEqual([]);
+		await stop();
+	}, 180_000);
+
+	it('nouvelle version : le serveur répond tout de suite, la tâche planifiée synchronise ensuite', async () => {
+		// Nouveau paquet (une fiche modifiée).
+		const m = readManifest();
+		const ex = m.exercises.find((e) => e.slug === 'glissement-talon')!;
+		ex.fields.common_errors = `${String(ex.fields.common_errors)} (version 3)`;
+		writeManifest(m);
+		// Démarrage en début de minute : la tâche (chaque minute) ne peut pas tourner pendant
+		// l'attente de /api/health, le contrôle « répond avant la synchro » est donc certain.
+		while (new Date().getSeconds() > 40) await new Promise((r) => setTimeout(r, 1000));
+		await start('* * * * *');
+		expect(loggedSummary()).toBeNull(); // /api/health a répondu AVANT toute synchronisation
+		const deadline = Date.now() + 100_000;
+		while (!loggedSummary() && Date.now() < deadline) await new Promise((r) => setTimeout(r, 500));
+		expect(loggedSummary()).toMatchObject({ status: 'synced', updated: 1, errors: [] });
+		expect(output).toContain('synchronisation en cours (tâche planifiée)');
+		// La route ne refait rien : elle renvoie le résultat déjà obtenu pour ce paquet.
+		expect(await syncNow()).toMatchObject({ decision: 'done', summary: { status: 'synced' } });
+		const pb = await admin();
+		expect((await exercise(pb, 'glissement-talon')).common_errors).toContain('(version 3)');
 		await stop();
 	}, 180_000);
 });

@@ -12,17 +12,25 @@
 #                  appliquer toutes les migrations suivantes sur des données réelles (fictives).
 #   --user NOM     construit sous cet utilisateur existant (comme kineupdate sur le VPS).
 #   --keep         garde le dossier temporaire pour l'inspecter.
+#   --installed COMMIT  scripts serveur déjà installés dans /opt/kine-app/bin pris à ce commit
+#                  (ex. 12be523) : comme sur le VPS, c'est l'auto-update.sh EN PLACE qui tourne
+#                  la première fois, avec le PATH de systemd (sans le Node de l'essai). Panne du
+#                  19/12 : l'auto-update.sh d'avant C14 ne donnait pas de Node à pack-release.sh.
+#   --slow         PocketBase sur UN cœur partagé avec un processus qui prend tout le CPU
+#                  (VPS à 2 vCPU lents avec freqtrade à côté).
 # Prérequis : Node 24 dans le PATH, pb/pocketbase (scripts/get-pocketbase.sh), openssl, python3.
 # La branche essayée est la branche courante, telle qu'elle est COMMITÉE.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-FROM="" BUILD_USER="" KEEP=0
+FROM="" BUILD_USER="" KEEP=0 INSTALLED="" SLOW=0
 while (($#)); do
 	case "$1" in
 	--from) FROM="$2" && shift 2 ;;
 	--user) BUILD_USER="$2" && shift 2 ;;
 	--keep) KEEP=1 && shift ;;
+	--installed) INSTALLED="$2" && shift 2 ;;
+	--slow) SLOW=1 && shift ;;
 	*) echo "Option inconnue : $1" >&2 && exit 2 ;;
 	esac
 done
@@ -45,13 +53,34 @@ chmod 0755 "$W"
 APP="$W/opt/kine-app"
 cleanup() {
 	[[ -f "$W/pb.pid" ]] && kill "$(cat "$W/pb.pid")" 2>/dev/null || true
+	[[ -f "$W/burn.pid" ]] && kill "$(cat "$W/burn.pid")" 2>/dev/null || true
 	if ((KEEP)); then echo "Dossier gardé : $W"; else rm -rf "$W"; fi
 }
 trap cleanup EXIT
 
 say "VPS simulé dans $W (branche $BRANCH, ${HEAD_SHA:0:12}, PocketBase $PB_VERSION, port $PORT)"
 mkdir -p "$APP/bin" "$APP/releases" "$APP/data" "$APP/backups/pre-deploy" "$APP/keys"
-cp "$ROOT"/deploy/server/*.sh "$APP/bin/"
+if [[ -n "$INSTALLED" ]]; then
+	mkdir -p "$W/installed"
+	git -C "$ROOT" archive "$INSTALLED" deploy/server | tar -x -C "$W/installed"
+	cp "$W/installed/deploy/server/"*.sh "$APP/bin/"
+	echo "Scripts serveur en place : ceux de $INSTALLED"
+else
+	cp "$ROOT"/deploy/server/*.sh "$APP/bin/"
+fi
+# PATH de systemd pour root (sans le Node 24 de l'essai ni /usr/local/bin/node).
+mkdir -p "$W/sysbin"
+for f in /usr/local/bin/*; do
+	case "$(basename "$f")" in node | npm | npx | corepack) ;; *) ln -s "$f" "$W/sysbin/" ;; esac
+done
+SYS_PATH="$W/sysbin:/usr/sbin:/usr/bin:/sbin:/bin"
+PB_PREFIX=""
+if ((SLOW)); then
+	taskset -c 0 nice -n -5 sh -c 'while :; do :; done' &
+	echo $! >"$W/burn.pid"
+	PB_PREFIX="taskset -c 0"
+	echo "Serveur lent : PocketBase sur le cœur 0, partagé avec un processus qui le sature."
+fi
 cp "$ROOT/pb/pocketbase" "$APP/bin/pocketbase-$PB_VERSION"
 ln -s "pocketbase-$PB_VERSION" "$APP/bin/pocketbase"
 cat >"$APP/app.env" <<EOF
@@ -62,7 +91,10 @@ PUBLIC_IP=
 TZ=Europe/Paris
 EOF
 printf 'REPO_URL=%s\nBRANCH=%s\n' "$ROOT" "$BRANCH" >"$APP/updater.env"
-cp -R "$(dirname "$(dirname "$(command -v node)")")" "$W/node"
+# Node « épinglé » à sa place sur le VPS (auto-update.sh et pack-release.sh l'y cherchent).
+PINNED_NODE="$APP/updater/node-v$(sed -n 's/^NODE_VERSION="\([0-9.]*\)".*/\1/p' "$ROOT/deploy/server/update-lib.sh")"
+mkdir -p "$APP/updater"
+cp -R "$(dirname "$(dirname "$(command -v node)")")" "$PINNED_NODE"
 openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$APP/keys/live-update-private.pem" 2>/dev/null
 chmod 0600 "$APP/keys/live-update-private.pem"
 
@@ -73,7 +105,7 @@ pidf="$W/pb.pid"
 case "\$1" in
 is-active) [[ -f "\$pidf" ]] && kill -0 "\$(cat "\$pidf")" 2>/dev/null ;;
 stop) if [[ -f "\$pidf" ]]; then kill "\$(cat "\$pidf")" 2>/dev/null; while kill -0 "\$(cat "\$pidf")" 2>/dev/null; do sleep 0.2; done; rm -f "\$pidf"; fi ;;
-start) "$APP/bin/pocketbase" serve --http=127.0.0.1:$PORT --dir="$APP/data" \\
+start) $PB_PREFIX "$APP/bin/pocketbase" serve --http=127.0.0.1:$PORT --dir="$APP/data" \\
 	--migrationsDir="$APP/current/pb_migrations" --hooksDir="$APP/current/pb_hooks" \\
 	--publicDir="$APP/current/pb_public" >>"$W/pocketbase.log" 2>&1 &
 	echo \$! >"\$pidf" ;;
@@ -122,7 +154,8 @@ fi
 
 say "1er passage de auto-update.sh (build réel${BUILD_USER:+ sous $BUILD_USER})"
 start=$(date +%s)
-KINE_UPDATE_USER="$BUILD_USER" KINE_NODE_DIR="$W/node" bash "$APP/bin/auto-update.sh" 2>&1 | tee "$W/run1.log"
+env PATH="$SYS_PATH" KINE_UPDATE_USER="$BUILD_USER" KINE_NODE_DIR="$PINNED_NODE" \
+	bash "$APP/bin/auto-update.sh" 2>&1 | tee "$W/run1.log"
 echo "Durée : $(($(date +%s) - start)) s"
 [[ "$(cat "$APP/current/COMMIT")" == "$HEAD_SHA" ]] || fail "Le commit en ligne n'est pas $HEAD_SHA."
 [[ "$(health)" == 200 ]] || fail "PocketBase ne répond pas après la mise à jour."
@@ -158,6 +191,14 @@ if [[ -n "$FROM" ]]; then
 		curl -fsS -H "Authorization: $token" "http://127.0.0.1:$PORT/api/collections/$1/records?perPage=1" |
 			python3 -c 'import json,sys; print(json.load(sys.stdin)["totalItems"])'
 	}
+	# Contenu de référence : appliqué APRÈS le démarrage par la tâche planifiée (chaque minute),
+	# le serveur répond avant (correctif du 20/12) ; on attend son résumé dans le journal.
+	for _ in $(seq 1 150); do
+		grep -q '\[contenu de référence\] {' "$W/pocketbase.log" && break
+		sleep 1
+	done
+	grep -q '\[contenu de référence\] {' "$W/pocketbase.log" || fail "Pas de synchronisation du contenu en 150 s."
+	grep -n 'Server started\|contenu de référence' "$W/pocketbase.log" | tail -4 | cut -c1-160
 	for c in users patients exercises exercise_dosages program_templates programs sessions; do
 		echo "  $c : $(count "$c")"
 	done
@@ -179,6 +220,6 @@ for line in sys.stdin:
 fi
 
 say "2e passage : rien à faire"
-KINE_UPDATE_USER="$BUILD_USER" KINE_NODE_DIR="$W/node" bash "$APP/bin/auto-update.sh" 2>&1 | tee "$W/run2.log"
+env PATH="$SYS_PATH" KINE_UPDATE_USER="$BUILD_USER" KINE_NODE_DIR="$PINNED_NODE" bash "$APP/bin/auto-update.sh" 2>&1 | tee "$W/run2.log"
 grep -q 'Déjà en ligne' "$W/run2.log" || fail "Le 2e passage aurait dû ne rien faire."
 say "Essai à blanc réussi"
