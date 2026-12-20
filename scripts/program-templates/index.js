@@ -6,6 +6,7 @@
  * Cohérence testée par web/src/lib/program-templates.test.ts (exercices existants, dosages
  * dans les bornes, sources citées, statut « à valider »).
  */
+import { FOR_WHOM } from './for-whom.js';
 import { normalizeItem } from './helpers.js';
 import { LOT1 } from './lot1.js';
 import { LOT2 } from './lot2.js';
@@ -22,6 +23,8 @@ export const PROGRAM_TEMPLATES = ALL.map(
 		...t,
 		items: items.map(normalizeItem),
 		missing: missing ?? '',
+		// « Pour qui » (20/12/2026) : profil, phase, critères d'entrée, ce qui n'est pas couvert.
+		for_whom: FOR_WHOM[t.slug],
 		sources: sources.join('\n'),
 		status: /** @type {'a_valider'} */ ('a_valider')
 	})

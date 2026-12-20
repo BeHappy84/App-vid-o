@@ -52,6 +52,7 @@ const FIELDS = {
 		items: 'json',
 		red_flags: 'text',
 		kine_notes: 'text',
+		for_whom: 'json',
 		missing: 'text',
 		sources: 'text'
 	}
