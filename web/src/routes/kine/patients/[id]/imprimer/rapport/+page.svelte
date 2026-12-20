@@ -15,6 +15,8 @@
 	import ProgressCharts from '#lib/components/ProgressCharts.svelte';
 	import {
 		ASSESSMENT_TESTS,
+		conditionChanges,
+		conditionsText,
 		formatAssessmentValue,
 		formatDay as formatTestDay,
 		seriesByTest,
@@ -164,15 +166,27 @@
 								<th scope="col">FC fin</th>
 								<th scope="col">Effort</th>
 								<th scope="col">Conditions</th>
+								<th scope="col">Remarques</th>
 							</tr>
 						</thead>
 						<tbody>
-							{#each s.points as a (a.id)}
+							{#each s.points as a, i (a.id)}
 								<tr>
 									<td>{formatTestDay(a.day)}</td>
 									<td>{formatAssessmentValue(a.test, a.value)}</td>
 									<td>{a.heart_rate ? `${a.heart_rate} bpm` : '—'}</td>
 									<td>{a.effort ? `${a.effort}/10` : '—'}</td>
+									<td>
+										{conditionsText(a) || '—'}
+										{#if conditionChanges(s.points[i - 1], a).length > 0}
+											<br /><em>
+												Différent de la mesure précédente : {conditionChanges(
+													s.points[i - 1],
+													a
+												).join(' ; ')}.
+											</em>
+										{/if}
+									</td>
 									<td>{a.note || '—'}</td>
 								</tr>
 							{/each}

@@ -518,6 +518,27 @@ describe('assessments (mesures de suivi, A8)', () => {
 		await expectDenied(dominique.collection('assessments').update(createdId, { value: 5 }));
 	});
 
+	it('conditions de passation (tests de terrain) : le kiné les note, le patient les lit sans les changer', async () => {
+		const conditions = {
+			aid: 'deambulateur',
+			stops: '0',
+			track_m: 30,
+			oxygen_lpm: 2.5,
+			spo2: 91,
+			dyspnea: '4'
+		};
+		await camille.collection('assessments').update(createdId, conditions);
+		const read = await leo.collection('assessments').getOne(createdId);
+		expect(read).toMatchObject(conditions);
+		await expectDenied(leo.collection('assessments').update(createdId, { aid: 'aucune' }));
+		await expectDenied(dominique.collection('assessments').update(createdId, { spo2: 99 }));
+		// Valeurs hors liste ou hors bornes refusées par le schéma.
+		await expectDenied(camille.collection('assessments').update(createdId, { aid: 'fauteuil' }));
+		await expectDenied(camille.collection('assessments').update(createdId, { stops: '11' }));
+		await expectDenied(camille.collection('assessments').update(createdId, { spo2: 101 }));
+		await expectDenied(camille.collection('assessments').update(createdId, { track_m: 30.5 }));
+	});
+
 	it('suppression : le kiné du patient seulement', async () => {
 		await expectDenied(leo.collection('assessments').delete(createdId));
 		await expectDenied(dominique.collection('assessments').delete(createdId));

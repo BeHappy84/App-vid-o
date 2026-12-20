@@ -151,10 +151,29 @@ describe('mesures de suivi (A8)', () => {
 		]);
 		const lines = csv.slice(1).split('\r\n');
 		expect(lines[0]).toBe(
-			'Test;Date;Résultat;Unité;FC en fin de test (bpm);Effort en fin de test (/10);Conditions'
+			'Test;Date;Résultat;Unité;FC en fin de test (bpm);Effort en fin de test (/10);Aide technique;Arrêts;Couloir (m);Oxygène (l/min);SpO2 en fin de test (%);Essoufflement en fin de test (/10);Remarques'
 		);
-		expect(lines[1]).toBe('Timed Up and Go;20/11/2026;13;secondes;;;');
-		expect(lines[2]).toBe("Timed Up and Go;10/12/2026;11,2;secondes;;;'=canne");
-		expect(lines[3]).toBe('Test de marche de 6 minutes;01/12/2026;400;mètres;112;4;');
+		expect(lines[1]).toBe('Timed Up and Go;20/11/2026;13;secondes;;;;;;;;;');
+		expect(lines[2]).toBe("Timed Up and Go;10/12/2026;11,2;secondes;;;;;;;;;'=canne");
+		// Marche de 6 min : oxygène 0 = « sans oxygène » (écrit 0, pas vide).
+		expect(lines[3]).toBe('Test de marche de 6 minutes;01/12/2026;400;mètres;112;4;;;;0;;;');
+	});
+
+	it('conditions de passation : une colonne chacune, « 0 arrêt » gardé', () => {
+		const csv = assessmentsCsv([
+			rec({
+				test: 'marche_6min',
+				value: 380,
+				aid: 'deambulateur',
+				stops: '0',
+				track_m: 30,
+				oxygen_lpm: 2.5,
+				spo2: 89,
+				dyspnea: '6'
+			})
+		]);
+		expect(csv.slice(1).split('\r\n')[1]).toBe(
+			'Test de marche de 6 minutes;01/12/2026;380;mètres;;;Déambulateur;0;30;2,5;89;6;'
+		);
 	});
 });

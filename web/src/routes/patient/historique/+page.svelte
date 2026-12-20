@@ -3,6 +3,7 @@
 -->
 <script lang="ts">
 	import {
+		AID_LABELS,
 		ASSESSMENT_TESTS,
 		formatAssessmentValue,
 		formatDay,
@@ -128,6 +129,9 @@
 						{#each [...s.points].reverse() as a (a.id)}
 							<li>
 								{formatDay(a.day)} : <strong>{formatAssessmentValue(a.test, a.value)}</strong>
+								{#if a.aid === 'canne' || a.aid === 'deux_cannes' || a.aid === 'deambulateur'}
+									<span class="muted">({AID_LABELS[a.aid].toLowerCase()})</span>
+								{/if}
 							</li>
 						{/each}
 					</ul>
