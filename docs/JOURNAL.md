@@ -3062,3 +3062,5 @@ du plancher pelvien dans la bibliothèque) ; neurologie et gériatrie seulement 
   extension de hanche : pieds posés, jambe d'appui tendue, rien qui flotte). `make:clips`,
   vignettes, cahier B4 des 47 fiches refaits. Test de repères « jambe presque tendue » (abduction,
   extension) : il échouait à 31,8° tant que `straightLift` gardait l'ancienne jambe de 0,82 m.
+- Fusionné dans `main` (2ac6473) après check (0 erreur), test (2203), test:rules (158), lint,
+  build et build natif verts sur le résultat de la fusion. Branche `c9b-jambes` fusionnée.
