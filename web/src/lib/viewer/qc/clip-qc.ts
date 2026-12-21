@@ -375,7 +375,9 @@ const PROP_LABEL: Record<string, string> = {
 	towel: 'serviette',
 	wall: 'mur',
 	step: 'marche',
-	table: 'table'
+	table: 'table',
+	incline: 'plan incliné',
+	bike: 'vélo'
 };
 
 /** Formes pleines du matériel posé (pas l'élastique, l'haltère ni le bâton, tenus en main). */
