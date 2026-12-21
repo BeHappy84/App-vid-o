@@ -231,6 +231,11 @@
 		margin: 0;
 	}
 
+	/* Intitulés en gras : on repère d'un coup d'œil « Catégorie », « Fréquence »… (demande de Nathan, 21/12). */
+	dt {
+		font-weight: 700;
+	}
+
 	dd {
 		margin: 0;
 	}

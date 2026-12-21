@@ -129,9 +129,11 @@
 		overscroll-behavior: contain;
 		margin-top: 0.25rem;
 		padding: 1rem;
-		border: 1px solid var(--color-border);
+		/* Fond plus clair que la page et liseré orange : le menu se détache nettement de ce qui
+		   est derrière (demande de Nathan, 21/12). */
+		border: 2px solid var(--color-primary);
 		border-radius: var(--radius);
-		background: var(--color-surface);
+		background: var(--color-surface-alt);
 		color: var(--color-text);
 		box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.35);
 	}
