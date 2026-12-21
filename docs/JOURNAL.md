@@ -3571,7 +3571,8 @@ Branche `claude/fractionne`, partie de `main` 8df430a.
 - **Vérifié** : `intervals.test.ts` (8), `interval-timer.svelte.test.ts` (4),
   `program-draft.test.ts` (+3) ; enregistrement réel depuis l'éditeur (durée active 120 → 150
   → 120 lue dans la base ; 5 s refusé avec le message d'erreur) ; captures téléphone, paysage
-  et tablette dans `docs/fractionne/`.
+  et tablette dans `docs/fractionne/` ; `npm run audit:layout` complet (kiné + patient, téléphone,
+  paysage, tablette, deux thèmes, lecture facile) : 360 vérifications, 0 en défaut.
 - **Saut de mise en page trouvé en passant** (`audit:layout`, « séance fin » en échec sur
   téléphone avec 4 exercices : CLS 0,12) : à chaque exercice, la carte sous le mannequin
   descendait d'environ 170 px quand l'animation finissait de charger, car les commandes du
