@@ -156,27 +156,71 @@
 </script>
 
 <article class="stack exercise" aria-labelledby="exercise-title">
-	<p class="counter">Exercice {index + 1} sur {count}</p>
-	<h1 id="exercise-title">{exercise?.title ?? 'Exercice'}</h1>
+	<!-- Téléphone couché (idée 1, 21/12/2026) : animation à gauche, consignes et boutons à droite,
+	     pour que « Série faite » et « Fait » restent visibles téléphone posé au sol. Même ordre
+	     de lecture dans les deux sens (titre, animation, consignes, boutons). -->
+	<div class="head">
+		<p class="counter">Exercice {index + 1} sur {count}</p>
+		<h1 id="exercise-title">{exercise?.title ?? 'Exercice'}</h1>
+	</div>
 
-	<Viewer3D
-		{clipUrl}
-		label={exercise?.title ?? 'Exercice'}
-		initialMirrored={mirrorForSide(item.side)}
-		initialView={startView(exercise?.default_view)}
-		showMirror={false}
-		showAvatarNote={false}
-		description={exercise
-			? describeMovement({ exercise, side: item.side, animated: clipUrl !== null })
-			: []}
-	/>
+	<div class="media">
+		<Viewer3D
+			{clipUrl}
+			label={exercise?.title ?? 'Exercice'}
+			initialMirrored={mirrorForSide(item.side)}
+			initialView={startView(exercise?.default_view)}
+			showMirror={false}
+			showAvatarNote={false}
+			description={exercise
+				? describeMovement({ exercise, side: item.side, animated: clipUrl !== null })
+				: []}
+		/>
+	</div>
 
-	{#if easyRead.on && exercise}
-		<!-- Lecture facile (B8) : mêmes informations, en étapes courtes avec pictogrammes. -->
-		<EasyInstructions {item} {exercise} />
-		{#if item.load || item.custom_instructions}
-			<section class="card" aria-label="Précisions de ton kiné">
-				{#if item.load}<p class="big">Charge : <strong>{item.load}</strong></p>{/if}
+	<div class="panel stack">
+		{#if easyRead.on && exercise}
+			<!-- Lecture facile (B8) : mêmes informations, en étapes courtes avec pictogrammes. -->
+			<EasyInstructions {item} {exercise} />
+			{#if item.load || item.custom_instructions}
+				<section class="card" aria-label="Précisions de ton kiné">
+					{#if item.load}<p class="big">Charge : <strong>{item.load}</strong></p>{/if}
+					{#if item.custom_instructions}
+						<div class="kine-note">
+							<p class="small"><strong>Consigne de ton kiné :</strong></p>
+							<p>{item.custom_instructions}</p>
+						</div>
+					{/if}
+				</section>
+			{/if}
+			{#if exercise.muscles || exercise.common_errors}
+				<details class="card how">
+					<summary>Plus d’infos</summary>
+					<div class="stack">
+						{#if exercise.muscles}
+							<div>
+								<h2>Muscles travaillés</h2>
+								<p>{exercise.muscles}</p>
+							</div>
+						{/if}
+						{#if exercise.common_errors}
+							<div>
+								<h2>Erreurs fréquentes</h2>
+								<p>{exercise.common_errors}</p>
+							</div>
+						{/if}
+					</div>
+				</details>
+			{/if}
+		{:else}
+			<section class="card dosage" aria-label="Ce que tu dois faire">
+				<p class="big">{formatDosage(item)}</p>
+				<ul class="facts">
+					{#if oneSide}<li><strong>{SIDE_LABELS[item.side]}</strong></li>{/if}
+					{#if item.side === 'les_deux'}<li><strong>Des deux côtés</strong></li>{/if}
+					{#if item.load}<li>Charge : <strong>{item.load}</strong></li>{/if}
+					<li>{formatRest(item.rest_seconds)} entre les séries</li>
+				</ul>
 				{#if item.custom_instructions}
 					<div class="kine-note">
 						<p class="small"><strong>Consigne de ton kiné :</strong></p>
@@ -184,182 +228,147 @@
 					</div>
 				{/if}
 			</section>
-		{/if}
-		{#if exercise.muscles || exercise.common_errors}
-			<details class="card how">
-				<summary>Plus d’infos</summary>
-				<div class="stack">
-					{#if exercise.muscles}
-						<div>
-							<h2>Muscles travaillés</h2>
-							<p>{exercise.muscles}</p>
-						</div>
-					{/if}
-					{#if exercise.common_errors}
-						<div>
-							<h2>Erreurs fréquentes</h2>
-							<p>{exercise.common_errors}</p>
-						</div>
-					{/if}
-				</div>
-			</details>
-		{/if}
-	{:else}
-		<section class="card dosage" aria-label="Ce que tu dois faire">
-			<p class="big">{formatDosage(item)}</p>
-			<ul class="facts">
-				{#if oneSide}<li><strong>{SIDE_LABELS[item.side]}</strong></li>{/if}
-				{#if item.side === 'les_deux'}<li><strong>Des deux côtés</strong></li>{/if}
-				{#if item.load}<li>Charge : <strong>{item.load}</strong></li>{/if}
-				<li>{formatRest(item.rest_seconds)} entre les séries</li>
-			</ul>
-			{#if item.custom_instructions}
-				<div class="kine-note">
-					<p class="small"><strong>Consigne de ton kiné :</strong></p>
-					<p>{item.custom_instructions}</p>
-				</div>
-			{/if}
-		</section>
 
-		{#if exercise}
-			<details class="card how">
-				<summary>Comment faire</summary>
-				<div class="stack">
-					{#if exercise.start_position}
-						<div>
-							<h2>Position de départ</h2>
-							<p>{exercise.start_position}</p>
-						</div>
-					{/if}
-					{#if exercise.instructions}
-						<div>
-							<h2>Déroulé</h2>
-							{#each paragraphs(exercise.instructions) as p, i (i)}<p>{p}</p>{/each}
-						</div>
-					{/if}
-					{#if exercise.muscles}
-						<div>
-							<h2>Muscles travaillés</h2>
-							<p>{exercise.muscles}</p>
-						</div>
-					{/if}
-					{#if exercise.breathing}
-						<div>
-							<h2>Respiration</h2>
-							<p>{exercise.breathing}</p>
-						</div>
-					{/if}
-					{#if exercise.common_errors}
-						<div>
-							<h2>Erreurs fréquentes</h2>
-							<p>{exercise.common_errors}</p>
-						</div>
-					{/if}
-					{#if exercise.precautions}
-						<div>
-							<h2>Précautions</h2>
-							<p>{exercise.precautions}</p>
-						</div>
-					{/if}
-				</div>
-			</details>
+			{#if exercise}
+				<details class="card how">
+					<summary>Comment faire</summary>
+					<div class="stack">
+						{#if exercise.start_position}
+							<div>
+								<h2>Position de départ</h2>
+								<p>{exercise.start_position}</p>
+							</div>
+						{/if}
+						{#if exercise.instructions}
+							<div>
+								<h2>Déroulé</h2>
+								{#each paragraphs(exercise.instructions) as p, i (i)}<p>{p}</p>{/each}
+							</div>
+						{/if}
+						{#if exercise.muscles}
+							<div>
+								<h2>Muscles travaillés</h2>
+								<p>{exercise.muscles}</p>
+							</div>
+						{/if}
+						{#if exercise.breathing}
+							<div>
+								<h2>Respiration</h2>
+								<p>{exercise.breathing}</p>
+							</div>
+						{/if}
+						{#if exercise.common_errors}
+							<div>
+								<h2>Erreurs fréquentes</h2>
+								<p>{exercise.common_errors}</p>
+							</div>
+						{/if}
+						{#if exercise.precautions}
+							<div>
+								<h2>Précautions</h2>
+								<p>{exercise.precautions}</p>
+							</div>
+						{/if}
+					</div>
+				</details>
+			{/if}
 		{/if}
-	{/if}
 
-	{#if progress.stoppedForPain}
-		<div class="notice notice-error stop" role="alert">
-			<p>
-				<strong>
-					<span aria-hidden="true">✋</span> Arrête cet exercice et contacte ton kiné.
-				</strong>
-			</p>
-			<p>Douleur notée : {progress.pain}/10. Ton kiné sera prévenu à l’envoi de ta séance.</p>
-			{#if autoPause}
-				<p>Cet exercice sera mis en pause : c’est ton kiné qui décidera quand le reprendre.</p>
-			{/if}
-		</div>
-		<div class="actions">
-			{#if index + 1 < count}
-				<button class="btn btn-big" type="button" onclick={onnext}>Exercice suivant</button>
-			{/if}
-			<button
-				class="btn btn-big"
-				class:btn-secondary={index + 1 < count}
-				type="button"
-				onclick={onfinish}
-			>
-				Terminer la séance
-			</button>
-		</div>
-	{:else}
-		<section class="card stack sets" aria-label="Séries">
-			<p class="big" aria-live="polite">
-				Séries faites : <strong>{progress.setsDone}</strong> sur {item.sets}
-				{#if allSetsDone}<span aria-hidden="true"> ✓</span>{/if}
-			</p>
+		{#if progress.stoppedForPain}
+			<div class="notice notice-error stop" role="alert">
+				<p>
+					<strong>
+						<span aria-hidden="true">✋</span> Arrête cet exercice et contacte ton kiné.
+					</strong>
+				</p>
+				<p>Douleur notée : {progress.pain}/10. Ton kiné sera prévenu à l’envoi de ta séance.</p>
+				{#if autoPause}
+					<p>Cet exercice sera mis en pause : c’est ton kiné qui décidera quand le reprendre.</p>
+				{/if}
+			</div>
+			<div class="actions">
+				{#if index + 1 < count}
+					<button class="btn btn-big" type="button" onclick={onnext}>Exercice suivant</button>
+				{/if}
+				<button
+					class="btn btn-big"
+					class:btn-secondary={index + 1 < count}
+					type="button"
+					onclick={onfinish}
+				>
+					Terminer la séance
+				</button>
+			</div>
+		{:else}
+			<section class="card stack sets" aria-label="Séries">
+				<p class="big" aria-live="polite">
+					Séries faites : <strong>{progress.setsDone}</strong> sur {item.sets}
+					{#if allSetsDone}<span aria-hidden="true"> ✓</span>{/if}
+				</p>
 
-			{#if rest.running}
-				<div class="timer" role="timer" aria-live="off">
-					<p>Repos : <strong class="seconds">{rest.remaining} s</strong></p>
-					<button class="btn btn-secondary" type="button" onclick={() => rest.stop()}>
-						Passer le repos
-					</button>
-				</div>
-			{:else if hold.running}
-				<div class="timer" role="timer" aria-live="off">
-					<p>Maintiens la position : <strong class="seconds">{hold.remaining} s</strong></p>
-					<button class="btn btn-secondary" type="button" onclick={() => hold.stop()}>
-						Arrêter le chrono
-					</button>
-				</div>
-			{:else if !allSetsDone}
-				{#if item.hold_seconds > 0}
-					<button class="btn btn-secondary" type="button" onclick={startHold}>
-						<span aria-hidden="true">⏱</span>&nbsp;Chrono de maintien ({item.hold_seconds} s)
+				{#if rest.running}
+					<div class="timer" role="timer" aria-live="off">
+						<p>Repos : <strong class="seconds">{rest.remaining} s</strong></p>
+						<button class="btn btn-secondary" type="button" onclick={() => rest.stop()}>
+							Passer le repos
+						</button>
+					</div>
+				{:else if hold.running}
+					<div class="timer" role="timer" aria-live="off">
+						<p>Maintiens la position : <strong class="seconds">{hold.remaining} s</strong></p>
+						<button class="btn btn-secondary" type="button" onclick={() => hold.stop()}>
+							Arrêter le chrono
+						</button>
+					</div>
+				{:else if !allSetsDone}
+					{#if item.hold_seconds > 0}
+						<button class="btn btn-secondary" type="button" onclick={startHold}>
+							<span aria-hidden="true">⏱</span>&nbsp;Chrono de maintien ({item.hold_seconds} s)
+						</button>
+					{/if}
+					<button class="btn btn-big" type="button" onclick={setDone}>
+						<span aria-hidden="true">✓</span>&nbsp;Série faite
 					</button>
 				{/if}
-				<button class="btn btn-big" type="button" onclick={setDone}>
-					<span aria-hidden="true">✓</span>&nbsp;Série faite
+			</section>
+
+			{#if painNoted !== null}
+				<p class="notice notice-info" role="status">Douleur notée : {painNoted}/10.</p>
+			{/if}
+
+			{#if painOpen}
+				<section class="card stack" aria-label="Signaler une douleur">
+					<PainScale
+						bind:value={painValue}
+						legend="Quelle douleur ressens-tu maintenant ?"
+						onchange={painChosen}
+					/>
+					<button class="btn btn-secondary" type="button" onclick={() => (painOpen = false)}>
+						Annuler
+					</button>
+				</section>
+			{:else}
+				<button class="btn btn-danger pain-btn" type="button" onclick={() => (painOpen = true)}>
+					<span aria-hidden="true">⚠️</span>&nbsp;J’ai mal
 				</button>
 			{/if}
-		</section>
 
-		{#if painNoted !== null}
-			<p class="notice notice-info" role="status">Douleur notée : {painNoted}/10.</p>
-		{/if}
-
-		{#if painOpen}
-			<section class="card stack" aria-label="Signaler une douleur">
-				<PainScale
-					bind:value={painValue}
-					legend="Quelle douleur ressens-tu maintenant ?"
-					onchange={painChosen}
-				/>
-				<button class="btn btn-secondary" type="button" onclick={() => (painOpen = false)}>
-					Annuler
+			<div class="actions">
+				<button class="btn btn-big" type="button" onclick={() => finish(true)}>
+					<span aria-hidden="true">✓</span>&nbsp;Fait
 				</button>
-			</section>
-		{:else}
-			<button class="btn btn-danger pain-btn" type="button" onclick={() => (painOpen = true)}>
-				<span aria-hidden="true">⚠️</span>&nbsp;J’ai mal
-			</button>
+				<button class="btn btn-big btn-secondary" type="button" onclick={() => finish(false)}>
+					<span aria-hidden="true">✗</span>&nbsp;Pas fait
+				</button>
+			</div>
 		{/if}
 
-		<div class="actions">
-			<button class="btn btn-big" type="button" onclick={() => finish(true)}>
-				<span aria-hidden="true">✓</span>&nbsp;Fait
+		{#if onprevious}
+			<button class="btn btn-secondary btn-small back" type="button" onclick={onprevious}>
+				← Exercice précédent
 			</button>
-			<button class="btn btn-big btn-secondary" type="button" onclick={() => finish(false)}>
-				<span aria-hidden="true">✗</span>&nbsp;Pas fait
-			</button>
-		</div>
-	{/if}
-
-	{#if onprevious}
-		<button class="btn btn-secondary btn-small back" type="button" onclick={onprevious}>
-			← Exercice précédent
-		</button>
-	{/if}
+		{/if}
+	</div>
 </article>
 
 <style>
@@ -465,5 +474,144 @@
 
 	.back {
 		align-self: flex-start;
+	}
+
+	.head p,
+	.head h1 {
+		margin: 0;
+	}
+
+	/*
+	 * Téléphone couché (largeur ≥ 36rem, hauteur ≤ 32rem, en paysage) : deux colonnes. L'animation
+	 * reste à l'écran (collée en haut) pendant que la colonne de droite défile ; la colonne du
+	 * contenu de l'espace patient s'élargit pour cette page seulement (:has).
+	 */
+	@media (orientation: landscape) and (min-width: 36rem) and (max-height: 32rem) {
+		:global(main.patient:has(.exercise)) {
+			max-width: 64rem;
+		}
+
+		.exercise {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			grid-template-areas:
+				'media head'
+				'media panel';
+			grid-template-rows: auto 1fr;
+			column-gap: 1rem;
+			row-gap: 0.5rem;
+			align-items: start;
+		}
+
+		.exercise > * {
+			margin: 0;
+		}
+
+		.head {
+			grid-area: head;
+		}
+
+		.head h1 {
+			font-size: 1.25rem;
+		}
+
+		.media {
+			grid-area: media;
+			position: sticky;
+			/* Sous le bandeau « Prototype » (collé en haut, ≈ 2,2 rem). */
+			top: calc(2.4rem + var(--safe-top, 0px));
+		}
+
+		/* L'animation tient dans la hauteur de l'écran, commandes comprises. */
+		.media :global(.stage) {
+			aspect-ratio: auto;
+			height: calc(100dvh - 12rem);
+			min-height: 9rem;
+			max-height: none;
+		}
+
+		/*
+		 * Colonne de droite compacte : tout ce qui sert pendant l'exercice (séries, « J'ai mal »,
+		 * « Fait » / « Pas fait ») tient dans un écran de téléphone couché, sans défiler.
+		 */
+		.panel {
+			grid-area: panel;
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 0.5rem;
+		}
+
+		.panel > :global(*) {
+			grid-column: 1 / -1;
+			margin: 0;
+		}
+
+		.panel :global(.card) {
+			padding: 0.5rem 0.8rem;
+		}
+
+		.panel .big {
+			font-size: 1.05rem;
+		}
+
+		.facts {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0 0.75rem;
+			margin-top: 0.15rem;
+			padding-left: 0;
+			list-style: none;
+			font-size: 0.95rem;
+		}
+
+		/* Points de séparation dessinés (la liste reste une liste pour les lecteurs d'écran). */
+		.facts li + li::before {
+			content: '·';
+			margin-right: 0.75rem;
+			color: var(--color-text-muted);
+		}
+
+		.panel > .how {
+			padding-block: 0;
+		}
+
+		.sets {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.sets > :global(*) {
+			margin: 0;
+		}
+
+		.sets .big {
+			flex: 1 1 7rem;
+		}
+
+		.sets .btn-big {
+			flex: 1 1 9rem;
+			width: auto;
+		}
+
+		.btn-big {
+			min-height: 56px;
+			font-size: 1.1rem;
+		}
+
+		/* « J'ai mal » sur la même ligne que « Fait » et « Pas fait ». */
+		.panel > .pain-btn {
+			grid-column: 1;
+			min-height: 56px;
+		}
+
+		.panel > .pain-btn + .actions {
+			grid-column: 2 / -1;
+		}
+
+		.actions {
+			gap: 0.5rem;
+		}
 	}
 </style>

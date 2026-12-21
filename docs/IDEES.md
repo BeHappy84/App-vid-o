@@ -14,15 +14,15 @@ listées à la fin, avec la raison.
 
 ## 1. Tout de suite (gros intérêt, petit effort)
 
-| #   | Idée                                                                                                                                                          | Pour qui / intérêt                                                                | Effort | Autonomie                           |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------ | ----------------------------------- |
-| 1   | **Séance en paysage** : lecteur 3D à gauche, compteur et bouton « Fait » à droite quand le téléphone est couché (aujourd'hui il faut défiler, vu pendant C16) | Patient : téléphone posé au sol pour un exercice allongé, le bouton reste visible | ★      | 🟡                                  |
-| 2   | **Minuteur de tenue séparé du mouvement** (question N5) : « tiens 5 s » compté à l'écran et à la voix, indépendamment de l'animation                          | Patient : respecte la tenue prescrite ; kiné : dosage réellement fait             | ★★     | 🔴 (N5)                             |
-| 3   | **Rappel « pas de séance depuis X jours » côté patient**, avec le même seuil que l'alerte du kiné (fixé par lui) — message neutre, jamais culpabilisant       | Adhésion : le patient est prévenu avant que le kiné ne reçoive l'alerte           | ★      | 🟢                                  |
-| 4   | **Mesures de suivi : graphique de la vitesse de marche** (distance du 6MWT / 360 s) affichée à côté de la distance, calcul seulement, sans norme              | Kiné : lecture habituelle en réadaptation ; aucune interprétation                 | ★      | 🟢                                  |
-| 5   | **Copier le programme d'un patient vers un autre** (comme un modèle personnel du kiné)                                                                        | Kiné : gagne du temps pour ses « programmes maison »                              | ★★     | 🟢                                  |
-| 6   | **Raccourci « dernière séance » sur la fiche patient** : douleur avant/après, effort, FC, remarque, en une carte en haut                                      | Kiné : lu en 5 s en début de séance au cabinet                                    | ★      | 🟢                                  |
-| 7   | **Audit de mise en page dans la CI** (GitHub Actions gratuit pour un dépôt public, sinon sur le PC) : `audit:layout --quick` à chaque fusion                  | Technique : un débordement ne revient plus en silence                             | ★      | 🔴 (N6 : Playwright dans le projet) |
+| #   | Idée                                                                                                                                                                                    | Pour qui / intérêt                                                                | Effort | Autonomie                           |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------ | ----------------------------------- |
+| 1   | **Séance en paysage** : lecteur 3D à gauche, compteur et bouton « Fait » à droite quand le téléphone est couché (aujourd'hui il faut défiler, vu pendant C16) — ✅ _fait le 21/12 (D8)_ | Patient : téléphone posé au sol pour un exercice allongé, le bouton reste visible | ★      | 🟡                                  |
+| 2   | **Minuteur de tenue séparé du mouvement** (question N5) : « tiens 5 s » compté à l'écran et à la voix, indépendamment de l'animation                                                    | Patient : respecte la tenue prescrite ; kiné : dosage réellement fait             | ★★     | 🔴 (N5)                             |
+| 3   | **Rappel « pas de séance depuis X jours » côté patient**, avec le même seuil que l'alerte du kiné (fixé par lui) — message neutre, jamais culpabilisant                                 | Adhésion : le patient est prévenu avant que le kiné ne reçoive l'alerte           | ★      | 🟢                                  |
+| 4   | **Mesures de suivi : graphique de la vitesse de marche** (distance du 6MWT / 360 s) affichée à côté de la distance, calcul seulement, sans norme                                        | Kiné : lecture habituelle en réadaptation ; aucune interprétation                 | ★      | 🟢                                  |
+| 5   | **Copier le programme d'un patient vers un autre** (comme un modèle personnel du kiné)                                                                                                  | Kiné : gagne du temps pour ses « programmes maison »                              | ★★     | 🟢                                  |
+| 6   | **Raccourci « dernière séance » sur la fiche patient** : douleur avant/après, effort, FC, remarque, en une carte en haut                                                                | Kiné : lu en 5 s en début de séance au cabinet                                    | ★      | 🟢                                  |
+| 7   | **Audit de mise en page dans la CI** (GitHub Actions gratuit pour un dépôt public, sinon sur le PC) : `audit:layout --quick` à chaque fusion                                            | Technique : un débordement ne revient plus en silence                             | ★      | 🔴 (N6 : Playwright dans le projet) |
 
 ## 2. Réentraînement à l'effort
 
@@ -58,13 +58,13 @@ listées à la fin, avec la raison.
 
 ## 5. Technique et robustesse
 
-| #   | Idée                                                                                                                                | Intérêt                                    | Effort | Autonomie |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------ | --------- |
-| 24  | **Tests de bout en bout** (parcours patient et kiné) avec Playwright dans le projet (N6)                                            | Moins de régressions                       | ★★     | 🔴 (N6)   |
-| 25  | **Moins de fichiers au démarrage** (regroupement des petits morceaux, piste de A5b) si un vrai téléphone montre une ouverture lente | Ouverture en 3G                            | ★★     | 🟢        |
-| 26  | **Sauvegarde du brouillon de programme** dans le téléphone (onglet fermé par erreur)                                                | Kiné : pas de saisie perdue                | ★      | 🟢        |
-| 29  | **Clips 3D des 10 fiches D3 et D3b** (vélo : matériel à dessiner), avec `qc:clips`, contrôle à l'image et vignettes                 | Patient : voit le geste au lieu de le lire | ★★★    | 🟡        |
-| 27  | **Export de toutes les données d'un patient** (droit d'accès, même fictif : bonne habitude RGPD)                                    | Préparation d'une future version réelle    | ★      | 🟢        |
+| #   | Idée                                                                                                                                                               | Intérêt                                    | Effort | Autonomie |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ | ------ | --------- |
+| 24  | **Tests de bout en bout** (parcours patient et kiné) avec Playwright dans le projet (N6)                                                                           | Moins de régressions                       | ★★     | 🔴 (N6)   |
+| 25  | **Moins de fichiers au démarrage** (regroupement des petits morceaux, piste de A5b) si un vrai téléphone montre une ouverture lente                                | Ouverture en 3G                            | ★★     | 🟢        |
+| 26  | **Sauvegarde du brouillon de programme** dans le téléphone (onglet fermé par erreur)                                                                               | Kiné : pas de saisie perdue                | ★      | 🟢        |
+| 29  | **Clips 3D des 10 fiches D3 et D3b** (vélo : matériel à dessiner), avec `qc:clips`, contrôle à l'image et vignettes — ✅ _fait en partie le 21/12 (D3c, 6 sur 10)_ | Patient : voit le geste au lieu de le lire | ★★★    | 🟡        |
+| 27  | **Export de toutes les données d'un patient** (droit d'accès, même fictif : bonne habitude RGPD)                                                                   | Préparation d'une future version réelle    | ★      | 🟢        |
 
 ## 6. Gardées en 🔴 car l'app déciderait à la place du kiné
 
