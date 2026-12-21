@@ -3626,5 +3626,6 @@ Nathan le 21/12.
   la grille sortait du cadre qui défile et élargissait la page sur téléphone (443 px pour
   390). Corrigé : cadre du tableau en `position: relative`.
 - **Vérifié** : `activity-history.test.ts` (8 tests) ; captures tablette, téléphone et
-  ordinateur sombre dans `docs/activite-kine/` (avec l'état d'avant) ; audit C16 des pages kiné.
+  ordinateur sombre dans `docs/activite-kine/` (avec l'état d'avant) ; `npm run audit:layout`
+  complet : 360 vérifications, 0 en défaut.
 - **Comment tester** : en kiné, fiche de Léo → « Activité au quotidien ».
