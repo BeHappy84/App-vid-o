@@ -3,6 +3,7 @@ import {
 	activeCount,
 	announcePhase,
 	announceSoon,
+	easyIntervals,
 	formatClock,
 	formatIntervals,
 	intervalPlan,
@@ -96,5 +97,28 @@ describe('textes', () => {
 		// Aucun chiffre d'intensité inventé (pas de « % », pas de « Borg », pas de « pulsations »).
 		const all = plan.map((_, i) => announcePhase(plan, i)).join(' ');
 		expect(all).not.toMatch(/%|borg|pulsation|battement|fréquence/i);
+	});
+});
+
+describe('easyIntervals (lecture facile)', () => {
+	it('phrases courtes dans l’ordre, intensité renvoyée au kiné', () => {
+		expect(easyIntervals(dosage)).toEqual([
+			'D’abord, échauffe-toi 5 minutes.',
+			'Puis 6 fois : 3 minutes d’effort, puis 2 minutes de récupération.',
+			'Pour finir, retour au calme 5 minutes.',
+			'L’intensité : celle indiquée par ton kiné.'
+		]);
+	});
+
+	it('sans échauffement ni récupération', () => {
+		expect(
+			easyIntervals({
+				sets: 4,
+				rest_seconds: 0,
+				work_seconds: 60,
+				warmup_minutes: 0,
+				cooldown_minutes: 0
+			})
+		).toEqual(['4 fois : 1 minute d’effort.', 'L’intensité : celle indiquée par ton kiné.']);
 	});
 });

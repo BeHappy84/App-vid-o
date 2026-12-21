@@ -1160,6 +1160,21 @@
 		font-size: 0.9rem;
 	}
 
+	.interval-toggle input {
+		width: 1.5rem;
+		height: 1.5rem;
+		flex: none;
+	}
+
+	.dosage .hint {
+		margin: 0.25rem 0 0;
+	}
+
+	.interval-help {
+		margin: 0;
+		max-width: 60ch;
+	}
+
 	.variants {
 		gap: 0.5rem;
 	}

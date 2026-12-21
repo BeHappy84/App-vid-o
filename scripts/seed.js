@@ -276,22 +276,7 @@ const PROGRAMS = [
 		items: [
 			[2, { sets: 3, reps: 10, rest_seconds: 45, side: 'droite' }],
 			[3, { sets: 2, reps: 15, rest_seconds: 30, side: 'droite' }],
-			[1, { sets: 3, reps: 8, rest_seconds: 60, side: 'les_deux' }],
-			// Fractionné guidé (idée 8) : vélo d'appartement, 6 × (2 min actif / 1 min récup),
-			// durées et intensité écrites par la kiné (démo), chronométrées par l'app.
-			[
-				156,
-				{
-					sets: 6,
-					work_seconds: 120,
-					rest_seconds: 60,
-					warmup_minutes: 5,
-					cooldown_minutes: 3,
-					side: 'sans_objet',
-					load: 'résistance 3 (démo)',
-					custom_instructions: 'Intensité des phases actives : celle vue ensemble au cabinet (démo).'
-				}
-			]
+			[1, { sets: 3, reps: 8, rest_seconds: 60, side: 'les_deux' }]
 		],
 		effort_threshold: 7,
 		activity_goal_minutes: 150,
@@ -724,6 +709,30 @@ export async function seed({
 			}
 		}
 	}
+
+	// Fractionné guidé (idée 8, D13) : vélo d'appartement ajouté au programme de Léo, avec un
+	// identifiant à part pour ne décaler aucun identifiant de la suite (exercices de programme,
+	// détails de séance) : une base déjà remplie se met à jour sans rien mélanger, et les tests de
+	// règles gardent leurs repères. Durées et intensité écrites par la kiné (démo) ; l'app
+	// chronomètre seulement. Pas de séance passée : l'exercice vient d'être ajouté.
+	await pb.upsert('program_items', 'seeditemfrac001', {
+		program: ids.program(1),
+		exercise: exerciseIdBySlug('velo-appartement'),
+		order: 3,
+		sets: 6,
+		reps: 0,
+		hold_seconds: 0,
+		work_seconds: 120,
+		rest_seconds: 60,
+		warmup_minutes: 5,
+		cooldown_minutes: 3,
+		side: 'sans_objet',
+		load: 'résistance 3 (démo)',
+		custom_instructions: 'Intensité des phases actives : celle vue ensemble au cabinet (démo).',
+		status: 'actif',
+		pause_reason: ''
+	});
+	counts.items++;
 
 	// Mesures de suivi saisies par le kiné (A8), valeurs fictives : patient, kiné, test, il y a
 	// combien de jours, résultat, FC de fin (0 = non mesurée), effort Borg (0 = non noté), note.

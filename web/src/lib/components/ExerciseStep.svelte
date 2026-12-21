@@ -363,7 +363,7 @@
 							<p class="phase-name">
 								{PHASE_LABELS[phase.kind]}{#if phase.interval && phase.kind === 'actif'}
 									<span class="phase-rank">
-										— intervalle {phase.interval} sur {item.sets}
+										{` — intervalle ${phase.interval} sur ${item.sets}`}
 									</span>{/if}
 							</p>
 							<p class="clock">{formatClock(st.remaining)}</p>

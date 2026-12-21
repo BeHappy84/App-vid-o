@@ -3532,3 +3532,45 @@ Branche `claude/rappel-sans-seance`, partie de `main` 14ef1c6.
   défaut.
 - **Comment tester** : en kiné, mettre « alerte après 2 jours sans séance » dans le programme
   de Léo ; se connecter en `leo` : la carte est en haut de l'accueil ; « Masquer ce rappel ».
+
+## 21/12/2026 — D13 : séance d'endurance fractionnée guidée (idée 8)
+
+Branche `claude/fractionne`, partie de `main` 8df430a.
+
+- **Quoi** : dans l'éditeur de programme, une case « Fractionné » par exercice (marche, vélo…).
+  Le kiné y écrit le nombre d'intervalles, la durée active (s), la récupération (s),
+  l'échauffement et le retour au calme (min) ; la durée totale s'affiche. Côté patient, une
+  carte « Démarrer (25 min) » lance un chrono : nom de l'étape, intervalle « 1 sur 6 », temps
+  restant en grand, Pause/Reprendre, « Étape suivante ». À chaque changement : vibration, et
+  annonce à la voix si le guide vocal est activé (`platform.speak`, même réglage que B3) ;
+  « dans 10 secondes : récupération » avant chaque changement. L'écran reste allumé (déjà
+  le cas pendant toute la séance). Les intervalles actifs terminés remplissent « séries faites » (le kiné voit 6 sur 6).
+  En fin de séance, effort, FC, essoufflement et SpO2 sont demandés comme d'habitude, selon
+  les réglages du kiné (rien de nouveau à régler).
+- **Modèle de données** : migration `1797110000_interval_training.js`, trois nombres dans
+  `program_items` (`work_seconds` 0–3600, `warmup_minutes` et `cooldown_minutes` 0–60) ;
+  `work_seconds` > 0 = fractionné. Réutilisés : `sets` = nombre d'intervalles,
+  `rest_seconds` = récupération (pas de nouveau champ en double). Aucune règle d'accès
+  changée ; test ajouté dans `tests/rules/` : le patient lit les durées, ne peut pas les
+  modifier.
+- **L'app ne fixe jamais l'intensité** : aucune allure, zone de FC ou note de Borg proposée ;
+  l'annonce dit « à l'intensité indiquée par ton kiné » (test : aucun « % », « Borg »,
+  « pulsations »…). L'aide de l'éditeur invite le kiné à écrire l'intensité dans la consigne.
+  Repères cités : EAPC (Ambrosetti 2021) et ATS/ERS (Spruit 2013), ACSM (Garber 2011) dans
+  `intervals.ts` (références déjà dans `refs.js`) ; aucun dosage par défaut inventé (les
+  champs vides doivent être remplis par le kiné : actif 10 s à 1 h, 1 à 20 intervalles).
+- **Logique pure** : `intervals.ts` (plan des étapes, état à l'instant t, textes, lecture
+  facile) et `interval-timer.svelte.ts` (chrono par horodatage, juste même si le téléphone
+  ralentit l'onglet). Copie de programme (D11) et lecture facile (B8) gèrent le fractionné.
+  Paliers (B7) : ils ne changent pas (encore) les durées actives — idée gardée pour plus tard.
+- **Seed** : le programme de Léo reçoit un 4ᵉ exercice, vélo d'appartement en 6 × (2 min /
+  1 min), échauffement 5 min, retour au calme 3 min, avec un identifiant à part
+  (`seeditemfrac001`) : ajouté dans la liste numérotée, il décalait les identifiants des
+  autres exercices et détails de séance (14 tests de règles en échec, base locale mélangée au
+  re-seed). Tests de règles mis à jour : Léo voit 4 exercices de programme (dont l'exercice 157).
+- **Vérifié** : `intervals.test.ts` (8), `interval-timer.svelte.test.ts` (4),
+  `program-draft.test.ts` (+3) ; enregistrement réel depuis l'éditeur (durée active 120 → 150
+  → 120 lue dans la base ; 5 s refusé avec le message d'erreur) ; captures téléphone, paysage
+  et tablette dans `docs/fractionne/`.
+- **Comment tester** : se connecter en `leo` → séance → 4ᵉ exercice « Vélo d'appartement » →
+  « Démarrer » ; en kiné, programme de Léo → exercice 4 → case « Fractionné ».
