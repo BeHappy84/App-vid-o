@@ -3440,3 +3440,30 @@ Branche `claude/derniere-seance`, partie de `main` 14431a9.
   vérifications, 0 en défaut.
 - **Comment tester** : connecté en kiné de démo, ouvrir la fiche de Léo puis de Rose : la carte
   « Dernière séance » est en haut ; pour Rose, le repère de seuil apparaît.
+
+## 21/12/2026 — D10 : tri et filtres du tableau de bord (idée 19)
+
+Branche `claude/tableau-tri`, partie de `main` 818feaf.
+
+- **Tri** (liste déroulante native, gardée sur l'appareil) : « À voir d'abord » (par défaut :
+  alerte non lue, puis seuil d'inactivité du kiné atteint, puis palier prêt ; à égalité, par
+  nom), « Nom » (accents ignorés), « Dernière séance la plus ancienne » (jamais de séance en
+  tête). **Filtre** (boutons radio, `use:radioGroup`) : Tous, Alerte non lue, Sans séance,
+  Palier prêt, chacun avec son nombre ; il repart de « Tous » à chaque visite (un patient
+  caché par un filtre oublié serait un piège). La phrase lue par les lecteurs d'écran dit
+  combien de patients sont affichés et avec quel filtre.
+- **Colonne « Dernière séance »** : « ⏱ ton seuil de N j atteint », « programme en pause », et un
+  lien « Palier prêt » vers les paliers de la fiche.
+- **Décision : « sans séance » = le seuil du kiné, rien d'autre.** Nouveau module pur
+  `inactivity.ts`, copie côté app de la règle d'alerte du serveur (`inactivityCheck` :
+  dernière séance sinon début du programme, rien pendant une pause, décompte repris après) ;
+  `inactivity.test.ts` compare les deux sur 1 125 cas. Il servira aussi au rappel patient
+  (idée 3). Pas de programme actif = pas de seuil = jamais « sans séance ».
+- **Ligne « le kiné décide »** : un ordre de rangement d'après ses alertes, ses seuils et ses
+  paliers ; pas de score, pas de note du patient.
+- Aucune requête nouvelle (les paliers prêts étaient déjà chargés) ; aucune règle d'accès.
+- **Vérifié** : `dashboard.test.ts` (tri, filtres, compteurs, phrase), `inactivity.test.ts` ;
+  à l'image (`docs/tableau-tri/` : téléphone sombre, tablette filtrée « Palier prêt ») ;
+  audit C16 des pages kiné : 144 vérifications, 0 en défaut.
+- **Comment tester** : tableau de bord kiné de démo, toucher « Palier prêt » : seul Léo reste ;
+  changer le tri en « Nom », recharger : le tri est gardé, le filtre revient à « Tous ».

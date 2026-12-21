@@ -37,7 +37,14 @@ export const load: PageLoad = async ({ depends }) => {
 		alerts,
 		dueStages,
 		rows: buildPatientRows(
-			{ patients, activePrograms, sessions, unreadAlerts: alerts, invitations },
+			{
+				patients,
+				activePrograms,
+				sessions,
+				unreadAlerts: alerts,
+				invitations,
+				dueStagePatients: dueStages.map((s) => s.expand?.item?.expand?.program?.patient ?? '')
+			},
 			now
 		)
 	};
