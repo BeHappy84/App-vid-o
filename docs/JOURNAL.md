@@ -3659,6 +3659,6 @@ Branche `claude/paliers-fractionne`, partie de `main` 78d112e.
   essai réel dans le navigateur : durée active de 5 s refusée avec son message ; application
   du palier du vélo → exercice passé à 150 s, palier marqué appliqué avec l'ancien dosage
   gardé, message « Palier appliqué » ; démo remise en état par le seed. Captures
-  `docs/paliers-fractionne/`.
+  `docs/paliers-fractionne/` ; `npm run audit:layout` complet : 360 vérifications, 0 en défaut.
 - **Comment tester** : en kiné, fiche de Léo → « Paliers de progression » → palier
   « Vélo d'appartement » → « Modifier » ou « Appliquer maintenant ».
