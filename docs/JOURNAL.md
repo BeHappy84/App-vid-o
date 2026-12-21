@@ -3502,3 +3502,33 @@ Branche `claude/copie-programme`, partie de `main` 9b54bb9.
 - **Comment tester** : fiche de Léo → « Copier vers un autre patient » → chercher « rose » →
   « Ouvrir le brouillon » → choisir les côtés → « Enregistrer » : le programme apparaît dans
   « Autres programmes, inactifs » de Rose.
+
+## 21/12/2026 — D12 : rappel patient « pas de séance depuis X jours » (idée 3)
+
+Branche `claude/rappel-sans-seance`, partie de `main` 14ef1c6.
+
+- **Quoi** : sur l'accueil du patient, une carte « Une séance quand tu peux » quand le seuil
+  d'inactivité **fixé par le kiné** dans le programme est atteint. Calcul commun avec le
+  tableau de bord (`inactivity.ts`, concordant avec l'alerte du serveur) ; logique de la carte
+  `idle-reminder.ts`.
+- **Jamais de seuil inventé** : seuil 0 ou absent = jamais de rappel. Rien pendant une pause
+  décidée par le kiné ; rien quand une séance attend d'être envoyée (hors ligne).
+- **Texte** (🟡 à relire par Nathan) : un constat (« Ta dernière séance date d'il y a 5
+  jours. »), « Ta séance t'attend ci-dessous, à ton rythme. », puis « Si quelque chose t'en
+  empêche (douleur, fatigue, emploi du temps), parles-en à ton kiné : il en sera prévenu lui
+  aussi, pour pouvoir t'aider. » Pas de point d'exclamation, pas de « tu as manqué », pas de
+  « il faut » (test : liste de mots interdits). Être transparent sur l'alerte du kiné m'a paru
+  plus honnête que de la taire ; « en sera » car l'alerte du kiné part à 6 h (tâche du
+  serveur), pas à la seconde. Bordure orange de la charte, pas rouge : ce n'est pas une alerte.
+- **Masquable** : « Masquer ce rappel » le cache pour CETTE période sans séance (clé =
+  programme + date de la dernière séance, gardée sur le téléphone) ; après la séance suivante,
+  un nouveau rappel peut revenir si le seuil est de nouveau atteint. Décision : pas d'option
+  « ne plus jamais afficher » — le seuil est un choix de soin du kiné ; le patient peut le
+  cacher chaque fois, et en parler à son kiné, qui peut changer le seuil.
+- **Vérifié** : `idle-reminder.test.ts` (7 tests) ; à l'image (`docs/rappel-sans-seance/`,
+  seuil de Léo baissé à 2 jours le temps des captures puis remis à 4) ; masquage vérifié
+  dans le navigateur (caché, toujours caché après rechargement) ; audit C16 des pages patient
+  avec la carte visible (seuil de Léo à 2 jours pendant l'audit) : 200 vérifications, 0 en
+  défaut.
+- **Comment tester** : en kiné, mettre « alerte après 2 jours sans séance » dans le programme
+  de Léo ; se connecter en `leo` : la carte est en haut de l'accueil ; « Masquer ce rappel ».
