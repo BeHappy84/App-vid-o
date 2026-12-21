@@ -18,6 +18,18 @@ export function formatDosage(item: Dosage): string {
 	return sets;
 }
 
+/**
+ * « 3 séries », « 1 série », « 6 intervalles » (D16) : ce que le patient a fait, avec le mot
+ * qui va avec l'exercice (un fractionné se compte en intervalles actifs terminés).
+ */
+export function formatSetsDone(
+	count: number,
+	item: Partial<Pick<ProgramItem, 'work_seconds'>> | null | undefined
+): string {
+	const word = isIntervalItem(item ?? {}) ? 'intervalle' : 'série';
+	return `${count} ${word}${count > 1 ? 's' : ''}`;
+}
+
 export function formatRest(seconds: number): string {
 	if (seconds <= 0) return 'pas de repos';
 	if (seconds < 60) return `repos ${seconds} s`;

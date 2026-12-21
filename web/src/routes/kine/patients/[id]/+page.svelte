@@ -28,7 +28,7 @@
 		SIDE_LABELS
 	} from '#lib/labels.ts';
 	import { pb } from '#lib/pocketbase.ts';
-	import { formatPrescription } from '#lib/program-items.ts';
+	import { formatPrescription, formatSetsDone } from '#lib/program-items.ts';
 	import { formatEffortDuration } from '#lib/effort.ts';
 	import { formatEndMeasures } from '#lib/breathing.ts';
 	import { weeklyCounts } from '#lib/charts.ts';
@@ -461,9 +461,10 @@
 														<li>
 															<span aria-hidden="true">{si.done ? '✓' : '✗'}</span>
 															{si.expand?.program_item?.expand?.exercise?.title ?? 'Exercice'} :
-															{si.done ? 'fait' : 'pas fait'} · {si.sets_done} série(s){si.pain > 0
-																? ` · douleur ${si.pain}/10`
-																: ''}
+															{si.done ? 'fait' : 'pas fait'} · {formatSetsDone(
+																si.sets_done,
+																si.expand?.program_item
+															)}{si.pain > 0 ? ` · douleur ${si.pain}/10` : ''}
 														</li>
 													{/each}
 												</ul>
