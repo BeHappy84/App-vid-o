@@ -40,6 +40,7 @@
 	import { moveItem } from '#lib/program-items.ts';
 	import { planDay, stagesToCreate, type TemplateDraft } from '#lib/program-templates.ts';
 	import { NOT_COPIED } from '#lib/program-copy.ts';
+	import { intervalPlan, planSeconds, shortDuration } from '#lib/intervals.ts';
 	import { dosageSummary } from '#lib/stages.ts';
 	import type { Exercise, Patient, Program, ProgramItem, Side } from '#lib/types.ts';
 
@@ -168,7 +169,10 @@
 			sets: num(i.sets),
 			reps: num(i.reps),
 			hold_seconds: num(i.hold_seconds),
-			rest_seconds: num(i.rest_seconds)
+			rest_seconds: num(i.rest_seconds),
+			work_seconds: num(i.work_seconds),
+			warmup_minutes: num(i.warmup_minutes),
+			cooldown_minutes: num(i.cooldown_minutes)
 		}));
 	}
 
@@ -770,87 +774,209 @@
 							</button>
 						</header>
 
-						<div class="dosage">
-							<div>
-								<label for="sets-{item.key}">Séries</label>
-								<input
-									id="sets-{item.key}"
-									type="number"
-									min="1"
-									max="20"
-									bind:value={item.sets}
-									aria-invalid={!!e.sets}
-									aria-describedby="sets-err-{item.key}"
-								/>
-								<FieldError id="sets-err-{item.key}" message={e.sets} />
+						<label class="inline interval-toggle">
+							<input type="checkbox" bind:checked={item.interval} />
+							Fractionné (endurance : actif / récupération, chronométré pour le patient)
+						</label>
+						{#if item.interval}
+							<div class="dosage">
+								<div>
+									<label for="sets-{item.key}">Intervalles</label>
+									<input
+										id="sets-{item.key}"
+										type="number"
+										min="1"
+										max="20"
+										bind:value={item.sets}
+										aria-invalid={!!e.sets}
+										aria-describedby="sets-err-{item.key}"
+									/>
+									<FieldError id="sets-err-{item.key}" message={e.sets} />
+								</div>
+								<div>
+									<label for="work-{item.key}">Actif (s)</label>
+									<input
+										id="work-{item.key}"
+										type="number"
+										min="10"
+										max="3600"
+										bind:value={item.work_seconds}
+										aria-invalid={!!e.work_seconds}
+										aria-describedby="work-err-{item.key} work-hint-{item.key}"
+									/>
+									<p id="work-hint-{item.key}" class="muted small hint">ex. 180 = 3 min</p>
+									<FieldError id="work-err-{item.key}" message={e.work_seconds} />
+								</div>
+								<div>
+									<label for="rest-{item.key}">Récupération (s)</label>
+									<input
+										id="rest-{item.key}"
+										type="number"
+										min="0"
+										max="600"
+										bind:value={item.rest_seconds}
+										aria-invalid={!!e.rest_seconds}
+										aria-describedby="rest-err-{item.key}"
+									/>
+									<FieldError id="rest-err-{item.key}" message={e.rest_seconds} />
+								</div>
+								<div>
+									<label for="warmup-{item.key}">Échauffement (min)</label>
+									<input
+										id="warmup-{item.key}"
+										type="number"
+										min="0"
+										max="60"
+										bind:value={item.warmup_minutes}
+										aria-invalid={!!e.warmup_minutes}
+										aria-describedby="warmup-err-{item.key}"
+									/>
+									<FieldError id="warmup-err-{item.key}" message={e.warmup_minutes} />
+								</div>
+								<div>
+									<label for="cooldown-{item.key}">Retour au calme (min)</label>
+									<input
+										id="cooldown-{item.key}"
+										type="number"
+										min="0"
+										max="60"
+										bind:value={item.cooldown_minutes}
+										aria-invalid={!!e.cooldown_minutes}
+										aria-describedby="cooldown-err-{item.key}"
+									/>
+									<FieldError id="cooldown-err-{item.key}" message={e.cooldown_minutes} />
+								</div>
+								<div>
+									<label for="side-{item.key}">Côté</label>
+									<select
+										id="side-{item.key}"
+										value={item.needsSide ? '' : item.side}
+										onchange={(ev) => {
+											item.side = ev.currentTarget.value as Side;
+											item.needsSide = false;
+										}}
+										aria-invalid={!!e.side}
+										aria-describedby="side-err-{item.key}"
+									>
+										{#if item.needsSide}<option value="" disabled>— à choisir —</option>{/if}
+										{#each toOptions(SIDE_LABELS) as o (o.value)}<option value={o.value}>
+												{o.label}
+											</option>{/each}
+									</select>
+									<FieldError id="side-err-{item.key}" message={e.side} />
+								</div>
+								<div>
+									<label for="load-{item.key}">Charge</label>
+									<input
+										id="load-{item.key}"
+										maxlength="100"
+										placeholder="ex. résistance 3 du vélo"
+										bind:value={item.load}
+									/>
+								</div>
 							</div>
-							<div>
-								<label for="reps-{item.key}">Répétitions</label>
-								<input
-									id="reps-{item.key}"
-									type="number"
-									min="0"
-									max="200"
-									bind:value={item.reps}
-									aria-invalid={!!(e.reps || e.dosage)}
-									aria-describedby="dosage-err-{item.key}"
-								/>
+							{@const plan = intervalPlan({
+								sets: num(item.sets),
+								rest_seconds: num(item.rest_seconds),
+								work_seconds: num(item.work_seconds),
+								warmup_minutes: num(item.warmup_minutes),
+								cooldown_minutes: num(item.cooldown_minutes)
+							})}
+							<p class="small interval-help">
+								{#if num(item.work_seconds) > 0}
+									Durée totale : <strong>{shortDuration(planSeconds(plan))}</strong>.
+								{/if}
+								L'app chronomètre et annonce les changements ; elle ne fixe pas l'intensité : écris-la
+								dans la consigne (ex. effort perçu, allure, fréquence cardiaque visée). Effort et fréquence
+								cardiaque sont demandés en fin de séance selon tes réglages. Repères : réadaptation cardiaque
+								(EAPC, Ambrosetti 2021) et respiratoire (ATS/ERS, Spruit 2013).
+							</p>
+						{:else}
+							<div class="dosage">
+								<div>
+									<label for="sets-{item.key}">Séries</label>
+									<input
+										id="sets-{item.key}"
+										type="number"
+										min="1"
+										max="20"
+										bind:value={item.sets}
+										aria-invalid={!!e.sets}
+										aria-describedby="sets-err-{item.key}"
+									/>
+									<FieldError id="sets-err-{item.key}" message={e.sets} />
+								</div>
+								<div>
+									<label for="reps-{item.key}">Répétitions</label>
+									<input
+										id="reps-{item.key}"
+										type="number"
+										min="0"
+										max="200"
+										bind:value={item.reps}
+										aria-invalid={!!(e.reps || e.dosage)}
+										aria-describedby="dosage-err-{item.key}"
+									/>
+								</div>
+								<div>
+									<label for="hold-{item.key}">Maintien (s)</label>
+									<input
+										id="hold-{item.key}"
+										type="number"
+										min="0"
+										max="600"
+										bind:value={item.hold_seconds}
+										aria-invalid={!!(e.hold_seconds || e.dosage)}
+										aria-describedby="dosage-err-{item.key}"
+									/>
+								</div>
+								<div>
+									<label for="rest-{item.key}">Repos (s)</label>
+									<input
+										id="rest-{item.key}"
+										type="number"
+										min="0"
+										max="600"
+										bind:value={item.rest_seconds}
+										aria-invalid={!!e.rest_seconds}
+										aria-describedby="rest-err-{item.key}"
+									/>
+									<FieldError id="rest-err-{item.key}" message={e.rest_seconds} />
+								</div>
+								<div>
+									<label for="side-{item.key}">Côté</label>
+									<select
+										id="side-{item.key}"
+										value={item.needsSide ? '' : item.side}
+										onchange={(ev) => {
+											item.side = ev.currentTarget.value as Side;
+											item.needsSide = false;
+										}}
+										aria-invalid={!!e.side}
+										aria-describedby="side-err-{item.key}"
+									>
+										{#if item.needsSide}<option value="" disabled>— à choisir —</option>{/if}
+										{#each toOptions(SIDE_LABELS) as o (o.value)}<option value={o.value}>
+												{o.label}
+											</option>{/each}
+									</select>
+									<FieldError id="side-err-{item.key}" message={e.side} />
+								</div>
+								<div>
+									<label for="load-{item.key}">Charge</label>
+									<input
+										id="load-{item.key}"
+										maxlength="100"
+										placeholder="ex. élastique rouge"
+										bind:value={item.load}
+									/>
+								</div>
 							</div>
-							<div>
-								<label for="hold-{item.key}">Maintien (s)</label>
-								<input
-									id="hold-{item.key}"
-									type="number"
-									min="0"
-									max="600"
-									bind:value={item.hold_seconds}
-									aria-invalid={!!(e.hold_seconds || e.dosage)}
-									aria-describedby="dosage-err-{item.key}"
-								/>
-							</div>
-							<div>
-								<label for="rest-{item.key}">Repos (s)</label>
-								<input
-									id="rest-{item.key}"
-									type="number"
-									min="0"
-									max="600"
-									bind:value={item.rest_seconds}
-									aria-invalid={!!e.rest_seconds}
-									aria-describedby="rest-err-{item.key}"
-								/>
-								<FieldError id="rest-err-{item.key}" message={e.rest_seconds} />
-							</div>
-							<div>
-								<label for="side-{item.key}">Côté</label>
-								<select
-									id="side-{item.key}"
-									value={item.needsSide ? '' : item.side}
-									onchange={(ev) => {
-										item.side = ev.currentTarget.value as Side;
-										item.needsSide = false;
-									}}
-									aria-invalid={!!e.side}
-									aria-describedby="side-err-{item.key}"
-								>
-									{#if item.needsSide}<option value="" disabled>— à choisir —</option>{/if}
-									{#each toOptions(SIDE_LABELS) as o (o.value)}<option value={o.value}>
-											{o.label}
-										</option>{/each}
-								</select>
-								<FieldError id="side-err-{item.key}" message={e.side} />
-							</div>
-							<div>
-								<label for="load-{item.key}">Charge</label>
-								<input
-									id="load-{item.key}"
-									maxlength="100"
-									placeholder="ex. élastique rouge"
-									bind:value={item.load}
-								/>
-							</div>
-						</div>
-						<FieldError id="dosage-err-{item.key}" message={e.dosage ?? e.reps ?? e.hold_seconds} />
+							<FieldError
+								id="dosage-err-{item.key}"
+								message={e.dosage ?? e.reps ?? e.hold_seconds}
+							/>
+						{/if}
 
 						<div>
 							<label for="custom-{item.key}">

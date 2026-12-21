@@ -219,6 +219,11 @@ export interface ProgramItem extends RecordModel {
 	custom_instructions: string;
 	status: ItemStatus;
 	pause_reason: string;
+	/** Fractionné (idée 8) : durée d'un intervalle actif en secondes, 0 = exercice ordinaire. */
+	work_seconds?: number;
+	/** Fractionné : échauffement et retour au calme, en minutes (0 = aucun). */
+	warmup_minutes?: number;
+	cooldown_minutes?: number;
 	expand?: { exercise?: Exercise };
 }
 

@@ -84,7 +84,12 @@ export function draftFromProgram(source: CopySource, newKey: () => string): Temp
 			custom_instructions: item.custom_instructions,
 			// Une pause était décidée pour le patient d'origine : la copie repart active.
 			status: 'actif',
-			pause_reason: ''
+			pause_reason: '',
+			// Fractionné (idée 8) : durées écrites par le kiné, copiées telles quelles.
+			interval: (item.work_seconds ?? 0) > 0,
+			work_seconds: item.work_seconds ?? 0,
+			warmup_minutes: item.warmup_minutes ?? 0,
+			cooldown_minutes: item.cooldown_minutes ?? 0
 		});
 		for (const s of source.stages) {
 			if (s.item !== item.id || s.applied_at) continue;

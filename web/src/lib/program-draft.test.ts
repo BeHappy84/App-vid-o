@@ -268,3 +268,76 @@ describe('consigne de sécurité du kiné (A14)', () => {
 		);
 	});
 });
+
+describe('fractionné (idée 8)', () => {
+	const intervalDraft = (o: Record<string, unknown> = {}) => ({
+		...newDraftItem(exercise('velo'), 'k-velo'),
+		interval: true,
+		sets: 6,
+		reps: 10,
+		hold_seconds: 5,
+		rest_seconds: 120,
+		work_seconds: 180,
+		warmup_minutes: 5,
+		cooldown_minutes: 5,
+		...o
+	});
+
+	it('exige une durée active écrite par le kiné (aucune valeur proposée)', () => {
+		const e = validateDraft(fields, [intervalDraft({ work_seconds: 0 })]);
+		expect(e.items['k-velo']?.work_seconds).toMatch(/10 s/);
+		expect(validateDraft(fields, [intervalDraft()]).items).toEqual({});
+		// Ni répétitions ni maintien demandés pour un fractionné.
+		expect(validateDraft(fields, [intervalDraft({ reps: 0, hold_seconds: 0 })]).items).toEqual({});
+	});
+
+	it('enregistre les durées du fractionné et met répétitions et maintien à 0', () => {
+		const ops = planProgramSave({
+			program: null,
+			newProgramId: 'p',
+			patientId: 'pat',
+			kineId: 'k',
+			fields,
+			originalItems: [],
+			items: [intervalDraft()],
+			otherActiveProgramId: null,
+			newId: () => 'id'
+		});
+		const created = ops.find((op) => op.kind === 'create' && op.collection === 'program_items');
+		expect(created && 'data' in created ? created.data : null).toMatchObject({
+			sets: 6,
+			reps: 0,
+			hold_seconds: 0,
+			rest_seconds: 120,
+			work_seconds: 180,
+			warmup_minutes: 5,
+			cooldown_minutes: 5
+		});
+	});
+
+	it('case décochée : aucune durée de fractionné enregistrée ; relu depuis la base', () => {
+		const ops = planProgramSave({
+			program: null,
+			newProgramId: 'p',
+			patientId: 'pat',
+			kineId: 'k',
+			fields,
+			originalItems: [],
+			items: [intervalDraft({ interval: false })],
+			otherActiveProgramId: null,
+			newId: () => 'id'
+		});
+		const created = ops.find((op) => op.kind === 'create' && op.collection === 'program_items');
+		expect(created && 'data' in created ? created.data : null).toMatchObject({
+			reps: 10,
+			work_seconds: 0,
+			warmup_minutes: 0,
+			cooldown_minutes: 0
+		});
+		expect(draftFromItem(item('v', 0, { work_seconds: 60 }))).toMatchObject({
+			interval: true,
+			work_seconds: 60
+		});
+		expect(draftFromItem(item('w', 0)).interval).toBe(false);
+	});
+});

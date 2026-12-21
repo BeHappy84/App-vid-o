@@ -244,7 +244,8 @@ const PATIENTS = [
 
 /**
  * @typedef {{ sets: number, reps?: number, hold_seconds?: number, rest_seconds: number,
- *   side: string, load?: string, custom_instructions?: string }} ItemSettings
+ *   side: string, load?: string, custom_instructions?: string, work_seconds?: number,
+ *   warmup_minutes?: number, cooldown_minutes?: number }} ItemSettings
  * @typedef {{ patient: number, title: string, goal: string, sessions_per_week: number,
  *   effort_threshold?: number, activity_goal_minutes?: number, pause?: [number, number, string],
  *   walks?: Array<[number, number]>, items: Array<[number, ItemSettings]>,
@@ -275,7 +276,22 @@ const PROGRAMS = [
 		items: [
 			[2, { sets: 3, reps: 10, rest_seconds: 45, side: 'droite' }],
 			[3, { sets: 2, reps: 15, rest_seconds: 30, side: 'droite' }],
-			[1, { sets: 3, reps: 8, rest_seconds: 60, side: 'les_deux' }]
+			[1, { sets: 3, reps: 8, rest_seconds: 60, side: 'les_deux' }],
+			// Fractionné guidé (idée 8) : vélo d'appartement, 6 × (2 min actif / 1 min récup),
+			// durées et intensité écrites par la kiné (démo), chronométrées par l'app.
+			[
+				156,
+				{
+					sets: 6,
+					work_seconds: 120,
+					rest_seconds: 60,
+					warmup_minutes: 5,
+					cooldown_minutes: 3,
+					side: 'sans_objet',
+					load: 'résistance 3 (démo)',
+					custom_instructions: 'Intensité des phases actives : celle vue ensemble au cabinet (démo).'
+				}
+			]
 		],
 		effort_threshold: 7,
 		activity_goal_minutes: 150,
@@ -662,6 +678,9 @@ export async function seed({
 				order,
 				reps: 0,
 				hold_seconds: 0,
+				work_seconds: 0,
+				warmup_minutes: 0,
+				cooldown_minutes: 0,
 				load: '',
 				custom_instructions: '',
 				...settings,

@@ -15,6 +15,7 @@
  * une idée par phrase, phrases courtes, images à côté du texte, mêmes mots pour les mêmes
  * choses) ; NHS digital service manual, « Content for people with low literacy » ; DSFR.
  */
+import { easyIntervals, isIntervalItem } from './intervals.ts';
 import { htmlToParagraphs } from './rich-text.ts';
 import type { Exercise } from './types.ts';
 
@@ -109,6 +110,10 @@ export interface EasyDosageInput {
 	reps: number;
 	hold_seconds: number;
 	rest_seconds: number;
+	/** Fractionné (idée 8) : voir intervals.ts. */
+	work_seconds?: number;
+	warmup_minutes?: number;
+	cooldown_minutes?: number;
 }
 
 const plural = (n: number, word: string, many = `${word}s`) => `${n} ${n > 1 ? many : word}`;
@@ -126,6 +131,7 @@ function duration(seconds: number): string {
  * « Repose-toi 30 secondes entre deux fois. »
  */
 export function easyDosage(item: EasyDosageInput): string[] {
+	if (isIntervalItem(item)) return easyIntervals(item);
 	const lines: string[] = [];
 	if (item.reps > 0) {
 		lines.push(

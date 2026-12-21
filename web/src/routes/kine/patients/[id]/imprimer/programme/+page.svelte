@@ -8,6 +8,7 @@
 	import { formatDate, formatDay } from '#lib/dates.ts';
 	import { SIDE_LABELS } from '#lib/labels.ts';
 	import { formatDosage, formatRest } from '#lib/program-items.ts';
+	import { isIntervalItem } from '#lib/intervals.ts';
 	import { htmlToParagraphs } from '#lib/rich-text.ts';
 	import type { PageProps } from './$types';
 
@@ -56,7 +57,8 @@
 				<h2>{n + 1}. {ex?.title ?? 'Exercice'}</h2>
 			</div>
 			<p class="dosage">
-				<strong>{formatDosage(item)}</strong> · {formatRest(item.rest_seconds)} entre les séries
+				<strong>{formatDosage(item)}</strong>{#if !isIntervalItem(item)}
+					· {formatRest(item.rest_seconds)} entre les séries{/if}
 				{#if item.side !== 'sans_objet'}· {SIDE_LABELS[item.side]}{/if}
 				{#if item.load}· charge : {item.load}{/if}
 			</p>

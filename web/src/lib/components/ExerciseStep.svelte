@@ -21,6 +21,16 @@
 		announceSetDone
 	} from '#lib/voice-guide.ts';
 	import { Countdown } from '#lib/countdown.svelte.ts';
+	import { IntervalTimer } from '#lib/interval-timer.svelte.ts';
+	import {
+		PHASE_LABELS,
+		announcePhase,
+		announceSoon,
+		formatClock,
+		intervalPlan,
+		isIntervalItem,
+		shortDuration
+	} from '#lib/intervals.ts';
 	import { SIDE_LABELS } from '#lib/labels.ts';
 	import { platform } from '#lib/platform.ts';
 	import { pb } from '#lib/pocketbase.ts';
@@ -86,9 +96,32 @@
 		platform.vibrate(400);
 		say(HOLD_END);
 	});
+	// Fractionné (idée 8) : minuteur des étapes, annonces (guide vocal) et vibration à chaque
+	// changement ; les intervalles actifs finis comptent comme « séries faites ».
+	const interval = untrack(() => isIntervalItem(item));
+	const intervals = untrack(
+		() =>
+			new IntervalTimer(intervalPlan(item), {
+				onPhase: (i) => {
+					platform.vibrate([200, 100, 200]);
+					say(announcePhase(intervals.plan, i));
+				},
+				onSoon: (i) => {
+					const text = announceSoon(intervals.plan, i);
+					if (text) say(text);
+				}
+			})
+	);
+	$effect(() => {
+		const done = intervals.state.activeDone;
+		untrack(() => {
+			if (interval && done > progress.setsDone) onchange({ ...progress, setsDone: done });
+		});
+	});
 	onDestroy(() => {
 		rest.stop();
 		hold.stop();
+		intervals.stop();
 	});
 
 	// À l'arrivée sur l'exercice (ou quand le patient active le guide) : annonce de l'exercice.
@@ -105,7 +138,10 @@
 					sets: item.sets,
 					reps: item.reps,
 					hold_seconds: item.hold_seconds,
-					rest_seconds: item.rest_seconds
+					rest_seconds: item.rest_seconds,
+					work_seconds: item.work_seconds,
+					warmup_minutes: item.warmup_minutes,
+					cooldown_minutes: item.cooldown_minutes
 				})
 			);
 		});
@@ -135,6 +171,7 @@
 	function finish(done: boolean) {
 		rest.stop();
 		hold.stop();
+		intervals.stop();
 		onchange(done ? markDone(progress, item.sets) : markNotDone(progress));
 		onnext();
 	}
@@ -148,6 +185,7 @@
 		if (next.stoppedForPain) {
 			rest.stop();
 			hold.stop();
+			intervals.stop();
 			say(PAIN_STOP);
 		}
 	}
@@ -219,7 +257,7 @@
 					{#if oneSide}<li><strong>{SIDE_LABELS[item.side]}</strong></li>{/if}
 					{#if item.side === 'les_deux'}<li><strong>Des deux côtés</strong></li>{/if}
 					{#if item.load}<li>Charge : <strong>{item.load}</strong></li>{/if}
-					<li>{formatRest(item.rest_seconds)} entre les séries</li>
+					{#if !interval}<li>{formatRest(item.rest_seconds)} entre les séries</li>{/if}
 				</ul>
 				{#if item.custom_instructions}
 					<div class="kine-note">
@@ -300,37 +338,86 @@
 				</button>
 			</div>
 		{:else}
-			<section class="card stack sets" aria-label="Séries">
-				<p class="big" aria-live="polite">
-					Séries faites : <strong>{progress.setsDone}</strong> sur {item.sets}
-					{#if allSetsDone}<span aria-hidden="true"> ✓</span>{/if}
-				</p>
+			{#if interval}
+				{@const st = intervals.state}
+				{@const phase = intervals.plan[st.index]}
+				<section class="card stack intervals" aria-label="Fractionné">
+					<p class="big" aria-live="polite">
+						Intervalles faits : <strong>{st.activeDone}</strong> sur {item.sets}
+						{#if st.done}<span aria-hidden="true"> ✓</span>{/if}
+					</p>
+					{#if !intervals.started}
+						<button class="btn btn-big" type="button" onclick={() => intervals.start()}>
+							<span aria-hidden="true">▶</span>&nbsp;Démarrer ({shortDuration(intervals.total)})
+						</button>
+						<p class="muted small">
+							L’app chronomètre et te prévient à chaque changement
+							{voiceGuide.on
+								? '(voix et vibration)'
+								: '(vibration ; active le guide vocal pour entendre)'}.
+						</p>
+					{:else if st.done}
+						<p class="phase-done"><strong>Fractionné terminé.</strong> Touche « Fait ».</p>
+					{:else if phase}
+						<div class="phase phase-{phase.kind}" role="timer" aria-live="off">
+							<p class="phase-name">
+								{PHASE_LABELS[phase.kind]}{#if phase.interval && phase.kind === 'actif'}
+									<span class="phase-rank">
+										— intervalle {phase.interval} sur {item.sets}
+									</span>{/if}
+							</p>
+							<p class="clock">{formatClock(st.remaining)}</p>
+							{#if !intervals.running}<p class="small"><strong>En pause</strong></p>{/if}
+						</div>
+						<div class="phase-actions">
+							{#if intervals.running}
+								<button class="btn btn-secondary" type="button" onclick={() => intervals.pause()}>
+									<span aria-hidden="true">❚❚</span>&nbsp;Pause
+								</button>
+							{:else}
+								<button class="btn" type="button" onclick={() => intervals.start()}>
+									<span aria-hidden="true">▶</span>&nbsp;Reprendre
+								</button>
+							{/if}
+							<button class="btn btn-secondary" type="button" onclick={() => intervals.skip()}>
+								Étape suivante
+							</button>
+						</div>
+					{/if}
+				</section>
+			{:else}
+				<section class="card stack sets" aria-label="Séries">
+					<p class="big" aria-live="polite">
+						Séries faites : <strong>{progress.setsDone}</strong> sur {item.sets}
+						{#if allSetsDone}<span aria-hidden="true"> ✓</span>{/if}
+					</p>
 
-				{#if rest.running}
-					<div class="timer" role="timer" aria-live="off">
-						<p>Repos : <strong class="seconds">{rest.remaining} s</strong></p>
-						<button class="btn btn-secondary" type="button" onclick={() => rest.stop()}>
-							Passer le repos
-						</button>
-					</div>
-				{:else if hold.running}
-					<div class="timer" role="timer" aria-live="off">
-						<p>Maintiens la position : <strong class="seconds">{hold.remaining} s</strong></p>
-						<button class="btn btn-secondary" type="button" onclick={() => hold.stop()}>
-							Arrêter le chrono
-						</button>
-					</div>
-				{:else if !allSetsDone}
-					{#if item.hold_seconds > 0}
-						<button class="btn btn-secondary" type="button" onclick={startHold}>
-							<span aria-hidden="true">⏱</span>&nbsp;Chrono de maintien ({item.hold_seconds} s)
+					{#if rest.running}
+						<div class="timer" role="timer" aria-live="off">
+							<p>Repos : <strong class="seconds">{rest.remaining} s</strong></p>
+							<button class="btn btn-secondary" type="button" onclick={() => rest.stop()}>
+								Passer le repos
+							</button>
+						</div>
+					{:else if hold.running}
+						<div class="timer" role="timer" aria-live="off">
+							<p>Maintiens la position : <strong class="seconds">{hold.remaining} s</strong></p>
+							<button class="btn btn-secondary" type="button" onclick={() => hold.stop()}>
+								Arrêter le chrono
+							</button>
+						</div>
+					{:else if !allSetsDone}
+						{#if item.hold_seconds > 0}
+							<button class="btn btn-secondary" type="button" onclick={startHold}>
+								<span aria-hidden="true">⏱</span>&nbsp;Chrono de maintien ({item.hold_seconds} s)
+							</button>
+						{/if}
+						<button class="btn btn-big" type="button" onclick={setDone}>
+							<span aria-hidden="true">✓</span>&nbsp;Série faite
 						</button>
 					{/if}
-					<button class="btn btn-big" type="button" onclick={setDone}>
-						<span aria-hidden="true">✓</span>&nbsp;Série faite
-					</button>
-				{/if}
-			</section>
+				</section>
+			{/if}
 
 			{#if painNoted !== null}
 				<p class="notice notice-info" role="status">Douleur notée : {painNoted}/10.</p>
@@ -372,6 +459,55 @@
 </article>
 
 <style>
+	.phase {
+		padding: 0.75rem 1rem;
+		border-radius: var(--radius);
+		border: 3px solid var(--color-border);
+		text-align: center;
+	}
+
+	/* L'étape est écrite en toutes lettres : la couleur de bordure ne fait que la doubler. */
+	.phase-actif {
+		border-color: var(--color-primary);
+	}
+
+	.phase p {
+		margin: 0;
+	}
+
+	.phase-name {
+		font-size: 1.35rem;
+		font-weight: 700;
+	}
+
+	.phase-rank {
+		font-size: 1rem;
+		font-weight: 600;
+	}
+
+	.clock {
+		font-size: 3rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.1;
+	}
+
+	.phase-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.phase-actions .btn {
+		flex: 1 1 8rem;
+		min-height: 56px;
+	}
+
+	.phase-done {
+		margin: 0;
+		font-size: 1.15rem;
+	}
+
 	.counter {
 		margin: 0;
 		font-weight: 700;

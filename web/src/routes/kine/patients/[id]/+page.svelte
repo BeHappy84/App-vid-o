@@ -27,7 +27,7 @@
 		SIDE_LABELS
 	} from '#lib/labels.ts';
 	import { pb } from '#lib/pocketbase.ts';
-	import { formatDosage, formatRest } from '#lib/program-items.ts';
+	import { formatPrescription } from '#lib/program-items.ts';
 	import { formatEffortDuration } from '#lib/effort.ts';
 	import { formatEndMeasures } from '#lib/breathing.ts';
 	import { weeklyCounts } from '#lib/charts.ts';
@@ -271,9 +271,7 @@
 								<div class="item-main">
 									<strong>{item.expand?.exercise?.title ?? 'Exercice supprimé'}</strong>
 									<div class="small">
-										{formatDosage(item)} · {formatRest(item.rest_seconds)} · {SIDE_LABELS[
-											item.side
-										]}
+										{formatPrescription(item)} · {SIDE_LABELS[item.side]}
 										{#if item.load}· charge : {item.load}{/if}
 									</div>
 									{#if item.custom_instructions}
