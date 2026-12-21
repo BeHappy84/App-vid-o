@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { BandUpdater, createPropMesh, placeProp, propNode, readPropData } from './props.ts';
+import {
+	BandUpdater,
+	BIKE,
+	createPropMesh,
+	INCLINE,
+	inclineTop,
+	placeProp,
+	propNode,
+	readPropData
+} from './props.ts';
 
 const mats = {
 	accent: new THREE.MeshBasicMaterial(),
@@ -72,6 +81,40 @@ describe('accessoires des clips', () => {
 		const wall = at({ kind: 'wall', position: [0, 0, 0.5], yaw: 90 });
 		expect(wall.min.y).toBeCloseTo(0, 3);
 		expect(wall.max.y).toBeCloseTo(1.8, 3);
+	});
+
+	it('planche inclinée (D3) : pente de 25°, posée au sol, dessus donné par inclineTop', () => {
+		const board = new THREE.Box3().setFromObject(createPropMesh({ kind: 'incline' }, mats));
+		expect(board.min.y).toBeCloseTo(0, 2);
+		// Bord haut vers l'arrière (−Z) : longueur × sin 25° + épaisseur.
+		const rise = INCLINE.length * Math.sin(THREE.MathUtils.degToRad(INCLINE.angle));
+		expect(board.max.y).toBeGreaterThan(rise);
+		expect(board.max.y).toBeLessThan(rise + 2 * INCLINE.thickness);
+		// Le dessus descend de tan 25° par mètre vers l'avant.
+		const slope = (inclineTop(0) - inclineTop(0.1)) / 0.1;
+		expect(slope).toBeCloseTo(Math.tan(THREE.MathUtils.degToRad(25)), 6);
+		// Au centre, le dessus de la vraie planche est à inclineTop(0).
+		const ray = new THREE.Raycaster(new THREE.Vector3(0, 2, 0), new THREE.Vector3(0, -1, 0));
+		const mesh = createPropMesh({ kind: 'incline' }, mats);
+		mesh.updateMatrixWorld(true);
+		const hit = ray.intersectObject(mesh, true)[0];
+		expect(hit.point.y).toBeCloseTo(inclineTop(0), 3);
+	});
+
+	it('vélo d’appartement (D3) : selle à la hauteur demandée, guidon au-dessus, posé au sol', () => {
+		const bike = createPropMesh({ kind: 'bike', height: 0.86 }, mats);
+		const box = new THREE.Box3().setFromObject(bike);
+		expect(box.min.y).toBeCloseTo(0, 2);
+		expect(box.max.y).toBeCloseTo(0.86 + BIKE.barAbove + 0.016, 2);
+		const ray = new THREE.Raycaster(
+			new THREE.Vector3(0, 2, -BIKE.crankAhead - 0.04),
+			new THREE.Vector3(0, -1, 0)
+		);
+		bike.updateMatrixWorld(true);
+		expect(ray.intersectObject(bike, true)[0].point.y).toBeCloseTo(0.86, 3);
+		expect(readPropData(propNode({ kind: 'bike', position: [0, 0, 0], height: 0.86 }))?.kind).toBe(
+			'bike'
+		);
 	});
 
 	it('élastique : le brin relie l’attache à la main', () => {

@@ -103,7 +103,7 @@ jamais écrits par un script, prioritaires pour le seed et les vignettes (`scrip
 vérifiés par `viewer/blender-clips.test.ts` et par `npm run qc:clips` (rapport `<slug>@blender`,
 `viewer/qc/blender-qc.ts`) ; retouche d'un clip : `assets-3d/scripts/import_clip.py` (aller-retour
 vérifié par `compare_clips.py`). Matériel = nœuds vides `prop_<type>` dans le .glb (chaise, tapis,
-élastique, marche, haltère, bâton, table, mur), dessinés par `viewer/props.ts` et posés par
+élastique, marche, haltère, bâton, table, mur, planche inclinée `incline` (`inclineTop`), vélo `bike` (repères `BIKE`)), dessinés par `viewer/props.ts` et posés par
 `placeProp` (la forme garde sa pose locale). Vignettes : `web/scripts/make-thumbnails.mjs`
 (lecteur réel, PocketBase + seed lancés ; `--all`, `--floor`).
 Contenu des exercices de démo : `scripts/exercise-library.js` (15 fiches animées) + `scripts/exercises/`

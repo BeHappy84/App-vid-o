@@ -3346,8 +3346,39 @@ l'effort, patient, kiné, technique), chacune avec son effort et son autonomie (
 idées gardées en 🔴 parce que l'app déciderait à la place du kiné, et ce qui attend Nathan.
 Document de travail : le backlog reste le plan ; une idée y entre quand elle est choisie.
 
-
 ## 21/12/2026 — Retouches de lisibilité (demande de Nathan)
+
 - Fiche modèle, bloc « Pour qui » : intitulés (Catégorie, Objectif proposé, Fréquence, Durée indicative, Profil visé, Stade) en gras.
 - Menu de la barre : fond plus clair que la page (`--color-surface-alt`) et liseré orange (`--color-primary`) pour qu'il se détache. Vérifié à l'image (390 px, sombre). check, test (2281), test:rules (164), lint, build verts.
 - « Pour qui » réorganisé (même jour, photo annotée de Nathan) : public visé en sous-titre (1,25 rem), résumé atténué, tuiles « en bref » (fréquence et durée en gros chiffres, catégorie), tableau à intitulés en gras (profil, stade, objectif ; empilé sous 30 rem), plus d'espace avant les sous-titres. Vérifié à l'image (390 et 1280 px), aucun débordement ; check, test (2281), test:rules (164), lint, build verts.
+
+## 21/12/2026 — D3c : clips 3D des fiches D3 et D3b (6 sur 10)
+
+Validé par Nathan (idée 29 de `docs/IDEES.md`). Branche `claude/clips-d3`, partie de `main` 41c524f.
+
+- **6 clips** (`web/src/lib/viewer/clips/complements.ts`, plus `lever-rapide-chaise` dans
+  `exercise-clips.ts`) : vélo d'appartement, lever rapide de chaise, marche en double tâche, pas
+  chassés, abduction de hanche statique allongé, squat sur plan incliné.
+- **Matériel nouveau** dans `viewer/props.ts` : planche inclinée `incline` (25°, 60 × 50 cm, sur
+  une cale ; `inclineTop(z)` donne le dessus) et vélo `bike` (selle, cadre, guidon, volant,
+  pédalier ; repères `BIKE` depuis la selle). Le contrôle qualité les connaît (« plan incliné »,
+  « vélo ») ; tests dans `props.test.ts`. Un ancien lecteur ignore un accessoire inconnu
+  (`readPropData`) : pas de plugin natif, rien à changer côté Android.
+- **Contrôle** : `npm run qc:clips` = 22 défauts graves, tous déjà dans la liste connue (aucun
+  nouveau, la liste ne s'allonge pas). Modérés restants : lever rapide (les mêmes que
+  l'assis-debout dont il reprend le geste), vélo (cuisse qui touche le buste penché et le bec de selle, 2 cm au plus). Exceptions
+  écrites dans `spec.qc`, avec leur raison : cuisse qui frôle le bec de selle (comme les montées
+  de genoux assis), main DROITE sur le dossier pour le squat incliné (la chaise cachait les
+  jambes en vue de profil : vérifié à l'image, puis corrigé). Repères C6 : `contacts` (pieds sur
+  la planche, bassin sur la selle, dos et tête au sol) et `still` (genoux immobiles pendant
+  l'abduction statique ; bassin et épaules immobiles sur le vélo).
+- **Vérification à l'image** de chaque clip, de profil et de face (6 images par boucle) :
+  `docs/clips-d3/`. Ce qu'elle a changé : chaise du squat passée de l'autre côté, posture
+  « prête » des pas chassés, pied détendu (25°) dans l'abduction statique.
+- **Pas de clip, et pourquoi** : pied court (le geste est DANS le pied : un seul os de pied et un
+  d'avant-pied, rien ne bougerait) ; écarter le pouce (le squelette n'a pas de doigts) ; petits
+  sauts et reprise de la course (phase en l'air, que le contrôle C6 prendrait pour un corps qui
+  flotte). Une course sans phase de vol a été faite et contrôlée (0 grave), puis **retirée** après
+  l'image : elle se lisait comme une marche raide, bras tendus en avant, mains ouvertes. Mieux
+  vaut pas d'animation qu'un geste faux.
+- Vignettes (`make-thumbnails.mjs`) et cahier B4 (`make-review-sheet.mjs --only=…`) régénérés.

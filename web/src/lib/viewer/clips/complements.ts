@@ -7,8 +7,11 @@
  *   le squelette n'a qu'un os de pied et un d'avant-pied, rien ne bougerait à l'écran.
  * - « Écarter le pouce contre un élastique » : le squelette n'a pas de doigts (comme les autres
  *   exercices des doigts de la bibliothèque).
- * - « Petits sauts avec réception amortie » : un saut a une phase en l'air, que le contrôle C6
- *   (le corps doit toucher à chaque image) ne sait pas encore distinguer d'un corps qui flotte.
+ * - « Petits sauts avec réception amortie » et « Reprise de la course » : un saut et une foulée
+ *   de course ont une phase en l'air, que le contrôle C6 (le corps doit toucher à chaque image)
+ *   ne sait pas encore distinguer d'un corps qui flotte. Une course SANS phase de vol a été
+ *   essayée le 21/12 : à l'image, elle se lisait comme une marche raide, bras tendus en avant
+ *   (le mannequin n'a pas de poing) ; retirée, mieux vaut pas d'animation qu'un geste faux.
  * Les clips de ce fichier n'illustrent que la position et le geste de la fiche ; la dose (durée,
  * vitesse, profondeur) reste celle fixée par le kiné.
  */
@@ -26,9 +29,8 @@ import {
 	ANKLE_Y,
 	ARMS_RELAXED,
 	HIP_X,
-	chairAtLeftHand,
+	chairUnderHand,
 	heelRaise,
-	LEFT_HAND_ON_CHAIR,
 	legTo,
 	matUnder,
 	relaxFoot,
@@ -41,7 +43,7 @@ import {
 const span = (p: number, a: number, b: number): number => smooth((p - a) / (b - a));
 
 // ---------------------------------------------------------------------------------------------
-// Marche en double tâche, reprise de la course
+// Marche en double tâche
 // ---------------------------------------------------------------------------------------------
 
 /**
@@ -51,55 +53,14 @@ const span = (p: number, a: number, b: number): number => smooth((p - a) / (b - 
 const marcheDoubleTache: ClipSpec = {
 	slug: 'marche-double-tache',
 	duration: 2.8,
-	frame: (p) => walkPose(p, { stride: 0.15, lift: 0.07, foot: 0, narrow: 0, pelvisY: 0.928, dir: 1 }),
+	frame: (p) =>
+		walkPose(p, { stride: 0.15, lift: 0.07, foot: 0, narrow: 0, pelvisY: 0.928, dir: 1 }),
 	ground: 'each',
 	qc: {
 		slides: [
 			{
 				bones: ['foot_l', 'ball_l', 'foot_r', 'ball_r'],
 				reason: 'marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol'
-			}
-		]
-	}
-};
-
-/**
- * Reprise de la course, foulée tranquille : pas courts, genoux plus pliés, coudes pliés à
- * 90° qui balancent. Le pied se pose SOUS le corps (fiche : « petites foulées, pied sous toi »).
- * Pas de phase de vol montrée : à petite vitesse elle est courte, et le contrôle C6 exige un
- * appui à chaque image (limite dite dans le rapport).
- */
-const repriseCourse: ClipSpec = {
-	slug: 'reprise-course-alternee',
-	duration: 2,
-	frame(t): FramePose {
-		const pose = walkPose(2 * t, {
-			stride: 0.14,
-			lift: 0.11,
-			foot: 0,
-			narrow: 0.02,
-			pelvisY: 0.9,
-			dir: 1
-		});
-		const swing = 24 * Math.sin(2 * Math.PI * (2 * t - 0.15));
-		return {
-			pelvis: pose.pelvis,
-			bones: {
-				...pose.bones,
-				spine_01: [4, 0, 0],
-				upperarm_l: [swing - 10, 0, 10],
-				upperarm_r: [-swing - 10, 0, -10],
-				lowerarm_l: [-90, 0, 0],
-				lowerarm_r: [-90, 0, 0]
-			}
-		};
-	},
-	ground: 'each',
-	qc: {
-		slides: [
-			{
-				bones: ['foot_l', 'ball_l', 'foot_r', 'ball_r'],
-				reason: 'course sur place, comme sur un tapis roulant : le pied d’appui recule au sol'
 			}
 		]
 	}
@@ -148,10 +109,11 @@ const pasChasses: ClipSpec = {
 			...relaxFoot(legTo('l', pelvis, ankle('l', 0, l.x + 0.03, l.lift)), 'l', l.lift / 0.05),
 			...relaxFoot(legTo('r', pelvis, ankle('r', 0, r.x - 0.03, r.lift)), 'r', r.lift / 0.05),
 			spine_01: [8, 0, 0],
-			upperarm_l: [-20, 0, 25],
-			upperarm_r: [-20, 0, -25],
-			lowerarm_l: [-60, 0, 0],
-			lowerarm_r: [-60, 0, 0]
+			// Position « prête » : bras un peu en avant, coudes pliés.
+			upperarm_l: [-25, 0, 12],
+			upperarm_r: [-25, 0, -12],
+			lowerarm_l: [-70, 0, 0],
+			lowerarm_r: [-70, 0, 0]
 		};
 		return { pelvis, bones };
 	},
@@ -220,8 +182,8 @@ const abductionIsometrique: ClipSpec = {
 // ---------------------------------------------------------------------------------------------
 
 /**
- * Debout sur la planche inclinée (talons en haut, orteils en bas, pente de 25°), main gauche
- * sur un dossier à côté : descente LENTE (2,6 s) en pliant les genoux, dos droit, genoux qui
+ * Debout sur la planche inclinée (talons en haut, orteils en bas, pente de 25°), main DROITE
+ * sur un dossier à côté (côté opposé à la caméra de profil : la chaise ne cache pas les jambes) : descente LENTE (2,6 s) en pliant les genoux, dos droit, genoux qui
  * avancent au-dessus des orteils ; remontée plus rapide (1,2 s, « aide-toi des deux jambes »),
  * puis pause. Les pieds suivent la pente : inclinés de 25°, talon levé, à plat SUR la planche.
  * Animé sur les deux pieds (le kiné précise la jambe qui porte le poids).
@@ -232,6 +194,13 @@ const INCLINE_TOE = 0.17;
 const TOE_AHEAD = 0.05;
 /** Petit jeu (m) au-dessus de la planche : la peau de la cheville suit le tibia quand le genou avance. */
 const FLOOR_GAP = 0.012;
+
+/** Main droite posée sur un dossier à côté de soi (symétrique de LEFT_HAND_ON_CHAIR). */
+const RIGHT_HAND_ON_CHAIR: Bones = {
+	upperarm_r: [0, 0, -22],
+	lowerarm_r: [-20, 0, 0],
+	hand_r: [-65, 0, 0]
+};
 
 const squatDeclive: ClipSpec = {
 	slug: 'squat-declive-excentrique',
@@ -248,11 +217,11 @@ const squatDeclive: ClipSpec = {
 			pelvis,
 			bones: {
 				...ARMS_RELAXED,
-				...LEFT_HAND_ON_CHAIR,
+				...RIGHT_HAND_ON_CHAIR,
 				...legTo('l', pelvis, ankle('l', dz, 0, dy), { pitch, foot: tilt }),
 				...legTo('r', pelvis, ankle('r', dz, 0, dy), { pitch, foot: tilt })
 			},
-			lock: { hand_l: [0, 0, 0] }
+			lock: { hand_r: [0, 0, 0] }
 		};
 	},
 	// Les orteils (point le plus bas du corps) sont posés sur la planche à chaque image.
@@ -261,11 +230,13 @@ const squatDeclive: ClipSpec = {
 	props: (at) => {
 		const ball = at('ball_l');
 		return [
-			...chairAtLeftHand(at),
+			...chairUnderHand('r')(at),
 			{ kind: 'incline', position: [0, 0, ball.z + TOE_AHEAD - INCLINE_TOE] }
 		];
 	},
 	qc: {
+		rightSideMoves:
+			'main DROITE posée sur le dossier (côté opposé à la caméra de profil, pour ne pas cacher les jambes) : le bras droit plie pendant que le corps descend ; les deux jambes font le même geste',
 		contacts: [
 			{
 				bones: ['foot_l', 'foot_r', 'ball_l', 'ball_r'],
@@ -375,7 +346,6 @@ const FLOOR_PEDAL = 0.15;
 
 export const COMPLEMENT_CLIPS: readonly ClipSpec[] = [
 	marcheDoubleTache,
-	repriseCourse,
 	pasChasses,
 	abductionIsometrique,
 	squatDeclive,
