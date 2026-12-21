@@ -192,7 +192,7 @@ vérification à l'image (le contrôle ne voit ni un corps qui flotte ni un gest
 `make:clips`, vignettes, cahier B4.
 Corps qui flotte / geste parasite (C6) : repères par clip dans `spec.qc` — `contacts` (os au contact du sol, du matériel
 ou du corps, `targets`) et `still` (articulation immobile, `tolerance`) ; le corps entier doit toucher à chaque image ;
-anciens clips de C2 bis gardés dans `qc/fixtures-c6/` (test `c6-floating.test.ts`). B4 d'un clip seul : `make-review-sheet.mjs --only=<slug>`.
+anciens clips de C2 bis gardés dans `qc/fixtures-c6/` (test `c6-floating.test.ts`). Images d'une boucle dans le vrai lecteur : `web/scripts/clip-frames.mjs` (exemples : `docs/clips-d3/`). B4 d'un clip seul : `make-review-sheet.mjs --only=<slug>`.
 Ombre de contact (B2) : `viewer/contact-shadow.ts` (ellipse des os à moins de 30 cm du sol), recalculée à chaque image.
 FC de fin de séance (B11) : `sessions.heart_rate` (0 = vide), réglages kiné `programs.ask_heart_rate`,
 `hr_target_min/max`, `hr_alert` ; logique pure `heart-rate.ts` ; aucune zone calculée par l'app.

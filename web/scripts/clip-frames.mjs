@@ -1,4 +1,10 @@
-// Planche de contrôle à l'image (scratch) : N images d'un clip, vue donnée, assemblées en une ligne.
+/**
+ * Contrôle à l'image d'un clip (C6, D3c) : N images réparties sur une boucle (variable N, 6 par
+ * défaut), dans le VRAI lecteur 3D, pour chaque vue demandée. PocketBase lancé avec le build et
+ * le seed ; Playwright installé à part (pas une dépendance du projet).
+ * Lancement : cd web && node scripts/clip-frames.mjs <dossier> Profil,Face <slug> [<slug>…]
+ * Images : <dossier>/<slug>-<vue>-<i>.png (à mettre côte à côte pour juger le geste).
+ */
 import { createRequire } from 'node:module';
 import { EXERCISE_LIBRARY } from '../../scripts/exercise-library.js';
 import { EXERCISE_CLIPS } from '../src/lib/viewer/exercise-clips.ts';
@@ -10,7 +16,7 @@ const page = await browser.newPage({ viewport: { width: 560, height: 900 }, devi
 await page.addInitScript(() => localStorage.setItem('kinesuivi:splash', 'off'));
 await page.goto('http://127.0.0.1:8090/login');
 await page.fill('#email', 'camille.kine@exemple.test');
-await page.fill('#password', 'demo-kinesuivi');
+await page.fill('#password', process.env.SEED_PASSWORD ?? 'demo-kinesuivi');
 await page.click('button[type=submit]');
 await page.waitForURL(/kine/);
 for (const slug of slugs) {
@@ -26,7 +32,7 @@ for (const slug of slugs) {
 		await stage.scrollIntoViewIfNeeded();
 		const n = Number(process.env.N ?? 6);
 		for (let i = 0; i < n; i++) {
-			// Lecture, attente d'un sixième de boucle, pause, photo.
+			// Photo, puis lecture pendant 1/N de boucle et pause.
 			await page.waitForTimeout(50);
 			await stage.screenshot({ path: `${out}/${slug}-${view}-${i}.png` });
 			await play.click();
