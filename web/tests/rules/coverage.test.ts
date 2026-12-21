@@ -587,6 +587,22 @@ describe('item_stages (paliers de progression, B7)', () => {
 		await expectDenied(dominique.collection('item_stages').update(createdId, { reps: 50 }));
 	});
 
+	it('palier d’un fractionné (D15) : durées enregistrées, bornées, invisibles pour le patient', async () => {
+		const frac = await camille.collection('item_stages').update(createdId, {
+			work_seconds: 150,
+			warmup_minutes: 5,
+			cooldown_minutes: 3
+		});
+		expect([frac.work_seconds, frac.warmup_minutes, frac.cooldown_minutes]).toEqual([150, 5, 3]);
+		await expectDenied(camille.collection('item_stages').update(createdId, { work_seconds: 4000 }));
+		await expectDenied(camille.collection('item_stages').update(createdId, { warmup_minutes: 61 }));
+		await expectDenied(leo.collection('item_stages').update(createdId, { work_seconds: 600 }));
+		await expectDenied(leo.collection('item_stages').getOne(ID.stageLeoInterval));
+		const seeded = await camille.collection('item_stages').getOne(ID.stageLeoInterval);
+		expect(seeded.item).toBe(ID.itemLeoInterval);
+		expect(seeded.work_seconds).toBe(150);
+	});
+
 	it('suppression : le kiné du programme seulement', async () => {
 		await expectDenied(leo.collection('item_stages').delete(createdId));
 		await expectDenied(dominique.collection('item_stages').delete(createdId));

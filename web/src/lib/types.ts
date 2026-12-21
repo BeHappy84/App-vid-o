@@ -234,6 +234,10 @@ export interface Dosage {
 	hold_seconds: number;
 	rest_seconds: number;
 	load: string;
+	/** Fractionné (D13, paliers D15) : durée active ; 0 ou absent = exercice ordinaire. */
+	work_seconds?: number;
+	warmup_minutes?: number;
+	cooldown_minutes?: number;
 }
 
 /**

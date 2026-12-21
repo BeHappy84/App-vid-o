@@ -44,7 +44,15 @@ export interface CopySource {
 
 type StageDosage = Pick<
 	TemplateStagePlan,
-	'sets' | 'reps' | 'hold_seconds' | 'rest_seconds' | 'load' | 'note'
+	| 'sets'
+	| 'reps'
+	| 'hold_seconds'
+	| 'rest_seconds'
+	| 'load'
+	| 'note'
+	| 'work_seconds'
+	| 'warmup_minutes'
+	| 'cooldown_minutes'
 >;
 
 /**
@@ -103,7 +111,10 @@ export function draftFromProgram(source: CopySource, newKey: () => string): Temp
 				hold_seconds: s.hold_seconds,
 				rest_seconds: s.rest_seconds,
 				load: s.load,
-				note: s.note
+				note: s.note,
+				work_seconds: s.work_seconds ?? 0,
+				warmup_minutes: s.warmup_minutes ?? 0,
+				cooldown_minutes: s.cooldown_minutes ?? 0
 			});
 		}
 	}

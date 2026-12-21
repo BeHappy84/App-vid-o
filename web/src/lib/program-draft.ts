@@ -271,6 +271,9 @@ export function planProgramSave(input: {
 		rest_seconds: number;
 		load: string;
 		note: string;
+		work_seconds?: number;
+		warmup_minutes?: number;
+		cooldown_minutes?: number;
 	}[];
 }): SaveOp[] {
 	const ops: SaveOp[] = [];

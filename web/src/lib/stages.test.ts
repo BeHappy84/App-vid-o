@@ -109,13 +109,32 @@ describe('paliers de progression (B7)', () => {
 		);
 		expect(writes.item).toEqual({
 			id: 'item1',
-			data: { sets: 3, reps: 12, hold_seconds: 0, rest_seconds: 60, load: '' }
+			// Durées de fractionné toujours écrites (0 = exercice ordinaire, D15).
+			data: {
+				sets: 3,
+				reps: 12,
+				hold_seconds: 0,
+				rest_seconds: 60,
+				load: '',
+				work_seconds: 0,
+				warmup_minutes: 0,
+				cooldown_minutes: 0
+			}
 		});
 		expect(writes.stage).toEqual({
 			id: 'st1',
 			data: {
 				applied_at: '2027-01-05 08:30:00.000Z',
-				previous: { sets: 3, reps: 10, hold_seconds: 0, rest_seconds: 45, load: 'élastique jaune' }
+				previous: {
+					sets: 3,
+					reps: 10,
+					hold_seconds: 0,
+					rest_seconds: 45,
+					load: 'élastique jaune',
+					work_seconds: 0,
+					warmup_minutes: 0,
+					cooldown_minutes: 0
+				}
 			}
 		});
 	});
@@ -139,5 +158,84 @@ describe('paliers de progression (B7)', () => {
 		expect(dosageBefore(current, stages, 'i', '2027-02-01').reps).toBe(15);
 		// En modifiant s2, on le compare au palier d'avant, pas à lui-même.
 		expect(dosageBefore(current, stages, 'i', '2027-02-01', 's2').reps).toBe(12);
+	});
+});
+
+describe('paliers d’un fractionné (D15)', () => {
+	const interval: Dosage = {
+		sets: 6,
+		reps: 0,
+		hold_seconds: 0,
+		rest_seconds: 60,
+		load: 'résistance 3',
+		work_seconds: 120,
+		warmup_minutes: 5,
+		cooldown_minutes: 3
+	};
+	const iDraft = (over: Partial<StageDraft> = {}): StageDraft => ({
+		item: 'velo',
+		due_day: '2027-01-05',
+		note: '',
+		...interval,
+		work_seconds: 150,
+		...over
+	});
+
+	it('liste les changements avec les mots du fractionné', () => {
+		expect(
+			dosageChanges(interval, { ...interval, sets: 8, work_seconds: 180, rest_seconds: 90 })
+		).toEqual([
+			{ label: 'Intervalles', from: '6', to: '8' },
+			{ label: 'Actif', from: '2 min', to: '3 min' },
+			{ label: 'Récupération', from: '1 min', to: '1 min 30 s' }
+		]);
+		expect(
+			dosageChanges(interval, { ...interval, warmup_minutes: 10, cooldown_minutes: 0 })
+		).toEqual([
+			{ label: 'Échauffement', from: '5 min', to: '10 min' },
+			{ label: 'Retour au calme', from: '3 min', to: '—' }
+		]);
+	});
+
+	it('résumé : durées du fractionné, récupération non répétée', () => {
+		expect(dosageSummary(interval)).toBe(
+			'6 × (2 min actif / 1 min récup) · échauffement 5 min · retour au calme 3 min · résistance 3'
+		);
+	});
+
+	it('validation : bornes du fractionné, pas de répétitions exigées, palier inutile refusé', () => {
+		expect(validateStage(iDraft(), interval)).toBeNull();
+		expect(validateStage(iDraft({ work_seconds: 5 }), interval)?.field).toBe('work_seconds');
+		expect(validateStage(iDraft({ work_seconds: 0 }), interval)?.field).toBe('work_seconds');
+		expect(validateStage(iDraft({ sets: 21 }), interval)?.field).toBe('sets');
+		expect(validateStage(iDraft({ warmup_minutes: 61 }), interval)?.field).toBe('warmup_minutes');
+		expect(validateStage(iDraft({ cooldown_minutes: -1 }), interval)?.field).toBe(
+			'cooldown_minutes'
+		);
+		expect(validateStage(iDraft({ work_seconds: 120 }), interval)?.message).toMatch(
+			/ne change rien/
+		);
+		// Un exercice ordinaire ne devient pas fractionné par un palier.
+		expect(validateStage(draft({ work_seconds: 60 }), current)?.message).toMatch(
+			/pas un fractionné/
+		);
+	});
+
+	it('application : durées écrites ; un ancien palier sans durées ne casse jamais le fractionné', () => {
+		const now = new Date('2027-01-05T08:30:00Z');
+		const writes = applyStageWrites(interval, { id: 's', ...iDraft() }, now);
+		expect(writes.item.data).toMatchObject({ sets: 6, work_seconds: 150, warmup_minutes: 5 });
+		const old = applyStageWrites(
+			interval,
+			{ id: 's', item: 'velo', sets: 8, reps: 10, hold_seconds: 0, rest_seconds: 60, load: '' },
+			now
+		);
+		expect(old.item.data).toMatchObject({
+			sets: 8,
+			reps: 0,
+			work_seconds: 120,
+			warmup_minutes: 5,
+			cooldown_minutes: 3
+		});
 	});
 });

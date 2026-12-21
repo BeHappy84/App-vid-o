@@ -3629,3 +3629,36 @@ Nathan le 21/12.
   ordinateur sombre dans `docs/activite-kine/` (avec l'état d'avant) ; `npm run audit:layout`
   complet : 360 vérifications, 0 en défaut.
 - **Comment tester** : en kiné, fiche de Léo → « Activité au quotidien ».
+
+## 21/12/2026 — D15 : paliers d'un fractionné (idée 11)
+
+Branche `claude/paliers-fractionne`, partie de `main` 78d112e.
+
+- **Quoi** : les paliers de progression (B7) servent aussi au fractionné (D13). Pour un
+  exercice fractionné, le formulaire du palier demande intervalles, actif (s), récupération
+  (s), échauffement et retour au calme (min) au lieu de séries, répétitions, maintien. La
+  liste dit « Actif : 2 min → 2 min 30 s », « Intervalles : 6 → 8 », « Récupération… ». Le
+  kiné prépare, l'app rappelle le jour venu, le kiné applique (rien d'automatique).
+- **Données** : migration `1797120000_stage_intervals.js` (trois nombres dans `item_stages`,
+  mêmes bornes que `program_items`). Aucune règle d'accès changée ; test ajouté dans
+  `tests/rules/coverage.test.ts` (durées enregistrées et bornées, palier toujours invisible
+  pour le patient).
+- **Décisions** :
+  - un palier garde la nature de l'exercice : on ne transforme pas un exercice ordinaire en
+    fractionné (ou l'inverse) par un palier ; c'est un changement de programme, fait dans
+    l'éditeur ;
+  - un palier préparé avant D15 sur un fractionné (sans durées) ne peut pas casser le
+    fractionné à l'application : les durées en place sont gardées ;
+  - l'app ne propose aucune progression (ni +10 %, ni durée suivante) : chaque valeur est
+    écrite par le kiné ;
+  - copie d'un programme (D11) : les durées des paliers sont copiées ; modèles (D2) : aucun
+    modèle n'a de fractionné, rien ne change.
+- **Seed** : palier du vélo de Léo dans 7 jours (actif 2 min → 2 min 30 s), identifiant à
+  part `seedstagfrac001`.
+- **Vérifié** : `stages.test.ts` (14 tests, dont 4 nouveaux), `program-copy.test.ts` (+1) ;
+  essai réel dans le navigateur : durée active de 5 s refusée avec son message ; application
+  du palier du vélo → exercice passé à 150 s, palier marqué appliqué avec l'ancien dosage
+  gardé, message « Palier appliqué » ; démo remise en état par le seed. Captures
+  `docs/paliers-fractionne/` ; `npm run audit:layout` complet : 360 vérifications, 0 en défaut.
+- **Comment tester** : en kiné, fiche de Léo → « Paliers de progression » → palier
+  « Vélo d'appartement » → « Modifier » ou « Appliquer maintenant ».
