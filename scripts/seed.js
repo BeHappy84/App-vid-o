@@ -827,6 +827,25 @@ export async function seed({
 		counts.stages++;
 	}
 
+	// Palier du fractionné de Léo (idée 11, D15) : dans 7 jours, intervalles actifs de 2 min 30.
+	// Identifiant à part, comme l'exercice (aucun décalage des identifiants numérotés).
+	await pb.upsert('item_stages', 'seedstagfrac001', {
+		item: 'seeditemfrac001',
+		due_day: localDayPb(now, 7).slice(0, 10),
+		sets: 6,
+		reps: 0,
+		hold_seconds: 0,
+		rest_seconds: 60,
+		load: 'résistance 3 (démo)',
+		work_seconds: 150,
+		warmup_minutes: 5,
+		cooldown_minutes: 3,
+		note: 'Si l’effort ressenti reste comme prévu ensemble (démo).',
+		applied_at: '',
+		previous: null
+	});
+	counts.stages++;
+
 	// Alertes d'inactivité tout de suite (sinon : chaque jour à 6 h ou au démarrage du serveur).
 	// Celles de douleur sont créées par le serveur à l'enregistrement des séances.
 	const inactivity = await pb.post('/api/kinesuivi/inactivity/check');

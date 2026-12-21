@@ -35,6 +35,10 @@ export interface TemplateStagePlan {
 	rest_seconds: number;
 	load: string;
 	note: string;
+	/** Fractionné (D15) : durées du palier (copie d'un programme ; les modèles n'en ont pas). */
+	work_seconds?: number;
+	warmup_minutes?: number;
+	cooldown_minutes?: number;
 }
 
 /** Ce que le modèle apporte au brouillon : réglages, exercices et paliers. */

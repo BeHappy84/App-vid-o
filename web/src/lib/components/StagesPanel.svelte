@@ -25,6 +25,7 @@
 		type StageStatus
 	} from '#lib/stages.ts';
 	import { applyStage, deleteStage, saveStage } from '#lib/stages-api.ts';
+	import { isIntervalItem } from '#lib/intervals.ts';
 	import type { ItemStage, Program, ProgramItem } from '#lib/types.ts';
 
 	let {
@@ -72,7 +73,10 @@
 		reps: 0,
 		hold_seconds: 0,
 		rest_seconds: 0,
-		load: ''
+		load: '',
+		work_seconds: 0,
+		warmup_minutes: 0,
+		cooldown_minutes: 0
 	});
 
 	let draft = $state<StageDraft>(blank());
@@ -90,6 +94,16 @@
 		return item ? dosageOf(item) : null;
 	};
 	const draftWeek = $derived(programWeek(startDay, draft.due_day));
+	// Le palier suit la nature de l'exercice choisi (fractionné ou ordinaire).
+	const draftInterval = $derived(isIntervalItem(currentOf(draft.item) ?? {}));
+	type NumField =
+		| 'sets'
+		| 'reps'
+		| 'hold_seconds'
+		| 'rest_seconds'
+		| 'work_seconds'
+		| 'warmup_minutes'
+		| 'cooldown_minutes';
 
 	/** Exercice choisi : on part du dernier palier prévu pour lui, sinon du dosage en cours. */
 	function pickItem(itemId: string) {
@@ -137,8 +151,16 @@
 			sets: toNumber(draft.sets),
 			reps: toNumber(draft.reps),
 			hold_seconds: toNumber(draft.hold_seconds),
-			rest_seconds: toNumber(draft.rest_seconds)
+			rest_seconds: toNumber(draft.rest_seconds),
+			work_seconds: toNumber(draft.work_seconds),
+			warmup_minutes: toNumber(draft.warmup_minutes),
+			cooldown_minutes: toNumber(draft.cooldown_minutes)
 		};
+		// Fractionné : ni répétitions ni maintien (comme dans l'éditeur de programme).
+		if (isIntervalItem(checked)) {
+			checked.reps = 0;
+			checked.hold_seconds = 0;
+		}
 		const current = currentOf(checked.item);
 		const before = current
 			? dosageBefore(current, stages, checked.item, checked.due_day, editingId)
@@ -327,65 +349,38 @@
 					</p>
 				</div>
 			</div>
-			<div class="form-grid">
+			{#snippet num(field: NumField, label: string, min: number, max: number, hint = '')}
 				<div>
-					<label for="stage-sets">Séries</label>
-					<input
-						id="stage-sets"
-						type="number"
-						min="1"
-						max="20"
-						inputmode="numeric"
-						bind:value={draft.sets}
-						aria-invalid={!!errorFor('sets')}
-						aria-describedby="stage-sets-error"
-					/>
-					<FieldError id="stage-sets-error" message={errorFor('sets')} />
-				</div>
-				<div>
-					<label for="stage-reps">Répétitions <span class="muted">(0 = aucune)</span></label>
-					<input
-						id="stage-reps"
-						type="number"
-						min="0"
-						max="200"
-						inputmode="numeric"
-						bind:value={draft.reps}
-						aria-invalid={!!errorFor('reps')}
-						aria-describedby="stage-reps-error"
-					/>
-					<FieldError id="stage-reps-error" message={errorFor('reps')} />
-				</div>
-				<div>
-					<label for="stage-hold_seconds">
-						Maintien (s) <span class="muted">(0 = aucun)</span>
+					<label for="stage-{field}">
+						{label}{#if hint}&nbsp;<span class="muted">({hint})</span>{/if}
 					</label>
 					<input
-						id="stage-hold_seconds"
+						id="stage-{field}"
 						type="number"
-						min="0"
-						max="600"
+						{min}
+						{max}
 						inputmode="numeric"
-						bind:value={draft.hold_seconds}
-						aria-invalid={!!errorFor('hold_seconds')}
-						aria-describedby="stage-hold_seconds-error"
+						bind:value={draft[field]}
+						aria-invalid={!!errorFor(field)}
+						aria-describedby="stage-{field}-error"
 					/>
-					<FieldError id="stage-hold_seconds-error" message={errorFor('hold_seconds')} />
+					<FieldError id="stage-{field}-error" message={errorFor(field)} />
 				</div>
-				<div>
-					<label for="stage-rest_seconds">Repos entre séries (s)</label>
-					<input
-						id="stage-rest_seconds"
-						type="number"
-						min="0"
-						max="600"
-						inputmode="numeric"
-						bind:value={draft.rest_seconds}
-						aria-invalid={!!errorFor('rest_seconds')}
-						aria-describedby="stage-rest_seconds-error"
-					/>
-					<FieldError id="stage-rest_seconds-error" message={errorFor('rest_seconds')} />
-				</div>
+			{/snippet}
+			<div class="form-grid">
+				{#if draftInterval}
+					<!-- Fractionné (D15) : mêmes durées que dans l'éditeur de programme. -->
+					{@render num('sets', 'Intervalles', 1, 20)}
+					{@render num('work_seconds', 'Actif (s)', 10, 3600, 'ex. 180 = 3 min')}
+					{@render num('rest_seconds', 'Récupération (s)', 0, 600)}
+					{@render num('warmup_minutes', 'Échauffement (min)', 0, 60)}
+					{@render num('cooldown_minutes', 'Retour au calme (min)', 0, 60)}
+				{:else}
+					{@render num('sets', 'Séries', 1, 20)}
+					{@render num('reps', 'Répétitions', 0, 200, '0 = aucune')}
+					{@render num('hold_seconds', 'Maintien (s)', 0, 600, '0 = aucun')}
+					{@render num('rest_seconds', 'Repos entre séries (s)', 0, 600)}
+				{/if}
 				<div>
 					<label for="stage-load">Charge <span class="muted">(facultatif)</span></label>
 					<input id="stage-load" maxlength="100" autocomplete="off" bind:value={draft.load} />

@@ -24,6 +24,7 @@ export const ID = {
 	itemRose1: sid('seeditem', 4),
 	itemHugo1: sid('seeditem', 7),
 	itemLeoInterval: 'seeditemfrac001', // vélo en fractionné de Léo (D13), exercice 157
+	stageLeoInterval: 'seedstagfrac001', // palier de ce fractionné (D15), non appliqué
 	noteLeo: sid('seednote', 1),
 	invitationJade: sid('seedinvi', 1),
 	exercise: (n: number) => sid('seedexer', n), // 1 pont fessier … 15 étirement mollet, puis 16 et suivants (scripts/exercise-library.js)

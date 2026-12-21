@@ -152,9 +152,29 @@ describe('draftFromProgram', () => {
 				hold_seconds: 0,
 				rest_seconds: 60,
 				load: '2 kg',
-				note: 'si pas de douleur'
+				note: 'si pas de douleur',
+				// Durées de fractionné du palier (D15) : 0 pour un exercice ordinaire.
+				work_seconds: 0,
+				warmup_minutes: 0,
+				cooldown_minutes: 0
 			}
 		]);
+	});
+
+	it('palier d’un fractionné : ses durées sont copiées (D15)', () => {
+		n = 0;
+		const d = draftFromProgram(
+			source({
+				items: [item({ id: 'a', order: 1, work_seconds: 120, sets: 6 })],
+				stages: [{ ...stage('a', '2026-12-15'), reps: 0, work_seconds: 150, warmup_minutes: 5 }]
+			}),
+			newKey
+		);
+		expect(d.stages[0]).toMatchObject({
+			work_seconds: 150,
+			warmup_minutes: 5,
+			cooldown_minutes: 0
+		});
 	});
 
 	it('ne copie aucun réglage propre au patient d’origine (seuils, pause, consigne)', () => {
