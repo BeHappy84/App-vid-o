@@ -44,26 +44,48 @@
 	<div class="stack">
 		<section class="card stack" aria-labelledby="for-whom-title">
 			<h2 id="for-whom-title">Pour qui</h2>
-			<p><strong>{t.condition}</strong></p>
-			<p>{t.summary}</p>
+			<p class="condition">{t.condition}</p>
+			<p class="summary">{t.summary}</p>
 			<!-- Description du modèle tel qu'il a été écrit, jamais une suggestion pour un patient :
 			     c'est le kiné qui choisit (règle 3). -->
-			<dl>
-				{#if fw}
-					<dt>Profil visé</dt>
-					<dd>{fw.profile}</dd>
-					<dt>Stade ou phase</dt>
-					<dd>{fw.phase}</dd>
+			<!-- En bref : trois repères lisibles d'un coup d'œil (demande de Nathan, 21/12). -->
+			<ul class="facts" aria-label="En bref">
+				<li>
+					<span class="fact-label">Fréquence</span>
+					<span class="fact-value">{t.sessions_per_week}</span>
+					<span class="fact-unit">séances par semaine</span>
+				</li>
+				{#if t.duration_weeks}
+					<li>
+						<span class="fact-label">Durée indicative</span>
+						<span class="fact-value">{t.duration_weeks}</span>
+						<span class="fact-unit">semaines</span>
+					</li>
 				{/if}
-				<dt>Catégorie</dt>
-				<dd>{CATEGORY_LABELS[t.category]}</dd>
-				<dt>Objectif proposé</dt>
-				<dd>{t.goal || '—'}</dd>
-				<dt>Fréquence</dt>
-				<dd>{t.sessions_per_week} séances par semaine</dd>
-				{#if t.duration_weeks}<dt>Durée indicative</dt>
-					<dd>{t.duration_weeks} semaines</dd>{/if}
-			</dl>
+				<li>
+					<span class="fact-label">Catégorie</span>
+					<span class="fact-text">{CATEGORY_LABELS[t.category]}</span>
+				</li>
+			</ul>
+			<table class="details">
+				<caption class="sr-only">Détails du modèle</caption>
+				<tbody>
+					{#if fw}
+						<tr>
+							<th scope="row">Profil visé</th>
+							<td>{fw.profile}</td>
+						</tr>
+						<tr>
+							<th scope="row">Stade ou phase</th>
+							<td>{fw.phase}</td>
+						</tr>
+					{/if}
+					<tr>
+						<th scope="row">Objectif proposé</th>
+						<td>{t.goal || '—'}</td>
+					</tr>
+				</tbody>
+			</table>
 			{#if fw}
 				<h3>À vérifier avant de l'utiliser</h3>
 				<ul class="list">
@@ -224,19 +246,119 @@
 		overflow-wrap: anywhere;
 	}
 
-	dl {
-		display: grid;
-		grid-template-columns: max-content 1fr;
-		gap: 0.4rem 1rem;
-		margin: 0;
+	/* « Pour qui » : trois niveaux de texte bien distincts (titre de section, public visé,
+	   résumé), des repères chiffrés en tuiles, puis un tableau à intitulés en gras
+	   (demande de Nathan, 21/12). */
+	.condition {
+		margin-top: 0.75rem;
+		font-size: 1.25rem;
+		font-weight: 700;
+		line-height: 1.35;
 	}
 
-	/* Intitulés en gras : on repère d'un coup d'œil « Catégorie », « Fréquence »… (demande de Nathan, 21/12). */
-	dt {
+	.summary {
+		margin-top: 0.6rem;
+		color: var(--color-text-muted);
+	}
+
+	.facts {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+		gap: 0.75rem;
+		margin-top: 1.5rem;
+	}
+
+	.facts li {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--color-border);
+		border-left: var(--accent-bar) solid var(--color-primary);
+		border-radius: var(--radius);
+		background: var(--color-surface-alt);
+	}
+
+	.fact-label {
+		font-size: 0.85rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--color-text-muted);
+	}
+
+	.fact-value {
+		font-family: var(--font-display);
+		font-stretch: var(--font-display-stretch);
+		font-size: 2rem;
+		font-weight: 800;
+		line-height: 1.1;
+	}
+
+	.fact-unit {
+		font-size: 0.95rem;
+	}
+
+	.fact-text {
+		font-size: 1.15rem;
 		font-weight: 700;
 	}
 
-	dd {
-		margin: 0;
+	.details {
+		width: 100%;
+		margin-top: 1.5rem;
+		border-collapse: collapse;
+	}
+
+	/* Annule les styles des tableaux de données d'app.css (rayures, intitulés atténués). */
+	.details tr {
+		background: none;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.details tr:last-child {
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.details th,
+	.details td {
+		padding: 0.75rem 0;
+		border: 0;
+		background: none;
+		text-align: left;
+		vertical-align: top;
+		font-size: 1.05rem;
+	}
+
+	.details th {
+		width: 11rem;
+		padding-right: 1rem;
+		color: var(--color-text);
+		font-weight: 700;
+	}
+
+	/* Téléphone étroit : intitulé au-dessus de la valeur plutôt qu'une colonne écrasée. */
+	@media (max-width: 30rem) {
+		.details tr,
+		.details th,
+		.details td {
+			display: block;
+			width: auto;
+		}
+
+		.details th {
+			padding-bottom: 0.2rem;
+		}
+
+		.details td {
+			padding-top: 0;
+		}
+	}
+
+	h3 {
+		margin-top: 1.75rem;
 	}
 </style>

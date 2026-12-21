@@ -3350,3 +3350,4 @@ Document de travail : le backlog reste le plan ; une idée y entre quand elle es
 ## 21/12/2026 — Retouches de lisibilité (demande de Nathan)
 - Fiche modèle, bloc « Pour qui » : intitulés (Catégorie, Objectif proposé, Fréquence, Durée indicative, Profil visé, Stade) en gras.
 - Menu de la barre : fond plus clair que la page (`--color-surface-alt`) et liseré orange (`--color-primary`) pour qu'il se détache. Vérifié à l'image (390 px, sombre). check, test (2281), test:rules (164), lint, build verts.
+- « Pour qui » réorganisé (même jour, photo annotée de Nathan) : public visé en sous-titre (1,25 rem), résumé atténué, tuiles « en bref » (fréquence et durée en gros chiffres, catégorie), tableau à intitulés en gras (profil, stade, objectif ; empilé sous 30 rem), plus d'espace avant les sous-titres. Vérifié à l'image (390 et 1280 px), aucun débordement ; check, test (2281), test:rules (164), lint, build verts.
