@@ -3690,5 +3690,5 @@ Branche `claude/historique-intervalles` (partie de D15, puis mise à jour depuis
 - D14 fusionnée (78d112e) : en ligne à 20:19 UTC (`version.json` vérifié).
 - D15 fusionnée (1e218d7) : en ligne à 20:51 UTC (`version.json` vérifié) ; la migration des
   durées de palier s'applique au démarrage.
-- D16 fusionnée ensuite (voir `git log`) ; chaque fusion après check, tests, tests de règles,
-  lint, build et build natif verts.
+- D16 fusionnée (b967662) : en ligne à 21:07 UTC (`version.json` vérifié, connexion en 200).
+- Chaque fusion après check, tests, tests de règles, lint, build et build natif verts.
