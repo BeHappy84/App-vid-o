@@ -3662,3 +3662,24 @@ Branche `claude/paliers-fractionne`, partie de `main` 78d112e.
   `docs/paliers-fractionne/` ; `npm run audit:layout` complet : 360 vérifications, 0 en défaut.
 - **Comment tester** : en kiné, fiche de Léo → « Paliers de progression » → palier
   « Vélo d'appartement » → « Modifier » ou « Appliquer maintenant ».
+
+## 21/12/2026 — D16 : « intervalles » au lieu de « séries » dans l'historique du kiné
+
+Branche `claude/historique-intervalles` (partie de D15, puis mise à jour depuis `main`).
+
+- **Quoi** : dans le détail d'une séance (fiche patient), un fractionné s'affiche « fait ·
+  6 intervalles » au lieu de « 6 série(s) » ; le pluriel est maintenant juste partout
+  (« 1 série », « 3 séries »). Helper pur `formatSetsDone` (`program-items.ts`).
+- **Export CSV détaillé** : l'exercice est marqué « Vélo d'appartement (fractionné) » et les
+  colonnes deviennent « Séries (ou intervalles) faites / prescrites ». Décision : garder les
+  mêmes colonnes (un tableur déjà préparé par le kiné continue de marcher) plutôt qu'ajouter
+  des colonnes à part pour le fractionné.
+- **Limite connue** : le mot suit la nature ACTUELLE de l'exercice du programme (le détail de
+  séance ne garde pas une copie de la prescription) ; un exercice ne change pas de nature par
+  un palier (D15), seulement si le kiné le modifie dans l'éditeur.
+- **Vérifié** : `program-items.test.ts` (+1), `sessions-export.test.ts` (+1) ; à l'image avec
+  une séance de test de Léo contenant le vélo (créée par le compte de Léo, supprimée ensuite) :
+  « Vélo d'appartement : fait · 6 intervalles · douleur 1/10 » et « 3 séries » pour l'exercice
+  ordinaire. Captures `docs/historique-intervalles/`.
+- **Comment tester** : faire une séance en `leo` jusqu'au vélo, puis en kiné : fiche de Léo →
+  tableau des séances → détail.
