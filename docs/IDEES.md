@@ -50,7 +50,7 @@ listées à la fin, avec la raison.
 
 | #   | Idée                                                                                                                                    | Intérêt                                                  | Effort | Autonomie |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------ | --------- |
-| 19  | **Tri et filtres du tableau de bord** : alertes non lues d'abord, « sans séance depuis… », « palier prêt »                              | Kiné : voit d'abord qui a besoin de lui                  | ★      | 🟢        |
+| 19  | **Tri et filtres du tableau de bord** : alertes non lues d'abord, « sans séance depuis… », « palier prêt » — ✅ _fait le 21/12 (D10)_   | Kiné : voit d'abord qui a besoin de lui                  | ★      | 🟢        |
 | 20  | **Courrier au médecin pré-rempli** (rapport imprimable + mesures de suivi + texte libre du kiné), en PDF via l'impression du navigateur | Kiné : bilan de fin de série en quelques clics           | ★★     | 🟡        |
 | 21  | **Bilan d'entrée et de sortie** structuré (douleur, mesures, objectifs du patient) et comparaison côte à côte                           | Kiné : montre le chemin parcouru ; aucune interprétation | ★★     | 🟡        |
 | 22  | **Modèles : « Pour qui » relu par Nathan** (N1) puis statut « validé », et filtre « validés seulement »                                 | Kiné : confiance dans la bibliothèque                    | ★      | 🔴 (N1)   |

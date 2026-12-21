@@ -7,7 +7,20 @@
 	import { dosageSummary } from '#lib/stages.ts';
 	import { toFormError } from '#lib/errors.ts';
 	import { ALERT_TYPE_LABELS } from '#lib/labels.ts';
-	import { searchPatients, searchStatus } from '#lib/patient-search.ts';
+	import {
+		FILTER_LABELS,
+		SORT_LABELS,
+		filterCounts,
+		isRowSort,
+		listStatus,
+		matchesFilter,
+		sortRows,
+		type RowFilter,
+		type RowSort
+	} from '#lib/dashboard.ts';
+	import { searchPatients } from '#lib/patient-search.ts';
+	import { platform } from '#lib/platform.ts';
+	import { radioGroup } from '#lib/radio-group.ts';
 	import { pb } from '#lib/pocketbase.ts';
 	import type { Alert } from '#lib/types.ts';
 	import type { PageProps } from './$types';
@@ -15,7 +28,24 @@
 	let { data }: PageProps = $props();
 	let error = $state<string | null>(null);
 	let query = $state('');
-	// Recherche dans « Mes patients » (accents et casse ignorés, patient-search.ts).
+	// Tri et filtre (idée 19) : le tri choisi est gardé sur l'appareil ; le filtre repart de
+	// « Tous » à chaque visite (un patient caché par un filtre oublié serait un piège).
+	const SORT_KEY = 'kine-dashboard-sort';
+	const savedSort = platform.storage.get(SORT_KEY);
+	let sort = $state<RowSort>(isRowSort(savedSort) ? savedSort : 'attention');
+	let filter = $state<RowFilter>('all');
+	const FILTERS: RowFilter[] = ['all', 'alerts', 'idle', 'stages'];
+	const counts = $derived(filterCounts(data.rows));
+
+	function chooseSort(value: string) {
+		if (!isRowSort(value)) return;
+		sort = value;
+		if (value === 'attention') platform.storage.remove(SORT_KEY);
+		else platform.storage.set(SORT_KEY, value);
+	}
+
+	// Recherche dans « Mes patients » (accents et casse ignorés, patient-search.ts), puis filtre
+	// et tri.
 	const rows = $derived.by(() => {
 		const found = new Set(
 			searchPatients(
@@ -23,7 +53,10 @@
 				query
 			)
 		);
-		return data.rows.filter((r) => found.has(r.patient));
+		return sortRows(
+			data.rows.filter((r) => found.has(r.patient) && matchesFilter(r, filter)),
+			sort
+		);
 	});
 
 	const fullName = (p: { first_name: string; last_name: string }) =>
@@ -125,10 +158,52 @@
 				aria-controls="patients-table"
 				bind:value={query}
 			/>
-			<p id="patients-search-status" class="muted small" role="status">
-				{searchStatus(rows.length, data.rows.length, query)}
-			</p>
 		</div>
+		<div class="tools">
+			<div class="sort">
+				<label for="patients-sort">Trier</label>
+				<select
+					id="patients-sort"
+					value={sort}
+					onchange={(e) => chooseSort(e.currentTarget.value)}
+					aria-controls="patients-table"
+				>
+					{#each Object.entries(SORT_LABELS) as [value, label] (value)}
+						<option {value}>{label}</option>
+					{/each}
+				</select>
+			</div>
+			<div class="filter">
+				<span id="patients-filter-label" class="filter-label">Afficher</span>
+				<div
+					class="choice"
+					role="radiogroup"
+					use:radioGroup
+					aria-labelledby="patients-filter-label"
+					aria-controls="patients-table"
+				>
+					{#each FILTERS as f (f)}
+						<button
+							type="button"
+							role="radio"
+							aria-checked={filter === f}
+							class:selected={filter === f}
+							onclick={() => (filter = f)}
+						>
+							{FILTER_LABELS[f]} ({counts[f]})
+							{#if filter === f}<span aria-hidden="true">✓</span>{/if}
+						</button>
+					{/each}
+				</div>
+				<p class="muted small hint">
+					« Sans séance » : aucune séance depuis le nombre de jours fixé dans son programme (rien
+					pendant une pause).
+				</p>
+			</div>
+		</div>
+		<p id="patients-search-status" class="muted small status" role="status">
+			{listStatus(rows.length, data.rows.length, query, filter)}
+		</p>
 		<div class="table-wrap">
 			<table id="patients-table">
 				<thead>
@@ -166,7 +241,24 @@
 									</div>
 								{/if}
 							</td>
-							<td>{row.lastSession ? formatRelativeDays(row.lastSession) : '—'}</td>
+							<td>
+								{row.lastSession ? formatRelativeDays(row.lastSession) : 'Aucune'}
+								{#if row.idle?.reached}
+									<div class="small flag">
+										<span aria-hidden="true">⏱</span> ton seuil de {row.idle.days} j atteint
+									</div>
+								{:else if row.idle?.paused}
+									<div class="muted small">programme en pause</div>
+								{/if}
+								{#if row.dueStages > 0}
+									<div class="small">
+										<a href="/kine/patients/{row.patient.id}#stages-title">
+											<span aria-hidden="true">⏰</span>
+											{row.dueStages > 1 ? `${row.dueStages} paliers prêts` : 'Palier prêt'}
+										</a>
+									</div>
+								{/if}
+							</td>
 							<td>
 								{#if row.unreadAlerts > 0}
 									<Badge tone="danger">
@@ -236,7 +328,67 @@
 		margin-bottom: 0.75rem;
 	}
 
-	.search p {
+	.status {
+		margin: 0.25rem 0 0.75rem;
+	}
+
+	.tools {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 0.75rem 1.5rem;
+	}
+
+	.sort select {
+		display: block;
+		min-height: 48px;
+		max-width: 100%;
+	}
+
+	.filter {
+		flex: 1 1 20rem;
+		min-width: 0;
+	}
+
+	.filter-label {
+		display: block;
+		font-weight: 600;
+		margin-bottom: 0.25rem;
+	}
+
+	.choice {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.choice button {
+		min-height: 48px;
+		padding: 0.4rem 0.75rem;
+		border: 2px solid var(--color-border);
+		border-radius: 12px;
+		background: var(--color-surface);
+		color: var(--color-text);
+		font: inherit;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.choice button.selected {
+		border: 3px solid var(--color-primary-dark);
+		background: var(--color-primary-soft);
+	}
+
+	.choice button:focus-visible {
+		outline: 3px solid var(--color-primary-dark);
+		outline-offset: 2px;
+	}
+
+	.flag {
+		font-weight: 700;
+	}
+
+	.hint {
 		margin: 0.25rem 0 0;
 	}
 
