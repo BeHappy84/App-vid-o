@@ -3467,3 +3467,38 @@ Branche `claude/tableau-tri`, partie de `main` 818feaf.
   audit C16 des pages kiné : 144 vérifications, 0 en défaut.
 - **Comment tester** : tableau de bord kiné de démo, toucher « Palier prêt » : seul Léo reste ;
   changer le tri en « Nom », recharger : le tri est gardé, le filtre revient à « Tous ».
+
+## 21/12/2026 — D11 : copier le programme d'un patient vers un autre (idée 5)
+
+Branche `claude/copie-programme`, partie de `main` 9b54bb9.
+
+- **Parcours** : fiche patient (programme actif : « Copier vers un autre patient » ; anciens
+  programmes : « copier ») ou éditeur d'un programme → page `/kine/programs/<id>/copier`
+  (exercices copiés, ce qui ne l'est pas, choix du patient avec la recherche D4) → brouillon
+  `/kine/programs/new?patient=<id>&copie=<id>`, le même que pour les modèles.
+- **Règle 3, comme les modèles** : brouillon seulement, rien d'enregistré ni d'envoyé au
+  patient avant « Enregistrer » ; programme créé **inactif** ; le programme d'origine n'est
+  jamais modifié (test : l'enregistrement ne fait que des créations).
+- **Décisions prises seul** (logique `program-copy.ts`) :
+  - **côté gauche ou droit à rechoisir** (le brouillon refuse l'enregistrement sans choix) :
+    le genou opéré de l'un n'est pas celui de l'autre ; « les deux » et « sans objet » gardés ;
+  - **non copiés** : seuils FC, saturation, essoufflement, effort, pause, consigne de sécurité
+    (réglés pour un patient précis, d'après ses tests à lui) ; seuil de douleur, pause
+    automatique et jours d'inactivité reprennent les valeurs de départ de l'éditeur, comme
+    pour un programme neuf ; le kiné les règle ;
+  - exercice **en pause** : repart actif, sans le motif (la douleur était celle de l'autre) ;
+    exercice **arrêté** ou supprimé de la bibliothèque : non copié, signalé ;
+  - **paliers pas encore appliqués** : repris au même écart en jours depuis le début (« 20
+    jours après le début »), case cochée par défaut comme pour les modèles ; les paliers déjà
+    appliqués sont de l'histoire, pas copiés.
+- Aucune règle d'accès nouvelle : la lecture du programme d'origine passe par les règles
+  existantes (un kiné ne lit que les programmes de ses patients, déjà testé dans
+  `tests/rules/`).
+- **Vérifié** : `program-copy.test.ts` (6 tests) ; essai complet dans le navigateur (copie de
+  « Genou droit — phase 2 » de Léo vers Rose : enregistrement refusé tant que les 2 côtés ne
+  sont pas choisis, puis programme inactif créé avec ses 3 exercices et 2 paliers datés ;
+  copie supprimée ensuite) ; captures `docs/copie-programme/` ; audit C16 des pages kiné
+  (2 pages ajoutées à l'audit) : 160 vérifications, 0 en défaut.
+- **Comment tester** : fiche de Léo → « Copier vers un autre patient » → chercher « rose » →
+  « Ouvrir le brouillon » → choisir les côtés → « Enregistrer » : le programme apparaît dans
+  « Autres programmes, inactifs » de Rose.

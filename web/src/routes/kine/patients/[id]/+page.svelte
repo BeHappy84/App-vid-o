@@ -219,6 +219,9 @@
 					>
 						<span aria-hidden="true">🖨</span>&nbsp;Rapport de suivi
 					</a>
+					<a class="btn btn-secondary btn-small" href="/kine/programs/{program.id}/copier">
+						Copier vers un autre patient
+					</a>
 					<a class="btn btn-small" href="/kine/programs/{program.id}">Modifier le programme</a>
 				{:else}
 					<a class="btn btn-small" href="/kine/programs/new?patient={patient.id}">
@@ -319,6 +322,10 @@
 							<li>
 								<a href="/kine/programs/{p.id}">{p.title}</a>
 								<span class="muted small">(depuis le {formatDay(p.start_date)})</span>
+								·
+								<a class="small" href="/kine/programs/{p.id}/copier">
+									copier<span class="sr-only"> « {p.title} » vers un autre patient</span>
+								</a>
 							</li>
 						{/each}
 					</ul>

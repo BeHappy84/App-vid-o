@@ -38,7 +38,8 @@
 		type ProgramFields
 	} from '#lib/program-draft.ts';
 	import { moveItem } from '#lib/program-items.ts';
-	import { stageDay, stagesToCreate, type TemplateDraft } from '#lib/program-templates.ts';
+	import { planDay, stagesToCreate, type TemplateDraft } from '#lib/program-templates.ts';
+	import { NOT_COPIED } from '#lib/program-copy.ts';
 	import { dosageSummary } from '#lib/stages.ts';
 	import type { Exercise, Patient, Program, ProgramItem, Side } from '#lib/types.ts';
 
@@ -280,6 +281,9 @@
 <div class="page-header">
 	<h1>{program ? 'Modifier le programme' : 'Nouveau programme'} — {patientName}</h1>
 	{#if program}
+		<a class="btn btn-secondary btn-small" href="/kine/programs/{program.id}/copier">
+			Copier vers un autre patient
+		</a>
 		<button class="btn btn-danger btn-small" type="button" onclick={deleteProgram}>
 			Supprimer le programme
 		</button>
@@ -291,40 +295,73 @@
 		<FormNotice {message} />
 
 		{#if init.template}
-			<!-- Copie d'un programme modèle : rien n'est enregistré avant « Enregistrer ». -->
+			{@const isCopy = init.template.kind === 'copie'}
+			<!-- Copie d'un programme modèle ou du programme d'un patient (idée 5) : rien n'est
+			     enregistré, donc rien n'arrive chez le patient, avant « Enregistrer ». -->
 			<section class="card stack from-template" aria-labelledby="template-title">
-				<h2 id="template-title">Copie du modèle « {init.template.templateTitle} »</h2>
+				<h2 id="template-title">
+					{#if isCopy}
+						Copie du programme « {init.template.templateTitle} »{#if init.template.sourcePatientName}
+							{' '}de {init.template.sourcePatientName}{/if}
+					{:else}
+						Copie du modèle « {init.template.templateTitle} »
+					{/if}
+				</h2>
 				<p>
-					Brouillon à adapter à {patientName} : rien n'est enregistré tant que tu n'as pas cliqué sur
-					« Enregistrer ». Le programme est créé <strong>inactif</strong> : coche « Programme actif »
-					quand il est prêt. Contenu du modèle à valider (relecture de Nathan).
+					Brouillon à adapter à {patientName} : rien n'est enregistré, ni envoyé au patient, tant que
+					tu n'as pas cliqué sur « Enregistrer ». Le programme est créé <strong>inactif</strong> :
+					coche « Programme actif » quand il est prêt.{#if !isCopy}
+						Contenu du modèle à valider (relecture de Nathan).{/if}
 				</p>
+				{#if isCopy}
+					<p class="small">
+						<strong>Non copiés</strong> (réglés pour l'autre patient) : {NOT_COPIED}. Un côté gauche
+						ou droit est à rechoisir ; un exercice en pause repart actif.
+					</p>
+				{/if}
 				{#if init.template.unknown.length}
 					<p class="notice notice-warn small">
-						<span aria-hidden="true">⚠️</span> Exercices du modèle absents de la bibliothèque, non
-						copiés : {init.template.unknown.join(', ')}.
+						<span aria-hidden="true">⚠️</span>
+						{isCopy ? 'Non copiés' : 'Exercices du modèle absents de la bibliothèque, non copiés'} :
+						{init.template.unknown.join(', ')}.
+					</p>
+				{/if}
+				{#if init.template.stopped?.length}
+					<p class="small">
+						Exercices arrêtés dans le programme d'origine, non copiés :
+						{init.template.stopped.join(', ')}.
 					</p>
 				{/if}
 				{#if templateStages.length}
 					<label class="inline">
 						<input type="checkbox" bind:checked={withTemplateStages} />
-						Créer aussi les {templateStages.length} paliers prévus par le modèle (rappels pour toi, jamais
-						appliqués d'eux-mêmes)
+						Créer aussi les {templateStages.length} paliers prévus par le {isCopy
+							? 'programme copié'
+							: 'modèle'} (rappels pour toi, jamais appliqués d'eux-mêmes)
 					</label>
 					<ul class="small">
-						{#each templateStages as s (`${s.itemKey}-${s.week}`)}
+						{#each templateStages as s (`${s.itemKey}-${s.week}-${s.dayOffset ?? ''}`)}
 							<li>
-								{items.find((i) => i.key === s.itemKey)?.exercise.title} : semaine {s.week}
-								({startDay ? stageDay(startDay, s.week).split('-').reverse().join('/') : '—'}) → {dosageSummary(
+								{items.find((i) => i.key === s.itemKey)?.exercise.title} :
+								{s.dayOffset !== undefined
+									? `${s.dayOffset} jours après le début`
+									: `semaine ${s.week}`}
+								({startDay ? planDay(startDay, s).split('-').reverse().join('/') : '—'}) → {dosageSummary(
 									s
 								)}
 							</li>
 						{/each}
 					</ul>
 				{/if}
-				<a class="small" href="/kine/modeles/{init.template.templateId}?patient={patient.id}">
-					Revoir le modèle (drapeaux rouges, sources)
-				</a>
+				{#if isCopy}
+					<a class="small" href="/kine/programs/{init.template.templateId}">
+						Revoir le programme d'origine
+					</a>
+				{:else}
+					<a class="small" href="/kine/modeles/{init.template.templateId}?patient={patient.id}">
+						Revoir le modèle (drapeaux rouges, sources)
+					</a>
+				{/if}
 			</section>
 		{/if}
 
