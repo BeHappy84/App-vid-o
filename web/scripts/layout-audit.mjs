@@ -174,9 +174,10 @@ async function check(page, label, vp, extra = []) {
 	await page.waitForLoadState('networkidle').catch(() => {});
 	await page.waitForTimeout(500);
 	// Sauts de mise en page relevés AVANT d'ouvrir quoi que ce soit (ouvrir déplace la page).
-	const { cls, shifts } = await page.evaluate(() => ({
+	const { cls, shifts, shiftCount } = await page.evaluate(() => ({
 		cls: window.__cls ?? 0,
-		shifts: (window.__shifts ?? []).filter((s) => s.value > 0.01).slice(0, 4)
+		shifts: (window.__shifts ?? []).filter((s) => s.value > 0.01).slice(0, 4),
+		shiftCount: (window.__shifts ?? []).length
 	}));
 	const shot =
 		SHOTS && /390x844 · (sombre|clair)( · lecture facile)? · /.test(label)
@@ -193,13 +194,27 @@ async function check(page, label, vp, extra = []) {
 	});
 	if (opened) await page.waitForTimeout(150);
 	const m = { ...(await page.evaluate(measure)), cls, shifts };
-	if (opened)
+	if (opened) {
 		await page.evaluate(() => {
 			for (const d of document.querySelectorAll('details[data-audit-opened]')) {
 				d.open = false;
 				delete d.dataset.auditOpened;
 			}
 		});
+		// Ouvrir puis refermer les volets par script déplace la page sans « geste » : le navigateur
+		// le compterait comme un saut (vu le 21/12 en paysage, où « Comment faire » est au-dessus
+		// du bouton « Série faite »). Chez le patient, c'est son toucher qui ouvre le volet, et un
+		// déplacement juste après un geste n'entre pas dans le CLS. On rend donc le compteur tel
+		// qu'il était avant ces manipulations de l'audit.
+		await page.waitForTimeout(150);
+		await page.evaluate(
+			({ cls, count }) => {
+				window.__cls = cls;
+				window.__shifts = (window.__shifts ?? []).slice(0, count);
+			},
+			{ cls, count: shiftCount }
+		);
+	}
 	const problems = [...extra];
 	if (m.scrollWidth > m.viewportWidth + 1 || m.scrollX > 0)
 		problems.push(

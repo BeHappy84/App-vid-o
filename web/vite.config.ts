@@ -115,7 +115,8 @@ function pwaOptions(): Parameters<typeof withPwa>[1] {
 			start_url: '/',
 			scope: '/',
 			display: 'standalone',
-			orientation: 'portrait',
+			// « any » : la séance a une mise en page couchée (D8, 21/12) ; « portrait » la bloquait dans l'app installée.
+			orientation: 'any',
 			background_color: '#1b1c1f',
 			theme_color: '#121315',
 			icons: [

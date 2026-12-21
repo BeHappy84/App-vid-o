@@ -3382,3 +3382,37 @@ Validé par Nathan (idée 29 de `docs/IDEES.md`). Branche `claude/clips-d3`, par
   l'image : elle se lisait comme une marche raide, bras tendus en avant, mains ouvertes. Mieux
   vaut pas d'animation qu'un geste faux.
 - Vignettes (`make-thumbnails.mjs`) et cahier B4 (`make-review-sheet.mjs --only=…`) régénérés.
+
+## 21/12/2026 — D8 : séance en paysage (idée 1)
+
+Lot « tout de suite » de `docs/IDEES.md`, demandé par Nathan le 21/12. Branche
+`claude/seance-paysage`, partie de `main` bcf4af6.
+
+- **Problème** (vu pendant C16) : téléphone couché (posé au sol pour un exercice allongé), le
+  bouton « Série faite » était à 858 px du haut sur un écran de 390 px : il fallait défiler à
+  chaque série, mains au sol.
+- **Décision** : dans `ExerciseStep.svelte`, quand l'écran est en paysage ET bas (`orientation:
+landscape`, largeur ≥ 36rem, hauteur ≤ 32rem — un téléphone couché, pas une tablette), la
+  séance passe en deux colonnes : animation 3D à gauche (collante, hauteur de l'écran moins la
+  barre), à droite le titre, les consignes resserrées et une rangée de boutons (« J'ai mal »,
+  « Fait », « Pas fait »), le compteur de séries et « Série faite » sur une ligne. Rien ne
+  change en portrait ni sur tablette. Le contenu n'est ni coupé ni réécrit : on resserre les
+  marges, on ne cache rien.
+- **Vérifié à l'image** (Playwright, patient de démo `leo`) : `docs/seance-paysage/` — avant
+  (844×390 : bouton hors écran), après 844×390 et 740×360 (« Série faite » entre 234 et 290 px,
+  la rangée de boutons visible), portrait 390×844 identique à avant.
+- **PWA installée** : le manifeste disait `orientation: 'portrait'`, ce qui bloquait l'app
+  installée en portrait (le paysage n'aurait marché que dans le navigateur). Passé à `'any'`
+  (`vite.config.ts`). Les autres pages restent utilisables couchées (audit C16 en 844×390).
+- Natif : simple CSS (pas de plugin, rien à changer côté Android) ; l'activité Android ne fixe
+  pas d'orientation, le paysage y marche déjà.
+- **Audit C16** (`npm run audit:layout`) : 344 vérifications, d'abord 2 en défaut (« séance fin »
+  en paysage, CLS 0,149). Cause trouvée en relevant les rectangles déplacés : c'est l'AUDIT qui
+  ouvre puis referme par script tous les volets `<details>` ; en paysage, « Comment faire » est
+  au-dessus de « Série faite », qui sortait puis revenait dans l'écran, compté comme deux sauts
+  (sans geste, donc dans le CLS). Chez le patient, c'est son toucher qui ouvre le volet, et un
+  déplacement qui suit un geste n'entre pas dans le CLS (définition web.dev). Correction de
+  l'audit, pas de l'app : après ses propres ouvertures/fermetures, il rend le compteur de sauts
+  tel qu'il était avant (`layout-audit.mjs`). Re-passé en paysage : 40 vérifications, 0 en défaut.
+- **Comment tester** : séance patient sur téléphone, tourner le téléphone : le bouton « Série
+  faite » reste à l'écran ; en portrait, rien ne bouge.
