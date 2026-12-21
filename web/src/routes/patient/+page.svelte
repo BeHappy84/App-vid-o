@@ -14,6 +14,8 @@
 	import { formatDosage } from '#lib/program-items.ts';
 	import { isPausedOn, patientPauseMessage, programPause } from '#lib/program-pause.ts';
 	import { rewardsHidden, setRewardsHidden } from '#lib/reward-prefs.ts';
+	import { idleReminder, idleReminderText } from '#lib/idle-reminder.ts';
+	import { hideIdleReminder, idleReminderHidden } from '#lib/idle-reminder-prefs.ts';
 	import { summarizeApp } from '#lib/rewards.ts';
 	import { restoreDraft, sessionItems } from '#lib/session-flow.ts';
 	import { draftKey, flushPending, localDoneDates, pendingSessions } from '#lib/session-send.ts';
@@ -47,6 +49,27 @@
 				})
 			: null;
 	});
+
+	// Rappel « pas de séance depuis X jours » (idée 3) : seuil du kiné, message neutre,
+	// masquable jusqu'à la prochaine séance. `pending` : recalculé après un renvoi.
+	let hiddenIdleKey = $state<string | null>(null);
+	const idle = $derived.by(() => {
+		void pending;
+		if (!data.program) return null;
+		const r = idleReminder({
+			program: data.program,
+			sessions: data.sessions,
+			pendingCount: pendingSessions(data.user.id).length,
+			now: new Date()
+		});
+		if (!r || r.key === hiddenIdleKey || idleReminderHidden(data.user.id, r.key)) return null;
+		return { reminder: r, text: idleReminderText(r) };
+	});
+
+	function hideIdle(key: string) {
+		hideIdleReminder(data.user.id, key);
+		hiddenIdleKey = key;
+	}
 
 	function toggleRewards(hidden: boolean) {
 		hideRewards = hidden;
@@ -154,6 +177,20 @@
 			</section>
 		{/if}
 
+		{#if idle}
+			<section class="card idle-card stack" aria-labelledby="idle-title">
+				<h2 id="idle-title"><span aria-hidden="true">🗓</span> {idle.text.title}</h2>
+				{#each idle.text.lines as line (line)}<p>{line}</p>{/each}
+				<button
+					class="btn btn-secondary btn-small"
+					type="button"
+					onclick={() => hideIdle(idle.reminder.key)}
+				>
+					Masquer ce rappel
+				</button>
+			</section>
+		{/if}
+
 		<WeekGauge week={rewards?.thisWeek ?? null} />
 
 		<section class="card stack" aria-labelledby="today-title">
@@ -228,6 +265,18 @@
 
 	.pause-card h2 {
 		margin-top: 0;
+	}
+
+	.idle-card {
+		border-left: 6px solid var(--color-primary-line);
+	}
+
+	.idle-card h2 {
+		margin-top: 0;
+	}
+
+	.idle-card button {
+		align-self: flex-start;
 	}
 
 	.pause-note {
