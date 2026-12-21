@@ -20,7 +20,9 @@ export const PROP_KINDS: readonly PropKind[] = [
 	'step',
 	'dumbbell',
 	'stick',
-	'table'
+	'table',
+	'incline',
+	'bike'
 ];
 
 /**
@@ -69,6 +71,35 @@ export function readPropData(node: THREE.Object3D): PropData | null {
 	const from = typeof data.from === 'string' ? data.from : undefined;
 	return { kind: data.kind as PropKind, height, attach, from };
 }
+
+/** Planche inclinée : pente (degrés), longueur, épaisseur, largeur (mètres). */
+export const INCLINE = { angle: 25, length: 0.6, thickness: 0.025, width: 0.5 } as const;
+
+/**
+ * Hauteur du DESSUS de la planche inclinée à la distance `z` (m, vers l'avant) de son centre.
+ */
+export function inclineTop(z: number): number {
+	const t = THREE.MathUtils.degToRad(INCLINE.angle);
+	const center = (INCLINE.length / 2) * Math.sin(t) + (INCLINE.thickness / 2) * Math.cos(t);
+	return center + INCLINE.thickness / 2 / Math.cos(t) - z * Math.tan(t);
+}
+
+/**
+ * Vélo d'appartement (D3) : repères depuis le DESSUS DE LA SELLE (mètres, monde). Le nœud du
+ * clip est posé au sol sous l'axe du pédalier ; `height` = hauteur du dessus de la selle.
+ * Les pédales ne sont pas dessinées (un accessoire ne s'anime pas) : le pied tourne autour de
+ * l'axe, sur un cercle de rayon `crank`.
+ */
+export const BIKE = {
+	/** Selle → axe du pédalier : vers le bas, et vers l'avant. */
+	crankBelow: 0.5,
+	crankAhead: 0.17,
+	/** Longueur de manivelle (cercle décrit par la pédale). */
+	crank: 0.15,
+	/** Guidon (milieu) : au-dessus et en avant de la selle. */
+	barAbove: 0.17,
+	barAhead: 0.45
+} as const;
 
 export interface PropMaterials {
 	/** Matériel : couleur d'accent. */
@@ -170,6 +201,26 @@ export function createPropMesh(data: PropData, mats: PropMaterials): THREE.Objec
 			object = g;
 			break;
 		}
+		case 'incline': {
+			// Planche inclinée (squat sur plan incliné, D3) : planche de 60 × 50 cm à 25°, bord
+			// bas au sol vers l'avant (+Z), bord haut vers l'arrière posé sur une cale.
+			const g = new THREE.Group();
+			const { angle, length, thickness, width } = INCLINE;
+			const t = THREE.MathUtils.degToRad(angle);
+			const board = box(width, thickness, length, 0, 0, 0, mats.accent);
+			board.rotation.x = t; // le bout +Z descend
+			board.position.y = (length / 2) * Math.sin(t) + (thickness / 2) * Math.cos(t);
+			g.add(board);
+			// Cale sous le bord haut (ne dépasse pas sous la planche).
+			const rise = length * Math.sin(t);
+			g.add(box(width, rise, 0.05, 0, rise / 2, -(length / 2) * Math.cos(t) + 0.03, mats.accent));
+			object = g;
+			break;
+		}
+		case 'bike': {
+			object = bike(THREE.MathUtils.clamp(data.height ?? 0.86, 0.7, 1.05), mats);
+			break;
+		}
 		case 'stick': {
 			// Le bâton est dessiné par un `BandUpdater` épais d'une main à l'autre : ici, rien.
 			object = new THREE.Group();
@@ -183,6 +234,47 @@ export function createPropMesh(data: PropData, mats: PropMaterials): THREE.Objec
 		}
 	});
 	return object;
+}
+
+/**
+ * Vélo d'appartement vu simplement : pied au sol, cadre, selle, guidon, volant d'inertie à
+ * l'avant et disque du pédalier. Origine = sol sous l'axe du pédalier, l'avant vers +Z.
+ */
+function bike(seatTop: number, mats: PropMaterials): THREE.Group {
+	const g = new THREE.Group();
+	const m = mats.accent;
+	const crankY = seatTop - BIKE.crankBelow;
+	const seatZ = -BIKE.crankAhead;
+	// Pieds au sol (deux barres en travers) et poutre qui les relie.
+	g.add(box(0.5, 0.04, 0.06, 0, 0.02, seatZ - 0.15, m));
+	g.add(box(0.5, 0.04, 0.06, 0, 0.02, 0.45, m));
+	g.add(box(0.06, 0.04, 0.66, 0, 0.02, 0.15, m));
+	// Tube de selle (incliné de la poutre à la selle) et selle.
+	const tubeLen = Math.hypot(seatTop - 0.07, 0.15);
+	const tube = box(0.045, tubeLen, 0.045, 0, (seatTop - 0.03) / 2, seatZ - 0.075, m);
+	tube.rotation.x = Math.atan2(0.15, seatTop - 0.07);
+	g.add(tube);
+	g.add(box(0.08, 0.05, 0.18, 0, seatTop - 0.025, seatZ - 0.04, m));
+	// Colonne avant jusqu'au guidon, guidon en travers.
+	const barY = seatTop + BIKE.barAbove;
+	const barZ = seatZ + BIKE.barAhead;
+	const column = box(0.05, barY - 0.04, 0.05, 0, (barY - 0.04) / 2 + 0.02, barZ - 0.04, m);
+	g.add(column);
+	const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.54, 10), m);
+	bar.rotation.z = Math.PI / 2;
+	bar.position.set(0, barY, barZ);
+	g.add(bar);
+	// Volant d'inertie (disque vertical) entre le pédalier et la colonne.
+	const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.05, 28), mats.soft);
+	wheel.rotation.z = Math.PI / 2;
+	wheel.position.set(0, 0.24, 0.3);
+	g.add(wheel);
+	// Carter du pédalier : disque plat, au milieu entre les pieds.
+	const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 20), m);
+	hub.rotation.z = Math.PI / 2;
+	hub.position.set(0, crankY, 0);
+	g.add(hub);
+	return g;
 }
 
 /**

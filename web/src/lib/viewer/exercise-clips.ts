@@ -43,6 +43,7 @@ import { LOWER_LIMB_CLIPS } from './clips/lower-limb.ts';
 import { SPINE_CLIPS } from './clips/spine.ts';
 import { UPPER_LIMB_CLIPS } from './clips/upper-limb.ts';
 import { GLOBAL_CLIPS } from './clips/global.ts';
+import { COMPLEMENT_CLIPS } from './clips/complements.ts';
 
 // ---------------------------------------------------------------------------------------------
 
@@ -109,6 +110,30 @@ const assisDebout: ClipSpec = {
 		};
 	},
 	props: chairUnderPelvis
+};
+
+/**
+ * Lever rapide de chaise (puissance, fiche D3) : le même geste que l'assis-debout, mais lever
+ * VITE (1 s, contre 1,6 s pour l'assis-debout) et rassis LENTEMENT (2,5 s, « en 2 à 3 secondes »), puis petite pause assis.
+ * Temps de l'assis-debout : lever 0 → 0,4 ; debout 0,4 → 0,5 ; rassis 0,5 → 0,92 ; repos.
+ */
+const LEVER_RAPIDE_TIMES: [number, number][] = [
+	[0, 0],
+	[1 / 4.6, 0.4],
+	[1.4 / 4.6, 0.5],
+	[3.9 / 4.6, 0.92],
+	[1, 1]
+];
+const leverRapide: ClipSpec = {
+	...assisDebout,
+	slug: 'lever-rapide-chaise',
+	duration: 4.6,
+	frame(p): FramePose {
+		const i = LEVER_RAPIDE_TIMES.findIndex(([t]) => t >= p);
+		const [t0, s0] = LEVER_RAPIDE_TIMES[Math.max(i - 1, 0)];
+		const [t1, s1] = LEVER_RAPIDE_TIMES[Math.max(i, 1)];
+		return assisDebout.frame(s0 + ((s1 - s0) * (p - t0)) / (t1 - t0));
+	}
 };
 
 const elevationJambeTendue: ClipSpec = {
@@ -553,5 +578,8 @@ export const EXERCISE_CLIPS: readonly ClipSpec[] = [
 	...LOWER_LIMB_CLIPS,
 	...SPINE_CLIPS,
 	...UPPER_LIMB_CLIPS,
-	...GLOBAL_CLIPS
+	...GLOBAL_CLIPS,
+	// Fiches D3 et D3b (21/12/2026).
+	leverRapide,
+	...COMPLEMENT_CLIPS
 ];

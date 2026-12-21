@@ -3,7 +3,7 @@
 > Fichier généré par `cd web && npm run qc:clips` (module `web/src/lib/viewer/qc/`). Ne pas
 > modifier à la main. Mesures image par image (30 images/s) sur le mannequin de référence.
 
-**149 clips** — 83 sans défaut — **22 défaut(s) grave(s)**, 180 modéré(s).
+**155 clips** — 87 sans défaut — **22 défaut(s) grave(s)**, 187 modéré(s).
 
 ## Seuils
 
@@ -52,7 +52,7 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | montees-genoux-assis            | Interpénétration du corps | spine_01 / thigh_l s'interpénètrent de 3.3 cm             | 3,3 cm  | 1,5 cm | 0,4 s   |
 | montees-genoux-assis            | Interpénétration du corps | spine_01 / thigh_r s'interpénètrent de 3.3 cm             | 3,3 cm  | 1,5 cm | 1,2 s   |
 
-### Modérés (180)
+### Modérés (187)
 
 | Clip                                       | Contrôle                  | Détail                                                            | Valeur    | Seuil     | Instant |
 | ------------------------------------------ | ------------------------- | ----------------------------------------------------------------- | --------- | --------- | ------- |
@@ -227,6 +227,13 @@ Sources : Norkin CC, White DJ. Measurement of Joint Motion: A Guide to Goniometr
 | respiration-abdominale                     | Amplitude hors normes     | Épaule — rotation interne droit(e) : 71° (borne 70°)              | 71 °      | 70 °      | 2,4 s   |
 | position-de-recuperation-essoufflement     | Interpénétration du corps | spine_01 / thigh_l s'interpénètrent de 1.6 cm                     | 1,6 cm    | 1,5 cm    | 1,2 s   |
 | position-de-recuperation-essoufflement     | Interpénétration du corps | spine_01 / thigh_r s'interpénètrent de 1.6 cm                     | 1,6 cm    | 1,5 cm    | 1,2 s   |
+| lever-rapide-chaise                        | Glissement d'un appui     | pelvis glisse de 1.8 cm sur : chaise, pendant l'appui             | 1,8 cm    | 1 cm      | 3,93 s  |
+| lever-rapide-chaise                        | Interpénétration du corps | spine_01 / thigh_l s'interpénètrent de 2.2 cm                     | 2,2 cm    | 1,5 cm    | 3,1 s   |
+| lever-rapide-chaise                        | Interpénétration du corps | spine_01 / thigh_r s'interpénètrent de 2.2 cm                     | 2,2 cm    | 1,5 cm    | 3,1 s   |
+| velo-appartement                           | Interpénétration du corps | spine_01 / thigh_r s'interpénètrent de 2.2 cm                     | 2,2 cm    | 1,5 cm    | 1,13 s  |
+| velo-appartement                           | Interpénétration du corps | spine_01 / thigh_l s'interpénètrent de 2.2 cm                     | 2,2 cm    | 1,5 cm    | 0,53 s  |
+| velo-appartement                           | Pénétration du matériel   | thigh_l entre de 1.7 cm dans : vélo                               | 1,7 cm    | 1,5 cm    | 1,17 s  |
+| velo-appartement                           | Pénétration du matériel   | thigh_r entre de 1.7 cm dans : vélo                               | 1,7 cm    | 1,5 cm    | 0,57 s  |
 | pont-fessier@blender                       | Glissement d'un appui     | spine_03 glisse de 1.9 cm sur : tapis, pendant l'appui            | 1,9 cm    | 1 cm      | 5 s     |
 | pont-fessier@blender                       | Glissement d'un appui     | head glisse de 1.5 cm sur : tapis, pendant l'appui                | 1,5 cm    | 1 cm      | 1,23 s  |
 | pont-fessier@blender                       | Glissement d'un appui     | upperarm_l glisse de 1.5 cm sur : tapis, pendant l'appui          | 1,5 cm    | 1 cm      | 3,4 s   |
@@ -277,6 +284,14 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | marche-laterale-appui                  | glissement voulu (hand_l, hand_r) : les mains posées sur le plan de travail glissent le long du bord pendant les pas de côté (fiche : mains posées dessus, marche le long du plan)                                                                                                     |
 | marche-arriere-appui                   | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                                                       |
 | marche-avec-respiration-controlee      | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                                                       |
+| marche-double-tache                    | glissement voulu (foot_l, ball_l, foot_r, ball_r) : marche sur place, comme sur un tapis roulant : le pied d’appui recule au sol                                                                                                                                                       |
+| abduction-hanche-isometrique-couche    | au contact du sol ou du matériel (pelvis, spine_03, head, foot_l, foot_r) : allongé sur le dos, jambes tendues posées : rien ne se soulève (exercice statique)                                                                                                                         |
+| abduction-hanche-isometrique-couche    | immobile à 1 cm près (calf_l, calf_r, foot_l, foot_r) : contraction sur place : les genoux et les chevilles ne bougent pas                                                                                                                                                             |
+| squat-declive-excentrique              | côté droit qui bouge : main DROITE posée sur le dossier (côté opposé à la caméra de profil, pour ne pas cacher les jambes) : le bras droit plie pendant que le corps descend ; les deux jambes font le même geste                                                                      |
+| squat-declive-excentrique              | au contact du sol ou du matériel (foot_l, foot_r, ball_l, ball_r) : pieds posés à plat sur la planche inclinée pendant tout le squat                                                                                                                                                   |
+| velo-appartement                       | glissement voulu (thigh_l, thigh_r) : l’intérieur de la cuisse frôle le bec de la selle à chaque tour, comme sur un vrai vélo ; la cuisse rigide du mannequin le touche forcément (même raison que les montées de genoux assis)                                                        |
+| velo-appartement                       | au contact du sol ou du matériel (pelvis) : assis sur la selle pendant tout le pédalage                                                                                                                                                                                                |
+| velo-appartement                       | immobile à 1 cm près (thigh_l, thigh_r, upperarm_l, upperarm_r) : seules les jambes tournent : bassin et épaules restent en place sur le vélo                                                                                                                                          |
 
 ## Mesures par clip
 
@@ -430,4 +445,10 @@ a sa raison. À relire : une exception injustifiée cache un défaut.
 | position-de-recuperation-essoufflement        | 0      | 2       | 0        | 0,5           | 0               | 1,6        | 59                | 241               | 55 / 55            |
 | ouverture-thoracique-bras                     | 0      | 0       | 0        | 0,5           | 0               | 1,5        | 42                | 54                | 87 / 87            |
 | expiration-forcee-huff                        | 0      | 0       | 0        | 0,5           | 0               | 1,5        | 17                | 484               | 2 / 2              |
+| lever-rapide-chaise                           | 0      | 3       | 0        | 0,5           | 1,8             | 2,2        | 230               | 1843              | 150 / 150          |
+| marche-double-tache                           | 0      | 0       | 0        | 0             | 0               | 0          | 122               | 1436              | 115 / 104          |
+| pas-chasses-changements-direction             | 0      | 0       | 0        | 0             | 0,6             | 0          | 222               | 5898              | 35 / 35            |
+| abduction-hanche-isometrique-couche           | 0      | 0       | 0,1      | 1,3           | 0               | 0          | 2                 | 8                 | 1 / 1              |
+| squat-declive-excentrique                     | 0      | 0       | 0        | 1             | 0,7             | 0          | 96                | 767               | 89 / 239           |
+| velo-appartement                              | 0      | 4       | 0        | 1,7           | 0               | 2,2        | 188               | 1611              | 144 / 143          |
 | pont-fessier@blender                          | 0      | 9       | 0,8      | 1,7           | 1,9             | 0          | 48                | 374               | 83 / 83            |

@@ -77,7 +77,17 @@ export interface FramePose {
 }
 
 export type PropKind =
-	'chair' | 'mat' | 'towel' | 'band' | 'wall' | 'step' | 'dumbbell' | 'stick' | 'table';
+	| 'chair'
+	| 'mat'
+	| 'towel'
+	| 'band'
+	| 'wall'
+	| 'step'
+	| 'dumbbell'
+	| 'stick'
+	| 'table'
+	| 'incline'
+	| 'bike';
 
 export interface PropSpec {
 	kind: PropKind;
