@@ -211,6 +211,7 @@ jamais revenir en arrière ; décisions pures `lib/reference-sync-rules.js`, mé
 `pack-release.sh` trouve seul le Node épinglé (l'auto-update.sh EN PLACE sur le VPS est celui de la version en ligne) ;
 par slug, empreinte du paquet, fiche modifiée ou validée par un kiné jamais écrasée, rien supprimé. **Nouveau champ de
 référence = l'ajouter à `FIELDS`** (test `reference-sync-rules.test.ts`) ; essai réel `tests/rules/reference-sync.test.ts`.
+Fiche patient (kiné) : carte « dernière séance » en haut (D9), logique pure `last-session.ts` (valeurs saisies, seul repère = seuil de douleur du kiné).
 Consigne de sécurité (A14) : `programs.safety_note` écrite par le kiné, affichée par `SafetyNote.svelte` (début et fin de séance).
 Cahier de relecture (B4, pour N1) : `docs/relecture/` généré par `web/scripts/make-review-sheet.mjs`
 (`--text-only` : pages seules) ; logique `review-sheet.ts`. À régénérer quand une fiche ou un clip change.
