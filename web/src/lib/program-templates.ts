@@ -27,6 +27,8 @@ export interface TemplateStagePlan {
 	/** Clé du brouillon d'exercice auquel le palier se rattache. */
 	itemKey: string;
 	week: number;
+	/** Copie d'un programme (idée 5) : jours depuis le début, plus précis que la semaine. */
+	dayOffset?: number;
 	sets: number;
 	reps: number;
 	hold_seconds: number;
@@ -37,8 +39,13 @@ export interface TemplateStagePlan {
 
 /** Ce que le modèle apporte au brouillon : réglages, exercices et paliers. */
 export interface TemplateDraft {
+	/** Origine du brouillon : programme modèle (défaut) ou copie du programme d'un patient. */
+	kind?: 'modele' | 'copie';
+	/** Id du modèle, ou du programme copié. */
 	templateId: string;
 	templateTitle: string;
+	/** Copie : nom du patient d'origine. */
+	sourcePatientName?: string;
 	title: string;
 	goal: string;
 	sessionsPerWeek: number;
@@ -46,6 +53,8 @@ export interface TemplateDraft {
 	stages: TemplateStagePlan[];
 	/** Exercices du modèle introuvables dans la bibliothèque (slug), signalés au kiné. */
 	unknown: string[];
+	/** Copie : exercices arrêtés dans le programme d'origine, non copiés (signalés). */
+	stopped?: string[];
 }
 
 /** Côté du brouillon : « à choisir » devient « les deux » avec une demande de choix. */
@@ -118,6 +127,16 @@ export function stageDay(startDay: string, week: number): string {
 	return shiftDay(startDay, 7 * (Math.max(1, week) - 1));
 }
 
+/** Jour d'un palier du brouillon : écart en jours (copie) sinon début de sa semaine (modèle). */
+export function planDay(
+	startDay: string,
+	plan: Pick<TemplateStagePlan, 'week' | 'dayOffset'>
+): string {
+	return plan.dayOffset !== undefined
+		? shiftDay(startDay, Math.max(0, plan.dayOffset))
+		: stageDay(startDay, plan.week);
+}
+
 /**
  * Paliers à créer à l'enregistrement : seulement ceux dont l'exercice est encore dans le
  * brouillon (le kiné a pu en retirer), datés depuis le début du programme.
@@ -126,10 +145,13 @@ export function stagesToCreate(
 	stages: readonly TemplateStagePlan[],
 	keptItemKeys: ReadonlySet<string>,
 	startDay: string
-): (Omit<TemplateStagePlan, 'week'> & { due_day: string })[] {
+): (Omit<TemplateStagePlan, 'week' | 'dayOffset'> & { due_day: string })[] {
 	return stages
 		.filter((s) => keptItemKeys.has(s.itemKey))
-		.map(({ week, ...s }) => ({ ...s, due_day: stageDay(startDay, week) }));
+		.map(({ week, dayOffset, ...s }) => ({
+			...s,
+			due_day: planDay(startDay, { week, dayOffset })
+		}));
 }
 
 /** Recherche dans la bibliothèque de modèles (titre, situation), sans accent ni majuscule. */

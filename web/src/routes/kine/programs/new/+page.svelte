@@ -7,7 +7,7 @@
 
 <svelte:head><title>Nouveau programme — KinéSuivi</title></svelte:head>
 
-{#key data.template?.templateId}
+{#key `${data.template?.kind ?? ''}-${data.template?.templateId ?? ''}`}
 	<ProgramEditor
 		patient={data.patient}
 		program={null}

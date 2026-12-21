@@ -63,6 +63,8 @@ const KINE_PAGES = [
 	['modèles', '/kine/modeles'],
 	['aperçu modèle', '/kine/modeles/seedtmpl0000001?patient=seedpati0000002'],
 	['programme depuis modèle', '/kine/programs/new?patient=seedpati0000002&modele=seedtmpl0000003'],
+	['copier un programme', '/kine/programs/seedprog0000001/copier'],
+	['programme copié', '/kine/programs/new?patient=seedpati0000002&copie=seedprog0000001'],
 	['fiche exercice', '/kine/library/seedexer0000001'],
 	['modifier exercice', '/kine/library/seedexer0000001/edit'],
 	['nouvel exercice', '/kine/library/new'],
