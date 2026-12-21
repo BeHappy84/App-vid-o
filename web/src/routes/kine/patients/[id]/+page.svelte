@@ -18,7 +18,8 @@
 	import { lastSessionSummary } from '#lib/last-session.ts';
 	import NotesPanel from '#lib/components/NotesPanel.svelte';
 	import ProgressCharts from '#lib/components/ProgressCharts.svelte';
-	import { formatDateTime, formatDay, parsePbDate } from '#lib/dates.ts';
+	import { formatDateTime, formatDay, parsePbDate, pbToDay } from '#lib/dates.ts';
+	import { localDay } from '#lib/session-flow.ts';
 	import { toFormError } from '#lib/errors.ts';
 	import {
 		ALERT_TYPE_LABELS,
@@ -43,6 +44,11 @@
 
 	const patient = $derived(data.patient);
 	const program = $derived(data.activeProgram);
+	// Début du programme, jour du calendrier local (l'historique d'activité ne remonte pas avant).
+	const programStartDay = $derived.by(() => {
+		const start = program ? parsePbDate(program.start_date) : null;
+		return start ? localDay(start) : null;
+	});
 	const fullName = $derived(`${patient.first_name} ${patient.last_name}`);
 
 	// ---------- Assiduité (sur les séances du programme actif) ----------
@@ -375,7 +381,16 @@
 		<!-- Activité au quotidien -->
 		<section class="card" aria-labelledby="activity-title">
 			<h2 id="activity-title">Activité au quotidien</h2>
-			<ActivitySummary entries={data.activities} goal={program?.activity_goal_minutes ?? 0} {now} />
+			<ActivitySummary
+				entries={data.activities}
+				goal={program?.activity_goal_minutes ?? 0}
+				sessions={data.sessions}
+				firstDay={programStartDay}
+				pause={program
+					? { start: pbToDay(program.pause_start), end: pbToDay(program.pause_end) }
+					: null}
+				{now}
+			/>
 		</section>
 
 		<!-- Mesures de suivi (A8) -->
