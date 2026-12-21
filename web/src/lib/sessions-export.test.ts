@@ -80,6 +80,17 @@ describe('export CSV détaillé par exercice', () => {
 		expect(lines(csv)[1].endsWith(";'=1+1")).toBe(true);
 	});
 
+	it('fractionné (D16) : exercice marqué, intervalles faits et prescrits', () => {
+		const velo = item('v', 'Vélo d’appartement', { sets: 6, work_seconds: 120 });
+		const csv = sessionDetailCsv(
+			[session('s1', '2026-12-07 17:30:00.000Z')],
+			[done('s1', 'v', { sets_done: 4 })],
+			[velo]
+		);
+		expect(lines(csv)[1]).toContain(';Vélo d’appartement (fractionné);;oui;4;6;');
+		expect(SESSION_DETAIL_CSV_HEADERS).toContain('Séries (ou intervalles) faites');
+	});
+
 	it('sans séance : seulement les en-têtes', () => {
 		expect(lines(sessionDetailCsv([], [], items))).toHaveLength(1);
 	});

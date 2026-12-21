@@ -13,6 +13,14 @@
 import { parisDateTime, toCsv, type Cell } from './csv-export.ts';
 import { FEELING_LABELS, SIDE_LABELS } from './labels.ts';
 import type { ProgramItem, Session, SessionItem } from './types.ts';
+import { isIntervalItem } from './intervals.ts';
+
+/** Titre de l'exercice, marqué « (fractionné) » pour un fractionné (D16). */
+function exerciseLabel(item: ProgramItem | undefined): string {
+	const title = item?.expand?.exercise?.title;
+	if (!title) return 'Exercice retiré du programme';
+	return item && isIntervalItem(item) ? `${title} (fractionné)` : title;
+}
 
 export const SESSION_DETAIL_CSV_HEADERS = [
 	'Date',
@@ -20,8 +28,9 @@ export const SESSION_DETAIL_CSV_HEADERS = [
 	'Exercice',
 	'Côté',
 	'Fait',
-	'Séries faites',
-	'Séries prescrites',
+	// Fractionné (D16) : intervalles actifs terminés / prescrits, exercice marqué « fractionné ».
+	'Séries (ou intervalles) faites',
+	'Séries (ou intervalles) prescrites',
 	'Douleur pendant l’exercice (/10)',
 	'Douleur avant la séance (/10)',
 	'Douleur après la séance (/10)',
@@ -73,7 +82,7 @@ export function sessionDetailCsv(
 			return [
 				day,
 				time,
-				prescribed?.expand?.exercise?.title ?? 'Exercice retiré du programme',
+				exerciseLabel(prescribed),
 				side && side !== 'sans_objet' ? SIDE_LABELS[side] : '',
 				si.done ? 'oui' : 'non',
 				si.sets_done,

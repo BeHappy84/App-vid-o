@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDosage, formatRest, moveItem } from './program-items.ts';
+import { formatDosage, formatRest, formatSetsDone, moveItem } from './program-items.ts';
 
 describe('dosage', () => {
 	it('affiche séries × répétitions, maintien, ou les deux', () => {
@@ -33,5 +33,15 @@ describe('réordonnancement', () => {
 		expect(moveItem(list, 0, -1)).toEqual(['a', 'b']);
 		expect(moveItem(list, 1, 1)).toEqual(['a', 'b']);
 		expect(list).toEqual(['a', 'b']);
+	});
+});
+
+describe('séries ou intervalles faits (D16)', () => {
+	it('le mot suit la nature de l’exercice', () => {
+		expect(formatSetsDone(3, { work_seconds: 0 })).toBe('3 séries');
+		expect(formatSetsDone(1, {})).toBe('1 série');
+		expect(formatSetsDone(0, undefined)).toBe('0 série');
+		expect(formatSetsDone(6, { work_seconds: 120 })).toBe('6 intervalles');
+		expect(formatSetsDone(1, { work_seconds: 120 })).toBe('1 intervalle');
 	});
 });
