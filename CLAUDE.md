@@ -211,6 +211,7 @@ jamais revenir en arrière ; décisions pures `lib/reference-sync-rules.js`, mé
 `pack-release.sh` trouve seul le Node épinglé (l'auto-update.sh EN PLACE sur le VPS est celui de la version en ligne) ;
 par slug, empreinte du paquet, fiche modifiée ou validée par un kiné jamais écrasée, rien supprimé. **Nouveau champ de
 référence = l'ajouter à `FIELDS`** (test `reference-sync-rules.test.ts`) ; essai réel `tests/rules/reference-sync.test.ts`.
+Fractionné guidé (D13) : `program_items.work_seconds` > 0 (avec `sets` = intervalles, `rest_seconds` = récup, `warmup_minutes`, `cooldown_minutes`) ; logique pure `intervals.ts` (jamais d'intensité fixée par l'app), chrono `interval-timer.svelte.ts`, carte dans `ExerciseStep.svelte` ; démo Léo = `seeditemfrac001` (identifiant à part : ne jamais insérer dans la liste numérotée du seed).
 Rappel patient « pas de séance » (D12) : `idle-reminder.ts` (seuil du kiné via `inactivity.ts`, texte neutre testé), masquage par période `idle-reminder-prefs.ts`.
 Copie d'un programme vers un autre patient (D11) : `program-copy.ts` → même brouillon que les modèles (`?copie=<programme>`), inactif, côtés G/D à rechoisir, seuils/pause/consigne non copiés.
 Tableau de bord (D10) : tri et filtres purs dans `dashboard.ts` ; « sans séance » = `inactivity.ts`, copie de la règle d'alerte du serveur (concordance testée), toujours le seuil du kiné.

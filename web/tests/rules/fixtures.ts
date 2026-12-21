@@ -23,6 +23,7 @@ export const ID = {
 	itemLeo1: sid('seeditem', 1), // items 1-3 : Léo, 4-6 : Rose, 7-8 : Hugo, 9-11 : Jade
 	itemRose1: sid('seeditem', 4),
 	itemHugo1: sid('seeditem', 7),
+	itemLeoInterval: 'seeditemfrac001', // vélo en fractionné de Léo (D13), exercice 157
 	noteLeo: sid('seednote', 1),
 	invitationJade: sid('seedinvi', 1),
 	exercise: (n: number) => sid('seedexer', n), // 1 pont fessier … 15 étirement mollet, puis 16 et suivants (scripts/exercise-library.js)

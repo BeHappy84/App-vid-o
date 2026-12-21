@@ -152,8 +152,15 @@ describe('patient (Léo)', () => {
 	it('ne voit que son programme et ses exercices de programme', async () => {
 		expect(await visibleIds(leo, 'programs')).toEqual([ID.programLeo]);
 		const items = await leo.collection('program_items').getFullList();
-		expect(items).toHaveLength(3);
+		// 3 exercices + le vélo en fractionné (D13, identifiant à part : ID.itemLeoInterval).
+		expect(items).toHaveLength(4);
 		expect(items.every((i) => i.program === ID.programLeo)).toBe(true);
+		// Fractionné : le patient lit les durées fixées par le kiné, sans pouvoir les changer.
+		const interval = items.find((i) => i.id === ID.itemLeoInterval);
+		expect(interval?.work_seconds).toBe(120);
+		await expectDenied(
+			leo.collection('program_items').update(ID.itemLeoInterval, { work_seconds: 600 })
+		);
 		await expectDenied(leo.collection('program_items').getOne(ID.itemRose1));
 	});
 
@@ -170,9 +177,10 @@ describe('patient (Léo)', () => {
 	});
 
 	it('voit les exercices de son programme (même non validés) et les exercices validés', async () => {
-		// Programme de Léo : exercices 2, 3 et 4 (tous « a_valider » dans le seed).
+		// Programme de Léo : exercices 2, 3, 4 et le vélo d'appartement du fractionné (tous
+		// « a_valider » dans le seed).
 		expect(await visibleIds(leo, 'exercises')).toEqual(
-			sorted(ID.exercise(2), ID.exercise(3), ID.exercise(4))
+			sorted(ID.exercise(2), ID.exercise(3), ID.exercise(4), ID.exercise(157))
 		);
 		await expectDenied(leo.collection('exercises').getOne(ID.exercise(5)));
 
@@ -655,7 +663,7 @@ describe('repères de dosage (kinés seulement)', () => {
 			const items = await leo
 				.collection('program_items')
 				.getFullList({ expand: `exercise.${DOSAGE_VIA}` });
-			expect(items).toHaveLength(3);
+			expect(items).toHaveLength(4);
 			for (const item of items) {
 				const exercise = item.expand?.exercise;
 				expect(exercise, 'l’exercice lui-même reste visible').toBeTruthy();

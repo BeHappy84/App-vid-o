@@ -210,7 +210,11 @@
 				Os du clip absents de l'avatar (ignorés) : {result.clip.unknownBones.join(', ')}
 			</p>
 		{/if}
+	{/if}
 
+	<!-- Commandes affichées dès le chargement (lecture et vitesse grisées jusqu'au clip) : leur
+	     place est réservée, l'exercice en dessous ne saute pas quand l'animation arrive (C16). -->
+	{#if status === 'loading' || status === 'ready'}
 		<div class="controls">
 			<button
 				class="btn control play"
@@ -269,7 +273,7 @@
 			{#if showMirror && mirrored}<strong>
 					Miroir activé : gauche et droite sont inversées.
 				</strong>{/if}
-			{#if showAvatarNote && result.avatar === 'mannequin'}Mannequin provisoire, en attendant
+			{#if showAvatarNote && result?.avatar === 'mannequin'}Mannequin provisoire, en attendant
 				l'avatar définitif.{/if}
 		</p>
 	{/if}

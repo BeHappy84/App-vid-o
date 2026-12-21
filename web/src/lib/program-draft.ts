@@ -59,6 +59,12 @@ export interface DraftItem {
 	pause_reason: string;
 	/** Exercice venu d'un modèle dont le côté reste à choisir par le kiné (modèles, 18/12). */
 	needsSide?: boolean;
+	/** Fractionné (idée 8) : case cochée par le kiné ; `sets` = intervalles, `rest_seconds` =
+	 *  récupération. Durées vides tant que le kiné ne les a pas écrites (aucune valeur proposée). */
+	interval?: boolean;
+	work_seconds?: number | null;
+	warmup_minutes?: number | null;
+	cooldown_minutes?: number | null;
 }
 
 /** Valeurs proposées quand on ajoute un exercice (le kiné les ajuste). */
@@ -97,7 +103,11 @@ export function draftFromItem(item: ProgramItem): DraftItem {
 		load: item.load,
 		custom_instructions: item.custom_instructions,
 		status: item.status,
-		pause_reason: item.pause_reason
+		pause_reason: item.pause_reason,
+		interval: (item.work_seconds ?? 0) > 0,
+		work_seconds: item.work_seconds ?? 0,
+		warmup_minutes: item.warmup_minutes ?? 0,
+		cooldown_minutes: item.cooldown_minutes ?? 0
 	};
 }
 
@@ -141,12 +151,23 @@ export function validateDraft(fields: ProgramFields, items: DraftItem[]): DraftE
 	const itemErrors: DraftErrors['items'] = {};
 	for (const item of items) {
 		const e: DraftErrors['items'][string] = {};
-		if (!isInt(item.sets, 1, 20)) e.sets = 'Entre 1 et 20 séries.';
-		if (!isInt(item.reps, 0, 200)) e.reps = 'Entre 0 et 200.';
-		if (!isInt(item.hold_seconds, 0, 600)) e.hold_seconds = 'Entre 0 et 600 s.';
-		if (!isInt(item.rest_seconds, 0, 600)) e.rest_seconds = 'Entre 0 et 600 s.';
-		if (!e.reps && !e.hold_seconds && item.reps === 0 && item.hold_seconds === 0) {
-			e.dosage = 'Indique des répétitions ou un temps de maintien.';
+		if (item.interval) {
+			// Fractionné : intervalles, durée active (obligatoire), récupération, échauffement et
+			// retour au calme ; aucune valeur n'est proposée par l'app.
+			if (!isInt(item.sets, 1, 20)) e.sets = 'Entre 1 et 20 intervalles.';
+			if (!isInt(item.work_seconds, 10, 3600))
+				e.work_seconds = 'Durée active entre 10 s et 3600 s (1 h).';
+			if (!isInt(item.rest_seconds, 0, 600)) e.rest_seconds = 'Entre 0 et 600 s.';
+			if (!isInt(item.warmup_minutes ?? 0, 0, 60)) e.warmup_minutes = 'Entre 0 et 60 min.';
+			if (!isInt(item.cooldown_minutes ?? 0, 0, 60)) e.cooldown_minutes = 'Entre 0 et 60 min.';
+		} else {
+			if (!isInt(item.sets, 1, 20)) e.sets = 'Entre 1 et 20 séries.';
+			if (!isInt(item.reps, 0, 200)) e.reps = 'Entre 0 et 200.';
+			if (!isInt(item.hold_seconds, 0, 600)) e.hold_seconds = 'Entre 0 et 600 s.';
+			if (!isInt(item.rest_seconds, 0, 600)) e.rest_seconds = 'Entre 0 et 600 s.';
+			if (!e.reps && !e.hold_seconds && item.reps === 0 && item.hold_seconds === 0) {
+				e.dosage = 'Indique des répétitions ou un temps de maintien.';
+			}
 		}
 		if (item.needsSide) e.side = 'Choisis le côté à travailler pour ce patient.';
 		if (item.status === 'en_pause' && !item.pause_reason.trim()) {
@@ -188,17 +209,31 @@ const ITEM_FIELDS = [
 	'load',
 	'custom_instructions',
 	'status',
-	'pause_reason'
+	'pause_reason',
+	'work_seconds',
+	'warmup_minutes',
+	'cooldown_minutes'
 ] as const;
 
+const INTERVAL_DEFAULTS: Partial<Record<(typeof ITEM_FIELDS)[number], number>> = {
+	work_seconds: 0,
+	warmup_minutes: 0,
+	cooldown_minutes: 0
+};
+
 function itemData(item: DraftItem, order: number): Record<string, unknown> {
+	// Fractionné : ni répétitions ni maintien ; exercice ordinaire : aucune durée de fractionné.
+	const interval = item.interval === true;
 	return {
 		exercise: item.exercise.id,
 		order,
 		sets: item.sets,
-		reps: item.reps,
-		hold_seconds: item.hold_seconds,
+		reps: interval ? 0 : item.reps,
+		hold_seconds: interval ? 0 : item.hold_seconds,
 		rest_seconds: item.rest_seconds,
+		work_seconds: interval ? (item.work_seconds ?? 0) : 0,
+		warmup_minutes: interval ? (item.warmup_minutes ?? 0) : 0,
+		cooldown_minutes: interval ? (item.cooldown_minutes ?? 0) : 0,
 		side: item.side,
 		load: item.load.trim(),
 		custom_instructions: item.custom_instructions.trim(),
@@ -289,7 +324,8 @@ export function planProgramSave(input: {
 				itemKey: item.key
 			});
 		} else {
-			const changed = ITEM_FIELDS.some((f) => original[f] !== data[f]);
+			// Champs du fractionné absents d'un enregistrement plus ancien = 0 (valeur par défaut).
+			const changed = ITEM_FIELDS.some((f) => (original[f] ?? INTERVAL_DEFAULTS[f]) !== data[f]);
 			if (changed) {
 				ops.push({
 					kind: 'update',
