@@ -3680,6 +3680,15 @@ Branche `claude/historique-intervalles` (partie de D15, puis mise à jour depuis
 - **Vérifié** : `program-items.test.ts` (+1), `sessions-export.test.ts` (+1) ; à l'image avec
   une séance de test de Léo contenant le vélo (créée par le compte de Léo, supprimée ensuite) :
   « Vélo d'appartement : fait · 6 intervalles · douleur 1/10 » et « 3 séries » pour l'exercice
-  ordinaire. Captures `docs/historique-intervalles/`.
+  ordinaire. Captures `docs/historique-intervalles/` ; `npm run audit:layout` complet : 360
+  vérifications, 0 en défaut.
 - **Comment tester** : faire une séance en `leo` jusqu'au vélo, puis en kiné : fiche de Léo →
   tableau des séances → détail.
+
+### 21/12/2026 — Fusions et mises en ligne D14, D15, D16
+
+- D14 fusionnée (78d112e) : en ligne à 20:19 UTC (`version.json` vérifié).
+- D15 fusionnée (1e218d7) : en ligne à 20:51 UTC (`version.json` vérifié) ; la migration des
+  durées de palier s'applique au démarrage.
+- D16 fusionnée ensuite (voir `git log`) ; chaque fusion après check, tests, tests de règles,
+  lint, build et build natif verts.
