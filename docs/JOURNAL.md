@@ -3572,5 +3572,13 @@ Branche `claude/fractionne`, partie de `main` 8df430a.
   `program-draft.test.ts` (+3) ; enregistrement réel depuis l'éditeur (durée active 120 → 150
   → 120 lue dans la base ; 5 s refusé avec le message d'erreur) ; captures téléphone, paysage
   et tablette dans `docs/fractionne/`.
+- **Saut de mise en page trouvé en passant** (`audit:layout`, « séance fin » en échec sur
+  téléphone avec 4 exercices : CLS 0,12) : à chaque exercice, la carte sous le mannequin
+  descendait d'environ 170 px quand l'animation finissait de charger, car les commandes du
+  lecteur (Lecture, Vitesse, Vue, aide) n'apparaissaient qu'à ce moment. Avec 3 exercices
+  le cumul (3 × 0,03) restait juste sous le seuil de 0,1 ; le 4ᵉ l'a fait voir. Correction
+  dans `Viewer3D.svelte` : commandes affichées dès le chargement (Lecture et Vitesse grisées
+  jusqu'au clip ; Vue et Miroir utilisables, appliqués au démarrage du lecteur). Mesuré : plus
+  aucun décalage à l'arrivée de l'animation (0 au lieu de 0,029 par exercice).
 - **Comment tester** : se connecter en `leo` → séance → 4ᵉ exercice « Vélo d'appartement » →
   « Démarrer » ; en kiné, programme de Léo → exercice 4 → case « Fractionné ».
