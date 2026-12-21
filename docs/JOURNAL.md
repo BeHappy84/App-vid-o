@@ -3583,3 +3583,11 @@ Branche `claude/fractionne`, partie de `main` 8df430a.
   aucun décalage à l'arrivée de l'animation (0 au lieu de 0,029 par exercice).
 - **Comment tester** : se connecter en `leo` → séance → 4ᵉ exercice « Vélo d'appartement » →
   « Démarrer » ; en kiné, programme de Léo → exercice 4 → case « Fractionné ».
+
+### 21/12/2026 — Fusion et mise en ligne de D13
+
+`claude/fractionne` fusionnée dans `main` (d749c8f) après check, 2362 tests, 164 tests de
+règles, lint, build et build natif verts. Mise à jour automatique du VPS vérifiée :
+`version.json` en ligne = d749c8f (déployé à 14:45 UTC), page de connexion en 200. La
+migration ajoute les champs du fractionné ; le seed n'est pas lancé en ligne (la démo du vélo
+fractionné existe en local seulement, ou dès que Nathan relance `npm run seed`).
