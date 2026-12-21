@@ -248,7 +248,7 @@ const PATIENTS = [
  *   warmup_minutes?: number, cooldown_minutes?: number }} ItemSettings
  * @typedef {{ patient: number, title: string, goal: string, sessions_per_week: number,
  *   effort_threshold?: number, activity_goal_minutes?: number, pause?: [number, number, string],
- *   walks?: Array<[number, number]>, items: Array<[number, ItemSettings]>,
+ *   walks?: Array<[number, number] | [number, number, string]>, items: Array<[number, ItemSettings]>,
  *   heart_rate?: [number, number, number], breathing?: [number, number], safety_note?: string,
  *   sessions: Array<[number, number, number, number?, number?, number?, number?, number?]> }} ProgramSeed
  */
@@ -280,7 +280,7 @@ const PROGRAMS = [
 		],
 		effort_threshold: 7,
 		activity_goal_minutes: 150,
-		// Minutes de marche notées par le patient : [jours écoulés, minutes].
+		// Minutes d'activité notées par le patient : [jours écoulés, minutes, activité (marche par défaut)].
 		walks: [
 			[12, 20],
 			[10, 30],
@@ -288,7 +288,16 @@ const PROGRAMS = [
 			[6, 30],
 			[5, 20],
 			[3, 25],
-			[1, 30]
+			[1, 30],
+			// Ajouts D14 (à la fin : les identifiants des lignes déjà là ne bougent pas) : premières
+			// semaines du programme, et un peu de vélo, pour un historique lisible en démo.
+			[20, 10],
+			[18, 15],
+			[16, 15],
+			[14, 20],
+			[9, 20, 'velo'],
+			[4, 25, 'velo'],
+			[2, 15, 'autre']
 		],
 		// Les deux premières séances datent d'avant l'effort perçu (rien de renseigné).
 		sessions: [
@@ -637,8 +646,8 @@ export async function seed({
 		});
 		counts.programs++;
 
-		// Carnet d'activité (marche) : jour du calendrier local, une ligne par jour.
-		for (const [w, [days, minutes]] of (prog.walks ?? []).entries()) {
+		// Carnet d'activité : jour du calendrier local, une ligne par jour et par activité.
+		for (const [w, [days, minutes, kind = 'marche']] of (prog.walks ?? []).entries()) {
 			const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
 			const day = [
 				date.getFullYear(),
@@ -648,8 +657,8 @@ export async function seed({
 			const patientId = ids.patient(patient.n);
 			await pb.upsert(
 				'daily_activities',
-				userActivityByKey.get(`${patientId}|${day}|marche`) ?? ids.activity(pi * 100 + w + 1),
-				{ patient: patientId, day, kind: 'marche', minutes }
+				userActivityByKey.get(`${patientId}|${day}|${kind}`) ?? ids.activity(pi * 100 + w + 1),
+				{ patient: patientId, day, kind, minutes }
 			);
 		}
 

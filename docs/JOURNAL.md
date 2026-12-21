@@ -3591,3 +3591,40 @@ règles, lint, build et build natif verts. Mise à jour automatique du VPS véri
 `version.json` en ligne = d749c8f (déployé à 14:45 UTC), page de connexion en 200. La
 migration ajoute les champs du fractionné ; le seed n'est pas lancé en ligne (la démo du vélo
 fractionné existe en local seulement, ou dès que Nathan relance `npm run seed`).
+
+## 21/12/2026 — D14 : historique de l'activité au quotidien lisible pour le kiné
+
+Branche `claude/activite-kine`, partie de `main` b8dfe4a. Proposition du pilote validée par
+Nathan le 21/12.
+
+- **Avant** : un graphique de 8 semaines (dont des semaines vides AVANT le début du programme,
+  car la fiche ne passait pas la date de début), tableau caché sous « Voir les données ».
+- **Maintenant** (fiche patient, carte « Activité au quotidien ») :
+  - chiffres clés : semaine en cours (avec ses dates, « jours sur 7 »), semaine précédente,
+    moyenne des 4 dernières semaines complètes au plus (la semaine en cours n'y entre pas :
+    elle n'est pas finie), objectif fixé dans le programme ou « aucun » ;
+  - graphique (barres par semaine, ligne pointillée de l'objectif s'il existe, semaine en
+    cours marquée « en cours ») avec résumé lu par les lecteurs d'écran ;
+  - tableau visible semaine par semaine : minutes par activité (marche, vélo, autre : seules
+    les colonnes utilisées), total / objectif, jours actifs, séances (et leur durée notée),
+    écart avec la semaine d'avant (« +40 min », « −15 min » : une soustraction, sans couleur) ;
+    semaine touchée par une pause du kiné signalée « pause décidée » ;
+  - grille jour par jour des 4 dernières semaines (régularité : on voit les jours sans rien) ;
+    jours à venir de la semaine en cours laissés vides, pas « – » ;
+  - période 8, 12 ou 26 semaines, proposée seulement quand le programme est assez long (la
+    démo ne dure que 3 semaines : choix invisible, vérifié par test seulement).
+- **Aucune interprétation** : pas de norme, pas de « bien/insuffisant », pas de couleur de
+  jugement, pas d'alerte ; seul repère = objectif du kiné (test : liste de mots interdits dans
+  le résumé). Logique pure `activity-history.ts` ; données : jusqu'à 26 semaines chargées.
+- **Seed** : Léo note aussi les premières semaines, du vélo et une autre activité (lignes
+  ajoutées à la fin de `walks`, identifiants des lignes existantes inchangés).
+  `tests/rules/seed-rerun.test.ts` comptait les doublons par patient et jour ; avec plusieurs
+  activités le même jour, la clé devient patient + jour + activité, comme l'index unique de
+  la collection (le contrôle reste aussi strict : ni doublon, ni ligne de démo en plus, saisie
+  du patient jamais effacée).
+- **Défaut trouvé à l'audit** : le texte caché « à venir » (lecteurs d'écran) des cellules de
+  la grille sortait du cadre qui défile et élargissait la page sur téléphone (443 px pour
+  390). Corrigé : cadre du tableau en `position: relative`.
+- **Vérifié** : `activity-history.test.ts` (8 tests) ; captures tablette, téléphone et
+  ordinateur sombre dans `docs/activite-kine/` (avec l'état d'avant) ; audit C16 des pages kiné.
+- **Comment tester** : en kiné, fiche de Léo → « Activité au quotidien ».

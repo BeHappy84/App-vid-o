@@ -21,8 +21,8 @@ export const load: PageLoad = async ({ params, depends }) => {
 	const id = params.id;
 	const byPatient = pb.filter('patient = {:id}', { id });
 
-	// Activité au quotidien : les 8 dernières semaines.
-	const activitySince = shiftDay(localDay(startOfWeek(new Date())), -7 * 7);
+	// Activité au quotidien : jusqu'aux 26 dernières semaines (le kiné choisit 8, 12 ou 26).
+	const activitySince = shiftDay(localDay(startOfWeek(new Date())), -7 * 25);
 	const [
 		patient,
 		programs,

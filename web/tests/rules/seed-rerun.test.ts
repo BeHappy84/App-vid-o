@@ -75,7 +75,7 @@ afterAll(async () => {
 });
 
 async function activities(): Promise<
-	Array<{ id: string; patient: string; day: string; minutes: number }>
+	Array<{ id: string; patient: string; day: string; kind: string; minutes: number }>
 > {
 	const pb = new PocketBase(url);
 	pb.autoCancellation(false);
@@ -111,7 +111,9 @@ describe('seed relancé sur la même base', () => {
 			now.setDate(now.getDate() + offset);
 			await seed({ ...opts, now });
 			const rows = await activities();
-			const keys = rows.map((r) => `${r.patient}|${r.day}`);
+			// Doublon = même patient, même jour, même activité (index unique de la collection) ;
+			// depuis D14 la démo note aussi du vélo et une autre activité.
+			const keys = rows.map((r) => `${r.patient}|${r.day}|${r.kind}`);
 			expect(new Set(keys).size).toBe(keys.length);
 			// La démo a toujours le même nombre de lignes ; la saisie du patient n'est jamais effacée.
 			expect(rows.filter((r) => r.id.startsWith('seedacti')).length).toBeLessThanOrEqual(
