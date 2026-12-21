@@ -14,6 +14,8 @@
 	import Badge from '#lib/components/Badge.svelte';
 	import FormNotice from '#lib/components/FormNotice.svelte';
 	import InvitationPanel from '#lib/components/InvitationPanel.svelte';
+	import LastSessionCard from '#lib/components/LastSessionCard.svelte';
+	import { lastSessionSummary } from '#lib/last-session.ts';
 	import NotesPanel from '#lib/components/NotesPanel.svelte';
 	import ProgressCharts from '#lib/components/ProgressCharts.svelte';
 	import { formatDateTime, formatDay, parsePbDate } from '#lib/dates.ts';
@@ -67,6 +69,11 @@
 		).length;
 		return exerciseAdherence(done, programSessions.length);
 	}
+
+	// ---------- Dernière séance (idée 6) ----------
+	const lastSession = $derived(
+		lastSessionSummary(data.sessions, data.sessionItems, program, data.programs)
+	);
 
 	// ---------- Historique des séances ----------
 	function itemsOf(sessionId: string) {
@@ -188,6 +195,9 @@
 		{/each}
 	</section>
 {/if}
+
+<!-- Dernière séance (idée 6) : en haut, lue en quelques secondes en début de séance. -->
+<LastSessionCard summary={lastSession} {now} />
 
 <div class="layout">
 	<div class="main stack">

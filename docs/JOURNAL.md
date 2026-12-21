@@ -3416,3 +3416,27 @@ landscape`, largeur ≥ 36rem, hauteur ≤ 32rem — un téléphone couché, pas
   tel qu'il était avant (`layout-audit.mjs`). Re-passé en paysage : 40 vérifications, 0 en défaut.
 - **Comment tester** : séance patient sur téléphone, tourner le téléphone : le bouton « Série
   faite » reste à l'écran ; en portrait, rien ne bouge.
+
+## 21/12/2026 — D9 : carte « dernière séance » sur la fiche patient (idée 6)
+
+Branche `claude/derniere-seance`, partie de `main` 14431a9.
+
+- **Pourquoi** : au cabinet, le kiné ouvre la fiche juste avant la séance ; la dernière séance
+  du patient était au bas de la page, dans un tableau large (à faire défiler de côté sur
+  téléphone). Elle est maintenant dans une carte en haut, juste sous les alertes.
+- **Contenu** (`last-session.ts`, logique pure) : quand (« hier », « il y a 2 jours » + date),
+  douleur avant → après, effort et durée, mesures de fin (FC, essoufflement, saturation),
+  ressenti, exercices faits (« 2 sur 3 — pas faits : … »), douleur signalée pendant un
+  exercice, remarque du patient entre guillemets ; une séance d'un ancien programme est
+  signalée. Les valeurs non saisies sont omises (pas de « — » à lire pour rien).
+- **Ligne « le kiné décide »** : aucune interprétation. Seul repère : « au seuil fixé (X/10) ou
+  au-dessus » quand la douleur d'après atteint le seuil de douleur du programme actif, déjà
+  affiché ainsi dans l'historique ; écrit en toutes lettres avec ⚠️ (pas seulement en couleur).
+  Pas de programme actif = pas de seuil = pas de repère.
+- **Aucune requête en plus** : la page chargeait déjà les séances et leurs exercices ; aucune
+  règle d'accès nouvelle (donc pas de test de règles à ajouter).
+- **Vérifié** : `last-session.test.ts` (7 tests) ; à l'image (`docs/derniere-seance/` :
+  téléphone sombre, repère de seuil, tablette claire) ; audit C16 des pages kiné : 144
+  vérifications, 0 en défaut.
+- **Comment tester** : connecté en kiné de démo, ouvrir la fiche de Léo puis de Rose : la carte
+  « Dernière séance » est en haut ; pour Rose, le repère de seuil apparaît.
