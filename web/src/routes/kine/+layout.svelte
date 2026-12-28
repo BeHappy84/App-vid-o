@@ -35,6 +35,11 @@
 			href: '/kine/etirements',
 			label: 'Étirements',
 			match: (p: string) => p.startsWith('/kine/etirements') || routinePage
+		},
+		{
+			href: '/kine/tests',
+			label: 'Tests',
+			match: (p: string) => p.startsWith('/kine/tests')
 		}
 	]);
 

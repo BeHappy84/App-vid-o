@@ -74,7 +74,9 @@ const KINE_PAGES = [
 	// avec une routine présélectionnée (34e : « hanches et fessiers »).
 	['étirements', '/kine/etirements'],
 	['routine', '/kine/modeles/seedtmpl0000035'],
-	['fiche patient routine', '/kine/patients/seedpati0000001?routine=seedtmpl0000034']
+	['fiche patient routine', '/kine/patients/seedpati0000001?routine=seedtmpl0000034'],
+	// Rubrique « Tests » (D18)
+	['tests', '/kine/tests']
 ];
 
 /**

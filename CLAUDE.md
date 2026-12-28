@@ -217,6 +217,12 @@ Rappel patient « pas de séance » (D12) : `idle-reminder.ts` (seuil du kiné v
 Copie d'un programme vers un autre patient (D11) : `program-copy.ts` → même brouillon que les modèles (`?copie=<programme>`), inactif, côtés G/D à rechoisir, seuils/pause/consigne non copiés.
 Tableau de bord (D10) : tri et filtres purs dans `dashboard.ts` ; « sans séance » = `inactivity.ts`, copie de la règle d'alerte du serveur (concordance testée), toujours le seuil du kiné.
 Fiche patient (kiné) : carte « dernière séance » en haut (D9), logique pure `last-session.ts` (valeurs saisies, seul repère = seuil de douleur du kiné).
+Étirements (D17) : routines = `program_templates` de catégorie `souplesse` (`scripts/program-templates/routines-etirement.js`),
+rubrique `/kine/etirements` ; le patient ne voit QUE les routines ouvertes par son kiné : collection `patient_routines`
+(copie, `exercises` écrit par le serveur `patient_routines.pb.js` + `lib/routine-rules.js`, qui ouvre la lecture de ces fiches) ;
+logique pure `stretch-routines.ts`, page patient `/patient/etirements/[id]` (rien n'est enregistré).
+Rubrique « Tests » (D18) : fiches de référence statiques `clinical-tests.ts` (sources lues seulement, « à valider », aucune
+conclusion), page `/kine/tests` (recherche, filtres, mode révision).
 Consigne de sécurité (A14) : `programs.safety_note` écrite par le kiné, affichée par `SafetyNote.svelte` (début et fin de séance).
 Cahier de relecture (B4, pour N1) : `docs/relecture/` généré par `web/scripts/make-review-sheet.mjs`
 (`--text-only` : pages seules) ; logique `review-sheet.ts`. À régénérer quand une fiche ou un clip change.
