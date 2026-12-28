@@ -6,11 +6,14 @@ import { localDay, startOfWeek } from '#lib/session-flow.ts';
 import type {
 	Alert,
 	Assessment,
+	Exercise,
 	Invitation,
 	Patient,
 	PatientNote,
+	PatientRoutine,
 	Program,
 	ProgramItem,
+	ProgramTemplate,
 	Session,
 	SessionItem
 } from '#lib/types.ts';
@@ -32,7 +35,10 @@ export const load: PageLoad = async ({ params, depends }) => {
 		invitations,
 		alerts,
 		activities,
-		assessments
+		assessments,
+		routines,
+		routineTemplates,
+		exerciseSlugs
 	] = await Promise.all([
 		// `user` développé : le kiné voit l'identifiant de connexion choisi par son patient.
 		pb.collection('patients').getOne<Patient>(id, { expand: 'user' }),
@@ -54,7 +60,18 @@ export const load: PageLoad = async ({ params, depends }) => {
 			sort: '-created'
 		}),
 		loadActivities(id, activitySince),
-		pb.collection('assessments').getFullList<Assessment>({ filter: byPatient, sort: 'day' })
+		pb.collection('assessments').getFullList<Assessment>({ filter: byPatient, sort: 'day' }),
+		// Routines d'étirement (D17) : celles du patient, celles de la bibliothèque, et les fiches
+		// (identifiant, slug, titre) pour copier une routine et nommer ses exercices.
+		pb
+			.collection('patient_routines')
+			.getFullList<PatientRoutine>({ filter: byPatient, sort: 'created' }),
+		pb.collection('program_templates').getFullList<ProgramTemplate>({
+			filter: 'category = "souplesse"',
+			sort: 'title',
+			fields: 'id,title,items'
+		}),
+		pb.collection('exercises').getFullList<Exercise>({ fields: 'id,slug,title' })
 	]);
 
 	const activeProgram = programs.find((p) => p.active) ?? null;
@@ -81,6 +98,9 @@ export const load: PageLoad = async ({ params, depends }) => {
 		invitations,
 		alerts,
 		activities,
-		assessments
+		assessments,
+		routines,
+		routineTemplates,
+		exerciseSlugs
 	};
 };

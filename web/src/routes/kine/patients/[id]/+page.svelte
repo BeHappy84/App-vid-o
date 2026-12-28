@@ -1,8 +1,10 @@
 <script lang="ts">
 	import AssessmentsPanel from '#lib/components/AssessmentsPanel.svelte';
 	import StagesPanel from '#lib/components/StagesPanel.svelte';
+	import RoutinesPanel from '#lib/components/RoutinesPanel.svelte';
 	import { kinePauseSummary, programPause } from '#lib/program-pause.ts';
 	import { goto, invalidate } from '$app/navigation';
+	import { page } from '$app/state';
 	import {
 		exerciseAdherence,
 		overallAdherence,
@@ -397,6 +399,16 @@
 		<AssessmentsPanel
 			{patient}
 			assessments={data.assessments}
+			onchange={() => invalidate('app:patient')}
+		/>
+
+		<!-- Routines d'étirement rendues disponibles par le kiné (D17) -->
+		<RoutinesPanel
+			{patient}
+			routines={data.routines}
+			templates={data.routineTemplates}
+			exercises={data.exerciseSlugs}
+			preselected={page.url.searchParams.get('routine') ?? ''}
 			onchange={() => invalidate('app:patient')}
 		/>
 

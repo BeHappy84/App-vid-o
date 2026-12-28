@@ -3,7 +3,14 @@
  * ne lit que SES données ; on filtre quand même explicitement pour des requêtes claires.
  */
 import { pb } from './pocketbase.ts';
-import type { Patient, Program, ProgramItem, Session, SessionItem } from './types.ts';
+import type {
+	Patient,
+	PatientRoutine,
+	Program,
+	ProgramItem,
+	Session,
+	SessionItem
+} from './types.ts';
 
 export interface PatientContext {
 	patient: Patient | null;
@@ -83,5 +90,17 @@ export function loadSessions(userId: string): Promise<Session[]> {
 export function loadSessionItems(userId: string): Promise<SessionItem[]> {
 	return pb.collection('session_items').getFullList<SessionItem>({
 		filter: pb.filter('session.patient.user = {:u}', { u: userId })
+	});
+}
+
+/**
+ * Routines d'étirement que le kiné a rendues disponibles au patient connecté (D17), sans le
+ * contenu des fiches (la page de la routine le charge). Le serveur ne renvoie que les siennes.
+ */
+export function loadOwnRoutines(userId: string): Promise<PatientRoutine[]> {
+	return pb.collection('patient_routines').getFullList<PatientRoutine>({
+		filter: pb.filter('patient.user = {:u}', { u: userId }),
+		sort: 'created',
+		fields: 'id,title,note,items'
 	});
 }

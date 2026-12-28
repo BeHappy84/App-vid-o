@@ -12,6 +12,7 @@
 	import { platform } from '#lib/platform.ts';
 	import { reminderSync } from '#lib/reminder-sync.ts';
 	import { formatDosage } from '#lib/program-items.ts';
+	import { routineMinutes, routineShortTitle } from '#lib/stretch-routines.ts';
 	import { isPausedOn, patientPauseMessage, programPause } from '#lib/program-pause.ts';
 	import { rewardsHidden, setRewardsHidden } from '#lib/reward-prefs.ts';
 	import { idleReminder, idleReminderText } from '#lib/idle-reminder.ts';
@@ -160,6 +161,7 @@
 				Ton kiné ne t’a pas encore préparé d’exercices. Reviens après ta prochaine séance avec lui.
 			</p>
 		</div>
+		{@render routinesCard()}
 	{:else}
 		{#if pauseMessage}
 			<section class="card pause-card" aria-labelledby="pause-title">
@@ -248,6 +250,8 @@
 			/>
 		{/if}
 
+		{@render routinesCard()}
+
 		{#if rewards && !hideRewards}
 			<RewardsCard summary={rewards} onhide={() => toggleRewards(true)} />
 		{:else if rewards}
@@ -257,6 +261,31 @@
 		{/if}
 	{/if}
 </div>
+
+<!-- Étirements (D17) : seulement les routines que le kiné a rendues disponibles. -->
+{#snippet routinesCard()}
+	{#if data.routines.length > 0}
+		<section class="card stack" aria-labelledby="routines-title">
+			<h2 id="routines-title"><span aria-hidden="true">🧘</span> Mes étirements</h2>
+			<p class="muted">Des routines choisies par ton kiné, à faire quand tu veux.</p>
+			<ul class="routines">
+				{#each data.routines as r (r.id)}
+					<li>
+						<a class="routine-link" href="/patient/etirements/{r.id}">
+							<span>
+								<strong>{routineShortTitle(r.title)}</strong>
+								<span class="muted d-block">
+									{r.items.length} exercices · environ {routineMinutes(r.items)} min
+								</span>
+							</span>
+							<span aria-hidden="true">→</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+{/snippet}
 
 <style>
 	.pause-card {
@@ -314,6 +343,37 @@
 	.paused h3 {
 		font-size: 1rem;
 		margin: 0 0 0.25rem;
+	}
+
+	.routines {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.5rem;
+	}
+
+	.routine-link {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		min-height: 56px;
+		padding: 0.6rem 0.9rem;
+		border: 2px solid var(--color-primary);
+		border-radius: var(--radius);
+		color: var(--color-text);
+		text-decoration: none;
+		font-size: 1.1rem;
+	}
+
+	.routine-link:hover strong {
+		text-decoration: underline;
+	}
+
+	.d-block {
+		display: block;
+		font-size: 0.95rem;
 	}
 
 	.paused ul {

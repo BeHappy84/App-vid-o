@@ -566,6 +566,26 @@ export async function seed({
 		counts.templates++;
 	}
 
+	// Routine d'étirement rendue disponible à Léo par Camille (D17) : copie du modèle faite par
+	// le kiné (le serveur déduit lui-même le champ `exercises` à partir de `items`).
+	const demoRoutineIndex = PROGRAM_TEMPLATES.findIndex((t) => t.slug === 'routine-cuisses');
+	const demoRoutine = PROGRAM_TEMPLATES[demoRoutineIndex];
+	await pb.upsert('patient_routines', 'seedrout0000001', {
+		patient: ids.patient(1),
+		template: templateBySlug.get(demoRoutine.slug) ?? sid('seedtmpl', demoRoutineIndex + 1),
+		title: demoRoutine.title,
+		note: 'Après ta marche, quand les muscles sont chauds.',
+		items: demoRoutine.items.map((it) => ({
+			exercise: exerciseIdBySlug(it.exercise),
+			sets: it.sets,
+			reps: it.reps,
+			hold_seconds: it.hold_seconds,
+			rest_seconds: it.rest_seconds,
+			side: it.side === 'sans_objet' ? 'sans_objet' : 'les_deux',
+			note: it.note
+		}))
+	});
+
 	// Animations 3D et vignettes. Clip fait dans Blender (assets-3d/exercices-blender/) s'il
 	// existe, sinon clip généré par le code (assets-3d/exercices/) : voir exercise-assets.js.
 	for (const [i, ex] of EXERCISES.entries()) {

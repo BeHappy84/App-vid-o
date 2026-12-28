@@ -18,10 +18,11 @@
  * @typedef {{
  *   slug: string, title: string, condition: string,
  *   category: 'rachis' | 'membre_inferieur' | 'membre_superieur' | 'post_operatoire' |
- *     'neurologie' | 'cardio_respiratoire' | 'geriatrie',
+ *     'neurologie' | 'cardio_respiratoire' | 'geriatrie' | 'souplesse',
  *   summary: string, goal: string, sessions_per_week: number, duration_weeks: number,
  *   items: TemplateItemInput[], red_flags: string, kine_notes: string, missing?: string,
- *   sources: string[], frequency: string
+ *   sources: string[], frequency: string,
+ *   for_whom?: import('./for-whom.js').ForWhom
  * }} TemplateInput
  */
 

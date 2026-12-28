@@ -11,7 +11,9 @@
 
 	let { data, children }: LayoutProps = $props();
 
-	const links = [
+	// Fiche d'une routine d'étirement (D17) : chargée avec la page, catégorie « souplesse ».
+	const routinePage = $derived(page.data.template?.category === 'souplesse');
+	const links = $derived([
 		{
 			href: '/kine',
 			label: 'Tableau de bord',
@@ -26,9 +28,15 @@
 		{
 			href: '/kine/modeles',
 			label: 'Modèles',
-			match: (p: string) => p.startsWith('/kine/modeles')
+			// Une routine d'étirement s'ouvre aussi dans /kine/modeles/<id> : rubrique « Étirements ».
+			match: (p: string) => p.startsWith('/kine/modeles') && !routinePage
+		},
+		{
+			href: '/kine/etirements',
+			label: 'Étirements',
+			match: (p: string) => p.startsWith('/kine/etirements') || routinePage
 		}
-	];
+	]);
 
 	function logout() {
 		auth.logout();

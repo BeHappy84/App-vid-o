@@ -147,7 +147,46 @@ export const REF = {
 	// Revue systématique (16 études) : le renforcement des muscles intrinsèques du pied (dont
 	// le « pied court ») améliore l'arche et l'équilibre dynamique ; niveau de preuve modeste.
 	wei2022:
-		'Wei Z, Zeng Z, Liu M, Wang L. Effect of intrinsic foot muscles training on foot function and dynamic postural balance: A systematic review and meta-analysis. PLoS One. 2022;17(4):e0266525. doi:10.1371/journal.pone.0266525. https://pubmed.ncbi.nlm.nih.gov/35442981/'
+		'Wei Z, Zeng Z, Liu M, Wang L. Effect of intrinsic foot muscles training on foot function and dynamic postural balance: A systematic review and meta-analysis. PLoS One. 2022;17(4):e0266525. doi:10.1371/journal.pone.0266525. https://pubmed.ncbi.nlm.nih.gov/35442981/',
+
+	// --- Ajoutées le 28/12/2026 (D17 étirements, D19 modèles ; citation et résumé relus par
+	//     recherche web : notice PubMed, PMC ou dépôt de l'université ; PubMed lui-même n'est
+	//     pas joignable depuis le cloud, le texte intégral n'a pas été relu) ---
+	// Revue clinique : l'étirement statique augmente l'amplitude ; juste avant un effort de
+	// course ou de saut, il peut diminuer la force et la performance.
+	pageStretch2012:
+		'Page P. Current concepts in muscle stretching for exercise and rehabilitation. Int J Sports Phys Ther. 2012;7(1):109-19. PMID 22319684, PMC3273886. https://pubmed.ncbi.nlm.nih.gov/22319684/',
+	// Essai randomisé, 62 personnes de 65 à 97 ans, ischio-jambiers raides, 5 fois/semaine
+	// pendant 6 semaines : 60 s de maintien ont donné des gains plus rapides et plus durables
+	// que 30 s ou 15 s.
+	feland2001:
+		'Feland JB, Myrer JW, Schulthies SS, Fellingham GW, Measom GW. The effect of duration of stretching of the hamstring muscle group for increasing range of motion in people aged 65 years or older. Phys Ther. 2001;81(5):1110-7. https://pubmed.ncbi.nlm.nih.gov/11319936/',
+	// Recommandations ASAS-EULAR 2022 (axSpA) : éducation, exercice et AINS en première ligne.
+	ramiro2023:
+		'Ramiro S et al. ASAS-EULAR recommendations for the management of axial spondyloarthritis: 2022 update. Ann Rheum Dis. 2023;82(1):19 et suivantes. https://pubmed.ncbi.nlm.nih.gov/36261247/',
+	// EULAR 2016 (fibromyalgie) : l'exercice est la seule recommandation « forte pour ».
+	macfarlane2017:
+		'Macfarlane GJ et al. EULAR revised recommendations for the management of fibromyalgia. Ann Rheum Dis. 2017;76(2):318-28. doi:10.1136/annrheumdis-2016-209724. https://pubmed.ncbi.nlm.nih.gov/27377815/',
+	// Consensus « Too Fit To Fracture » : programme multicomposante avec renforcement et
+	// équilibre ; pas l'aérobie seule ; recommandations conditionnelles.
+	giangregorio2014:
+		'Giangregorio LM et al. Too Fit To Fracture: exercise recommendations for individuals with osteoporosis or osteoporotic vertebral fracture. Osteoporos Int. 2014;25(3):821-35. https://pubmed.ncbi.nlm.nih.gov/24281053/',
+	// Consensus ACSM 2022 (diabète de type 2) : activité régulière, moins de temps assis,
+	// aérobie + renforcement ; prévention des hypoglycémies sous insuline ou sécrétagogues.
+	kanaley2022:
+		'Kanaley JA et al. Exercise/Physical Activity in Individuals with Type 2 Diabetes: A Consensus Statement from the American College of Sports Medicine. Med Sci Sports Exerc. 2022;54(2):353-68. https://pubmed.ncbi.nlm.nih.gov/35029593/',
+	// Déclaration de l'AHA 2019 (artériopathie) : marche en cycles effort / repos jusqu'à une
+	// claudication modérée ; programmes supervisés ou structurés à domicile.
+	treatJacobson2019:
+		'Treat-Jacobson D et al. Optimal Exercise Programs for Patients With Peripheral Artery Disease: A Scientific Statement From the American Heart Association. Circulation. 2019;139(4):e10-e33. doi:10.1161/CIR.0000000000000623. https://pubmed.ncbi.nlm.nih.gov/30586765/',
+	// Table ronde internationale 2019 (cancer) : aérobie et/ou renforcement d'intensité
+	// modérée, au moins 3 fois/semaine, 30 min, pendant au moins 8 à 12 semaines.
+	campbell2019:
+		'Campbell KL et al. Exercise Guidelines for Cancer Survivors: Consensus Statement from International Multidisciplinary Roundtable. Med Sci Sports Exerc. 2019;51(11):2375-90. doi:10.1249/MSS.0000000000002116. https://pubmed.ncbi.nlm.nih.gov/31626055/',
+	// Recommandations 2020 (National MS Society, sclérose en plaques) : au moins 150 min/semaine
+	// d'exercice et/ou d'activité au quotidien, progression lente, selon le handicap (EDSS).
+	kalb2020:
+		'Kalb R et al. Exercise and lifestyle physical activity recommendations for people with multiple sclerosis throughout the disease course. Mult Scler. 2020;26(12):1459-69. doi:10.1177/1352458520915629. https://pmc.ncbi.nlm.nih.gov/articles/PMC7575303/'
 };
 
 /** Repère générique pour le renforcement (réutilisé, toujours avec sa source). */
