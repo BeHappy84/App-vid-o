@@ -3765,3 +3765,43 @@ Branche `claude/etirements`, partie de `main` eab4632.
   sombre) ; cahiers de relecture régénérés (`docs/relecture/`, 38 modèles).
 - **Comment tester** : en kiné, « Étirements » → « Routine d'étirement : hanches et fessiers »
   → « Choisir » Léo → « Rendre disponible » ; en `leo`, accueil → « Mes étirements ».
+
+## 28/12/2026 — D18 : rubrique « Tests » côté kiné (lot 1 : examen neurologique)
+
+Demande de Nathan relayée le 28/12 : « selon chaque muscle, le test le plus sourcé et précis
+à effectuer afin de compléter les révisions lors de mes examens (testing musculaire,
+neurologique, positionnement…) ». Branche `claude/tests-kine`, partie de `claude/etirements`.
+
+- **Page `/kine/tests`** (lien « Tests » dans la barre) : fiches de référence, sans aucune donnée
+  patient. Recherche par muscle, nerf, repère ou racine (accents ignorés), filtres type de test,
+  région et racine nerveuse (boutons C5 à S2, gros boutons au doigt), échelles de cotation
+  dépliables en haut, fiches fermées par défaut (une ligne par test sur téléphone). **Mode
+  révision** : la racine est cachée tant que la fiche est fermée (on se pose la question, on
+  ouvre pour vérifier) ; c'est pour ça que les points sensitifs ont un titre sans racine
+  (« Point sensitif clé : pouce »).
+- **Lot 1 choisi** (cohérent plutôt que survolé, comme demandé) : l'examen neurologique
+  standardisé **ISNCSCI 2011** — les 10 muscles clés (myotomes C5 à T1, L2 à S1) avec leur
+  position de test, et les 10 points sensitifs clés (dermatomes) ; 6 réflexes ostéotendineux
+  (bicipital, brachioradial, tricipital, rotulien, ischio-jambiers internes, achilléen) ; les 3
+  mesures de suivi déjà dans l'app y sont rangées. Cotations décrites telles quelles : force
+  0 à 5 (+ 5* et NT) comme ISNCSCI la définit, sensibilité 0-1-2-NT, réflexes 0 à 4 du NINDS.
+- **Sources lues** : Kirshblum 2011 (standards ISNCSCI) et son article compagnon, **texte
+  intégral sur PMC** ; Ooi 2021 (réflexes : racines, nerfs, position, technique, échelle du
+  NINDS), texte intégral sur PMC ; Hallett 1993 (échelle NINDS) cité et reproduit par Ooi 2021 ;
+  mémorandum du MRC 1976 vérifié par recherche web (notice). Tout est écrit avec nos mots ;
+  rien n'est recopié d'un manuel.
+- **Honnêteté sur la « prise du kiné »** : ISNCSCI dit de stabiliser le segment testé mais ne
+  décrit pas la prise main par main ; la fiche le dit au lieu d'inventer. J'ai retiré de mes
+  premiers jets ce que la source ne disait pas (position assise du bicipital, « à genoux sur
+  une chaise » pour l'achilléen, yeux fermés pour la sensibilité).
+- **Non écrit faute de source lisible depuis le cloud** : testing musculaire analytique muscle
+  par muscle (Kendall 5e éd. 2005, Daniels et Worthingham, Hislop) : les références existent
+  (ISBN vérifié pour Kendall) mais je n'ai pas pu lire leur contenu, donc pas de fiche ; tests
+  de positionnement et d'identification (palpation, tests spécifiques d'épaule, de genou) ;
+  tests de souplesse (chaise assis-atteinte, « back scratch », fente en charge). Proposés en
+  lots suivants (D18b à D18d).
+- **Vérifié** : `clinical-tests.test.ts` (11 : sources présentes et datées, un muscle et un
+  point sensitif par racine, cotation selon le type, aucun mot de conclusion, recherche et
+  filtres) ; page ajoutée à l'audit de mise en page ; captures `docs/tests-kine/`.
+- **Comment tester** : en kiné, « Tests » → bouton « L4 » (3 fiches : moteur, sensibilité,
+  réflexe) ; chercher « quadriceps » ; cocher « Mode révision ».
