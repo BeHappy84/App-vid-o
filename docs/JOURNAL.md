@@ -3896,3 +3896,10 @@ sois exhaustif pour minimum chaque grand groupe musculaire ». Branche `claude/t
 - **Vérifié** : `clinical-tests.test.ts` (fiches complètes, sources dans refs.js, liens
   valides, 21 grands groupes présents, filtre par groupe, aucun mot de conclusion) ; captures
   `docs/tests-kine/analytique-*.png`.
+
+## 28/12/2026 — Fusion de D18b et mise en ligne
+
+Vérifié sur la branche : check, `npm test` (2 432 tests), `test:rules` (174), lint, build, build
+natif, `audit:layout` complet (432 vérifications, 0 en défaut). Fusion `--no-ff` `34f8410` (arbre
+identique à la branche ; check et lint relancés sur `main`). En ligne : `version.json` =
+`34f8410`, déployé à 12:44 UTC ; `/login` et `/kine/tests` répondent 200.
