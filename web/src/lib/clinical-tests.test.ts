@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { REF } from '../../../scripts/exercises/refs.js';
 import {
 	CLINICAL_TESTS,
 	filterTests,
 	resultStatus,
 	ROOTS,
+	muscleGroups,
 	sortTests,
+	TEST_REGIONS,
 	TEST_SOURCES,
+	testById,
 	type TestFilters
 } from './clinical-tests.ts';
 
@@ -45,21 +49,91 @@ describe('fiches de la rubrique Tests (D18)', () => {
 	});
 
 	it('la cotation va avec le type de test', () => {
-		const expected = {
-			moteur: 'mrc',
-			sensibilite: 'sensibilite',
-			reflexe: 'ninds',
-			suivi: 'valeur'
+		const expected: Record<string, string[]> = {
+			analytique: ['mrc', 'dynamometre'],
+			moteur: ['mrc'],
+			sensibilite: ['sensibilite'],
+			reflexe: ['ninds'],
+			suivi: ['valeur']
 		};
-		for (const t of CLINICAL_TESTS) expect(t.grading, t.id).toBe(expected[t.kind]);
+		for (const t of CLINICAL_TESTS) expect(expected[t.kind], t.id).toContain(t.grading);
 	});
 
 	it('aucune conclusion clinique dans les fiches (règle 3)', () => {
 		const forbidden =
 			/diagnosti|pathologique|anormal|lésion d[eu] |atteinte d[eu] |signe d[eu] |évoque|suggère|il faut traiter/i;
 		for (const t of CLINICAL_TESTS)
-			for (const field of [t.examiner, t.procedure, t.response, t.notes ?? ''])
+			for (const field of [
+				t.examiner,
+				t.procedure,
+				t.response,
+				t.notes ?? '',
+				t.substitutions ?? '',
+				t.gravity?.against ?? '',
+				t.gravity?.facilitated ?? ''
+			])
 				expect(field, t.id).not.toMatch(forbidden);
+	});
+});
+
+describe('testing analytique (D18b)', () => {
+	const mmt = CLINICAL_TESTS.filter((t) => t.kind === 'analytique');
+
+	it('chaque fiche est complète : groupe, mouvement, pesanteur, substitutions, source', () => {
+		for (const t of mmt) {
+			expect(t.group, t.id).toBeTruthy();
+			expect(t.movement, t.id).toBeTruthy();
+			expect(t.gravity?.against, t.id).toBeTruthy();
+			expect(t.gravity?.facilitated, t.id).toBeTruthy();
+			expect(t.substitutions, t.id).toBeTruthy();
+		}
+	});
+
+	it('les sources du testing analytique sont aussi dans refs.js, mot pour mot', () => {
+		const refs = new Set(Object.values(REF));
+		for (const key of new Set(mmt.flatMap((t) => t.sources)))
+			expect(refs.has(TEST_SOURCES[key]), key).toBe(true);
+	});
+
+	it('les liens « Voir aussi » mènent à des fiches existantes', () => {
+		for (const t of CLINICAL_TESTS)
+			for (const id of t.related ?? []) expect(testById(id), `${t.id} → ${id}`).toBeDefined();
+	});
+
+	it('couvre les grands groupes demandés par Nathan', () => {
+		const groups = muscleGroups(mmt);
+		for (const g of [
+			'Abducteurs de l’épaule',
+			'Rotateurs de l’épaule',
+			'Fléchisseurs du coude',
+			'Extenseurs du coude',
+			'Pronateurs et supinateurs',
+			'Extenseurs du poignet',
+			'Fléchisseurs du poignet',
+			'Préhension',
+			'Fléchisseurs de hanche',
+			'Extenseurs de hanche',
+			'Abducteurs de hanche',
+			'Adducteurs de hanche',
+			'Rotateurs de hanche',
+			'Quadriceps',
+			'Ischio-jambiers',
+			'Triceps sural',
+			'Releveurs de la cheville',
+			'Fléchisseurs du cou',
+			'Extenseurs du cou',
+			'Fléchisseurs du tronc',
+			'Extenseurs du tronc'
+		])
+			expect(groups, g).toContain(g);
+	});
+
+	it('filtre par groupe musculaire', () => {
+		const r = filterTests(CLINICAL_TESTS, { ...none, group: 'Préhension' });
+		expect(r.map((t) => t.id).sort()).toEqual([
+			'analytique-force-poigne',
+			'analytique-pince-laterale'
+		]);
 	});
 });
 
@@ -70,12 +144,15 @@ describe('recherche et filtres', () => {
 
 	it('par muscle, sans accents ni majuscules', () => {
 		const r = filterTests(CLINICAL_TESTS, { ...none, query: 'TIBIAL anterieur' });
-		expect(r.map((t) => t.id)).toEqual(['moteur-l4-releveurs-cheville']);
+		expect(r.map((t) => t.id).sort()).toEqual([
+			'analytique-tibial-anterieur',
+			'moteur-l4-releveurs-cheville'
+		]);
 	});
 
 	it('par racine : moteur, sensibilité et réflexe de L4', () => {
 		const r = filterTests(CLINICAL_TESTS, { ...none, root: 'L4' }).map((t) => t.kind);
-		expect(r.sort()).toEqual(['moteur', 'reflexe', 'sensibilite']);
+		expect(r.sort()).toEqual(['analytique', 'moteur', 'reflexe', 'sensibilite']);
 	});
 
 	it('type et région se combinent', () => {
@@ -84,13 +161,17 @@ describe('recherche et filtres', () => {
 		expect(r.every((t) => t.kind === 'reflexe' && t.region === 'membre_superieur')).toBe(true);
 	});
 
-	it('rangement du haut vers le bas du corps, mesures de suivi à la fin', () => {
+	it('rangement par région puis type, de haut en bas ; mesures de suivi à la fin', () => {
 		const sorted = sortTests(CLINICAL_TESTS);
-		expect(sorted[0].roots[0]).toBe('C5');
-		expect(sorted[0].kind).toBe('moteur');
+		expect(sorted[0].id).toBe('analytique-deltoide-moyen');
 		expect(sorted.at(-1)?.kind).toBe('suivi');
-		const ranks = sorted.filter((t) => t.roots.length).map((t) => ROOTS.indexOf(t.roots[0]));
-		expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+		for (const region of TEST_REGIONS)
+			for (const kind of ['moteur', 'sensibilite', 'reflexe'] as const) {
+				const ranks = sorted
+					.filter((t) => t.region === region && t.kind === kind)
+					.map((t) => ROOTS.indexOf(t.roots[0]));
+				expect(ranks, `${region} ${kind}`).toEqual([...ranks].sort((a, b) => a - b));
+			}
 	});
 
 	it('message du nombre de résultats', () => {

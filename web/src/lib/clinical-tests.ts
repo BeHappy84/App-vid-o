@@ -12,24 +12,32 @@
  * saisies dans l'app (assessments.ts) sont rangées avec eux.
  */
 import { ASSESSMENT_ORDER, ASSESSMENT_TESTS } from './assessments.ts';
+import { MMT_TESTS } from './clinical-tests-mmt.ts';
 import { normalizeSearch } from './patient-search.ts';
 
-export const TEST_KINDS = ['moteur', 'sensibilite', 'reflexe', 'suivi'] as const;
+export const TEST_KINDS = ['analytique', 'moteur', 'sensibilite', 'reflexe', 'suivi'] as const;
 export type TestKind = (typeof TEST_KINDS)[number];
 
 export const KIND_LABELS: Record<TestKind, string> = {
+	analytique: 'Testing musculaire analytique',
 	moteur: 'Testing musculaire (myotome)',
 	sensibilite: 'Sensibilité (dermatome)',
 	reflexe: 'Réflexe ostéotendineux',
 	suivi: 'Mesure de suivi (fonction, effort)'
 };
 
-export const TEST_REGIONS = ['membre_superieur', 'membre_inferieur', 'global'] as const;
+export const TEST_REGIONS = [
+	'membre_superieur',
+	'membre_inferieur',
+	'tronc_cou',
+	'global'
+] as const;
 export type TestRegion = (typeof TEST_REGIONS)[number];
 
 export const REGION_LABELS: Record<TestRegion, string> = {
 	membre_superieur: 'Membre supérieur',
 	membre_inferieur: 'Membre inférieur',
+	tronc_cou: 'Tronc et cou',
 	global: 'Corps entier (fonction, effort)'
 };
 
@@ -37,7 +45,7 @@ export const REGION_LABELS: Record<TestRegion, string> = {
 export const ROOTS = ['C5', 'C6', 'C7', 'C8', 'T1', 'L2', 'L3', 'L4', 'L5', 'S1', 'S2'] as const;
 export type Root = (typeof ROOTS)[number];
 
-export type Grading = 'mrc' | 'sensibilite' | 'ninds' | 'valeur';
+export type Grading = 'mrc' | 'dynamometre' | 'sensibilite' | 'ninds' | 'valeur';
 
 /** Références : toutes lues (texte intégral sur PMC, ou notice vérifiée), voir le journal. */
 export const TEST_SOURCES = {
@@ -51,6 +59,28 @@ export const TEST_SOURCES = {
 		'Ooi LW, Leong Sang Xian L, Tee Wei Shen V, et al. Deep tendon reflex: the tools and techniques. What surgical neurology residents should know. Malays J Med Sci. 2021;28(2):48-62. https://pmc.ncbi.nlm.nih.gov/articles/PMC8075597/',
 	hallett1993:
 		'Hallett M. NINDS myotatic reflex scale. Neurology. 1993;43(12):2723 (cité et reproduit par Ooi 2021).',
+	// Testing analytique (D18b) : textes intégraux lus sur PMC le 28/12/2026, mêmes textes dans
+	// scripts/exercises/refs.js (test de concordance).
+	ciesla2011:
+		'Ciesla N, Dinglas V, Fan E, Kho M, Kuramoto J, Needham D. Manual muscle testing: a method of measuring extremity muscle strength applied to critically ill patients. J Vis Exp. 2011;(50):2632. https://pmc.ncbi.nlm.nih.gov/articles/PMC3169254/',
+	reinold2007:
+		'Reinold MM, Macrina LC, Wilk KE, et al. Electromyographic analysis of the supraspinatus and deltoid muscles during 3 common rehabilitation exercises. J Athl Train. 2007;42(4):464-9. https://pmc.ncbi.nlm.nih.gov/articles/PMC2140071/',
+	mentiplay2015:
+		'Mentiplay BF, Perraton LG, Bower KJ, et al. Assessment of lower limb muscle strength and power using hand-held and fixed dynamometry: a reliability and validity study. PLoS One. 2015;10(10):e0140822. https://pmc.ncbi.nlm.nih.gov/articles/PMC4624940/',
+	beshara2022:
+		'Beshara P, Davidson I, Pelletier M, Walsh WR. The intra- and inter-rater reliability of a variety of testing methods to measure shoulder range of motion, hand-behind-back and external rotation strength in healthy participants. Int J Environ Res Public Health. 2022;19(21):14442. https://pmc.ncbi.nlm.nih.gov/articles/PMC9653808/',
+	mazzocato2025:
+		'Mazzocato D, Biasol V, Arcuri P, et al. Improving wrist strength assessment reliability: a review of handheld dynamometry protocols and their clinical implications. J Clin Med. 2025;14(14):5059. https://pmc.ncbi.nlm.nih.gov/articles/PMC12294855/',
+	magni2023:
+		'Magni N, Olds M, McLaine S. Reliability and validity of the K-force grip dynamometer in healthy subjects: do we need to assess it three times? Hand Ther. 2023;28(1):33-9. https://pmc.ncbi.nlm.nih.gov/articles/PMC10584072/',
+	elgohary2019:
+		'El-gohary TM, Abd Elkader SM, Al-shenqiti AM, Ibrahim MI. Assessment of hand-grip and key-pinch strength at three arm positions among healthy college students: dominant versus non-dominant hand. J Taibah Univ Med Sci. 2019;14(6):566-71. https://pmc.ncbi.nlm.nih.gov/articles/PMC6940642/',
+	walkerSantiago2019:
+		'Walker-Santiago R, Ortiz-Declet V, Maldonado DR, Wojnowski NM, Domb BG. The modified resisted internal rotation test for detection of gluteal tendon tears. Arthrosc Tech. 2019;8(3):e331-4. https://pmc.ncbi.nlm.nih.gov/articles/PMC6471346/',
+	krause2019:
+		'Krause DA, Hansen KA, Hastreiter MJ, Kuhn TN, Peichel ML, Hollman JH. A comparison of various cervical muscle strength testing methods using a handheld dynamometer. Sports Health. 2019;11(1):59-63. https://pmc.ncbi.nlm.nih.gov/articles/PMC6299355/',
+	juanRecio2023:
+		'Juan-Recio C, Prat-Luri A, Barbado D, Vera-Garcia FJ, Moreno-Pérez V. Reliability of a trunk flexion and extensor muscle strength test with hand-held and isokinetic dynamometers in female athletes. J Hum Kinet. 2023;92:43-52. https://pmc.ncbi.nlm.nih.gov/articles/PMC11079922/',
 	jones1999: ASSESSMENT_TESTS.lever_chaise_30s.source,
 	podsiadlo1991: ASSESSMENT_TESTS.tug.source,
 	ats2002: ASSESSMENT_TESTS.marche_6min.source
@@ -76,6 +106,15 @@ export interface ClinicalTest {
 	grading: Grading;
 	/** Précautions ou remarques de la source. */
 	notes?: string;
+	/** Testing analytique : groupe musculaire (filtre), mouvement (mode révision). */
+	group?: string;
+	movement?: string;
+	/** Testing analytique : test contre pesanteur et position facilitée. */
+	gravity?: { against: string; facilitated: string };
+	/** Testing analytique : compensations à surveiller. */
+	substitutions?: string;
+	/** Identifiants des fiches liées (myotome, réflexe, autre muscle du groupe). */
+	related?: string[];
 	sources: TestSourceKey[];
 	status: 'a_valider';
 }
@@ -126,6 +165,8 @@ export const NINDS_SCALE: { grade: string; text: string }[] = [
 
 export const GRADING_LABELS: Record<Grading, string> = {
 	mrc: 'Cotation de la force 0 à 5 (MRC, ISNCSCI)',
+	dynamometre:
+		'Force mesurée au dynamomètre (newtons ou kilos) : pas de cotation 0 à 5 dans la source',
 	sensibilite: 'Cotation 0, 1, 2 (ISNCSCI)',
 	ninds: 'Échelle des réflexes 0 à 4 (NINDS)',
 	valeur: 'Valeur mesurée (aucune norme affichée)'
@@ -245,6 +286,7 @@ const MS: TestRegion = 'membre_superieur';
 const MI: TestRegion = 'membre_inferieur';
 
 export const CLINICAL_TESTS: ClinicalTest[] = [
+	...MMT_TESTS,
 	// Muscles clés (ISNCSCI 2011, tableau des positions de test)
 	motor(
 		'moteur-c5-flechisseurs-coude',
@@ -466,11 +508,20 @@ export interface TestFilters {
 	kind: TestKind | '';
 	region: TestRegion | '';
 	root: Root | '';
+	group?: string;
 }
 
 function haystack(t: ClinicalTest): string {
 	return normalizeSearch(
-		[t.title, ...t.keywords, ...t.roots, KIND_LABELS[t.kind], REGION_LABELS[t.region]].join(' ')
+		[
+			t.title,
+			t.group ?? '',
+			t.movement ?? '',
+			...t.keywords,
+			...t.roots,
+			KIND_LABELS[t.kind],
+			REGION_LABELS[t.region]
+		].join(' ')
 	);
 }
 
@@ -481,20 +532,38 @@ export function filterTests(tests: ClinicalTest[], f: TestFilters): ClinicalTest
 		if (f.kind && t.kind !== f.kind) return false;
 		if (f.region && t.region !== f.region) return false;
 		if (f.root && !t.roots.includes(f.root)) return false;
+		if (f.group && t.group !== f.group) return false;
 		const text = haystack(t);
 		return words.every((w) => text.includes(w));
 	});
 }
 
-/** Rangement : par racine (de haut en bas), puis moteur, sensibilité, réflexe. */
+/**
+ * Rangement pour réviser : par région (membre supérieur, inférieur, tronc et cou, puis mesures
+ * de suivi), puis par type de test, puis de haut en bas (racine, sinon ordre du contenu).
+ */
 export function sortTests(tests: ClinicalTest[]): ClinicalTest[] {
-	const rootRank = (t: ClinicalTest) => (t.roots.length ? ROOTS.indexOf(t.roots[0]) : ROOTS.length);
+	const order = new Map(CLINICAL_TESTS.map((t, i) => [t.id, i]));
+	const rootRank = (t: ClinicalTest) => (t.roots.length ? ROOTS.indexOf(t.roots[0]) : -1);
 	return [...tests].sort(
 		(a, b) =>
-			rootRank(a) - rootRank(b) ||
+			TEST_REGIONS.indexOf(a.region) - TEST_REGIONS.indexOf(b.region) ||
 			TEST_KINDS.indexOf(a.kind) - TEST_KINDS.indexOf(b.kind) ||
-			a.title.localeCompare(b.title, 'fr')
+			(a.kind === 'analytique' ? 0 : rootRank(a) - rootRank(b)) ||
+			(order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)
 	);
+}
+
+/** Groupes musculaires du testing analytique, dans l'ordre du corps (filtre). */
+export function muscleGroups(tests: ClinicalTest[]): string[] {
+	const groups: string[] = [];
+	for (const t of tests) if (t.group && !groups.includes(t.group)) groups.push(t.group);
+	return groups;
+}
+
+/** Fiche par identifiant (liens « Voir aussi »). */
+export function testById(id: string): ClinicalTest | undefined {
+	return CLINICAL_TESTS.find((t) => t.id === id);
 }
 
 export function resultStatus(count: number, total: number): string {

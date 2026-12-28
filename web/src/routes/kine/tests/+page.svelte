@@ -1,9 +1,10 @@
 <!--
 	Rubrique « Tests » (D18) : fiches de référence pour l'examen et les révisions (testing
-	musculaire des muscles clés, sensibilité, réflexes, mesures de suivi). Contenu statique
+	musculaire analytique et des muscles clés, sensibilité, réflexes, mesures de suivi). Contenu statique
 	(clinical-tests.ts), aucune donnée patient, aucune interprétation.
 -->
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { radioGroup } from '#lib/radio-group.ts';
 	import {
 		CLINICAL_TESTS,
@@ -11,6 +12,7 @@
 		GRADING_LABELS,
 		KIND_LABELS,
 		MRC_SCALE,
+		muscleGroups,
 		NINDS_SCALE,
 		REGION_LABELS,
 		resultStatus,
@@ -21,6 +23,7 @@
 		TEST_KINDS,
 		TEST_REGIONS,
 		TEST_SOURCES,
+		testById,
 		type Grading,
 		type Root,
 		type TestKind,
@@ -31,16 +34,30 @@
 	let kind = $state<TestKind | ''>('');
 	let region = $state<TestRegion | ''>('');
 	let root = $state<Root | ''>('');
-	/** Mode révision : la racine reste cachée tant que la fiche n'est pas ouverte. */
-	let quiz = $state(false);
+	let group = $state('');
+	/**
+	 * Mode révision : tant que la fiche est fermée, on cache la racine, ou le nom du muscle (on
+	 * voit alors le mouvement testé). On se pose la question, on ouvre pour vérifier.
+	 */
+	type Quiz = 'non' | 'racine' | 'muscle';
+	let quiz = $state<Quiz>('non');
+	const QUIZ_LABELS: Record<Quiz, string> = {
+		non: 'Tout afficher',
+		racine: 'Cacher la racine',
+		muscle: 'Cacher le muscle'
+	};
+	/** Fiches ouvertes (pour ouvrir une fiche liée depuis « Voir aussi »). */
+	let open = $state<Record<string, boolean>>({});
 
 	const all = sortTests(CLINICAL_TESTS);
-	const results = $derived(filterTests(all, { query, kind, region, root }));
+	const groups = muscleGroups(all);
+	const results = $derived(filterTests(all, { query, kind, region, root, group }));
 
 	const SCALES: Record<Grading, { grade: string; text: string }[]> = {
 		mrc: MRC_SCALE,
 		sensibilite: SENSORY_SCALE,
 		ninds: NINDS_SCALE,
+		dynamometre: [],
 		valeur: []
 	};
 
@@ -49,7 +66,27 @@
 		kind = '';
 		region = '';
 		root = '';
+		group = '';
 	}
+
+	/** Ouvre une fiche liée : filtres remis à zéro, fiche ouverte, focus sur son titre. */
+	async function showTest(id: string) {
+		reset();
+		open[id] = true;
+		await tick();
+		const summary = document.querySelector<HTMLElement>(`#${id} summary`);
+		summary?.scrollIntoView({ block: 'start' });
+		summary?.focus();
+	}
+
+	const procedureLabel = (k: TestKind) =>
+		k === 'moteur' || k === 'analytique'
+			? 'Mouvement demandé'
+			: k === 'reflexe'
+				? 'Percussion'
+				: k === 'sensibilite'
+					? 'Stimulation'
+					: 'Protocole';
 </script>
 
 <svelte:head><title>Tests — KinéSuivi</title></svelte:head>
@@ -80,8 +117,8 @@
 	<section class="card stack" aria-labelledby="search-title">
 		<h2 id="search-title">Chercher un test</h2>
 		<label class="field">
-			<span>Muscle, nerf, repère ou racine</span>
-			<input type="search" bind:value={query} placeholder="ex. quadriceps, L5, radial" />
+			<span>Muscle, mouvement, nerf, repère ou racine</span>
+			<input type="search" bind:value={query} placeholder="ex. moyen fessier, L5, radial" />
 		</label>
 		<div class="filters">
 			<label class="field">
@@ -96,6 +133,13 @@
 				<select bind:value={region}>
 					<option value="">Toutes</option>
 					{#each TEST_REGIONS as r (r)}<option value={r}>{REGION_LABELS[r]}</option>{/each}
+				</select>
+			</label>
+			<label class="field">
+				<span>Groupe musculaire</span>
+				<select bind:value={group}>
+					<option value="">Tous</option>
+					{#each groups as g (g)}<option value={g}>{g}</option>{/each}
 				</select>
 			</label>
 		</div>
@@ -116,10 +160,23 @@
 				{/each}
 			</div>
 		</fieldset>
-		<label class="check">
-			<input type="checkbox" bind:checked={quiz} />
-			Mode révision : cacher la racine tant que la fiche est fermée
-		</label>
+		<fieldset class="roots">
+			<legend>Mode révision (tant que la fiche est fermée)</legend>
+			<div class="root-list" role="radiogroup" aria-label="Mode révision" use:radioGroup>
+				{#each ['non', 'racine', 'muscle'] as const as q (q)}
+					<button
+						type="button"
+						role="radio"
+						aria-checked={quiz === q}
+						tabindex={quiz === q ? 0 : -1}
+						class="chip"
+						onclick={() => (quiz = q)}
+					>
+						{#if quiz === q}<span aria-hidden="true">✓ </span>{/if}{QUIZ_LABELS[q]}
+					</button>
+				{/each}
+			</div>
+		</fieldset>
 		<div class="row">
 			<p role="status" class="muted">{resultStatus(results.length, all.length)}</p>
 			<button class="btn btn-secondary" type="button" onclick={reset}>Tout afficher</button>
@@ -128,23 +185,32 @@
 
 	<ul class="tests">
 		{#each results as t (t.id)}
-			<li>
-				<details class="card test">
+			<li id={t.id}>
+				<details class="card test" bind:open={open[t.id]}>
 					<summary>
-						<span class="t-title">{t.title}</span>
+						{#if quiz === 'muscle' && t.movement}
+							<span class="t-title when-closed">{t.movement} : quel muscle ?</span>
+							<span class="t-title when-open">{t.title}</span>
+						{:else}
+							<span class="t-title">{t.title}</span>
+						{/if}
 						<span class="t-meta">
 							{KIND_LABELS[t.kind]}{#if t.roots.length}{' · racine '}<span
 									class="root"
-									class:hidden-root={quiz}
+									class:when-open={quiz === 'racine'}
 								>
 									{rootsLabel(t)}
-								</span>{#if quiz}<span class="root-q">?</span>{/if}{/if}
+								</span>{#if quiz === 'racine'}<span class="when-closed">?</span>{/if}{/if}
 						</span>
 					</summary>
 					<dl class="facts">
 						{#if t.roots.length}
 							<dt>Racine</dt>
 							<dd>{rootsLabel(t)}</dd>
+						{/if}
+						{#if t.group}
+							<dt>Groupe musculaire</dt>
+							<dd>{t.group}</dd>
 						{/if}
 						{#if t.keywords.length}
 							<dt>{t.kind === 'reflexe' ? 'Nerf' : 'Muscles et repères'}</dt>
@@ -156,18 +222,24 @@
 						<dd>{t.patientPosition}</dd>
 						<dt>Kiné : position, prise, stabilisation</dt>
 						<dd>{t.examiner}</dd>
-						<dt>
-							{t.kind === 'moteur'
-								? 'Mouvement demandé'
-								: t.kind === 'reflexe'
-									? 'Percussion'
-									: t.kind === 'sensibilite'
-										? 'Stimulation'
-										: 'Protocole'}
-						</dt>
+						<dt>{procedureLabel(t.kind)}</dt>
 						<dd>{t.procedure}</dd>
-						<dt>{t.kind === 'moteur' ? 'Résistance' : 'Réponse'}</dt>
+						<dt>
+							{t.kind === 'moteur' || t.kind === 'analytique'
+								? 'Résistance (point d’appui)'
+								: 'Réponse'}
+						</dt>
 						<dd>{t.response}</dd>
+						{#if t.gravity}
+							<dt>Contre pesanteur</dt>
+							<dd>{t.gravity.against}</dd>
+							<dt>Position facilitée</dt>
+							<dd>{t.gravity.facilitated}</dd>
+						{/if}
+						{#if t.substitutions}
+							<dt>Substitutions à surveiller</dt>
+							<dd>{t.substitutions}</dd>
+						{/if}
 						<dt>Cotation</dt>
 						<dd>
 							{GRADING_LABELS[t.grading]}
@@ -178,6 +250,24 @@
 						{#if t.notes}
 							<dt>Remarques de la source</dt>
 							<dd>{t.notes}</dd>
+						{/if}
+						{#if t.related?.length}
+							<dt>Voir aussi</dt>
+							<dd>
+								<ul class="related">
+									{#each t.related as id (id)}
+										{@const other = testById(id)}
+										{#if other}
+											<li>
+												<button class="link" type="button" onclick={() => showTest(id)}>
+													{other.title}
+													<span class="muted">({KIND_LABELS[other.kind].toLowerCase()})</span>
+												</button>
+											</li>
+										{/if}
+									{/each}
+								</ul>
+							</dd>
 						{/if}
 						<dt>Sources</dt>
 						<dd>
@@ -242,18 +332,6 @@
 		color: var(--color-on-primary);
 	}
 
-	.check {
-		display: flex;
-		gap: 0.6rem;
-		align-items: center;
-		min-height: var(--tap-min);
-	}
-
-	.check input {
-		width: 1.4rem;
-		height: 1.4rem;
-	}
-
 	.row {
 		display: flex;
 		flex-wrap: wrap;
@@ -309,16 +387,30 @@
 		color: var(--color-text);
 	}
 
-	.hidden-root {
+	/* Mode révision : ce qui est caché tant que la fiche est fermée. */
+	details:not([open]) .when-open,
+	details[open] .when-closed {
 		display: none;
 	}
 
-	details[open] .hidden-root {
-		display: inline;
+	.related {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		gap: 0.25rem;
 	}
 
-	details[open] .root-q {
-		display: none;
+	.link {
+		min-height: var(--tap-min);
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--color-primary-dark);
+		font: inherit;
+		text-decoration: underline;
+		text-align: left;
+		cursor: pointer;
 	}
 
 	.facts,

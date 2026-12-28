@@ -222,7 +222,8 @@ rubrique `/kine/etirements` ; le patient ne voit QUE les routines ouvertes par s
 (copie, `exercises` écrit par le serveur `patient_routines.pb.js` + `lib/routine-rules.js`, qui ouvre la lecture de ces fiches) ;
 logique pure `stretch-routines.ts`, page patient `/patient/etirements/[id]` (rien n'est enregistré).
 Rubrique « Tests » (D18) : fiches de référence statiques `clinical-tests.ts` (sources lues seulement, « à valider », aucune
-conclusion), page `/kine/tests` (recherche, filtres, mode révision).
+conclusion), page `/kine/tests` (recherche, filtres, mode révision) ; testing analytique (D18b) dans `clinical-tests-mmt.ts`
+(ce qu'aucune source lue ne dit = « Non décrit par les sources lues », sources aussi dans `refs.js`, concordance testée).
 Consigne de sécurité (A14) : `programs.safety_note` écrite par le kiné, affichée par `SafetyNote.svelte` (début et fin de séance).
 Cahier de relecture (B4, pour N1) : `docs/relecture/` généré par `web/scripts/make-review-sheet.mjs`
 (`--text-only` : pages seules) ; logique `review-sheet.ts`. À régénérer quand une fiche ou un clip change.

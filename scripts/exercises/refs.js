@@ -186,7 +186,32 @@ export const REF = {
 	// Recommandations 2020 (National MS Society, sclérose en plaques) : au moins 150 min/semaine
 	// d'exercice et/ou d'activité au quotidien, progression lente, selon le handicap (EDSS).
 	kalb2020:
-		'Kalb R et al. Exercise and lifestyle physical activity recommendations for people with multiple sclerosis throughout the disease course. Mult Scler. 2020;26(12):1459-69. doi:10.1177/1352458520915629. https://pmc.ncbi.nlm.nih.gov/articles/PMC7575303/'
+		'Kalb R et al. Exercise and lifestyle physical activity recommendations for people with multiple sclerosis throughout the disease course. Mult Scler. 2020;26(12):1459-69. doi:10.1177/1352458520915629. https://pmc.ncbi.nlm.nih.gov/articles/PMC7575303/',
+	// Testing musculaire analytique (D18b, 28/12/2026) : texte intégral lu sur PMC (méthodes :
+	// positions, stabilisation, point d'appui). Mêmes textes dans web/src/lib/clinical-tests.ts.
+	// Standards ISNCSCI 2011 (texte intégral lu sur PMC) : muscles clés, positions de test.
+	kirshblum2011:
+		'Kirshblum SC, Burns SP, Biering-Sorensen F, et al. International standards for neurological classification of spinal cord injury (revised 2011). J Spinal Cord Med. 2011;34(6):535-46. https://pmc.ncbi.nlm.nih.gov/articles/PMC3232636/',
+	ciesla2011:
+		'Ciesla N, Dinglas V, Fan E, Kho M, Kuramoto J, Needham D. Manual muscle testing: a method of measuring extremity muscle strength applied to critically ill patients. J Vis Exp. 2011;(50):2632. https://pmc.ncbi.nlm.nih.gov/articles/PMC3169254/',
+	reinold2007:
+		'Reinold MM, Macrina LC, Wilk KE, et al. Electromyographic analysis of the supraspinatus and deltoid muscles during 3 common rehabilitation exercises. J Athl Train. 2007;42(4):464-9. https://pmc.ncbi.nlm.nih.gov/articles/PMC2140071/',
+	mentiplay2015:
+		'Mentiplay BF, Perraton LG, Bower KJ, et al. Assessment of lower limb muscle strength and power using hand-held and fixed dynamometry: a reliability and validity study. PLoS One. 2015;10(10):e0140822. https://pmc.ncbi.nlm.nih.gov/articles/PMC4624940/',
+	beshara2022:
+		'Beshara P, Davidson I, Pelletier M, Walsh WR. The intra- and inter-rater reliability of a variety of testing methods to measure shoulder range of motion, hand-behind-back and external rotation strength in healthy participants. Int J Environ Res Public Health. 2022;19(21):14442. https://pmc.ncbi.nlm.nih.gov/articles/PMC9653808/',
+	mazzocato2025:
+		'Mazzocato D, Biasol V, Arcuri P, et al. Improving wrist strength assessment reliability: a review of handheld dynamometry protocols and their clinical implications. J Clin Med. 2025;14(14):5059. https://pmc.ncbi.nlm.nih.gov/articles/PMC12294855/',
+	magni2023:
+		'Magni N, Olds M, McLaine S. Reliability and validity of the K-force grip dynamometer in healthy subjects: do we need to assess it three times? Hand Ther. 2023;28(1):33-9. https://pmc.ncbi.nlm.nih.gov/articles/PMC10584072/',
+	elgohary2019:
+		'El-gohary TM, Abd Elkader SM, Al-shenqiti AM, Ibrahim MI. Assessment of hand-grip and key-pinch strength at three arm positions among healthy college students: dominant versus non-dominant hand. J Taibah Univ Med Sci. 2019;14(6):566-71. https://pmc.ncbi.nlm.nih.gov/articles/PMC6940642/',
+	walkerSantiago2019:
+		'Walker-Santiago R, Ortiz-Declet V, Maldonado DR, Wojnowski NM, Domb BG. The modified resisted internal rotation test for detection of gluteal tendon tears. Arthrosc Tech. 2019;8(3):e331-4. https://pmc.ncbi.nlm.nih.gov/articles/PMC6471346/',
+	krause2019:
+		'Krause DA, Hansen KA, Hastreiter MJ, Kuhn TN, Peichel ML, Hollman JH. A comparison of various cervical muscle strength testing methods using a handheld dynamometer. Sports Health. 2019;11(1):59-63. https://pmc.ncbi.nlm.nih.gov/articles/PMC6299355/',
+	juanRecio2023:
+		'Juan-Recio C, Prat-Luri A, Barbado D, Vera-Garcia FJ, Moreno-Pérez V. Reliability of a trunk flexion and extensor muscle strength test with hand-held and isokinetic dynamometers in female athletes. J Hum Kinet. 2023;92:43-52. https://pmc.ncbi.nlm.nih.gov/articles/PMC11079922/'
 };
 
 /** Repère générique pour le renforcement (réutilisé, toujours avec sa source). */
