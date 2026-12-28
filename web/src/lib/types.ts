@@ -319,7 +319,9 @@ export const TEMPLATE_CATEGORIES = [
 	'cardio_respiratoire',
 	'geriatrie',
 	// Routines d'étirement par zone du corps (D17, 28/12/2026) : jamais par diagnostic.
-	'souplesse'
+	'souplesse',
+	// Activité physique adaptée des maladies chroniques (D19, 28/12/2026).
+	'chronique'
 ] as const;
 export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number];
 

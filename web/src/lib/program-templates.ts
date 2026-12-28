@@ -20,7 +20,8 @@ export const CATEGORY_LABELS: Record<TemplateCategory, string> = {
 	neurologie: 'Neurologie',
 	cardio_respiratoire: 'Cardio-respiratoire',
 	geriatrie: 'Gériatrie et chutes',
-	souplesse: 'Étirements et souplesse'
+	souplesse: 'Étirements et souplesse',
+	chronique: 'Maladies chroniques (activité adaptée)'
 };
 
 /** Palier d'un modèle prêt à être créé avec le programme (jour calculé depuis le début). */

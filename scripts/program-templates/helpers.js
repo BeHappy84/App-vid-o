@@ -18,7 +18,7 @@
  * @typedef {{
  *   slug: string, title: string, condition: string,
  *   category: 'rachis' | 'membre_inferieur' | 'membre_superieur' | 'post_operatoire' |
- *     'neurologie' | 'cardio_respiratoire' | 'geriatrie' | 'souplesse',
+ *     'neurologie' | 'cardio_respiratoire' | 'geriatrie' | 'souplesse' | 'chronique',
  *   summary: string, goal: string, sessions_per_week: number, duration_weeks: number,
  *   items: TemplateItemInput[], red_flags: string, kine_notes: string, missing?: string,
  *   sources: string[], frequency: string,

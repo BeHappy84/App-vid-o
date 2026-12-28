@@ -3805,3 +3805,34 @@ neurologique, positionnement…) ». Branche `claude/tests-kine`, partie de `cla
   filtres) ; page ajoutée à l'audit de mise en page ; captures `docs/tests-kine/`.
 - **Comment tester** : en kiné, « Tests » → bouton « L4 » (3 fiches : moteur, sensibilité,
   réflexe) ; chercher « quadriceps » ; cocher « Mode révision ».
+
+## 28/12/2026 — D19 : modèles par pathologie, lots 7 et 8 (38 modèles + 8 routines)
+
+Branche `claude/modeles-lots-7-8`, partie de `claude/tests-kine`. Demande de Nathan : « renforcer
+notre bibliothèque de modèles avec pathologies pour qu'elle soit plus complète ».
+
+- **Choix des 8 situations** : celles que la liste des 30 laissait de côté alors qu'elles
+  arrivent souvent en cabinet et qu'une recommandation d'exercice sérieuse existe, lue par
+  recherche web le 28/12 (notices, et texte intégral sur PMC pour Kalb 2020) :
+  - lot 7 (appareil locomoteur) : **spondyloarthrite axiale** (ASAS-EULAR, Ramiro 2023),
+    **fibromyalgie** (EULAR, Macfarlane 2017), **ostéoporose** (Too Fit To Fracture,
+    Giangregorio 2014 ; Sherrington 2019 pour l'équilibre), **instabilité chronique de
+    cheville** (APTA, Martin 2021 ; Vuurberg 2018) ;
+  - lot 8 (maladies chroniques) : **diabète de type 2** (ACSM, Kanaley 2022 ; OMS, Bull 2020),
+    **artériopathie avec claudication** (AHA, Treat-Jacobson 2019 ; ACSM 2009 pour le
+    renforcement), **après un cancer** (Campbell 2019 ; Bull 2020), **sclérose en plaques**
+    (Kalb 2020 ; Bull 2020).
+- **Nouvelle catégorie `chronique`** (« Maladies chroniques (activité adaptée) », migration
+  `1797140000_template_category_chronique.js`) pour fibromyalgie, diabète et cancer : aucune
+  catégorie existante ne leur allait. Rangement seulement, règles d'accès inchangées.
+- **Écarté** : cervicalgie post-traumatique (« coup du lapin ») : une seule source de la liste
+  vérifiée la couvre (Blanpied 2017), or chaque modèle en demande deux. À reprendre avec une
+  seconde source.
+- Règles respectées et testées (`program-templates.test.ts`) : exercices de la bibliothèque
+  seulement, sources de `refs.js` seulement (2 au moins), « Pour qui » rempli et appuyé sur
+  ses sources, aucun seuil (glycémie, FC, effort) ni mot de suggestion. Les seuils et les
+  consignes d'hypoglycémie restent ceux du médecin et du kiné ; la douleur de claudication
+  « modérée » est le protocole de l'AHA, le kiné dit jusqu'où aller.
+- Ajoutés À LA FIN de la liste (après les routines) : les identifiants du seed ne bougent pas.
+  Arrivent en ligne sans seed par la synchronisation du contenu de référence (C14).
+- Relecture : `docs/relecture/modeles.html` régénéré (46 modèles).
