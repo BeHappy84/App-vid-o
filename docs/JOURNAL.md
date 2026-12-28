@@ -3852,3 +3852,47 @@ notre bibliothèque de modèles avec pathologies pour qu'elle soit plus complèt
   Non vérifié depuis le cloud (pas de compte sur le serveur en ligne) : l'arrivée des 8
   routines et des 8 nouveaux modèles par la synchronisation du contenu de référence ; à
   regarder par Nathan dans « Étirements » et « Modèles ».
+
+## 28/12/2026 — D18b : testing musculaire analytique (rubrique « Tests »)
+
+Réponse de Nathan à la question D18b : il ne fournit pas ses cours ; « cherche avec internet et
+sois exhaustif pour minimum chaque grand groupe musculaire ». Branche `claude/testing-analytique`.
+
+- **Accès réel aux sources depuis le cloud** : seuls `pmc.ncbi.nlm.nih.gov` et
+  `pubmed.ncbi.nlm.nih.gov` répondent ; StatPearls, les livres du NCBI, Physiopedia, l'UKRI
+  (mémorandum du MRC) sont bloqués, et PMC renvoie parfois une page de vérification
+  (« reCAPTCHA ») : certains articles n'ont pas pu être lus du tout (voir « non couverts »).
+  Les fichiers supplémentaires de PMC (PDF) ne se téléchargent pas. Aucun manuel (Kendall,
+  Daniels et Worthingham) n'est lisible : rien n'en est tiré.
+- **Contenu** (`web/src/lib/clinical-tests-mmt.ts`, 24 fiches « Testing musculaire
+  analytique », toutes « à valider ») : position du patient, stabilisation et prise du kiné,
+  mouvement demandé, point d'appui de la résistance, test contre pesanteur, position
+  facilitée, substitutions, cotation, racine quand la source la donne (ISNCSCI), liens vers
+  les fiches myotomes et réflexes. **Tout point qu'aucune source lue ne décrit est écrit
+  « Non décrit par les sources lues »** au lieu d'être complété de mémoire. Les mots-clés de
+  recherche (noms des muscles d'un groupe) relèvent de l'anatomie, pas des sources.
+- **Deux familles de sources, dites telles quelles** :
+  - testing manuel coté 0 à 5 avec positions contre pesanteur et facilitée, prise et
+    palpation : **Ciesla 2011** (abducteurs d'épaule, fléchisseurs du coude, extenseurs du
+    poignet, fléchisseurs de hanche, quadriceps, tibial antérieur) et **Kirshblum 2011**
+    (triceps) ;
+  - mesure au dynamomètre (position, stabilisation, point d'appui précis, mais une force en
+    newtons ou en kilos, pas de cote 0 à 5 : la fiche le dit) : **Mentiplay 2015** (hanche,
+    genou, cheville), **Beshara 2022** (rotateurs externes d'épaule), **Mazzocato 2025**
+    (poignet, inclinaisons, prono-supination), **Magni 2023** (poigne, position attribuée à
+    l'ASHT), **El-gohary 2019** (pince latérale), **Krause 2019** (cou), **Juan-Recio 2023**
+    (tronc) ; plus **Reinold 2007** (supra-épineux, « full can », substitution du deltoïde) et
+    **Walker-Santiago 2019** (rotation interne résistée de hanche, tenseur du fascia lata).
+    Les 11 références sont dans `scripts/exercises/refs.js` (test de concordance mot pour mot).
+- **Non couverts, et pourquoi** : fléchisseurs, extenseurs, adducteurs et rotateurs internes
+  d'épaule (la seule source lue, González-Rosalén 2021, ne donne que « couché sur le dos ») ;
+  trapèzes, rhomboïdes, dentelé antérieur (IJspeert 2019) et fibulaires / tibial postérieur
+  (inversion-éversion) : articles trouvés sur PMC mais pages bloquées par la vérification ;
+  rotateurs externes de hanche, grand dorsal, grand pectoral, muscles intrinsèques de la main
+  et du pied : pas de source lisible trouvée ; grand fessier isolé (genou fléchi) : non décrit.
+- **Présentation** : filtre « Groupe musculaire » (21 groupes), région « Tronc et cou »,
+  mode révision à trois choix (tout afficher, cacher la racine, cacher le muscle : on voit
+  « Flexion de hanche : quel muscle ? »), liens « Voir aussi » qui ouvrent la fiche liée.
+- **Vérifié** : `clinical-tests.test.ts` (fiches complètes, sources dans refs.js, liens
+  valides, 21 grands groupes présents, filtre par groupe, aucun mot de conclusion) ; captures
+  `docs/tests-kine/analytique-*.png`.
