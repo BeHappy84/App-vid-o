@@ -3836,3 +3836,19 @@ notre bibliothèque de modèles avec pathologies pour qu'elle soit plus complèt
 - Ajoutés À LA FIN de la liste (après les routines) : les identifiants du seed ne bougent pas.
   Arrivent en ligne sans seed par la synchronisation du contenu de référence (C14).
 - Relecture : `docs/relecture/modeles.html` régénéré (46 modèles).
+
+## 28/12/2026 — Fusions dans `main` et mise en ligne (D17, D18, D19)
+
+- Vérifié sur la dernière branche (`claude/modeles-lots-7-8`, qui contient les deux autres) :
+  check 0 erreur ; `npm test` 84 fichiers, 2 427 tests ; `test:rules` 6 fichiers, 174 tests ;
+  lint ; build ; build natif (avec l'adresse HTTPS du VPS en variable, `web/.env.native`
+  absent du cloud) ; `audit:layout` complet **432 vérifications, 0 en défaut** (nouvelles
+  pages : étirements, routine, fiche patient avec routine, tests, et côté patient la routine
+  en présentation et en étape, dans toutes les tailles, thèmes et en lecture facile).
+- Fusions `--no-ff` : `9a33867` (D17), `e1c4e47` (D18), `6da25fa` (D19). L'arbre fusionné est
+  identique à la branche vérifiée ; check, lint et build relancés sur `main` : verts.
+- **En ligne** : `version.json` = `6da25fa`, déployé à 11:07 UTC par la mise à jour automatique ;
+  `/login`, `/kine/tests`, `/kine/etirements` répondent 200, `/api/health` en bonne santé.
+  Non vérifié depuis le cloud (pas de compte sur le serveur en ligne) : l'arrivée des 8
+  routines et des 8 nouveaux modèles par la synchronisation du contenu de référence ; à
+  regarder par Nathan dans « Étirements » et « Modèles ».
