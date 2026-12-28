@@ -19,7 +19,8 @@ export const CATEGORY_LABELS: Record<TemplateCategory, string> = {
 	post_operatoire: 'Post-opératoire',
 	neurologie: 'Neurologie',
 	cardio_respiratoire: 'Cardio-respiratoire',
-	geriatrie: 'Gériatrie et chutes'
+	geriatrie: 'Gériatrie et chutes',
+	souplesse: 'Étirements et souplesse'
 };
 
 /** Palier d'un modèle prêt à être créé avec le programme (jour calculé depuis le début). */

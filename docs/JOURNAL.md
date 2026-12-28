@@ -3692,3 +3692,76 @@ Branche `claude/historique-intervalles` (partie de D15, puis mise à jour depuis
   durées de palier s'applique au démarrage.
 - D16 fusionnée (b967662) : en ligne à 21:07 UTC (`version.json` vérifié, connexion en 200).
 - Chaque fusion après check, tests, tests de règles, lint, build et build natif verts.
+
+## 28/12/2026 — Session pilote : plan de la journée
+
+Demande de Nathan (28/12) : catégorie « Étirements et souplesse » côté kiné et patient, rubrique
+« Tests » côté kiné (complétée le même jour : testing musculaire, neurologique, positionnement,
+« pour réviser mes examens »), modèles par pathologie plus nombreux, puis l'idée 10 si le temps
+le permet. **Ordre choisi et pourquoi** :
+
+1. **D17 Étirements** d'abord : c'est la demande la plus visible pour le patient et elle pose le
+   modèle de données (catégorie de modèles `souplesse`, collection `patient_routines`) dont le
+   reste ne dépend pas ; les fiches et clips d'étirement existent déjà (19 fiches, toutes
+   animées), il suffit de les ranger et de les rendre utilisables.
+2. **D18 Tests** ensuite : utile au kiné en séance ET à Nathan pour réviser ; le contenu demande
+   des sources que je peux réellement lire (voir plus bas), on commence par un lot cohérent.
+3. **D19 Modèles** (lots 7 et 8) : contenu pur, sans risque pour le code, fait en dernier.
+4. Idée 10 (essoufflement et effort avant la séance) si le temps le permet.
+
+**Accès aux sources** : PubMed, HAS et les DOI restent bloqués depuis le cloud (vérifié :
+PubMed renvoie une page « Checking your browser » puis 403 même dans un vrai navigateur sans
+interface). En revanche la **recherche web** de l'outil répond, et **PMC** (texte intégral
+libre) est lisible : chaque nouvelle référence a été vérifiée par l'une ou l'autre, et le
+texte intégral est relu quand il est sur PMC. Ce qui a été relu est dit référence par
+référence dans `scripts/exercises/refs.js`.
+
+## 28/12/2026 — D17 : étirements et souplesse (kiné et patient)
+
+Branche `claude/etirements`, partie de `main` eab4632.
+
+- **Côté kiné, rubrique « Étirements »** (`/kine/etirements`, lien dans la barre) :
+  - **routines d'étirement par zone du corps** (8) : cou et haut du dos, épaules, bas du dos,
+    hanches et fessiers, cuisses, mollets-chevilles-pieds, avant-bras et poignets, et une
+    routine « douce, sur une chaise » (sans se coucher au sol ni tenir en équilibre, maintiens
+    de 60 s d'après Feland 2001 chez les plus de 65 ans) ;
+  - **fiches d'étirement rangées par zone** (filtre par zone, option « mobilité douce »), à
+    partir des zones déjà saisies sur chaque fiche (`STRETCH_ZONES`, rien n'est deviné) ;
+  - une routine s'ouvre comme un modèle (Pour qui, précautions, exercices, sources) avec deux
+    gestes : **« Rendre disponible à un patient »** et « l'ajouter dans un programme » (brouillon
+    inactif, comme les modèles).
+- **Modèle de données** : les routines sont des **programmes modèles de la catégorie
+  `souplesse`** (migration `1797130000_stretch_routines.js`) : même relecture, même « Pour qui »,
+  même synchronisation en ligne (C14), même copie en brouillon. La page « Modèles » ne montre
+  plus que les modèles par pathologie.
+- **Côté patient : seulement ce que le kiné ouvre** (décision, à valider par Nathan). J'ai
+  suivi la recommandation de Nathan plutôt qu'un catalogue libre : règle 3 (le kiné décide),
+  et un patient qui s'étire seul une zone opérée ou douloureuse peut se faire mal. Nouvelle
+  collection **`patient_routines`** : copie faite par le kiné (titre, exercices, dosage, mot
+  du kiné), lisible par le patient, écrite par le kiné du patient seulement. Le serveur
+  écrit lui-même la liste des fiches (`exercises`, hook `patient_routines.pb.js`, règles pures
+  `lib/routine-rules.js`) : c'est elle qui ouvre au patient la lecture de ces fiches (règle
+  d'accès des `exercises` étendue), le client ne peut donc pas s'ouvrir une autre fiche.
+- **Fiche patient** : carte « Routines d'étirement » (rendre disponible avec un mot, retirer).
+- **Espace patient** : carte « Mes étirements » sur l'accueil (même sans programme), puis la
+  routine : présentation (durée estimée, mot du kiné, consigne « un étirement tire, il ne fait
+  pas mal »), un étirement par écran, **côté gauche puis côté droit** (animation en miroir à
+  droite), minuteur de maintien avec vibration et guide vocal s'il est activé, « Comment faire ».
+  **Rien n'est enregistré** (ni séance, ni alerte) : idée D17b au backlog si Nathan veut que le
+  kiné voie quand la routine est faite.
+- **Contenu** (à valider par Nathan) : 2 fiches nouvelles **sans animation** (quadriceps couché
+  sur le côté, fessier assis sur une chaise), pour la routine sur chaise ; 3 références
+  ajoutées et vérifiées (Page 2012, Feland 2001 : notice PubMed via recherche web). Les 6 autres
+  références ajoutées servent à D19. Aucun nouveau clip (pas de `qc:clips` à rejouer) : les
+  deux fiches attendent leur clip (D17c au backlog).
+- **Défaut évité en passant** : ma clé `page2012` existait déjà (Cochrane canal carpien, citée
+  par le modèle « Canal carpien ») et l'aurait remplacée sans erreur à l'exécution ; vu par
+  `svelte-check`, renommée `pageStretch2012`. La source du modèle « Canal carpien » est intacte.
+- **Vérifié** : `stretch-routines.test.ts` et `routine-rules.test.ts` (31 tests à eux deux),
+  `program-templates.test.ts` (routines comptées à part), tests de règles
+  `tests/rules/patient-routines.test.ts` (6 : lecture, écriture, kiné d'un autre patient,
+  liste envoyée par le client ignorée, fiche ouverte puis refermée par la routine) ; audit de
+  mise en page avec les nouvelles pages ; captures `docs/etirements/` (téléphone et tablette,
+  sombre) ; cahiers de relecture régénérés (`docs/relecture/`, 38 modèles).
+- **Comment tester** : en kiné, « Étirements » → « Routine d'étirement : hanches et fessiers »
+  → « Choisir » Léo → « Rendre disponible » ; en `leo`, accueil → « Mes étirements ».

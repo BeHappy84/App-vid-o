@@ -14,17 +14,21 @@ import { LOT3 } from './lot3.js';
 import { LOT4 } from './lot4.js';
 import { LOT5 } from './lot5.js';
 import { LOT6 } from './lot6.js';
+import { ROUTINES_ETIREMENT } from './routines-etirement.js';
 
-const ALL = [...LOT1, ...LOT2, ...LOT3, ...LOT4, ...LOT5, ...LOT6];
+// Routines d'étirement (D17, catégorie « souplesse ») après les 30 modèles : l'ordre fixe les
+// identifiants du seed, on ajoute toujours à la fin.
+const ALL = [...LOT1, ...LOT2, ...LOT3, ...LOT4, ...LOT5, ...LOT6, ...ROUTINES_ETIREMENT];
 
 /** Modèles prêts pour le seed (exercices normalisés, sources en une chaîne, « à valider »). */
 export const PROGRAM_TEMPLATES = ALL.map(
-	({ frequency: _frequency, missing, sources, items, ...t }) => ({
+	({ frequency: _frequency, missing, sources, items, for_whom, ...t }) => ({
 		...t,
 		items: items.map(normalizeItem),
 		missing: missing ?? '',
 		// « Pour qui » (20/12/2026) : profil, phase, critères d'entrée, ce qui n'est pas couvert.
-		for_whom: FOR_WHOM[t.slug],
+		// Lots écrits après le 20/12 : « Pour qui » dans le modèle lui-même.
+		for_whom: for_whom ?? FOR_WHOM[t.slug],
 		sources: sources.join('\n'),
 		status: /** @type {'a_valider'} */ ('a_valider')
 	})

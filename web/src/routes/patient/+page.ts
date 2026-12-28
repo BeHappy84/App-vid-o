@@ -5,7 +5,12 @@ import {
 	loadOwnActivities,
 	pendingActivities
 } from '#lib/activity-api.ts';
-import { loadPatientContext, loadSessionItems, loadSessions } from '#lib/patient-data.ts';
+import {
+	loadOwnRoutines,
+	loadPatientContext,
+	loadSessionItems,
+	loadSessions
+} from '#lib/patient-data.ts';
 import { localDay, startOfWeek } from '#lib/session-flow.ts';
 import type { PageLoad } from './$types';
 
@@ -25,13 +30,16 @@ export const load: PageLoad = async ({ parent, depends }) => {
 					return loadActivities(patient.id, since);
 				})
 			: loadOwnActivities(user.id, since);
-	const [context, sessions, sessionItems, activities] = await Promise.all([
+	const [context, sessions, sessionItems, activities, routines] = await Promise.all([
 		contextP,
 		loadSessions(user.id),
 		// Douleur des exercices : sert aux récompenses (une séance douloureuse ne casse rien).
 		loadSessionItems(user.id),
-		activitiesP
+		activitiesP,
+		// Routines d'étirement ouvertes par le kiné (D17) ; hors ligne : rien, sans bloquer l'accueil.
+		loadOwnRoutines(user.id).catch(() => [])
 	]);
-	if (!context.patient) return { ...context, sessions: [], sessionItems: [], activities: [] };
-	return { ...context, sessions, sessionItems, activities };
+	if (!context.patient)
+		return { ...context, sessions: [], sessionItems: [], activities: [], routines: [] };
+	return { ...context, sessions, sessionItems, activities, routines };
 };

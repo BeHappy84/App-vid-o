@@ -317,7 +317,9 @@ export const TEMPLATE_CATEGORIES = [
 	'post_operatoire',
 	'neurologie',
 	'cardio_respiratoire',
-	'geriatrie'
+	'geriatrie',
+	// Routines d'étirement par zone du corps (D17, 28/12/2026) : jamais par diagnostic.
+	'souplesse'
 ] as const;
 export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number];
 
@@ -366,4 +368,37 @@ export interface TemplateForWhom {
 	not_covered: string[];
 	/** Numéros (à partir de 1) dans la liste `sources` du modèle. */
 	refs: number[];
+}
+
+/**
+ * Exercice d'une routine d'étirement de patient (D17) : copie du modèle faite par le kiné ;
+ * `exercise` = identifiant de la fiche. Pas de côté « à choisir » ni de palier.
+ */
+export interface RoutineItem {
+	exercise: string;
+	sets: number;
+	reps: number;
+	hold_seconds: number;
+	rest_seconds: number;
+	side: 'les_deux' | 'sans_objet';
+	note: string;
+}
+
+/**
+ * Routine d'étirement rendue disponible à un patient par SON kiné (collection
+ * patient_routines, D17). Le patient la lit et la suit ; seul le kiné la crée ou la retire.
+ */
+export interface PatientRoutine extends RecordModel {
+	patient: string;
+	/** Modèle d'origine (information) ; vide si le modèle a disparu. */
+	template: string;
+	title: string;
+	/** Mot du kiné (300 caractères). */
+	note: string;
+	items: RoutineItem[];
+	/** Écrit par le serveur à partir de `items` : ouvre au patient la lecture des fiches. */
+	exercises: string[];
+	created: PbDate;
+	updated: PbDate;
+	expand?: { exercises?: Exercise[] };
 }

@@ -20,7 +20,9 @@
 <p class="notice notice-info">
 	<span aria-hidden="true">ℹ️</span> Des bases de programme écrites à partir de recommandations
 	citées. Tu choisis un modèle, tu l'ouvres pour un patient, tu l'adaptes, puis tu enregistres :
-	l'app ne choisit jamais un modèle à ta place. Contenu <strong>à valider</strong> (relecture de Nathan).
+	l'app ne choisit jamais un modèle à ta place. Contenu <strong>à valider</strong> (relecture de
+	Nathan). Les routines d'étirement par zone sont dans la rubrique
+	<a href="/kine/etirements">Étirements</a>.
 </p>
 
 <section class="card filters" aria-label="Recherche">
@@ -32,7 +34,9 @@
 		<label for="cat">Catégorie</label>
 		<select id="cat" bind:value={category}>
 			<option value="">Toutes</option>
-			{#each TEMPLATE_CATEGORIES as c (c)}<option value={c}>{CATEGORY_LABELS[c]}</option>{/each}
+			{#each TEMPLATE_CATEGORIES.filter((c) => c !== 'souplesse') as c (c)}
+				<option value={c}>{CATEGORY_LABELS[c]}</option>
+			{/each}
 		</select>
 	</div>
 </section>

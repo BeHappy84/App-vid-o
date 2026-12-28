@@ -69,7 +69,12 @@ const KINE_PAGES = [
 	['modifier exercice', '/kine/library/seedexer0000001/edit'],
 	['nouvel exercice', '/kine/library/new'],
 	['impression programme', '/kine/patients/seedpati0000001/imprimer/programme'],
-	['rapport', '/kine/patients/seedpati0000001/imprimer/rapport']
+	['rapport', '/kine/patients/seedpati0000001/imprimer/rapport'],
+	// Étirements et souplesse (D17) : rubrique, routine (35e modèle : « cuisses »), fiche patient
+	// avec une routine présélectionnée (34e : « hanches et fessiers »).
+	['étirements', '/kine/etirements'],
+	['routine', '/kine/modeles/seedtmpl0000035'],
+	['fiche patient routine', '/kine/patients/seedpati0000001?routine=seedtmpl0000034']
 ];
 
 /**
@@ -351,6 +356,18 @@ async function patientRun(browser, vp, theme, easy) {
 	await check(p, `${tag} · historique`, vp);
 	await p.goto(B + '/patient/rappels');
 	await check(p, `${tag} · rappels`, vp);
+	// Routine d'étirement rendue disponible par le kiné (D17) : présentation puis une étape.
+	await p.goto(B + '/patient/etirements/seedrout0000001');
+	await p.getByRole('button', { name: 'Commencer' }).waitFor();
+	await check(p, `${tag} · étirements présentation`, vp);
+	await p.getByRole('button', { name: 'Commencer' }).click();
+	await p
+		.locator('.stage canvas')
+		.first()
+		.waitFor({ timeout: 15000 })
+		.catch(() => {});
+	await p.waitForTimeout(1500);
+	await check(p, `${tag} · étirements étape`, vp);
 	await p.goto(B + '/patient/seance');
 	await p.getByRole('radio', { name: '2 sur 10', exact: true }).waitFor();
 	await check(p, `${tag} · séance douleur`, vp);

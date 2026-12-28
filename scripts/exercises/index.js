@@ -8,6 +8,7 @@ import { CHEVILLE } from './cheville.js';
 import { COMPLEMENTS_D3 } from './complements-d3.js';
 import { COMPLEMENTS_D3B } from './complements-d3b.js';
 import { EPAULE } from './epaule.js';
+import { ETIREMENTS_D17 } from './etirements-d17.js';
 import { GENOU } from './genou.js';
 import { GLOBAL } from './global.js';
 import { HANCHE } from './hanche.js';
@@ -25,7 +26,8 @@ export const EXTRA_EXERCISES = [
 	...MEMBRE_SUPERIEUR_DISTAL,
 	...GLOBAL,
 	...COMPLEMENTS_D3,
-	...COMPLEMENTS_D3B
+	...COMPLEMENTS_D3B,
+	...ETIREMENTS_D17
 ];
 
 /**

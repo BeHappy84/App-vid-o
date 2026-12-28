@@ -24,7 +24,8 @@ const COLLECTIONS = [
 	'alerts',
 	'daily_activities',
 	'assessments',
-	'program_templates'
+	'program_templates',
+	'patient_routines'
 ] as const;
 
 // ---------- Aides ----------
@@ -178,9 +179,19 @@ describe('patient (Léo)', () => {
 
 	it('voit les exercices de son programme (même non validés) et les exercices validés', async () => {
 		// Programme de Léo : exercices 2, 3, 4 et le vélo d'appartement du fractionné (tous
-		// « a_valider » dans le seed).
+		// « a_valider » dans le seed), plus les 4 fiches de la routine d'étirement « cuisses »
+		// que Camille lui a rendue disponible (D17 : 34, 35, 48, 50).
 		expect(await visibleIds(leo, 'exercises')).toEqual(
-			sorted(ID.exercise(2), ID.exercise(3), ID.exercise(4), ID.exercise(157))
+			sorted(
+				ID.exercise(2),
+				ID.exercise(3),
+				ID.exercise(4),
+				ID.exercise(34),
+				ID.exercise(35),
+				ID.exercise(48),
+				ID.exercise(50),
+				ID.exercise(157)
+			)
 		);
 		await expectDenied(leo.collection('exercises').getOne(ID.exercise(5)));
 

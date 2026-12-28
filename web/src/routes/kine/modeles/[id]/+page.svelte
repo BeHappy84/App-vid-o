@@ -8,6 +8,7 @@
 	import { SIDE_LABELS } from '#lib/labels.ts';
 	import { platform } from '#lib/platform.ts';
 	import { CATEGORY_LABELS } from '#lib/program-templates.ts';
+	import { isRoutine, templateMinutes } from '#lib/stretch-routines.ts';
 	import { parseSources } from '#lib/sources.ts';
 	import { dosageSummary } from '#lib/stages.ts';
 	import type { PageProps } from './$types';
@@ -17,24 +18,32 @@
 	const titles = $derived(new Map(data.exercises.map((e) => [e.slug, e])));
 	const sources = $derived(parseSources(t.sources));
 	const fw = $derived(t.for_whom ?? null);
+	// Routine d'étirement (D17) : même fiche, plus « Rendre disponible à un patient ».
+	const routine = $derived(isRoutine(t));
 	function openSource(event: MouseEvent, url: string) {
 		event.preventDefault();
 		platform.openExternal(url);
 	}
 </script>
 
-<svelte:head><title>{t.title} — modèle — KinéSuivi</title></svelte:head>
+<svelte:head><title>{t.title} — {routine ? 'routine' : 'modèle'} — KinéSuivi</title></svelte:head>
 
 <p class="small">
-	<a href="/kine/modeles{data.patientId ? `?patient=${data.patientId}` : ''}">
-		← Programmes modèles
-	</a>
+	{#if routine}
+		<a href="/kine/etirements">← Étirements et souplesse</a>
+	{:else}
+		<a href="/kine/modeles{data.patientId ? `?patient=${data.patientId}` : ''}">
+			← Programmes modèles
+		</a>
+	{/if}
 </p>
 
 <div class="page-header">
 	<h1>{t.title}</h1>
 	<!-- Sur téléphone, le choix du patient est en bas de la page : raccourci vers lui. -->
-	<a class="btn btn-secondary jump" href="#use-title">Utiliser pour un patient</a>
+	<a class="btn btn-secondary jump" href="#use-title">
+		{routine ? 'Rendre disponible à un patient' : 'Utiliser pour un patient'}
+	</a>
 	<Badge tone={t.status === 'valide' ? 'ok' : 'warn'}>
 		{#if t.status === 'valide'}<span aria-hidden="true">✓</span> Validé{:else}À valider par Nathan{/if}
 	</Badge>
@@ -60,6 +69,13 @@
 						<span class="fact-label">Durée indicative</span>
 						<span class="fact-value">{t.duration_weeks}</span>
 						<span class="fact-unit">semaines</span>
+					</li>
+				{/if}
+				{#if routine}
+					<li>
+						<span class="fact-label">Durée d'une routine</span>
+						<span class="fact-value">{templateMinutes(t)}</span>
+						<span class="fact-unit">minutes environ</span>
 					</li>
 				{/if}
 				<li>
@@ -166,7 +182,27 @@
 	</div>
 
 	<aside class="card stack use" aria-labelledby="use-title">
-		<h2 id="use-title">Utiliser ce modèle</h2>
+		{#if routine}
+			<h2 id="use-title">Rendre disponible à un patient</h2>
+			<p class="small">
+				Le patient verra cette routine dans son espace (« Mes étirements ») et pourra la suivre
+				quand il veut. Tu choisis le patient, tu peux ajouter un mot, puis tu confirmes sur sa fiche
+				: rien n'est ouvert avant.
+			</p>
+			{#if data.patients.length === 0}
+				<p class="muted">Tu n'as pas encore de patient.</p>
+			{:else}
+				<PatientPicker
+					patients={data.patients}
+					selectedId={data.patientId}
+					actionLabel="Choisir"
+					hrefFor={(p) => `/kine/patients/${p.id}?routine=${t.id}#routines-title`}
+				/>
+			{/if}
+			<h2 class="also">Ou l'ajouter dans un programme</h2>
+		{:else}
+			<h2 id="use-title">Utiliser ce modèle</h2>
+		{/if}
 		<p class="small">
 			Ouvre un nouveau programme pré-rempli pour le patient choisi. Tu l'adaptes, puis tu
 			enregistres : rien n'est créé avant. Les programmes existants ne sont pas modifiés.
@@ -360,5 +396,12 @@
 
 	h3 {
 		margin-top: 1.75rem;
+	}
+
+	.also {
+		margin-top: 1rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--color-border);
+		font-size: 1.1rem;
 	}
 </style>

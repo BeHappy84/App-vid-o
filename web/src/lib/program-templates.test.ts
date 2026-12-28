@@ -23,8 +23,10 @@ const isInt = (n: number, min: number, max: number) => Number.isInteger(n) && n 
 describe('contenu des modèles', () => {
 	it('slugs uniques, catégories connues, tout « à valider »', () => {
 		const all = PROGRAM_TEMPLATES.map((t) => t.slug);
-		// Les 30 situations choisies le 18/12/2026 (justification : docs/JOURNAL.md).
-		expect(all).toHaveLength(30);
+		// Les 30 situations choisies le 18/12/2026 (justification : docs/JOURNAL.md), puis les
+		// routines d'étirement par zone (D17, catégorie « souplesse »).
+		expect(PROGRAM_TEMPLATES.filter((t) => t.category !== 'souplesse')).toHaveLength(30);
+		expect(PROGRAM_TEMPLATES.filter((t) => t.category === 'souplesse')).toHaveLength(8);
 		expect(new Set(all).size).toBe(all.length);
 		for (const t of PROGRAM_TEMPLATES) {
 			expect(t.slug).toMatch(/^[a-z0-9-]+$/);
